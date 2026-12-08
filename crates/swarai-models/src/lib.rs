@@ -55,8 +55,13 @@ impl MithiTiny {
             .filter(|value| (1..=4).contains(value))
             .unwrap_or(2);
 
+        let model_dir = PathBuf::from(model_dir);
+        if !model_dir.join("run.py").is_file() {
+            return None;
+        }
+
         Some(Self {
-            model_dir: PathBuf::from(model_dir),
+            model_dir,
             python,
             threads,
         })
