@@ -41,9 +41,10 @@ Promote to two and then three simultaneous calls only when all active sessions m
 
 The first experimental model pack is Oomni/Mithi Tiny. Its upstream model card declares Apache-2.0, permits commercial use with attribution, lists Hindi and English, reports 13.2M parameters / approximately 9.9 MB of weights and documents CPU execution. It has two voices (Satvik and Charvi), flatter prosody than larger systems, no published MOS evaluation and no native Hinglish mode. Do not describe it as production quality until native-speaker tests pass.
 
-Install the model under the service data directory and the Python environment under /opt/swarai:
+Create the service account first, then install the model under the service data directory and the Python environment under /opt/swarai:
 
 ```bash
+id -u swarai >/dev/null 2>&1 || sudo useradd --system --home /var/lib/swarai --create-home --shell /usr/sbin/nologin swarai
 sudo install -d -o swarai -g swarai /opt/swarai /var/lib/swarai/models
 sudo -u swarai python3 -m venv /opt/swarai/venv
 sudo -u swarai /opt/swarai/venv/bin/python -m pip install --upgrade pip huggingface_hub
@@ -77,7 +78,7 @@ Install the stable Rust toolchain and build on the Ubuntu host (or build for the
 
 ```bash
 sudo apt update
-sudo apt install -y build-essential pkg-config curl git
+sudo apt install -y build-essential pkg-config curl git python3 python3-venv
 # Install Rust using the official rustup installer, then reopen the shell.
 git clone https://github.com/Virencq/SwarAI.git
 cd SwarAI
