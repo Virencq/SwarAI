@@ -25,5 +25,13 @@ jobs:
         run: cargo fmt --all -- --check
       - name: Check workspace
         run: cargo check --workspace --all-targets
-      - name: Run tests
+      - name: Run Rust tests
         run: cargo test --workspace
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check Python worker syntax
+        run: python -m py_compile runtime/mithi_worker.py
+      - name: Run Python protocol tests
+        run: python -m unittest discover -s tests -v
