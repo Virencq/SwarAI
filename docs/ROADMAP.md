@@ -13,6 +13,7 @@
 - [x] Add bounded REST endpoint for WAV synthesis.
 - [x] Add model installation and licensing documentation.
 - [ ] Verify Rust CI on Windows, Linux and macOS after the model adapter changes.
+- [ ] Replace per-request CLI startup with a supervised persistent warm TTS worker.
 - [ ] Install model and run an end-to-end synthesis test on the factory server.
 - [ ] Integrate one Hindi-capable STT candidate with commercial-use clearance.
 - [ ] Add automatic Hinglish segmentation and language routing.
