@@ -338,3 +338,99 @@ mod tests {
         assert!(matches!(model.synthesize_wav("Namaste", "hi", "unknown"), Err(ModelError::InvalidVoice(_))));
     }
 }
+
+
+/// Parse whisper.cpp `verbose_json` output into SwarAI's provider-neutral result.
+/// The caller must request verbose_json; plain json only guarantees full text.
+pub fn parse_whisper_verbose_json(
+    body: &str,
+) -> Result<swarai_core::Transcription, ModelError> {
+    #[derive(Deserialize)]
+    struct WhisperResponse {
+        text: String,
+        #[serde(default)]
+        language: Option<String>,
+        #[serde(default)]
+        duration: Option<f64>,
+        #[serde(default)]
+        segments: Vec<WhisperSegment>,
+    }
+
+    #[derive(Deserialize)]
+    struct WhisperSegment {
+        start: f64,
+        end: f64,
+        text: String,
+    }
+
+    let parsed: WhisperResponse =
+        serde_json::from_str(body).map_err(|_| ModelError::InvalidResponse)?;
+    if !parsed.duration.unwrap_or(0.0).is_finite()
+        || parsed.duration.unwrap_or(0.0) < 0.0
+        || parsed.segments.iter().any(|s| {
+            !s.start.is_finite()
+                || !s.end.is_finite()
+                || s.start < 0.0
+                || s.end < s.start
+                || s.text.len() > 32_000
+        })
+    {
+        return Err(ModelError::InvalidResponse);
+    }
+
+    let duration_ms = parsed.duration.map(|seconds| (seconds * 1000.0).round() as u64);
+    let segments = parsed.segments.into_iter().map(|segment| {
+        swarai_core::TranscriptSegment {
+            start_ms: (segment.start * 1000.0).round() as u64,
+            end_ms: (segment.end * 1000.0).round() as u64,
+            text: segment.text,
+            // Whisper reports a language code, not a regional accent. Do not
+            // mislabel generic English as Indian English or infer Hinglish.
+            language: parsed.language.clone(),
+            confidence: None,
+        }
+    }).collect();
+
+    Ok(swarai_core::Transcription {
+        text: parsed.text,
+        language: parsed.language,
+        segments,
+        duration_ms,
+        model: Some("whisper.cpp".into()),
+    })
+}
+
+
+#[cfg(test)]
+mod whisper_response_tests {
+    use super::*;
+
+    #[test]
+    fn parses_verbose_json_without_inventing_regional_language() {
+        let json = r#"{
+            "text":" नमस्ते hello",
+            "language":"hi",
+            "duration":1.5,
+            "segments":[
+                {"start":0.0,"end":1.25,"text":" नमस्ते hello"}
+            ]
+        }"#;
+        let result = parse_whisper_verbose_json(json).expect("valid verbose response");
+        assert_eq!(result.text, " नमस्ते hello");
+        assert_eq!(result.language.as_deref(), Some("hi"));
+        assert_eq!(result.segments[0].start_ms, 0);
+        assert_eq!(result.segments[0].end_ms, 1250);
+        assert_eq!(result.segments[0].confidence, None);
+    }
+
+    #[test]
+    fn rejects_non_finite_or_reversed_timestamps() {
+        let json = r#"{"text":"bad","segments":[{"start":2.0,"end":1.0,"text":"bad"}]}"#;
+        assert!(matches!(parse_whisper_verbose_json(json), Err(ModelError::InvalidResponse)));
+    }
+
+    #[test]
+    fn rejects_malformed_provider_json() {
+        assert!(matches!(parse_whisper_verbose_json("{"), Err(ModelError::InvalidResponse)));
+    }
+}
