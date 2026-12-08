@@ -4,7 +4,7 @@
 - [x] Establish product identity and technical principles.
 - [x] Define Rust-first modular architecture.
 - [x] Define India-first language and consent requirements.
-- [ ] Create Rust workspace and health endpoint.
+- [x] Create Rust workspace, shared core types and initial Axum health endpoint.
 - [ ] Add CI for Windows, Linux and macOS.
 
 ## Phase 1 — Lightweight speech MVP
