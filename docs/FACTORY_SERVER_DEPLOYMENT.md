@@ -39,7 +39,7 @@ Promote to two and then three simultaneous calls only when all active sessions m
 
 ## TTS model pack
 
-The first experimental model pack is Oomni/Mithi Tiny. Its upstream model card declares Apache-2.0, permits commercial use with attribution, lists Hindi and English, reports 13.2M parameters / approximately 9.9 MB of weights and documents CPU execution. It has two voices (Satvik and Charvi), flatter prosody than larger systems, no published MOS evaluation and no native Hinglish mode. Do not describe it as production quality until native-speaker tests pass.
+The first experimental model pack is Oomni/Mithi Tiny. Its upstream model card declares Apache-2.0, permits commercial use with attribution, lists Hindi and English, reports 13.2M parameters / approximately 9.9 MB of weights and documents CPU execution. It has two voices (Satvik and Charvi), flatter prosody than larger systems, no published MOS evaluation and no native Hinglish mode. Do not describe it as production quality until native-speaker tests pass. The Rust adapter starts runtime/mithi_worker.py lazily on the first request; that worker loads Mithi once and handles later requests over a JSON-lines pipe. Install the worker at /opt/swarai/runtime/mithi_worker.py and set SWARAI_WORKER_SCRIPT.
 
 Install Python prerequisites, create the service account, then install the model under the service data directory and the Python environment under /opt/swarai:
 
@@ -47,7 +47,7 @@ Install Python prerequisites, create the service account, then install the model
 sudo apt update
 sudo apt install -y python3 python3-venv
 id -u swarai >/dev/null 2>&1 || sudo useradd --system --home /var/lib/swarai --create-home --shell /usr/sbin/nologin swarai
-sudo install -d -o swarai -g swarai /opt/swarai /var/lib/swarai/models
+sudo install -d -o swarai -g swarai /opt/swarai /opt/swarai/runtime /var/lib/swarai/models
 sudo -u swarai python3 -m venv /opt/swarai/venv
 sudo -u swarai /opt/swarai/venv/bin/python -m pip install --upgrade pip huggingface_hub
 sudo -u swarai /opt/swarai/venv/bin/hf download Oomni/mithi-tiny --local-dir /var/lib/swarai/models/mithi-tiny
@@ -57,7 +57,7 @@ sudo -u swarai /opt/swarai/venv/bin/pip install \
   "espeakng-loader>=0.2.4" "phonemizer-fork>=3.3.2" \
   "spacy>=3.8" "num2words>=0.5"
 sudo -u swarai /opt/swarai/venv/bin/python -m spacy download en_core_web_sm
-sudo chown -R swarai:swarai /var/lib/swarai /opt/swarai
+sudo install -m 0644 runtime/mithi_worker.py /opt/swarai/runtime/mithi_worker.py\nsudo chown -R swarai:swarai /var/lib/swarai /opt/swarai
 ```
 
 Run an upstream smoke test before starting the service:
@@ -142,7 +142,7 @@ The health response includes tts_configured. It should be true when the model pa
 
 ## API smoke test
 
-The current experimental endpoint accepts a single utterance and returns a WAV file. It is not yet a streaming API.
+The current experimental endpoint accepts a single utterance and returns a WAV file. It is not yet a streaming API. The Mithi model is kept loaded in a persistent worker process between requests; synthesis remains serialized to one job at a time.
 
 ```bash
 curl -X POST http://127.0.0.1:8787/v1/audio/speech \
@@ -187,4 +187,4 @@ Supported language values are hi and en. Supported voices are charvi and satvik.
 
 ## Current implementation status
 
-The repository now contains an experimental Mithi Tiny TTS process adapter and a bounded REST endpoint for WAV synthesis, in addition to the Rust core and health endpoint. This repository work has **not** installed or started the service on the factory Ubuntu server. STT, Hinglish auto-routing, real-time streaming, authentication, API keys, tenant quotas, metering, Pipecat adapter and production security remain incomplete. Run the installation and acceptance tests above before calling the server deployed.
+The repository now contains an experimental persistent Mithi Tiny TTS worker, a Rust JSON-lines process adapter and a bounded REST endpoint for WAV synthesis, in addition to the Rust core and health endpoint. This repository work has **not** installed or started the service on the factory Ubuntu server. STT, Hinglish auto-routing, real-time streaming, authentication, API keys, tenant quotas, metering, Pipecat adapter and production security remain incomplete. Run the installation and acceptance tests above before calling the server deployed.
