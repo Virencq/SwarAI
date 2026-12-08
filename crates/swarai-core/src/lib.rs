@@ -135,3 +135,159 @@ mod recognition_contract_tests {
         assert_eq!(decoded.segments[0].end_ms, 1250);
     }
 }
+
+
+/// Metadata for a validated PCM WAV upload.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PcmWavMetadata {
+    pub sample_rate_hz: u32,
+    pub channels: u16,
+    pub bits_per_sample: u16,
+    pub data_bytes: usize,
+    pub duration_ms: u64,
+}
+
+/// Validate a bounded, uncompressed PCM WAV before handing audio to an STT backend.
+/// This intentionally accepts only 16-bit PCM mono/stereo at 8–48 kHz; compressed
+/// WAV, float WAV and malformed chunk layouts are rejected rather than guessed.
+pub fn validate_pcm_wav(
+    audio: &[u8],
+    max_bytes: usize,
+    max_duration_ms: u64,
+) -> Result<PcmWavMetadata, SwarError> {
+    if audio.len() > max_bytes {
+        return Err(SwarError::InvalidRequest("audio upload exceeds byte limit".into()));
+    }
+    if audio.len() < 12 || &audio[0..4] != b"RIFF" || &audio[8..12] != b"WAVE" {
+        return Err(SwarError::InvalidRequest("expected a RIFF/WAVE file".into()));
+    }
+
+    let riff_size = u32::from_le_bytes(audio[4..8].try_into().unwrap()) as usize;
+    let riff_end = riff_size.checked_add(8)
+        .ok_or_else(|| SwarError::InvalidRequest("invalid RIFF size".into()))?;
+    if riff_end > audio.len() || riff_end < 12 {
+        return Err(SwarError::InvalidRequest("truncated RIFF container".into()));
+    }
+
+    let mut offset = 12usize;
+    let mut format: Option<(u16, u16, u32, u32, u16, u16)> = None;
+    let mut data_len: Option<usize> = None;
+    while offset.checked_add(8).is_some_and(|end| end <= riff_end) {
+        let chunk_id = &audio[offset..offset + 4];
+        let chunk_len = u32::from_le_bytes(audio[offset + 4..offset + 8].try_into().unwrap()) as usize;
+        let body_start = offset + 8;
+        let body_end = body_start.checked_add(chunk_len)
+            .ok_or_else(|| SwarError::InvalidRequest("invalid WAV chunk length".into()))?;
+        if body_end > riff_end {
+            return Err(SwarError::InvalidRequest("truncated WAV chunk".into()));
+        }
+
+        if chunk_id == b"fmt " {
+            if chunk_len < 16 || format.is_some() {
+                return Err(SwarError::InvalidRequest("invalid WAV format chunk".into()));
+            }
+            let body = &audio[body_start..body_end];
+            format = Some((
+                u16::from_le_bytes(body[0..2].try_into().unwrap()),
+                u16::from_le_bytes(body[2..4].try_into().unwrap()),
+                u32::from_le_bytes(body[4..8].try_into().unwrap()),
+                u32::from_le_bytes(body[8..12].try_into().unwrap()),
+                u16::from_le_bytes(body[12..14].try_into().unwrap()),
+                u16::from_le_bytes(body[14..16].try_into().unwrap()),
+            ));
+        } else if chunk_id == b"data" {
+            if data_len.replace(chunk_len).is_some() {
+                return Err(SwarError::InvalidRequest("multiple WAV data chunks are unsupported".into()));
+            }
+        }
+
+        offset = body_end.checked_add(chunk_len % 2)
+            .ok_or_else(|| SwarError::InvalidRequest("invalid WAV chunk padding".into()))?;
+    }
+
+    let (encoding, channels, sample_rate, byte_rate, block_align, bits) =
+        format.ok_or_else(|| SwarError::InvalidRequest("WAV format chunk is missing".into()))?;
+    let bytes = data_len.ok_or_else(|| SwarError::InvalidRequest("WAV audio data is missing".into()))?;
+    if encoding != 1 || !matches!(channels, 1 | 2) || !(8_000..=48_000).contains(&sample_rate) || bits != 16 {
+        return Err(SwarError::InvalidRequest("only 16-bit PCM mono/stereo WAV at 8–48 kHz is supported".into()));
+    }
+    let expected_align = channels.checked_mul(bits / 8)
+        .ok_or_else(|| SwarError::InvalidRequest("invalid WAV block alignment".into()))?;
+    let expected_rate = sample_rate.checked_mul(expected_align as u32)
+        .ok_or_else(|| SwarError::InvalidRequest("invalid WAV byte rate".into()))?;
+    if block_align != expected_align || byte_rate != expected_rate || bytes % block_align as usize != 0 {
+        return Err(SwarError::InvalidRequest("inconsistent WAV format metadata".into()));
+    }
+    let duration_ms = ((bytes as u128) * 1000 / byte_rate as u128) as u64;
+    if duration_ms == 0 || duration_ms > max_duration_ms {
+        return Err(SwarError::InvalidRequest("audio duration is empty or exceeds the duration limit".into()));
+    }
+
+    Ok(PcmWavMetadata {
+        sample_rate_hz: sample_rate,
+        channels,
+        bits_per_sample: bits,
+        data_bytes: bytes,
+        duration_ms,
+    })
+}
+
+#[cfg(test)]
+mod pcm_wav_validation_tests {
+    use super::*;
+
+    fn wav(sample_rate: u32, channels: u16, frames: u32) -> Vec<u8> {
+        let align = channels * 2;
+        let data_len = frames * align as u32;
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(b"RIFF");
+        bytes.extend_from_slice(&(36 + data_len).to_le_bytes());
+        bytes.extend_from_slice(b"WAVEfmt ");
+        bytes.extend_from_slice(&16u32.to_le_bytes());
+        bytes.extend_from_slice(&1u16.to_le_bytes());
+        bytes.extend_from_slice(&channels.to_le_bytes());
+        bytes.extend_from_slice(&sample_rate.to_le_bytes());
+        bytes.extend_from_slice(&(sample_rate * align as u32).to_le_bytes());
+        bytes.extend_from_slice(&align.to_le_bytes());
+        bytes.extend_from_slice(&16u16.to_le_bytes());
+        bytes.extend_from_slice(b"data");
+        bytes.extend_from_slice(&data_len.to_le_bytes());
+        bytes.resize(44 + data_len as usize, 0);
+        bytes
+    }
+
+    #[test]
+    fn accepts_bounded_mono_pcm_wav() {
+        let audio = wav(16_000, 1, 16_000);
+        let meta = validate_pcm_wav(&audio, 1_000_000, 2_000).unwrap();
+        assert_eq!(meta.sample_rate_hz, 16_000);
+        assert_eq!(meta.channels, 1);
+        assert_eq!(meta.duration_ms, 1_000);
+    }
+
+    #[test]
+    fn rejects_oversized_upload_before_parsing() {
+        let audio = wav(16_000, 1, 16_000);
+        assert!(validate_pcm_wav(&audio, 100, 2_000).is_err());
+    }
+
+    #[test]
+    fn rejects_truncated_riff() {
+        let mut audio = wav(16_000, 1, 100);
+        audio.truncate(20);
+        assert!(validate_pcm_wav(&audio, 1_000_000, 2_000).is_err());
+    }
+
+    #[test]
+    fn rejects_duration_over_limit() {
+        let audio = wav(16_000, 1, 32_000);
+        assert!(validate_pcm_wav(&audio, 1_000_000, 1_000).is_err());
+    }
+
+    #[test]
+    fn rejects_non_pcm_encoding() {
+        let mut audio = wav(16_000, 1, 100);
+        audio[20..22].copy_from_slice(&3u16.to_le_bytes());
+        assert!(validate_pcm_wav(&audio, 1_000_000, 2_000).is_err());
+    }
+}
