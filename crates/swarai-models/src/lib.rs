@@ -183,7 +183,7 @@ fn read_bounded_worker_line<R: BufRead>(reader: &mut R) -> std::io::Result<Optio
             break;
         }
 
-        let newline = available.iter().position(|byte| *byte == b'\\n');
+        let newline = available.iter().position(|byte| *byte == b'\n');
         let available_count = newline.map_or(available.len(), |index| index + 1);
         let remaining = MAX_WORKER_RESPONSE_BYTES.saturating_add(1).saturating_sub(bytes.len());
         let take = available_count.min(remaining);
@@ -619,8 +619,8 @@ mod bounded_worker_protocol_tests {
 
     #[test]
     fn reads_newline_delimited_worker_message() {
-        let mut input = Cursor::new(b"{\\"ready\\":true}\\n".to_vec());
-        assert_eq!(read_bounded_worker_line(&mut input).unwrap().as_deref(), Some("{\\"ready\\":true}\\n"));
+        let mut input = Cursor::new(b"{\\"ready\\":true}\n".to_vec());
+        assert_eq!(read_bounded_worker_line(&mut input).unwrap().as_deref(), Some("{\\"ready\\":true}\n"));
         assert_eq!(read_bounded_worker_line(&mut input).unwrap(), None);
     }
 
@@ -633,7 +633,7 @@ mod bounded_worker_protocol_tests {
 
     #[test]
     fn rejects_non_utf8_worker_message() {
-        let mut input = Cursor::new(vec![0xff, b'\\n']);
+        let mut input = Cursor::new(vec![0xff, b'\n']);
         let error = read_bounded_worker_line(&mut input).unwrap_err();
         assert_eq!(error.kind(), std::io::ErrorKind::InvalidData);
     }
