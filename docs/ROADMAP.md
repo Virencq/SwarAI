@@ -13,9 +13,9 @@
 - [x] Add bounded REST endpoint for WAV synthesis.
 - [x] Add model installation and licensing documentation.
 - [ ] Verify Rust CI on Windows, Linux and macOS after the model adapter changes.
-- [ ] Replace per-request CLI startup with a supervised persistent warm TTS worker.
+- [x] Replace per-request CLI startup with a supervised persistent warm TTS worker and readiness handshake.
 - [ ] Install model and run an end-to-end synthesis test on the factory server.
-- [ ] Integrate one Hindi-capable STT candidate with commercial-use clearance.
+- [x] Define a provider-neutral Rust STT contract and normalized transcript schema.\n- [ ] Integrate a Hindi-capable STT runtime after model-pack and dependency licence audit (Whisper.cpp is the first benchmark candidate; not yet production-approved).
 - [ ] Add automatic Hinglish segmentation and language routing.
 - [ ] Add offline transcription CLI.
 - [ ] Add benchmark harness for RAM, CPU, latency and quality.
