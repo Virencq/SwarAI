@@ -31,7 +31,7 @@ class PersistentWorkerProcessTests(unittest.TestCase):
 class Mithi:
     def __init__(self, device):
         with open(os.environ["FAKE_MODEL_MARKER"], "a") as f:
-            f.write("loaded\\\\n")
+            f.write("loaded\\n")
     def synthesize(self, text, lang, voice):
         return (lang + ":" + voice + ":" + text).encode("utf-8")
     def save(self, audio, output_path):
