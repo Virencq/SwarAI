@@ -20,7 +20,8 @@ It is an independent product—not a wrapper around a single speech API and not 
 ## Current implementation
 
 - Rust workspace with shared core types and Axum API.
-- Experimental Mithi Tiny process adapter for local CPU TTS.\n- Provider-neutral Rust speech-recognition contract with normalized transcript and segment types (no STT inference backend integrated yet).
+- Experimental Mithi Tiny process adapter for local CPU TTS.
+- Provider-neutral Rust speech-recognition contract with normalized transcript and segment types (no STT inference backend integrated yet).
 - POST /v1/audio/speech returns WAV audio for Hindi (hi) or English (en), with charvi and satvik voices.
 - One synthesis at a time by default, with a bounded text length and configurable CPU thread count.
 - Model weights are installed separately; the API does not silently download them.
