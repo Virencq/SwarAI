@@ -4,6 +4,7 @@ The tests inject tiny fake torch/run modules, so they exercise process startup,
 model reuse and protocol behavior without downloading or installing ML weights.
 """
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -26,17 +27,18 @@ class PersistentWorkerProcessTests(unittest.TestCase):
             (model_dir / "torch.py").write_text(
                 "def set_num_threads(value):\n    pass\n", encoding="utf-8"
             )
-            (model_dir / "run.py").write_text(
-                "import os\\n"
-                "class Mithi:\\n"
-                "    def __init__(self, device):\\n"
-                "        with open(os.environ['FAKE_MODEL_MARKER'], 'a') as f: f.write('loaded\\n')\\n"
-                "    def synthesize(self, text, lang, voice):\\n"
-                "        return (lang + ':' + voice + ':' + text).encode('utf-8')\\n"
-                "    def save(self, audio, output_path):\\n"
-                "        with open(output_path, 'wb') as f: f.write(b'FAKEWAV' + audio)\\n",
-                encoding="utf-8",
-            )
+            fake_run = '''import os
+class Mithi:
+    def __init__(self, device):
+        with open(os.environ["FAKE_MODEL_MARKER"], "a") as f:
+            f.write("loaded\\\\n")
+    def synthesize(self, text, lang, voice):
+        return (lang + ":" + voice + ":" + text).encode("utf-8")
+    def save(self, audio, output_path):
+        with open(output_path, "wb") as f:
+            f.write(b"FAKEWAV" + audio)
+'''
+            (model_dir / "run.py").write_text(fake_run, encoding="utf-8")
 
             first_output = root / "first.wav"
             second_output = root / "second.wav"
@@ -56,7 +58,6 @@ class PersistentWorkerProcessTests(unittest.TestCase):
                 },
             ]
             payload = "".join(json.dumps(item, ensure_ascii=False) + "\n" for item in requests)
-            import os
             env = os.environ.copy()
             env["FAKE_MODEL_MARKER"] = str(marker)
 
