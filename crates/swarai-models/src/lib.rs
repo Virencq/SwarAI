@@ -365,13 +365,25 @@ pub fn parse_whisper_verbose_json(
 
     let parsed: WhisperResponse =
         serde_json::from_str(body).map_err(|_| ModelError::InvalidResponse)?;
-    if !parsed.duration.unwrap_or(0.0).is_finite()
-        || parsed.duration.unwrap_or(0.0) < 0.0
+    // Bound provider output even if a compromised or incompatible local
+    // inference process returns unexpectedly large JSON values.
+    const MAX_TRANSCRIPT_BYTES: usize = 1_000_000;
+    const MAX_SEGMENTS: usize = 20_000;
+    const MAX_DURATION_SECONDS: f64 = 24.0 * 60.0 * 60.0;
+    let duration = parsed.duration.unwrap_or(0.0);
+    if parsed.text.len() > MAX_TRANSCRIPT_BYTES
+        || parsed.language.as_ref().is_some_and(|language| language.len() > 32)
+        || !duration.is_finite()
+        || duration < 0.0
+        || duration > MAX_DURATION_SECONDS
+        || parsed.segments.len() > MAX_SEGMENTS
         || parsed.segments.iter().any(|s| {
             !s.start.is_finite()
                 || !s.end.is_finite()
                 || s.start < 0.0
                 || s.end < s.start
+                || s.end > MAX_DURATION_SECONDS
+                || (duration > 0.0 && s.end > duration + 0.05)
                 || s.text.len() > 32_000
         })
     {
@@ -427,6 +439,15 @@ mod whisper_response_tests {
     fn rejects_non_finite_or_reversed_timestamps() {
         let json = r#"{"text":"bad","segments":[{"start":2.0,"end":1.0,"text":"bad"}]}"#;
         assert!(matches!(parse_whisper_verbose_json(json), Err(ModelError::InvalidResponse)));
+    }
+
+    #[test]
+    fn rejects_provider_output_with_excessive_duration_or_segment_count() {
+        let too_long = r#"{"text":"bad","duration":90000,"segments":[]}"#;
+        assert!(matches!(parse_whisper_verbose_json(too_long), Err(ModelError::InvalidResponse)));
+
+        let past_duration = r#"{"text":"bad","duration":1.0,"segments":[{"start":0.0,"end":2.0,"text":"bad"}]}"#;
+        assert!(matches!(parse_whisper_verbose_json(past_duration), Err(ModelError::InvalidResponse)));
     }
 
     #[test]
