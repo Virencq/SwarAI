@@ -61,13 +61,11 @@ SwarAI will not load every model into memory. The runtime will:
 
 ## Repository layout
 
+Current workspace:
 ```text
 crates/
   swarai-core/       Shared domain types and engine traits
-  swarai-audio/      Audio frames, resampling and streaming primitives
-  swarai-models/     Model adapters and capability registry
-  swarai-runtime/    Session and model lifecycle orchestration
-  swarai-api/        HTTP and WebSocket API
+  swarai-api/        Initial Axum health API
 docs/
   ARCHITECTURE.md
   VOICE_REQUIREMENTS.md
@@ -75,9 +73,29 @@ docs/
   ROADMAP.md
 ```
 
+Planned crates (added as their interfaces and tests are ready): `swarai-audio`, `swarai-models`, and `swarai-runtime`.
+
+```text
+docs/
+  ARCHITECTURE.md
+  VOICE_REQUIREMENTS.md
+  MODEL_EVALUATION.md
+  ROADMAP.md
+```
+
+## Quick start
+
+Requires a stable Rust toolchain.
+
+```bash
+cargo run -p swarai-api
+```
+
+The initial health endpoint is available at `http://127.0.0.1:8787/health`. Set `SWARAI_BIND` to change the bind address.
+
 ## Development status
 
-This repository starts with the product specification and Rust workspace foundation. Model selection is deliberately gated on reproducible benchmarks for Hindi, Indian English and Hinglish.
+The repository contains the product specification, a Rust workspace, shared core types and an initial Axum health API. Model selection is deliberately gated on reproducible benchmarks for Hindi, Indian English and Hinglish. The first cross-platform CI run is the compile/test gate.
 
 See [Architecture](docs/ARCHITECTURE.md), [Voice Requirements](docs/VOICE_REQUIREMENTS.md), [Model Evaluation](docs/MODEL_EVALUATION.md) and [Roadmap](docs/ROADMAP.md).
 
