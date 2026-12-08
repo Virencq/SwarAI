@@ -143,7 +143,7 @@ The health response includes tts_configured. It should be true when the model pa
 
 ## API smoke test
 
-The current experimental endpoint accepts a single utterance and returns a WAV file. It is not yet a streaming API. The Mithi model is kept loaded in a persistent worker process between requests; synthesis remains serialized to one job at a time. Each worker response has a configurable timeout (`SWARAI_TTS_TIMEOUT_SECS`, default 120 seconds, accepted range 5–600). On timeout the Rust adapter kills and discards the worker; the next request starts a fresh process and reloads the model. The timeout includes cold model startup on the first request, so choose a value that accommodates measured startup time on the target host.
+The current experimental endpoint accepts a single utterance and returns a WAV file. It is not yet a streaming API. The Mithi model is kept loaded in a persistent worker process between requests; synthesis remains serialized to one job at a time. Each worker response has a configurable timeout (`SWARAI_TTS_TIMEOUT_SECS`, default 120 seconds, accepted range 5–600). On timeout the Rust adapter kills and discards the worker; the next request starts a fresh process and reloads the model. The timeout includes cold model startup on the first request, so choose a value that accommodates measured startup time on the target host. The Rust reader also rejects worker protocol lines larger than 1 MiB and terminates the failed worker rather than parsing an unbounded response.
 
 ```bash
 curl -X POST http://127.0.0.1:8787/v1/audio/speech \
