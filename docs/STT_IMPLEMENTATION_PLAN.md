@@ -39,7 +39,20 @@ Do not start one CLI process per transcription: repeated model loading is wastef
 
 Choose the integration path only after verifying current upstream interfaces, Windows build feasibility and packaging. Pin an upstream release/commit; do not track a floating branch in production.
 
-## 4. Initial API contract
+## 4. Audio ingress validation (implemented)
+
+The shared Rust core now exposes `validate_pcm_wav`. It checks the RIFF/WAVE container, walks chunk boundaries safely, validates PCM format metadata, and rejects unsupported or oversized inputs before inference.
+
+Current accepted format:
+- Uncompressed PCM (format code 1), signed 16-bit samples.
+- Mono or stereo.
+- 8–48 kHz sample rate.
+- Caller-supplied maximum byte size and duration.
+- Rejects truncated chunks, inconsistent byte-rate/block-align metadata, duplicate format/data chunks and empty/over-duration audio.
+
+This is a deliberately narrow first contract. MP3, M4A, float WAV, multichannel and streaming frames are not accepted. API ingress must call this validator before dispatching to a model worker.
+
+## 5. Initial API contract
 
 Target endpoint: `POST /v1/audio/transcriptions`.
 
@@ -51,7 +64,7 @@ Initial accepted input:
 
 Reject malformed, oversized and unsupported audio with structured errors. Avoid implicit conversion through an unbounded temporary file. Add MP3/M4A/telephone codecs only after selecting and packaging a cross-platform decoder.
 
-## 5. Language policy
+## 6. Language policy
 
 - Hindi: allow explicit Hindi mode and automatic detection.
 - Indian English: allow explicit English mode; evaluate Indian names, accents and product vocabulary.
@@ -59,7 +72,7 @@ Reject malformed, oversized and unsupported audio with structured errors. Avoid 
 - Auto: report the provider's detected language honestly. If segment-level language identification is unavailable, do not fabricate per-segment labels.
 - Confidence is optional. Never synthesize confidence values when the backend does not expose calibrated confidence.
 
-## 6. Benchmark gate
+## 7. Benchmark gate
 
 Build a small consented evaluation set with representative:
 - Hindi speech in Devanagari.
@@ -77,7 +90,7 @@ Measure on the actual i5-7500U / 12 GB CPU-only server:
 
 Benchmark tiny and base under the same conditions. Do not claim real-time performance until the sustained workload proves it. Do not use non-consensual recordings.
 
-## 7. Commercial release gate
+## 8. Commercial release gate
 
 Before bundling or redistributing:
 - Pin the whisper.cpp revision and exact model checkpoint.
