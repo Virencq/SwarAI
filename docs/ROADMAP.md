@@ -5,18 +5,23 @@
 - [x] Define Rust-first modular architecture.
 - [x] Define India-first language and consent requirements.
 - [x] Create Rust workspace, shared core types and initial Axum health endpoint.
-- [ ] Add CI for Windows, Linux and macOS.
+- [x] Add CI for Windows, Linux and macOS.
 
 ## Phase 1 — Lightweight speech MVP
-- [ ] Add model manifest and capability registry.
-- [ ] Integrate one compact TTS candidate.
-- [ ] Integrate one Hindi-capable STT candidate.
-- [ ] Add offline text-to-speech and transcription CLI.
+- [x] Add isolated model adapter crate.
+- [x] Add experimental Mithi Tiny CPU TTS adapter.
+- [x] Add bounded REST endpoint for WAV synthesis.
+- [x] Add model installation and licensing documentation.
+- [ ] Verify Rust CI on Windows, Linux and macOS after the model adapter changes.
+- [ ] Install model and run an end-to-end synthesis test on the factory server.
+- [ ] Integrate one Hindi-capable STT candidate with commercial-use clearance.
+- [ ] Add automatic Hinglish segmentation and language routing.
+- [ ] Add offline transcription CLI.
 - [ ] Add benchmark harness for RAM, CPU, latency and quality.
-- [ ] Publish model installation instructions.
+- [ ] Publish reproducible benchmark results and model pack checksums.
 
 ## Phase 2 — Streaming runtime
-- [ ] Add Axum REST and WebSocket APIs.
+- [ ] Add REST and WebSocket streaming APIs.
 - [ ] Implement bounded audio queues and backpressure.
 - [ ] Add VAD, segmentation and audio resampling.
 - [ ] Add model load/unload and memory limits.
@@ -38,4 +43,4 @@
 
 ## Release gates
 
-Each phase requires tests, documentation and measured performance. No phase is complete because a screen or endpoint exists; the end-to-end workflow must work on supported operating systems.
+Each phase requires tests, documentation and measured performance. No phase is complete because a screen or endpoint exists; the end-to-end workflow must work on supported operating systems. The factory i5-7500U / 12 GB CPU-only server is the first target. Start with one synthesis/call and only increase concurrency after measurements.
