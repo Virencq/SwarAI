@@ -129,3 +129,8 @@ Official upstream references:
 `swarai-models::parse_whisper_verbose_json` now maps the upstream `verbose_json` response into the shared `swarai_core::Transcription` type. It validates finite, non-negative, ordered segment timestamps and preserves provider language codes without relabeling generic English as Indian English or claiming segment-level Hinglish detection. Confidence remains absent because this response mapping does not provide a calibrated confidence value.
 
 This is a parser/adapter milestone only. It does not launch `whisper-server`, upload audio, implement the HTTP client, or expose the transcription API.
+
+
+## 11. Provider response safety bounds (implemented)
+
+The verbose JSON parser rejects transcript text above 1,000,000 UTF-8 bytes, more than 20,000 segments, language tags above 32 bytes, durations above 24 hours, non-finite/negative/reversed timestamps, and segments extending beyond the reported duration (with a 50 ms rounding tolerance). These are defensive adapter limits, not product upload limits. The HTTP client must separately cap response-body bytes before JSON deserialization.
