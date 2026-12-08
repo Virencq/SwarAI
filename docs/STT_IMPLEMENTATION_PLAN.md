@@ -6,7 +6,7 @@ Status: provider-neutral Rust contract implemented; no inference backend selecte
 
 Use `ggml-org/whisper.cpp` with the multilingual Whisper `tiny` and `base` checkpoints.
 
-Why it is the first candidate:
+Upstream currently documents approximate runtime memory of 273 MB for tiny and 388 MB for base (not a measurement on our CPU). The model catalogue also lists quantized tiny-q5_1 at 31 MiB and base-q5_1 at 57 MiB on disk; compare their recognition quality before choosing a production default. The original multilingual tiny/base checkpoints are 75/142 MiB on disk.\n\nWhy it is the first candidate:
 - CPU-only inference and integer quantization are supported by the upstream runtime.
 - Upstream supports Windows, Linux and macOS.
 - Hindi is a supported language in multilingual Whisper checkpoints.
