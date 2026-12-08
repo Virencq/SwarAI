@@ -20,7 +20,7 @@ It is an independent product—not a wrapper around a single speech API and not 
 ## Current implementation
 
 - Rust workspace with shared core types and Axum API.
-- Experimental Mithi Tiny process adapter for local CPU TTS.
+- Experimental Mithi Tiny process adapter for local CPU TTS.\n- Provider-neutral Rust speech-recognition contract with normalized transcript and segment types (no STT inference backend integrated yet).
 - POST /v1/audio/speech returns WAV audio for Hindi (hi) or English (en), with charvi and satvik voices.
 - One synthesis at a time by default, with a bounded text length and configurable CPU thread count.
 - Model weights are installed separately; the API does not silently download them.
@@ -91,7 +91,7 @@ See docs/MODEL_LICENSE_REGISTER.md and docs/MODEL_PACK_MITHI_TINY.md. Model weig
 
 SwarAI now has an experimental offline TTS adapter and a bounded WAV API endpoint. It is still an MVP in progress: STT, Hinglish auto-routing, real-time streaming, model lifecycle management, authentication, API keys, metering, Studio UI, Pipecat adapter, security hardening and target-host benchmarks remain open.
 
-See docs/ARCHITECTURE.md, docs/VOICE_REQUIREMENTS.md, docs/MODEL_EVALUATION.md, docs/ROADMAP.md and docs/MODEL_LICENSE_REGISTER.md.
+See docs/ARCHITECTURE.md, docs/VOICE_REQUIREMENTS.md, docs/MODEL_EVALUATION.md, docs/ROADMAP.md, docs/STT_IMPLEMENTATION_PLAN.md and docs/MODEL_LICENSE_REGISTER.md.
 
 ## Project
 
