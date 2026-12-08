@@ -171,11 +171,8 @@ impl MithiTiny {
             return Err(ModelError::InvalidVoice(voice.to_owned()));
         }
 
-        let sequence = NEXT_OUTPUT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        let output_path = std::env::temp_dir().join(format!(
-            "swarai-tts-{}-{sequence}.wav",
-            std::process::id()
-        ));
+        let (output_dir, output_path) = create_output_location()?;
+
         let request = WorkerRequest {
             text,
             language,
@@ -192,7 +189,7 @@ impl MithiTiny {
         };
 
         if let Err(error) = result {
-            let _ = std::fs::remove_file(&output_path);
+            let _ = std::fs::remove_dir_all(&output_dir);
             // Drop a failed worker so the next request can start a clean one.
             if let Ok(mut guard) = self.worker.lock() {
                 *guard = None;
@@ -202,7 +199,10 @@ impl MithiTiny {
 
         let audio = std::fs::read(&output_path);
         let _ = std::fs::remove_file(&output_path);
+        let audio = audio.map_err(|_| ModelError::MissingOutput)?;        let audio = std::fs::read(&output_path);
+        let _ = std::fs::remove_dir_all(&output_dir);
         let audio = audio.map_err(|_| ModelError::MissingOutput)?;
+
         if audio.len() < 44 || &audio[0..4] != b"RIFF" || &audio[8..12] != b"WAVE" {
             return Err(ModelError::MissingOutput);
         }
@@ -211,6 +211,24 @@ impl MithiTiny {
 }
 
 static NEXT_OUTPUT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+
+/// Allocate a private per-request directory so the model cannot follow a
+/// pre-created symlink in the shared system temporary directory.
+fn create_output_location() -> Result<(PathBuf, PathBuf), ModelError> {
+    for _ in 0..32 {
+        let sequence = NEXT_OUTPUT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let directory = std::env::temp_dir().join(format!(
+            "swarai-tts-{}-{sequence}",
+            std::process::id()
+        ));
+        match std::fs::create_dir(&directory) {
+            Ok(()) => return Ok((directory.clone(), directory.join("output.wav"))),
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(error) => return Err(ModelError::ProcessStart(error)),
+        }
+    }
+    Err(ModelError::ProcessFailed("could not allocate a private output directory".into()))
+}
 
 #[cfg(test)]
 mod tests {
