@@ -210,8 +210,8 @@ impl MithiTiny {
 
 static NEXT_OUTPUT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
-/// Allocate a private per-request directory so the model cannot follow a
-/// pre-created symlink in the shared system temporary directory.
+/// Allocate a dedicated per-request directory so the model cannot follow a
+/// pre-created output-file symlink in the shared system temporary directory.
 fn create_output_location() -> Result<(PathBuf, PathBuf), ModelError> {
     for _ in 0..32 {
         let sequence = NEXT_OUTPUT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
