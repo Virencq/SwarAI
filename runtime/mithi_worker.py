@@ -2,8 +2,6 @@
 """Persistent JSON-lines worker for the Mithi Tiny model.
 
 Loads model weights once, then handles one synthesis request at a time.
-Protocol: {"text": ..., "language": ..., "voice": ..., "output_path": ...}
-Response: {"ok": true} or {"ok": false, "error": "..."}.
 stdout is reserved for protocol responses; diagnostics go to stderr.
 """
 import contextlib
@@ -11,6 +9,26 @@ import json
 import os
 import sys
 import traceback
+
+
+def validate_request(request):
+    """Validate the wire payload before passing it to the model or filesystem."""
+    if not isinstance(request, dict):
+        raise ValueError("request must be a JSON object")
+    text = request.get("text")
+    language = request.get("language")
+    voice = request.get("voice")
+    output_path = request.get("output_path")
+    if not isinstance(text, str) or not text.strip() or len(text) > 4000:
+        raise ValueError("invalid text")
+    if language not in ("hi", "en"):
+        raise ValueError("unsupported language")
+    if voice not in ("satvik", "charvi"):
+        raise ValueError("unsupported voice")
+    if not isinstance(output_path, str) or not output_path.strip():
+        raise ValueError("invalid output path")
+    return text, language, voice, output_path
+
 
 def main() -> int:
     if len(sys.argv) != 3:
@@ -34,16 +52,7 @@ def main() -> int:
     for line in sys.stdin:
         try:
             request = json.loads(line)
-            text = request["text"]
-            language = request["language"]
-            voice = request["voice"]
-            output_path = request["output_path"]
-            if not isinstance(text, str) or not text.strip() or len(text) > 4000:
-                raise ValueError("invalid text")
-            if language not in ("hi", "en"):
-                raise ValueError("unsupported language")
-            if voice not in ("satvik", "charvi"):
-                raise ValueError("unsupported voice")
+            text, language, voice, output_path = validate_request(request)
             with contextlib.redirect_stdout(sys.stderr):
                 audio = tts.synthesize(text, lang=language, voice=voice)
                 tts.save(audio, output_path)
@@ -52,6 +61,7 @@ def main() -> int:
             print(json.dumps({"ok": False, "error": str(exc)[:1000]}), flush=True)
 
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
