@@ -73,10 +73,11 @@ class Mithi:
 
             self.assertEqual(completed.returncode, 0, completed.stderr)
             responses = [json.loads(line) for line in completed.stdout.splitlines()]
-            self.assertEqual(len(responses), 3)
-            self.assertEqual(responses[0], {"ok": True})
-            self.assertFalse(responses[1]["ok"])
-            self.assertEqual(responses[2], {"ok": True})
+            self.assertEqual(len(responses), 4)
+            self.assertEqual(responses[0], {"ready": True})
+            self.assertEqual(responses[1], {"ok": True})
+            self.assertFalse(responses[2]["ok"])
+            self.assertEqual(responses[3], {"ok": True})
             self.assertEqual(marker.read_text(encoding="utf-8").splitlines(), ["loaded"])
             self.assertEqual(first_output.read_bytes(), "FAKEWAVhi:charvi:नमस्ते".encode("utf-8"))
             self.assertEqual(second_output.read_bytes(), b"FAKEWAVen:satvik:Hello")
