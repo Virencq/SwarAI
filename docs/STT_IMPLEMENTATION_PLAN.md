@@ -134,3 +134,24 @@ This is a parser/adapter milestone only. It does not launch `whisper-server`, up
 ## 11. Provider response safety bounds (implemented)
 
 The verbose JSON parser rejects transcript text above 1,000,000 UTF-8 bytes, more than 20,000 segments, language tags above 32 bytes, durations above 24 hours, non-finite/negative/reversed timestamps, and segments extending beyond the reported duration (with a 50 ms rounding tolerance). These are defensive adapter limits, not product upload limits. The HTTP client must separately cap response-body bytes before JSON deserialization.
+
+
+## 10. Local server launch configuration (implemented)
+
+The model adapter now provides `WhisperServerConfig`:
+- Requires explicit existing local paths for the `whisper-server` executable and model file.
+- Uses `127.0.0.1` unconditionally; there is no environment override for the bind host.
+- Defaults to port 18080 and two CPU threads; thread count is clamped to 1–4.
+- Builds an argument vector with `std::process::Command`; it does not invoke a shell.
+- Forces `--no-gpu` and discards stdin/stdout while forwarding diagnostics to stderr.
+- Does not download binaries or model weights.
+
+Environment:
+- `SWARAI_WHISPER_SERVER_BIN`: absolute path to the locally installed server executable.
+- `SWARAI_WHISPER_MODEL`: absolute path to the multilingual model file.
+- `SWARAI_WHISPER_PORT`: optional local port, default 18080.
+- `SWARAI_WHISPER_THREADS`: optional CPU thread count, default 2, accepted range 1–4.
+
+The current adapter only builds a safe launch command. It does not yet spawn, supervise, health-check or send HTTP inference requests to the server.
+
+Upstream release reference: whisper.cpp v1.9.6 (released 23 November 2026). Pin and audit the exact release and submodule revisions before packaging. The upstream server source documents `--host`, `--port`, `--threads`, `--model` and `--no-gpu`; its upload route accepts multipart field `file` and supports `verbose_json`. No inference call has been made by SwarAI yet.
