@@ -17,7 +17,7 @@
 - [ ] Install model and run an end-to-end synthesis test on the factory server.
 - [x] Define a provider-neutral Rust STT contract and normalized transcript schema.
 - [x] Add bounded PCM WAV ingress validation with malformed-file and duration-limit test cases.
-- [ ] Integrate supervised loopback `whisper-server` behind the Rust `SpeechRecognizer` contract (interface verified; implementation and model-pack audit pending).
+- [ ] Integrate supervised loopback `whisper-server` behind the Rust `SpeechRecognizer` contract (response normalization implemented; process and HTTP integration pending).
 - [ ] Add automatic Hinglish segmentation and language routing.
 - [ ] Add offline transcription CLI.
 - [ ] Add benchmark harness for RAM, CPU, latency and quality.
