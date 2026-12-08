@@ -31,11 +31,11 @@ The provider-neutral contract currently consists of:
 
 ## 3. Backend integration decision
 
-Preferred first implementation: a supervised, persistent `whisper.cpp` runtime with one model loaded for repeated requests. Evaluate two implementation paths before committing:
+Preferred first implementation: supervise the upstream `whisper-server` as a persistent child process with one multilingual model loaded for repeated requests. The official server exposes `POST /inference` using multipart `file` and supports JSON responses, language selection (`auto` or a language code), prompts and timestamps. This avoids writing and maintaining a C ABI bridge in the first iteration. Evaluate the native C API only if the HTTP subprocess boundary proves inadequate:
 - `whisper-server` managed as a child process with a loopback-only listener and strict lifecycle/readiness supervision.
 - A small native C ABI shim around the upstream C API, called by Rust and built per supported target.
 
-Do not start one CLI process per transcription: repeated model loading is wasteful on the i5 CPU. Do not expose the inference listener on a public interface. The Rust API must remain the only externally reachable service.
+Do not start one CLI process per transcription: repeated model loading is wasteful on the i5 CPU. Bind the inference server explicitly to `127.0.0.1`, use an OS-assigned or configured private port, and never expose its unauthenticated upload endpoint publicly. The Rust API must remain the only externally reachable service. Do not enable the upstream `--convert` option initially; it introduces an FFmpeg dependency and a larger upload-decoding attack surface. Accept validated PCM WAV only in the first release.
 
 Choose the integration path only after verifying current upstream interfaces, Windows build feasibility and packaging. Pin an upstream release/commit; do not track a floating branch in production.
 
@@ -100,3 +100,25 @@ Before bundling or redistributing:
 - Verify the intended commercial distribution model with the exact pinned artefacts.
 
 The current decision is **benchmark candidate only**, not production approval.
+
+
+## 9. Verified upstream integration interface
+
+The current upstream server documentation describes:
+- `whisper-server --host 127.0.0.1 --port PORT --model MODEL --threads N --no-gpu`.
+- `POST /inference` with multipart form field `file`; `response_format=json` is supported.
+- Optional `language` (including `auto`) and `prompt` form fields.
+- `/load` can change the loaded model; SwarAI should not expose or use it for tenant-driven model changes in the initial single-model deployment.
+- The upstream server is an example service; its documentation warns to validate uploaded files and not run it with administrative privileges.
+
+Implementation implications:
+1. Rust starts the server with an explicit loopback bind and verifies readiness before accepting STT work.
+2. Rust makes requests only to the loopback endpoint, with strict connect and total-request deadlines.
+3. A single Rust semaphore bounds transcription concurrency to one initially.
+4. On child exit, malformed response or timeout, terminate and reap the child; subsequent requests may restart it.
+5. Never expose the server port through firewall, reverse proxy or public bind.
+6. Parse upstream JSON into the stable `Transcription` schema; only populate language/timestamps actually returned by the selected response format.
+
+Official upstream references:
+- https://github.com/ggml-org/whisper.cpp/tree/master/examples/server
+- https://github.com/ggml-org/whisper.cpp/blob/master/examples/server/README.md
