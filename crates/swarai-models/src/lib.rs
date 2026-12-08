@@ -1,7 +1,7 @@
 //! Persistent model adapters used by the SwarAI runtime.
 //!
 //! Mithi Tiny is hosted in one isolated Python process. Model weights are
-//! loaded once per API process and reused for sequential requests.
+//! loaded once per worker and reused for sequential requests.
 
 use std::{
     io::{BufRead, BufReader, Write},
@@ -46,6 +46,9 @@ struct WorkerRequest<'a> {
 
 #[derive(Debug, Deserialize)]
 struct WorkerResponse {
+    #[serde(default)]
+    ready: bool,
+    #[serde(default)]
     ok: bool,
     #[serde(default)]
     error: String,
@@ -67,7 +70,7 @@ impl Worker {
         threads: usize,
         timeout_secs: u64,
     ) -> Result<Self, ModelError> {
-        if !script.is_file() {
+        if !script.is_file() || !model_dir.join("run.py").is_file() {
             return Err(ModelError::NotConfigured);
         }
         let mut child = Command::new(python)
@@ -81,17 +84,44 @@ impl Worker {
         let input = child.stdin.take().ok_or_else(|| ModelError::ProcessFailed("worker stdin unavailable".into()))?;
         let output = child.stdout.take().ok_or_else(|| ModelError::ProcessFailed("worker stdout unavailable".into()))?;
         let (sender, responses) = mpsc::channel();
-        std::thread::Builder::new()
+        if let Err(error) = std::thread::Builder::new()
             .name("swarai-worker-reader".into())
             .spawn(move || read_worker_responses(output, sender))
-            .map_err(ModelError::ProcessStart)?;
-        Ok(Self {
+        {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(ModelError::ProcessStart(error));
+        }
+
+        let mut worker = Self {
             child,
             input,
             responses,
             timeout: Duration::from_secs(timeout_secs),
             timeout_secs,
-        })
+        };
+        // Model loading can be slow on the factory CPU. Do not accept requests
+        // until the worker confirms that the model is loaded and ready.
+        let handshake = match worker.responses.recv_timeout(worker.timeout) {
+            Ok(Ok(line)) => line,
+            Ok(Err(error)) => return Err(ModelError::ProcessFailed(error)),
+            Err(mpsc::RecvTimeoutError::Timeout) => {
+                let _ = worker.child.kill();
+                let _ = worker.child.wait();
+                return Err(ModelError::Timeout(worker.timeout_secs));
+            }
+            Err(mpsc::RecvTimeoutError::Disconnected) => {
+                return Err(ModelError::ProcessFailed("worker exited before readiness".into()));
+            }
+        };
+        let response: WorkerResponse =
+            serde_json::from_str(&handshake).map_err(|_| ModelError::InvalidResponse)?;
+        if !response.ready {
+            return Err(ModelError::ProcessFailed(
+                if response.error.is_empty() { "worker did not report ready".into() } else { response.error },
+            ));
+        }
+        Ok(worker)
     }
 
     fn synthesize(&mut self, request: &WorkerRequest<'_>) -> Result<(), ModelError> {
