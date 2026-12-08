@@ -29,7 +29,7 @@ Use bounded channels and explicit backpressure. Audio is represented internally 
 Define stable traits rather than binding business logic to one model:
 
 - `SpeechSynthesizer`: text + voice + synthesis options -> streamed audio chunks.
-- `SpeechRecognizer`: audio chunks -> partial and final transcripts.
+- `SpeechRecognizer`: audio input -> normalized transcription result. The provider-neutral Rust contract is implemented in `swarai-core`; streaming partials remain future work.
 - `VoiceEmbedder`: optional speaker representation for supported cloning workflows.
 - `LanguageDetector`: language/script hints and confidence.
 - `ModelProvider`: model metadata, capabilities, load/unload and health.
