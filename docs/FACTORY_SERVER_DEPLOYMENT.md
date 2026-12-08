@@ -97,6 +97,7 @@ SWARAI_BIND=127.0.0.1:8787
 SWARAI_MITHI_DIR=/var/lib/swarai/models/mithi-tiny
 SWARAI_PYTHON=/opt/swarai/venv/bin/python
 SWARAI_TTS_THREADS=2
+SWARAI_TTS_TIMEOUT_SECS=120
 EOF
 sudo chown root:swarai /etc/swarai/swarai.env
 sudo chmod 0640 /etc/swarai/swarai.env
@@ -142,7 +143,7 @@ The health response includes tts_configured. It should be true when the model pa
 
 ## API smoke test
 
-The current experimental endpoint accepts a single utterance and returns a WAV file. It is not yet a streaming API. The Mithi model is kept loaded in a persistent worker process between requests; synthesis remains serialized to one job at a time.
+The current experimental endpoint accepts a single utterance and returns a WAV file. It is not yet a streaming API. The Mithi model is kept loaded in a persistent worker process between requests; synthesis remains serialized to one job at a time. Each worker response has a configurable timeout (`SWARAI_TTS_TIMEOUT_SECS`, default 120 seconds, accepted range 5–600). On timeout the Rust adapter kills and discards the worker; the next request starts a fresh process and reloads the model. The timeout includes cold model startup on the first request, so choose a value that accommodates measured startup time on the target host.
 
 ```bash
 curl -X POST http://127.0.0.1:8787/v1/audio/speech \
