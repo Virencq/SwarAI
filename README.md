@@ -37,7 +37,7 @@ Studio / Client SDK / Voice Agents
        SwarAI Rust API
               |
   Session + Streaming Orchestrator
-       /        |         \
+       /        |         \\
     TTS       STT       Voice Profiles
      |         |              |
   Model adapters / inference backends
@@ -73,6 +73,7 @@ docs/
   PRODUCT_IDENTITY.md
   DECISIONS.md
   ROADMAP.md
+  FACTORY_SERVER_DEPLOYMENT.md
 ```
 
 Planned crates (added as their interfaces and tests are ready): `swarai-audio`, `swarai-models`, and `swarai-runtime`.
@@ -87,9 +88,13 @@ cargo run -p swarai-api
 
 The initial health endpoint is available at `http://127.0.0.1:8787/health`. Set `SWARAI_BIND` to change the bind address.
 
+## Deployment
+
+See [Factory Server Deployment](docs/FACTORY_SERVER_DEPLOYMENT.md) for the Ubuntu Server profile targeting the i5-7500U / 12 GB RAM host. It defines a staged 1 → 2 → 3 call benchmark and explicitly treats concurrency as unvalidated until load tests pass.
+
 ## Development status
 
-The repository contains the product specification, a Rust workspace, shared core types and an initial Axum health API. Model selection is deliberately gated on reproducible benchmarks for Hindi, Indian English and Hinglish. The first cross-platform CI run is the compile/test gate.
+The repository contains the product specification, a Rust workspace, shared core types and an initial Axum health API. Model selection is deliberately gated on reproducible benchmarks for Hindi, Indian English and Hinglish. The first cross-platform CI run is the compile/test gate. **STT/TTS inference and the Pipecat adapter are not implemented yet.**
 
 See [Architecture](docs/ARCHITECTURE.md), [Voice Requirements](docs/VOICE_REQUIREMENTS.md), [Model Evaluation](docs/MODEL_EVALUATION.md) and [Roadmap](docs/ROADMAP.md).
 
