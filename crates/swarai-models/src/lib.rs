@@ -81,8 +81,22 @@ impl Worker {
             .stdout(Stdio::piped())
             .stderr(Stdio::inherit())
             .spawn()?;
-        let input = child.stdin.take().ok_or_else(|| ModelError::ProcessFailed("worker stdin unavailable".into()))?;
-        let output = child.stdout.take().ok_or_else(|| ModelError::ProcessFailed("worker stdout unavailable".into()))?;
+        let input = match child.stdin.take() {
+            Some(input) => input,
+            None => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(ModelError::ProcessFailed("worker stdin unavailable".into()));
+            }
+        };
+        let output = match child.stdout.take() {
+            Some(output) => output,
+            None => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(ModelError::ProcessFailed("worker stdout unavailable".into()));
+            }
+        };
         let (sender, responses) = mpsc::channel();
         if let Err(error) = std::thread::Builder::new()
             .name("swarai-worker-reader".into())
@@ -154,19 +168,56 @@ impl Worker {
     }
 }
 
+const MAX_WORKER_RESPONSE_BYTES: usize = 1_048_576;
+
+/// Read one newline-delimited worker message without allowing an unbounded
+/// stdout line to allocate arbitrary memory. The limit includes the newline.
+fn read_bounded_worker_line<R: BufRead>(reader: &mut R) -> std::io::Result<Option<String>> {
+    let mut bytes = Vec::new();
+    loop {
+        let available = reader.fill_buf()?;
+        if available.is_empty() {
+            if bytes.is_empty() {
+                return Ok(None);
+            }
+            break;
+        }
+
+        let newline = available.iter().position(|byte| *byte == b'\\n');
+        let available_count = newline.map_or(available.len(), |index| index + 1);
+        let remaining = MAX_WORKER_RESPONSE_BYTES.saturating_add(1).saturating_sub(bytes.len());
+        let take = available_count.min(remaining);
+        bytes.extend_from_slice(&available[..take]);
+        reader.consume(take);
+
+        if bytes.len() > MAX_WORKER_RESPONSE_BYTES {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                "worker response exceeded 1 MiB",
+            ));
+        }
+        if newline.is_some() && take == available_count {
+            break;
+        }
+    }
+
+    String::from_utf8(bytes)
+        .map(Some)
+        .map_err(|error| std::io::Error::new(std::io::ErrorKind::InvalidData, error))
+}
+
 fn read_worker_responses(output: ChildStdout, sender: mpsc::Sender<Result<String, String>>) {
     let mut reader = BufReader::new(output);
     loop {
-        let mut line = String::new();
-        match reader.read_line(&mut line) {
-            Ok(0) => {
-                let _ = sender.send(Err("worker closed its response stream".into()));
-                return;
-            }
-            Ok(_) => {
+        match read_bounded_worker_line(&mut reader) {
+            Ok(Some(line)) => {
                 if sender.send(Ok(line)).is_err() {
                     return;
                 }
+            }
+            Ok(None) => {
+                let _ = sender.send(Err("worker closed its response stream".into()));
+                return;
             }
             Err(error) => {
                 let _ = sender.send(Err(format!("worker response read failed: {error}")));
@@ -557,5 +608,33 @@ mod whisper_server_config_tests {
         std::fs::write(&model, b"placeholder").unwrap();
         assert!(WhisperServerConfig::new(&binary, &model, 0, 2).is_err());
         let _ = std::fs::remove_dir_all(root);
+    }
+}
+
+
+#[cfg(test)]
+mod bounded_worker_protocol_tests {
+    use super::*;
+    use std::io::Cursor;
+
+    #[test]
+    fn reads_newline_delimited_worker_message() {
+        let mut input = Cursor::new(b"{\\"ready\\":true}\\n".to_vec());
+        assert_eq!(read_bounded_worker_line(&mut input).unwrap().as_deref(), Some("{\\"ready\\":true}\\n"));
+        assert_eq!(read_bounded_worker_line(&mut input).unwrap(), None);
+    }
+
+    #[test]
+    fn rejects_worker_message_over_one_mib() {
+        let mut input = Cursor::new(vec![b'x'; MAX_WORKER_RESPONSE_BYTES + 1]);
+        let error = read_bounded_worker_line(&mut input).unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::InvalidData);
+    }
+
+    #[test]
+    fn rejects_non_utf8_worker_message() {
+        let mut input = Cursor::new(vec![0xff, b'\\n']);
+        let error = read_bounded_worker_line(&mut input).unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::InvalidData);
     }
 }
