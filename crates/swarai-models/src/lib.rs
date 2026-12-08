@@ -7,7 +7,8 @@ use std::{
     io::{BufRead, BufReader, Write},
     path::PathBuf,
     process::{Child, ChildStdin, ChildStdout, Command, Stdio},
-    sync::{Arc, Mutex},
+    sync::{mpsc, Arc, Mutex},
+    time::Duration,
 };
 
 use serde::{Deserialize, Serialize};
@@ -27,6 +28,8 @@ pub enum ModelError {
     ProcessStart(#[from] std::io::Error),
     #[error("Mithi worker failed: {0}")]
     ProcessFailed(String),
+    #[error("Mithi worker request timed out after {0} seconds")]
+    Timeout(u64),
     #[error("Mithi worker returned an invalid response")]
     InvalidResponse,
     #[error("Mithi runtime did not produce a WAV file")]
@@ -51,11 +54,19 @@ struct WorkerResponse {
 struct Worker {
     child: Child,
     input: ChildStdin,
-    output: BufReader<ChildStdout>,
+    responses: mpsc::Receiver<Result<String, String>>,
+    timeout: Duration,
+    timeout_secs: u64,
 }
 
 impl Worker {
-    fn start(python: &PathBuf, script: &PathBuf, model_dir: &PathBuf, threads: usize) -> Result<Self, ModelError> {
+    fn start(
+        python: &PathBuf,
+        script: &PathBuf,
+        model_dir: &PathBuf,
+        threads: usize,
+        timeout_secs: u64,
+    ) -> Result<Self, ModelError> {
         if !script.is_file() {
             return Err(ModelError::NotConfigured);
         }
@@ -69,7 +80,18 @@ impl Worker {
             .spawn()?;
         let input = child.stdin.take().ok_or_else(|| ModelError::ProcessFailed("worker stdin unavailable".into()))?;
         let output = child.stdout.take().ok_or_else(|| ModelError::ProcessFailed("worker stdout unavailable".into()))?;
-        Ok(Self { child, input, output: BufReader::new(output) })
+        let (sender, responses) = mpsc::channel();
+        std::thread::Builder::new()
+            .name("swarai-worker-reader".into())
+            .spawn(move || read_worker_responses(output, sender))
+            .map_err(ModelError::ProcessStart)?;
+        Ok(Self {
+            child,
+            input,
+            responses,
+            timeout: Duration::from_secs(timeout_secs),
+            timeout_secs,
+        })
     }
 
     fn synthesize(&mut self, request: &WorkerRequest<'_>) -> Result<(), ModelError> {
@@ -81,17 +103,46 @@ impl Worker {
         self.input.write_all(b"\n")?;
         self.input.flush()?;
 
-        let mut response_line = String::new();
-        self.output.read_line(&mut response_line)?;
-        if response_line.is_empty() {
-            return Err(ModelError::ProcessFailed("worker closed its response stream".into()));
-        }
+        let response_line = match self.responses.recv_timeout(self.timeout) {
+            Ok(Ok(line)) => line,
+            Ok(Err(error)) => return Err(ModelError::ProcessFailed(error)),
+            Err(mpsc::RecvTimeoutError::Timeout) => {
+                let _ = self.child.kill();
+                let _ = self.child.wait();
+                return Err(ModelError::Timeout(self.timeout_secs));
+            }
+            Err(mpsc::RecvTimeoutError::Disconnected) => {
+                return Err(ModelError::ProcessFailed("worker response reader stopped".into()));
+            }
+        };
         let response: WorkerResponse =
             serde_json::from_str(&response_line).map_err(|_| ModelError::InvalidResponse)?;
         if !response.ok {
             return Err(ModelError::ProcessFailed(response.error));
         }
         Ok(())
+    }
+}
+
+fn read_worker_responses(output: ChildStdout, sender: mpsc::Sender<Result<String, String>>) {
+    let mut reader = BufReader::new(output);
+    loop {
+        let mut line = String::new();
+        match reader.read_line(&mut line) {
+            Ok(0) => {
+                let _ = sender.send(Err("worker closed its response stream".into()));
+                return;
+            }
+            Ok(_) => {
+                if sender.send(Ok(line)).is_err() {
+                    return;
+                }
+            }
+            Err(error) => {
+                let _ = sender.send(Err(format!("worker response read failed: {error}")));
+                return;
+            }
+        }
     }
 }
 
@@ -109,6 +160,7 @@ pub struct MithiTiny {
     python: PathBuf,
     worker_script: PathBuf,
     threads: usize,
+    timeout_secs: u64,
     worker: Arc<Mutex<Option<Worker>>>,
 }
 
@@ -126,6 +178,11 @@ impl MithiTiny {
             .and_then(|value| value.parse::<usize>().ok())
             .filter(|value| (1..=4).contains(value))
             .unwrap_or(2);
+        let timeout_secs = std::env::var("SWARAI_TTS_TIMEOUT_SECS")
+            .ok()
+            .and_then(|value| value.parse::<u64>().ok())
+            .filter(|value| (5..=600).contains(value))
+            .unwrap_or(120);
 
         if !model_dir.join("run.py").is_file() || !worker_script.is_file() {
             return None;
@@ -135,6 +192,7 @@ impl MithiTiny {
             python,
             worker_script,
             threads,
+            timeout_secs,
             worker: Arc::new(Mutex::new(None)),
         })
     }
@@ -150,6 +208,7 @@ impl MithiTiny {
             python: python.into(),
             worker_script: worker_script.into(),
             threads: threads.clamp(1, 4),
+            timeout_secs: 120,
             worker: Arc::new(Mutex::new(None)),
         }
     }
@@ -172,7 +231,6 @@ impl MithiTiny {
         }
 
         let (output_dir, output_path) = create_output_location()?;
-
         let request = WorkerRequest {
             text,
             language,
@@ -183,14 +241,19 @@ impl MithiTiny {
         let result = (|| {
             let mut guard = self.worker.lock().map_err(|_| ModelError::ProcessFailed("worker lock poisoned".into()))?;
             if guard.is_none() {
-                *guard = Some(Worker::start(&self.python, &self.worker_script, &self.model_dir, self.threads)?);
+                *guard = Some(Worker::start(
+                    &self.python,
+                    &self.worker_script,
+                    &self.model_dir,
+                    self.threads,
+                    self.timeout_secs,
+                )?);
             }
             guard.as_mut().expect("worker initialized").synthesize(&request)
         })();
 
         if let Err(error) = result {
             let _ = std::fs::remove_dir_all(&output_dir);
-            // Drop a failed worker so the next request can start a clean one.
             if let Ok(mut guard) = self.worker.lock() {
                 *guard = None;
             }
@@ -200,7 +263,6 @@ impl MithiTiny {
         let audio = std::fs::read(&output_path);
         let _ = std::fs::remove_dir_all(&output_dir);
         let audio = audio.map_err(|_| ModelError::MissingOutput)?;
-
         if audio.len() < 44 || &audio[0..4] != b"RIFF" || &audio[8..12] != b"WAVE" {
             return Err(ModelError::MissingOutput);
         }
@@ -210,15 +272,11 @@ impl MithiTiny {
 
 static NEXT_OUTPUT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
-/// Allocate a dedicated per-request directory so the model cannot follow a
-/// pre-created output-file symlink in the shared system temporary directory.
+/// Allocate a dedicated per-request directory rather than a predictable shared file.
 fn create_output_location() -> Result<(PathBuf, PathBuf), ModelError> {
     for _ in 0..32 {
         let sequence = NEXT_OUTPUT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        let directory = std::env::temp_dir().join(format!(
-            "swarai-tts-{}-{sequence}",
-            std::process::id()
-        ));
+        let directory = std::env::temp_dir().join(format!("swarai-tts-{}-{sequence}", std::process::id()));
         match std::fs::create_dir(&directory) {
             Ok(()) => return Ok((directory.clone(), directory.join("output.wav"))),
             Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
