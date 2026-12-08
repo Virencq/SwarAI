@@ -180,13 +180,13 @@ impl MithiTiny {
             output_path: output_path.to_string_lossy().into_owned(),
         };
 
-        let result = {
+        let result = (|| {
             let mut guard = self.worker.lock().map_err(|_| ModelError::ProcessFailed("worker lock poisoned".into()))?;
             if guard.is_none() {
                 *guard = Some(Worker::start(&self.python, &self.worker_script, &self.model_dir, self.threads)?);
             }
             guard.as_mut().expect("worker initialized").synthesize(&request)
-        };
+        })();
 
         if let Err(error) = result {
             let _ = std::fs::remove_dir_all(&output_dir);
@@ -198,8 +198,6 @@ impl MithiTiny {
         }
 
         let audio = std::fs::read(&output_path);
-        let _ = std::fs::remove_file(&output_path);
-        let audio = audio.map_err(|_| ModelError::MissingOutput)?;        let audio = std::fs::read(&output_path);
         let _ = std::fs::remove_dir_all(&output_dir);
         let audio = audio.map_err(|_| ModelError::MissingOutput)?;
 
