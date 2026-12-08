@@ -20,51 +20,56 @@ Use a hybrid architecture:
 3. The Independent AI Agent Platform API handles agent workflow, sales logic and WACRM integration.
 4. Use a hosted LLM initially. Do not run a large local LLM on this 12 GB host.
 5. VoiceLink remains the external SIP/telephony provider. The server must have stable internet connectivity and the SIP/RTP reachability required by the provider.
-6. Start with local TTS only after its model passes CPU and latency benchmarks. Keep STT provider selection configurable; use a hosted STT fallback if local recognition overloads the CPU.
+6. The first local TTS adapter is Mithi Tiny, invoked through an isolated Python process. Keep STT provider selection configurable; use hosted STT until a commercially cleared local model passes Hindi/Hinglish and CPU benchmarks.
 
-Pipecat is Python-based; keeping it separate does not change SwarAI's Rust-native runtime goal. Pipecat's transport layer supports WebSocket connections for telephony providers and custom connections.
+Pipecat is Python-based; keeping it separate does not change SwarAI's Rust-owned API and orchestration. Model-specific Python dependencies are isolated behind the Rust model adapter.
 
 ## Resource and concurrency policy
 
 Initial conservative limits:
 
-- One active local neural inference job at a time.
+- One active local neural inference job at a time; the API returns HTTP 429 if another synthesis is active.
 - One live call for the first acceptance test.
+- Mithi Tiny thread count defaults to 2 and is configurable from 1 to 4.
 - Keep the number of Pipecat workers low; do not spawn one heavyweight model process per call.
-- Load each approved model once and share it safely across sessions where its runtime supports concurrent requests.
-- Bound audio queues and reject or queue new work rather than allowing unbounded memory growth.
 - Keep the LLM remote.
 - Do not run model training, fine-tuning or large embedding jobs on this host.
 
 Promote to two and then three simultaneous calls only when all active sessions maintain real-time audio, CPU remains below sustained saturation, memory has safe headroom, and no audio queues grow continuously. If not, use cloud STT/TTS fallback or move inference to a stronger host.
 
-## Inference backend
+## TTS model pack
 
-Evaluate sherpa-onnx first for Rust-accessible local speech functions. Its Rust bindings expose streaming/offline ASR, offline TTS and VAD, and publish Linux x86_64 build support. This is an inference framework, not a guarantee that every candidate model is supported. Select only a model with a compatible exported format, a clear commercial licence, Hindi/Indian-English/Hinglish evidence, and measured performance on this exact CPU.
+The first experimental model pack is Oomni/Mithi Tiny. Its upstream model card declares Apache-2.0, permits commercial use with attribution, lists Hindi and English, reports 13.2M parameters / approximately 9.9 MB of weights and documents CPU execution. It has two voices (Satvik and Charvi), flatter prosody than larger systems, no published MOS evaluation and no native Hinglish mode. Do not describe it as production quality until native-speaker tests pass.
 
-Do not assume a model's compressed weight size equals its runtime RAM requirement. Measure peak resident memory after model load and during synthesis/recognition. Keep model files out of Git; install approved model packs under `/var/lib/swarai/models` and record their version, checksum, source and licence in a manifest.
+Install the model under the service data directory and the Python environment under /opt/swarai:
 
-Model acceptance gates:
-- Hindi, Indian English and code-switched Hinglish reviewed by native speakers.
-- Local inference real-time factor (RTF) at or below 1.0 at the intended concurrency.
-- First-audio latency measured from end-of-text / first complete phrase.
-- Peak memory and CPU measured during a 30-minute call soak test.
-- Telephone-band audio quality checked through the actual VoiceLink path.
-- Model, weights, tokenizer and dataset licences reviewed separately.
-
-## Service layout
-
-Suggested filesystem layout:
-
-```text
-/opt/swarai/                 # release binary and application files
-/etc/swarai/swarai.env       # operator-managed configuration, mode 0640
-/var/lib/swarai/models/      # approved model packs
-/var/lib/agent-platform/     # local data only if SQLite is used
-/var/log/swarai/             # structured service logs
+```bash
+sudo install -d -o swarai -g swarai /opt/swarai /var/lib/swarai/models
+sudo -u swarai python3 -m venv /opt/swarai/venv
+sudo -u swarai /opt/swarai/venv/bin/python -m pip install --upgrade pip huggingface_hub
+sudo -u swarai /opt/swarai/venv/bin/hf download Oomni/mithi-tiny --local-dir /var/lib/swarai/models/mithi-tiny
+sudo -u swarai /opt/swarai/venv/bin/pip install \
+  "torch>=2.4" "transformers>=5.0" "safetensors>=0.4" \
+  "numpy>=1.26" "soundfile>=0.12" "misaki[en]>=0.9.4" \
+  "espeakng-loader>=0.2.4" "phonemizer-fork>=3.3.2" \
+  "spacy>=3.8" "num2words>=0.5"
+sudo -u swarai /opt/swarai/venv/bin/python -m spacy download en_core_web_sm
+sudo chown -R swarai:swarai /var/lib/swarai /opt/swarai
 ```
 
-Keep the SwarAI API bound to loopback initially (`127.0.0.1:8787`). Keep the agent API and Pipecat control endpoints private as well. Expose only the required HTTPS/WebSocket routes through a TLS reverse proxy. SIP signalling and RTP media ports must be opened only as specified by the VoiceLink account configuration; do not guess or broadly expose UDP ranges.
+Run an upstream smoke test before starting the service:
+
+```bash
+sudo -u swarai /opt/swarai/venv/bin/python \
+  /var/lib/swarai/models/mithi-tiny/run.py \
+  --device cpu --threads 2 --lang hi --voice charvi \
+  --text "नमस्ते, आप कैसे हैं?" --out /tmp/swarai-test.wav
+file /tmp/swarai-test.wav
+```
+
+Listen to the output. Verify Hindi pronunciation, voice quality and resource use. Preserve the model licence and attribution. Review each installed Python dependency's licence separately.
+
+More detail: docs/MODEL_PACK_MITHI_TINY.md and docs/MODEL_LICENSE_REGISTER.md.
 
 ## Build and run SwarAI
 
@@ -79,17 +84,22 @@ cd SwarAI
 cargo build --release -p swarai-api
 ```
 
-The current scaffold exposes only `GET /health`; it does not yet provide production STT/TTS endpoints. The following service is therefore a deployment smoke test, not a finished voice engine.
-
-Create a dedicated account and install the binary:
+Install the binary and create the protected environment file:
 
 ```bash
-sudo useradd --system --home /var/lib/swarai --create-home --shell /usr/sbin/nologin swarai
-sudo install -d -o swarai -g swarai /opt/swarai /var/lib/swarai/models
 sudo install -m 0755 target/release/swarai-api /opt/swarai/swarai-api
+sudo install -d -m 0750 -o root -g swarai /etc/swarai
+sudo tee /etc/swarai/swarai.env >/dev/null <<'EOF'
+SWARAI_BIND=127.0.0.1:8787
+SWARAI_MITHI_DIR=/var/lib/swarai/models/mithi-tiny
+SWARAI_PYTHON=/opt/swarai/venv/bin/python
+SWARAI_TTS_THREADS=2
+EOF
+sudo chown root:swarai /etc/swarai/swarai.env
+sudo chmod 0640 /etc/swarai/swarai.env
 ```
 
-Create `/etc/systemd/system/swarai.service`:
+Create /etc/systemd/system/swarai.service:
 
 ```ini
 [Unit]
@@ -101,7 +111,7 @@ Wants=network-online.target
 Type=simple
 User=swarai
 Group=swarai
-Environment=SWARAI_BIND=127.0.0.1:8787
+EnvironmentFile=/etc/swarai/swarai.env
 ExecStart=/opt/swarai/swarai-api
 Restart=on-failure
 RestartSec=3
@@ -125,13 +135,27 @@ curl http://127.0.0.1:8787/health
 sudo systemctl status swarai --no-pager
 ```
 
-Only enable the service after the binary has been installed. Create `/var/log/swarai` with the service account as owner if file logging is configured; otherwise use journald.
+The health response includes tts_configured. It should be true when the model path environment variable is set. If service startup fails, inspect journalctl -u swarai -n 100 --no-pager.
+
+## API smoke test
+
+The current experimental endpoint accepts a single utterance and returns a WAV file. It is not yet a streaming API.
+
+```bash
+curl -X POST http://127.0.0.1:8787/v1/audio/speech \
+  -H 'Content-Type: application/json' \
+  -d '{"text":"नमस्ते, आप कैसे हैं?","language":"hi","voice":"charvi"}' \
+  --output /tmp/swarai-output.wav
+file /tmp/swarai-output.wav
+```
+
+Supported language values are hi and en. Supported voices are charvi and satvik. One synthesis runs at a time. Keep port 8787 on loopback; do not expose it directly to the internet.
 
 ## Agent platform and Pipecat
 
 - Deploy the existing FastAPI service in a dedicated Python virtual environment using the repository's pinned requirements.
 - Run Pipecat in a separate virtual environment/process with the project's pinned, tested Python version and dependencies.
-- Keep SwarAI's HTTP/WebSocket inference API behind a private loopback connection initially.
+- Keep SwarAI's inference API behind a private loopback connection initially.
 - Configure the Pipecat SwarAI adapter with the internal service URL; do not hard-code model names or provider secrets in source.
 - Configure VoiceLink credentials and runtime keys in a root-readable or service-readable environment file, never in Git or the desktop bundle.
 - Keep WACRM credentials encrypted server-side using the existing integration design and a strong, separately backed-up encryption key.
@@ -150,9 +174,9 @@ Only enable the service after the binary has been installed. Create `/var/log/sw
 
 ## Acceptance test plan
 
-1. Verify SwarAI health endpoint and agent API health endpoint.
-2. Verify Pipecat can connect to the SwarAI adapter over loopback.
-3. Run offline TTS and STT tests with the selected model packs.
+1. Verify SwarAI health endpoint reports TTS configured.
+2. Run a Hindi and an English TTS request; inspect the WAV output and listen to both.
+3. Capture CPU, peak RSS, first-audio latency and real-time factor for 20 representative utterances.
 4. Run one VoiceLink test call; verify duplex audio, interruption/barge-in, hang-up cleanup and WACRM call outcome persistence.
 5. Run a 30-minute single-call soak test and capture CPU, RAM, RTF, first-audio latency, dropped frames and queue depth.
 6. Repeat with two calls, then three calls. Record per-call and aggregate results.
@@ -160,4 +184,4 @@ Only enable the service after the binary has been installed. Create `/var/log/sw
 
 ## Current implementation status
 
-The SwarAI repository currently contains a Rust workspace and an Axum health endpoint only. STT/TTS model adapters, realtime endpoints, Pipecat adapter and production authentication are not implemented yet. Do not describe the server as running the completed voice agent until those components are built, installed and tested.
+The repository now contains an experimental Mithi Tiny TTS process adapter and a bounded REST endpoint for WAV synthesis, in addition to the Rust core and health endpoint. This repository work has **not** installed or started the service on the factory Ubuntu server. STT, Hinglish auto-routing, real-time streaming, authentication, API keys, tenant quotas, metering, Pipecat adapter and production security remain incomplete. Run the installation and acceptance tests above before calling the server deployed.
