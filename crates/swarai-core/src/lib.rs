@@ -204,6 +204,9 @@ pub fn validate_pcm_wav(
         offset = body_end.checked_add(chunk_len % 2)
             .ok_or_else(|| SwarError::InvalidRequest("invalid WAV chunk padding".into()))?;
     }
+    if offset != riff_end {
+        return Err(SwarError::InvalidRequest("malformed trailing WAV chunk data".into()));
+    }
 
     let (encoding, channels, sample_rate, byte_rate, block_align, bits) =
         format.ok_or_else(|| SwarError::InvalidRequest("WAV format chunk is missing".into()))?;
