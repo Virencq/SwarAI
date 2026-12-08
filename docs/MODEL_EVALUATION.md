@@ -2,30 +2,50 @@
 
 ## Policy
 
-SwarAI is model-independent. No candidate becomes the default until it passes quality, resource, compatibility and licensing checks.
+SwarAI is model-independent. No candidate becomes the default until quality, resource, compatibility and licensing checks pass. Review model code, weights, tokenizer, voice dataset and runtime dependencies separately.
 
-## Candidate categories
+## Current TTS decision
 
-### TTS
-Evaluate compact multilingual and Hindi-capable models, including:
-- Pocket TTS and compatible community ports;
-- Kokoro variants where supported languages and voices meet requirements;
-- Mithi Tiny / Mithi Edge;
-- Chatterbox Hindi;
-- other compact models with documented weights and licences.
+### Experimental first adapter: Oomni/Mithi Tiny
 
-These are candidates, not approved production dependencies. Repository names, model cards, weights and licence terms must be checked at evaluation time.
+- 13.2M parameters; upstream reports approximately 9.9 MB of weights.
+- Hindi and English among 11 Indian languages.
+- Two voices: Satvik and Charvi.
+- 24 kHz mono output; upstream documents CPU operation.
+- Upstream model card declares Apache-2.0 and commercial use with attribution.
+- Runs through the upstream Python package in an isolated process; Rust owns the API and process boundary.
 
-### STT
+Known limitations from upstream:
+- Flatter intonation and emotion than larger systems.
+- Only two voices.
+- Rare names and loanwords may be mispronounced.
+- No published MOS or human listening evaluation.
+- No native Hinglish code-switching mode.
+- Python runtime and dependencies increase installation footprint.
+
+Status: **Experimental**, not validated or production. The initial adapter supports per-utterance hi or en, not automatic language switching. The model pack is not bundled.
+
+### Other TTS candidates
+
+- Mithi Edge / Flash: larger Mithi candidates with more voices; evaluate after the Tiny adapter baseline.
+- Supertonic 3: Hindi and English supported; sherpa-onnx provides a Rust example. The model uses OpenRAIL-M, including use-based restrictions and downstream obligations; not selected as the default until product/legal review.
+- Piper Hindi voices: sherpa-onnx supports Rust inference, but the Pratham voice model card identifies a CC BY-NC-SA 4.0 training dataset. Excluded from paid/commercial use unless separate rights are obtained.
+- Mithi v2 Flash ONNX community conversion: frontend/tokenizer work remains outside the exported graphs; not a turnkey adapter.
+
+## STT
+
 Evaluate:
-- sherpa-onnx streaming recognizers;
+- sherpa-onnx streaming recognizers with verified Hindi and English support;
 - Whisper and faster-whisper-compatible deployments;
 - compact Indic and code-switching models with reproducible Hindi/Hinglish results.
 
-### Inference backends
-- ONNX Runtime: preferred first integration when a compatible ONNX model exists.
+No STT candidate is approved yet. Check dataset and weight licences before selection.
+
+## Inference backends
+
+- ONNX Runtime / sherpa-onnx: preferred for compatible models; official Rust bindings exist.
 - Candle: evaluate for models with supported operations and acceptable performance.
-- External process adapter: temporary compatibility path only; keep process lifecycle and protocol explicit.
+- Isolated external process adapter: acceptable compatibility path while model inference remains replaceable; do not make Python a requirement for the Rust API itself.
 
 ## Benchmark matrix
 
@@ -45,13 +65,13 @@ For each candidate record:
 | Indian English quality | Native-speaker score |
 | Hinglish quality | Native-speaker score |
 | Voice cloning | Supported / unsupported and quality |
-| Licence | Code and weights separately |
+| Licence | Code, weights, voice dataset and dependencies |
 | Platform support | Windows / Linux / macOS |
 
 ## Hardware profiles
 
 Run tests on:
-1. CPU-only office PC.
+1. Factory server: Intel Core i5-7500U, 12 GB RAM, Ubuntu Server, CPU-only.
 2. CPU-only modern laptop.
 3. Optional entry-level GPU.
 4. Production GPU host.
@@ -66,3 +86,5 @@ A model may be marked:
 - **Production:** streaming, concurrency, recovery, monitoring and security checks passed.
 
 Do not describe a model as ElevenLabs-equivalent unless a published, repeatable evaluation supports that statement.
+
+See docs/MODEL_LICENSE_REGISTER.md and docs/MODEL_PACK_MITHI_TINY.md.
