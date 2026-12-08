@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Persistent JSON-lines worker for the Mithi Tiny model.
 
-Loads model weights once, then handles one synthesis request at a time.
-stdout is reserved for protocol responses; diagnostics go to stderr.
+Loads model weights once, announces readiness, then handles one synthesis
+request at a time. stdout is reserved for protocol responses; diagnostics go
+to stderr.
 """
 import contextlib
 import json
@@ -36,9 +37,16 @@ def main() -> int:
         return 2
 
     model_dir = os.path.abspath(sys.argv[1])
-    threads = max(1, min(4, int(sys.argv[2])))
-    sys.path.insert(0, model_dir)
+    try:
+        threads = max(1, min(4, int(sys.argv[2])))
+    except ValueError:
+        print("THREADS must be an integer", file=sys.stderr)
+        return 2
+    if not os.path.isdir(model_dir):
+        print("model directory does not exist", file=sys.stderr)
+        return 2
 
+    sys.path.insert(0, model_dir)
     try:
         with contextlib.redirect_stdout(sys.stderr):
             import torch
@@ -48,6 +56,9 @@ def main() -> int:
     except Exception:
         traceback.print_exc(file=sys.stderr)
         return 3
+
+    # Rust waits for this explicit handshake before sending synthesis work.
+    print(json.dumps({"ready": True}), flush=True)
 
     for line in sys.stdin:
         try:
