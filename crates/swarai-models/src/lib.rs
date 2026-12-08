@@ -619,8 +619,8 @@ mod bounded_worker_protocol_tests {
 
     #[test]
     fn reads_newline_delimited_worker_message() {
-        let mut input = Cursor::new(b"{\\"ready\\":true}\n".to_vec());
-        assert_eq!(read_bounded_worker_line(&mut input).unwrap().as_deref(), Some("{\\"ready\\":true}\n"));
+        let mut input = Cursor::new(b"{\"ready\":true}\n".to_vec());
+        assert_eq!(read_bounded_worker_line(&mut input).unwrap().as_deref(), Some("{\"ready\":true}\n"));
         assert_eq!(read_bounded_worker_line(&mut input).unwrap(), None);
     }
 
