@@ -455,3 +455,107 @@ mod whisper_response_tests {
         assert!(matches!(parse_whisper_verbose_json("{"), Err(ModelError::InvalidResponse)));
     }
 }
+
+
+/// Configuration for a locally installed whisper.cpp HTTP server.
+///
+/// The adapter owns the child process; the server is deliberately bound to
+/// IPv4 loopback only because its inference endpoint has no SwarAI auth layer.
+#[derive(Debug, Clone)]
+pub struct WhisperServerConfig {
+    executable: PathBuf,
+    model: PathBuf,
+    port: u16,
+    threads: usize,
+}
+
+impl WhisperServerConfig {
+    pub fn new(
+        executable: impl Into<PathBuf>,
+        model: impl Into<PathBuf>,
+        port: u16,
+        threads: usize,
+    ) -> Result<Self, ModelError> {
+        let executable = executable.into();
+        let model = model.into();
+        if !executable.is_file() || !model.is_file() || port == 0 {
+            return Err(ModelError::NotConfigured);
+        }
+        Ok(Self {
+            executable,
+            model,
+            port,
+            threads: threads.clamp(1, 4),
+        })
+    }
+
+    /// Load only explicit local paths; never download or execute an implicit binary.
+    pub fn from_env() -> Option<Self> {
+        let executable = PathBuf::from(std::env::var_os("SWARAI_WHISPER_SERVER_BIN")?);
+        let model = PathBuf::from(std::env::var_os("SWARAI_WHISPER_MODEL")?);
+        let port = std::env::var("SWARAI_WHISPER_PORT")
+            .ok()
+            .and_then(|v| v.parse::<u16>().ok())
+            .filter(|v| *v != 0)
+            .unwrap_or(18080);
+        let threads = std::env::var("SWARAI_WHISPER_THREADS")
+            .ok()
+            .and_then(|v| v.parse::<usize>().ok())
+            .filter(|v| (1..=4).contains(v))
+            .unwrap_or(2);
+        Self::new(executable, model, port, threads).ok()
+    }
+
+    /// Construct an argument-safe command. No shell is involved and the host
+    /// cannot be overridden by environment configuration.
+    pub fn command(&self) -> Command {
+        let mut command = Command::new(&self.executable);
+        command
+            .arg("--host").arg("127.0.0.1")
+            .arg("--port").arg(self.port.to_string())
+            .arg("--model").arg(&self.model)
+            .arg("--threads").arg(self.threads.to_string())
+            .arg("--no-gpu")
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::inherit());
+        command
+    }
+}
+
+#[cfg(test)]
+mod whisper_server_config_tests {
+    use super::*;
+
+    #[test]
+    fn server_command_is_loopback_cpu_only_and_argument_safe() {
+        let root = std::env::temp_dir().join(format!("swarai-whisper-config-{}", std::process::id()));
+        std::fs::create_dir_all(&root).unwrap();
+        let binary = root.join("whisper-server");
+        let model = root.join("ggml-tiny.bin");
+        std::fs::write(&binary, b"placeholder").unwrap();
+        std::fs::write(&model, b"placeholder").unwrap();
+
+        let config = WhisperServerConfig::new(&binary, &model, 18081, 3).unwrap();
+        let command = config.command();
+        let args: Vec<String> = command.get_args().map(|v| v.to_string_lossy().into_owned()).collect();
+        assert_eq!(args, vec![
+            "--host", "127.0.0.1", "--port", "18081", "--model",
+            model.to_str().unwrap(), "--threads", "3", "--no-gpu"
+        ]);
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn server_config_rejects_missing_model_and_zero_port() {
+        let root = std::env::temp_dir().join(format!("swarai-whisper-invalid-{}", std::process::id()));
+        std::fs::create_dir_all(&root).unwrap();
+        let binary = root.join("whisper-server");
+        std::fs::write(&binary, b"placeholder").unwrap();
+        assert!(WhisperServerConfig::new(&binary, root.join("missing.bin"), 18080, 2).is_err());
+        let model = root.join("model.bin");
+        std::fs::write(&model, b"placeholder").unwrap();
+        assert!(WhisperServerConfig::new(&binary, &model, 0, 2).is_err());
+        let _ = std::fs::remove_dir_all(root);
+    }
+}
