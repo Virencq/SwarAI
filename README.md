@@ -70,18 +70,12 @@ docs/
   ARCHITECTURE.md
   VOICE_REQUIREMENTS.md
   MODEL_EVALUATION.md
+  PRODUCT_IDENTITY.md
+  DECISIONS.md
   ROADMAP.md
 ```
 
 Planned crates (added as their interfaces and tests are ready): `swarai-audio`, `swarai-models`, and `swarai-runtime`.
-
-```text
-docs/
-  ARCHITECTURE.md
-  VOICE_REQUIREMENTS.md
-  MODEL_EVALUATION.md
-  ROADMAP.md
-```
 
 ## Quick start
 
