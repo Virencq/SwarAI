@@ -122,3 +122,10 @@ Implementation implications:
 Official upstream references:
 - https://github.com/ggml-org/whisper.cpp/tree/master/examples/server
 - https://github.com/ggml-org/whisper.cpp/blob/master/examples/server/README.md
+
+
+## 10. Provider response normalization (implemented)
+
+`swarai-models::parse_whisper_verbose_json` now maps the upstream `verbose_json` response into the shared `swarai_core::Transcription` type. It validates finite, non-negative, ordered segment timestamps and preserves provider language codes without relabeling generic English as Indian English or claiming segment-level Hinglish detection. Confidence remains absent because this response mapping does not provide a calibrated confidence value.
+
+This is a parser/adapter milestone only. It does not launch `whisper-server`, upload audio, implement the HTTP client, or expose the transcription API.
