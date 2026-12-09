@@ -135,6 +135,10 @@ def load_cases(manifest: Path) -> list[dict[str, Any]]:
             raise ValueError(f"manifest line {line_number}: audio path escapes corpus directory") from error
         if not resolved.is_file():
             raise ValueError(f"manifest line {line_number}: audio file not found: {resolved}")
+        if resolved.stat().st_size > 25 * 1024 * 1024:
+            raise ValueError(f"manifest line {line_number}: audio file exceeds the API 25 MiB limit")
+        if "prompt" in item and not isinstance(item["prompt"], str):
+            raise ValueError(f"manifest line {line_number}: optional 'prompt' must be a string")
         item["_audio_path"] = resolved
         cases.append(item)
     if not cases:
@@ -201,8 +205,8 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=Path("stt-evaluation-results.json"))
     args = parser.parse_args()
 
-    if args.timeout <= 0:
-        parser.error("--timeout must be positive")
+    if not math.isfinite(args.timeout) or args.timeout <= 0:
+        parser.error("--timeout must be a finite positive number")
     try:
         cases = load_cases(args.manifest)
         if args.pid and any(pid <= 0 for pid in args.pid):
