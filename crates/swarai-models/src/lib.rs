@@ -263,14 +263,18 @@ fn validate_mithi_paths(model_dir: &std::path::Path, worker_script: &std::path::
     Ok(())
 }
 
+fn parse_bounded_value(raw: &str, default: u64, minimum: u64, maximum: u64) -> Result<u64, &'static str> {
+    if raw.is_empty() { return Ok(default); }
+    let value = raw.parse::<u64>().map_err(|_| "must be an integer")?;
+    if !(minimum..=maximum).contains(&value) { return Err("is outside the allowed range"); }
+    Ok(value)
+}
+
 fn parse_bounded_env(name: &str, default: u64, minimum: u64, maximum: u64) -> Result<u64, ModelError> {
     let Some(raw) = std::env::var_os(name) else { return Ok(default); };
-    let value = raw.to_str().and_then(|value| value.parse::<u64>().ok())
-        .ok_or_else(|| ModelError::InvalidConfiguration(format!("{name} must be an integer")))?;
-    if !(minimum..=maximum).contains(&value) {
-        return Err(ModelError::InvalidConfiguration(format!("{name} must be between {minimum} and {maximum}")));
-    }
-    Ok(value)
+    let raw = raw.to_str().ok_or_else(|| ModelError::InvalidConfiguration(format!("{name} must be valid UTF-8")))?;
+    parse_bounded_value(raw, default, minimum, maximum)
+        .map_err(|reason| ModelError::InvalidConfiguration(format!("{name} {reason}")))
 }
 
 impl MithiTiny {
@@ -949,13 +953,6 @@ mod mithi_configuration_tests {
         assert!(parse_bounded_value("5", 2, 1, 4).is_err());
         assert_eq!(parse_bounded_value("3", 2, 1, 4).unwrap(), 3);
         assert_eq!(parse_bounded_value("", 2, 1, 4).unwrap(), 2);
-    }
-
-    fn parse_bounded_value(raw: &str, default: u64, minimum: u64, maximum: u64) -> Result<u64, ()> {
-        if raw.is_empty() { return Ok(default); }
-        let value = raw.parse::<u64>().map_err(|_| ())?;
-        if !(minimum..=maximum).contains(&value) { return Err(()); }
-        Ok(value)
     }
 
     #[test]
