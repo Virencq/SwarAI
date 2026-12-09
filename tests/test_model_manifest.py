@@ -58,6 +58,16 @@ class ModelManifestTests(unittest.TestCase):
         with self.assertRaisesRegex(ManifestError, "unsafe model path"):
             verify_model(self.model, self.manifest)
 
+    def test_rejects_windows_style_path(self):
+        self.write_manifest([self.entry("folder\\\\weights.bin")])
+        with self.assertRaisesRegex(ManifestError, "path is invalid"):
+            verify_model(self.model, self.manifest)
+
+    def test_rejects_boolean_version(self):
+        self.manifest.write_text(json.dumps({"version": True, "files": [self.entry()]}), encoding="utf-8")
+        with self.assertRaisesRegex(ManifestError, "version must be integer 1"):
+            verify_model(self.model, self.manifest)
+
     def test_rejects_absolute_path(self):
         self.write_manifest([self.entry("/etc/passwd")])
         with self.assertRaisesRegex(ManifestError, "unsafe model path"):
