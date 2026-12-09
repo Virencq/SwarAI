@@ -19,6 +19,7 @@ fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 [[ "$EUID" -eq 0 ]] || fail "Run this script as root (for example: sudo env MITHI_REVISION=... bash tools/install_mithi_tiny.sh)."
 command -v python3 >/dev/null 2>&1 || fail "python3 is required; install python3 and python3-venv first."
 command -v runuser >/dev/null 2>&1 || fail "runuser is required (Ubuntu util-linux)."
+python3 -m venv --help >/dev/null 2>&1 || fail "python3-venv is required; install the Ubuntu python3-venv package."
 
 [[ "$MODEL_REVISION" =~ ^[0-9a-fA-F]{40}$ ]] || fail "Set MITHI_REVISION to a reviewed full 40-character Hugging Face commit SHA; floating branches are not accepted."
 
