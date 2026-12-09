@@ -754,3 +754,92 @@ mod whisper_response_body_tests {
         assert_eq!(result.duration_ms, Some(1000));
     }
 }
+
+
+/// Blocking HTTP transport for one supervised local whisper.cpp server.
+/// The server process is retained for the lifetime of this adapter.
+pub struct WhisperRecognizer {
+    _server: Mutex<WhisperServer>,
+    client: reqwest::blocking::Client,
+    endpoint: String,
+}
+
+impl WhisperRecognizer {
+    /// Start a private CPU-only Whisper server and prepare a bounded client.
+    pub fn start(
+        config: &WhisperServerConfig,
+        startup_timeout: Duration,
+        request_timeout: Duration,
+    ) -> Result<Self, ModelError> {
+        let server = WhisperServer::start(config, startup_timeout)?;
+        let endpoint = format!("http://{}/inference", server.address());
+        let client = reqwest::blocking::Client::builder()
+            .connect_timeout(Duration::from_secs(5))
+            .timeout(request_timeout)
+            .build()
+            .map_err(|error| ModelError::ProcessFailed(format!("HTTP client setup failed: {error}")))?;
+        Ok(Self {
+            _server: Mutex::new(server),
+            client,
+            endpoint,
+        })
+    }
+}
+
+impl swarai_core::SpeechRecognizer for WhisperRecognizer {
+    fn recognize(
+        &self,
+        audio: &[u8],
+        options: &swarai_core::RecognitionOptions,
+    ) -> Result<swarai_core::Transcription, swarai_core::SwarError> {
+        const MAX_AUDIO_BYTES: usize = 25 * 1024 * 1024;
+        const MAX_AUDIO_DURATION_MS: u64 = 10 * 60 * 1000;
+        swarai_core::validate_pcm_wav(audio, MAX_AUDIO_BYTES, MAX_AUDIO_DURATION_MS)?;
+
+        let language = match options.language {
+            swarai_core::LanguageMode::Auto | swarai_core::LanguageMode::HinglishIn => "auto",
+            swarai_core::LanguageMode::HindiIn => "hi",
+            swarai_core::LanguageMode::EnglishIn => "en",
+        };
+        let mut form = reqwest::blocking::multipart::Form::new()
+            .part(
+                "file",
+                reqwest::blocking::multipart::Part::bytes(audio.to_vec())
+                    .file_name("audio.wav")
+                    .mime_str("audio/wav")
+                    .map_err(|error| swarai_core::SwarError::Inference(error.to_string()))?,
+            )
+            .text("response_format", "verbose_json")
+            .text("language", language.to_owned());
+        if let Some(prompt) = options.prompt.as_ref() {
+            if prompt.chars().count() > 500 {
+                return Err(swarai_core::SwarError::InvalidRequest(
+                    "recognition prompt exceeds 500 characters".into(),
+                ));
+            }
+            form = form.text("prompt", prompt.clone());
+        }
+
+        let mut response = self.client.post(&self.endpoint).multipart(form).send()
+            .map_err(|error| swarai_core::SwarError::Inference(format!("Whisper request failed: {error}")))?;
+        if !response.status().is_success() {
+            return Err(swarai_core::SwarError::Inference(format!(
+                "Whisper returned HTTP {}", response.status()
+            )));
+        }
+
+        use std::io::Read;
+        let mut body = Vec::with_capacity(16 * 1024);
+        response.take((MAX_WHISPER_RESPONSE_BYTES + 1) as u64)
+            .read_to_end(&mut body)
+            .map_err(|error| swarai_core::SwarError::Inference(format!("Whisper response read failed: {error}")))?;
+        if body.len() > MAX_WHISPER_RESPONSE_BYTES {
+            return Err(swarai_core::SwarError::Inference(
+                "Whisper response exceeded 1 MiB".into()
+            ));
+        }
+
+        parse_whisper_verbose_json_bytes(&body)
+            .map_err(|error| swarai_core::SwarError::Inference(error.to_string()))
+    }
+}
