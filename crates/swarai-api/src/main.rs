@@ -271,7 +271,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
 
     let state = AppState {
-        mithi: MithiTiny::from_env(),
+        mithi: MithiTiny::from_env_checked()?,
         recognizer,
         // Keep CPU inference serialized on the factory i5/12 GB host initially.
         tts_slots: Arc::new(Semaphore::new(1)),
