@@ -24,6 +24,14 @@
 - [ ] Add offline transcription CLI.
 - [x] Add standard-library TTS HTTP benchmark harness for cold-start latency, warm latency and WAV real-time factor (Hindi/English baseline cases; harness not executed).
 - [ ] Measure service CPU, peak RSS, native-speaker quality and 1–3-call capacity on the factory host.
+- [x] Add fixed 18-utterance Hindi / Indian English / Hinglish TTS evaluation corpus and listening rubric.
+- [x] Confirm four distinct Hindi Kokoro voice assets (two female, two male) and record provisional product mapping.
+- [x] Document Kokoro Rust integration architecture and identify CPU-only build and Hindi G2P as blocking pilot gates.
+- [ ] Pin Kokoro source/model/voice revisions and verify all redistributed asset and dependency licences.
+- [ ] Establish a CPU-only ONNX Runtime build profile without unused CUDA, DirectML or CoreML provider baggage.
+- [ ] Implement optional Kokoro adapter with one shared model session and four Hindi voice embeddings.
+- [ ] Validate Hindi, Indian English and Hinglish G2P; add Neway pronunciation lexicon where needed.
+- [ ] Generate all 72 corpus outputs (18 utterances × 4 voices) and complete native-speaker listening review.
 - [ ] Publish reproducible benchmark results and model pack checksums.
 
 ## Phase 2 — Streaming runtime
