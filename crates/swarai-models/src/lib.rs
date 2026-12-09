@@ -120,24 +120,38 @@ impl Worker {
         };
         // Model loading can be slow on the factory CPU. Do not accept requests
         // until the worker confirms that the model is loaded and ready.
-        let handshake = match worker.responses.recv_timeout(worker.timeout) {
-            Ok(Ok(line)) => line,
-            Ok(Err(error)) => return Err(ModelError::ProcessFailed(error)),
-            Err(mpsc::RecvTimeoutError::Timeout) => {
-                let _ = worker.child.kill();
-                let _ = worker.child.wait();
-                return Err(ModelError::Timeout(worker.timeout_secs));
+        // Treat every failed readiness handshake as a failed child lifecycle.
+        // Child does not kill itself when dropped, so explicitly reap it on all
+        // error paths (including malformed JSON and an early worker exit).
+        let readiness = (|| {
+            let handshake = match worker.responses.recv_timeout(worker.timeout) {
+                Ok(Ok(line)) => line,
+                Ok(Err(error)) => return Err(ModelError::ProcessFailed(error)),
+                Err(mpsc::RecvTimeoutError::Timeout) => {
+                    return Err(ModelError::Timeout(worker.timeout_secs));
+                }
+                Err(mpsc::RecvTimeoutError::Disconnected) => {
+                    return Err(ModelError::ProcessFailed("worker exited before readiness".into()));
+                }
+            };
+            let response: WorkerResponse =
+                serde_json::from_str(&handshake).map_err(|_| ModelError::InvalidResponse)?;
+            if !response.ready {
+                return Err(ModelError::ProcessFailed(
+                    if response.error.is_empty() {
+                        "worker did not report ready".into()
+                    } else {
+                        response.error
+                    },
+                ));
             }
-            Err(mpsc::RecvTimeoutError::Disconnected) => {
-                return Err(ModelError::ProcessFailed("worker exited before readiness".into()));
-            }
-        };
-        let response: WorkerResponse =
-            serde_json::from_str(&handshake).map_err(|_| ModelError::InvalidResponse)?;
-        if !response.ready {
-            return Err(ModelError::ProcessFailed(
-                if response.error.is_empty() { "worker did not report ready".into() } else { response.error },
-            ));
+            Ok(())
+        })();
+
+        if let Err(error) = readiness {
+            let _ = worker.child.kill();
+            let _ = worker.child.wait();
+            return Err(error);
         }
         Ok(worker)
     }
