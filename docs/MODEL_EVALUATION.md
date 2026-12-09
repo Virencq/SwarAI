@@ -128,22 +128,26 @@ On Linux, optionally sample the API process resident memory during the run:
 
 ```bash
 API_PID=$(systemctl show -p MainPID --value swarai)
+PIDS=("$API_PID" $(pgrep -P "$API_PID" || true))
+RSS_ARGS=()
+for PID in "${PIDS[@]}"; do RSS_ARGS+=(--pid "$PID"); done
 python3 tools/evaluate_stt.py \
   --manifest ./corpus/manifest.jsonl \
-  --pid "$API_PID" \
+  "${RSS_ARGS[@]}" \
   --output ./results/whisper-tiny.json
 ```
 
 The JSON report contains per-utterance transcripts, requested and detected
 language, model identifier, request latency, corpus-level and requested-
 language-grouped WER/CER, mean latency, p95 latency and optional sampled API
-RSS. WER uses whitespace-delimited normalized words. CER uses normalized
+RSS for the selected API/model process IDs. WER uses whitespace-delimited normalized words. CER uses normalized
 Unicode characters with whitespace removed. Punctuation and case are ignored;
 Unicode NFKC normalization is applied. These conventions must remain fixed
 when comparing model candidates.
 
-The RSS value is sampled from Linux `/proc/<pid>/status`; it is not a
-kernel-recorded peak and may miss short-lived spikes. Run the harness on the
+The RSS value sums samples from Linux `/proc/<pid>/status` for each selected
+PID; include both the API and its Whisper child process. It is not a
+kernel-recorded peak, may miss short-lived spikes and can double-count shared pages. Run the harness on the
 factory i5-7500U itself for meaningful latency and memory results. The report
 contains recognized text, so store it with the same access controls as the
 original audio and transcripts.
