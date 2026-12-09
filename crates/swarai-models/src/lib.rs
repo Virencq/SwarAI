@@ -309,7 +309,7 @@ fn verify_file_manifest(root_dir: &std::path::Path, manifest_path: &std::path::P
         ));
     }
     let bytes = std::fs::read(manifest_path).map_err(|e| {
-        ModelError::InvalidConfiguration(format!("cannot read SWARAI_MODEL_MANIFEST: {e}"))
+        ModelError::InvalidConfiguration(format!("cannot read {setting_name}: {e}"))
     })?;
     let manifest: ModelManifest = serde_json::from_slice(&bytes).map_err(|e| {
         ModelError::InvalidConfiguration(format!("invalid JSON in {setting_name}: {e}"))
@@ -379,6 +379,32 @@ fn verify_file_manifest(root_dir: &std::path::Path, manifest_path: &std::path::P
         }
     }
     Ok(seen)
+}
+
+fn require_manifest_entry(
+    verified: &std::collections::BTreeSet<String>,
+    integrity_root: &std::path::Path,
+    name: &str,
+    artifact: &std::path::Path,
+) -> Result<(), ModelError> {
+    let root = std::fs::canonicalize(integrity_root).map_err(|e| {
+        ModelError::InvalidConfiguration(format!("cannot resolve integrity root: {e}"))
+    })?;
+    let resolved = std::fs::canonicalize(artifact).map_err(|e| {
+        ModelError::InvalidConfiguration(format!("cannot resolve Whisper {name} path: {e}"))
+    })?;
+    let relative = resolved.strip_prefix(&root).map_err(|_| {
+        ModelError::InvalidConfiguration(format!(
+            "Whisper {name} must be inside SWARAI_WHISPER_INTEGRITY_ROOT when manifest verification is enabled"
+        ))
+    })?;
+    let relative = relative.to_string_lossy().replace(std::path::MAIN_SEPARATOR, "/");
+    if !verified.contains(&relative) {
+        return Err(ModelError::InvalidConfiguration(format!(
+            "Whisper {name} is not covered by SWARAI_WHISPER_MANIFEST: {relative}"
+        )));
+    }
+    Ok(())
 }
 
 fn parse_bounded_value(raw: &str, default: u64, minimum: u64, maximum: u64) -> Result<u64, &'static str> {
@@ -571,6 +597,24 @@ mod tests {
     }
 
     #[test]
+    fn requires_each_whisper_artifact_to_be_in_manifest() {
+        let root = manifest_test_dir();
+        let bin = root.join("bin");
+        let models = root.join("models");
+        std::fs::create_dir_all(&bin).unwrap();
+        std::fs::create_dir_all(&models).unwrap();
+        let executable = bin.join("whisper-server");
+        let model = models.join("ggml-tiny.bin");
+        std::fs::write(&executable, b"binary").unwrap();
+        std::fs::write(&model, b"weights").unwrap();
+        let verified = ["bin/whisper-server".to_string()].into_iter().collect();
+
+        assert!(require_manifest_entry(&verified, &root, "executable", &executable).is_ok());
+        assert!(require_manifest_entry(&verified, &root, "model", &model).is_err());
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
     fn rejects_manifest_path_traversal() {
         let root = manifest_test_dir();
         let model_dir = root.join("model");
@@ -581,7 +625,7 @@ mod tests {
             r#"{"version":1,"files":[{"path":"../outside.bin","sha256":"0000000000000000000000000000000000000000000000000000000000000000"}]}"#,
         ).unwrap();
 
-        assert!(verify_model_manifest(&model_dir, &manifest).is_err());
+        assert!(verify_file_manifest(&model_dir, &manifest, "test manifest").is_err());
         std::fs::remove_dir_all(root).unwrap();
     }
 
@@ -851,25 +895,8 @@ impl WhisperServerConfig {
                     "SWARAI_WHISPER_INTEGRITY_ROOT is required with SWARAI_WHISPER_MANIFEST".into()
                 ))?;
             let verified = verify_file_manifest(&root, &PathBuf::from(manifest), "SWARAI_WHISPER_MANIFEST")?;
-            let canonical_root = std::fs::canonicalize(&root).map_err(|e| {
-                ModelError::InvalidConfiguration(format!("cannot resolve Whisper integrity root: {e}"))
-            })?;
-            for (name, path) in [("executable", &config.executable), ("model", &config.model)] {
-                let resolved = std::fs::canonicalize(path).map_err(|e| {
-                    ModelError::InvalidConfiguration(format!("cannot resolve Whisper {name} path: {e}"))
-                })?;
-                let relative = resolved.strip_prefix(&canonical_root).map_err(|_| {
-                    ModelError::InvalidConfiguration(format!(
-                        "Whisper {name} must be inside SWARAI_WHISPER_INTEGRITY_ROOT when manifest verification is enabled"
-                    ))
-                })?;
-                let relative = relative.to_string_lossy().replace(std::path::MAIN_SEPARATOR, "/");
-                if !verified.contains(&relative) {
-                    return Err(ModelError::InvalidConfiguration(format!(
-                        "Whisper {name} is not covered by SWARAI_WHISPER_MANIFEST: {relative}"
-                    )));
-                }
-            }
+            require_manifest_entry(&verified, &root, "executable", &config.executable)?;
+            require_manifest_entry(&verified, &root, "model", &config.model)?;
         }
         Ok(Some(config))
     }
