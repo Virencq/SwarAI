@@ -293,26 +293,26 @@ struct ModelManifestFile {
 /// Verify a bounded JSON manifest against files contained by the model directory.
 /// Paths must be relative and may not escape the canonical model root, including
 /// through symlinks. Hashing is streamed so large model files do not load in RAM.
-fn verify_model_manifest(model_dir: &std::path::Path, manifest_path: &std::path::Path) -> Result<usize, ModelError> {
+fn verify_file_manifest(root_dir: &std::path::Path, manifest_path: &std::path::Path, setting_name: &str) -> Result<usize, ModelError> {
     const MAX_MANIFEST_BYTES: u64 = 1_048_576;
     const MAX_MANIFEST_FILES: usize = 4096;
 
-    let root = std::fs::canonicalize(model_dir).map_err(|e| {
-        ModelError::InvalidConfiguration(format!("cannot resolve model directory: {e}"))
+    let root = std::fs::canonicalize(root_dir).map_err(|e| {
+        ModelError::InvalidConfiguration(format!("cannot resolve integrity root: {e}"))
     })?;
     let metadata = std::fs::metadata(manifest_path).map_err(|e| {
-        ModelError::InvalidConfiguration(format!("cannot read SWARAI_MODEL_MANIFEST: {e}"))
+        ModelError::InvalidConfiguration(format!("cannot read {setting_name}: {e}"))
     })?;
     if !metadata.is_file() || metadata.len() > MAX_MANIFEST_BYTES {
         return Err(ModelError::InvalidConfiguration(
-            "SWARAI_MODEL_MANIFEST must be a regular file no larger than 1 MiB".into(),
+            format!("{setting_name} must be a regular file no larger than 1 MiB"),
         ));
     }
     let bytes = std::fs::read(manifest_path).map_err(|e| {
         ModelError::InvalidConfiguration(format!("cannot read SWARAI_MODEL_MANIFEST: {e}"))
     })?;
     let manifest: ModelManifest = serde_json::from_slice(&bytes).map_err(|e| {
-        ModelError::InvalidConfiguration(format!("invalid model manifest JSON: {e}"))
+        ModelError::InvalidConfiguration(format!("invalid JSON in {setting_name}: {e}"))
     })?;
     if manifest.version != 1 {
         return Err(ModelError::InvalidConfiguration(
@@ -415,7 +415,7 @@ impl MithiTiny {
             .unwrap_or_else(|| PathBuf::from("/opt/swarai/runtime/mithi_worker.py"));
         validate_mithi_paths(&model_dir, &worker_script)?;
         if let Some(manifest_path) = std::env::var_os("SWARAI_MODEL_MANIFEST") {
-            verify_model_manifest(&model_dir, &PathBuf::from(manifest_path))?;
+            verify_file_manifest(&model_dir, &PathBuf::from(manifest_path), "SWARAI_MODEL_MANIFEST")?;
         }
 
         let threads = parse_bounded_env("SWARAI_TTS_THREADS", 2, 1, 4)? as usize;
@@ -550,7 +550,7 @@ mod tests {
             format!(r#"{{"version":1,"files":[{{"path":"weights.bin","sha256":"{digest}"}}]}}"#),
         ).unwrap();
 
-        assert_eq!(verify_model_manifest(&model_dir, &manifest).unwrap(), 1);
+        assert_eq!(verify_file_manifest(&model_dir, &manifest, "test manifest").unwrap(), 1);
         std::fs::remove_dir_all(root).unwrap();
     }
 
@@ -566,7 +566,7 @@ mod tests {
             r#"{"version":1,"files":[{"path":"weights.bin","sha256":"0000000000000000000000000000000000000000000000000000000000000000"}]}"#,
         ).unwrap();
 
-        assert!(verify_model_manifest(&model_dir, &manifest).is_err());
+        assert!(verify_file_manifest(&model_dir, &manifest, "test manifest").is_err());
         std::fs::remove_dir_all(root).unwrap();
     }
 
@@ -821,21 +821,56 @@ impl WhisperServerConfig {
         })
     }
 
-    /// Load only explicit local paths; never download or execute an implicit binary.
+    /// Load explicit local paths and optionally verify the executable and weights
+    /// against a manifest rooted at SWARAI_WHISPER_INTEGRITY_ROOT.
+    pub fn from_env_checked() -> Result<Option<Self>, ModelError> {
+        let executable = std::env::var_os("SWARAI_WHISPER_SERVER_BIN").map(PathBuf::from);
+        let model = std::env::var_os("SWARAI_WHISPER_MODEL").map(PathBuf::from);
+        if executable.is_none() && model.is_none() {
+            if std::env::var_os("SWARAI_WHISPER_MANIFEST").is_some() {
+                return Err(ModelError::InvalidConfiguration(
+                    "SWARAI_WHISPER_MANIFEST requires Whisper STT to be configured".into(),
+                ));
+            }
+            return Ok(None);
+        }
+        let executable = executable.ok_or_else(|| ModelError::InvalidConfiguration(
+            "SWARAI_WHISPER_SERVER_BIN is required when Whisper STT is enabled".into()
+        ))?;
+        let model = model.ok_or_else(|| ModelError::InvalidConfiguration(
+            "SWARAI_WHISPER_MODEL is required when Whisper STT is enabled".into()
+        ))?;
+        let port = parse_bounded_env("SWARAI_WHISPER_PORT", 18080, 1, u16::MAX as u64)? as u16;
+        let threads = parse_bounded_env("SWARAI_WHISPER_THREADS", 2, 1, 4)? as usize;
+        let config = Self::new(executable, model, port, threads)?;
+
+        if let Some(manifest) = std::env::var_os("SWARAI_WHISPER_MANIFEST") {
+            let root = std::env::var_os("SWARAI_WHISPER_INTEGRITY_ROOT")
+                .map(PathBuf::from)
+                .ok_or_else(|| ModelError::InvalidConfiguration(
+                    "SWARAI_WHISPER_INTEGRITY_ROOT is required with SWARAI_WHISPER_MANIFEST".into()
+                ))?;
+            verify_file_manifest(&root, &PathBuf::from(manifest), "SWARAI_WHISPER_MANIFEST")?;
+            let canonical_root = std::fs::canonicalize(&root).map_err(|e| {
+                ModelError::InvalidConfiguration(format!("cannot resolve Whisper integrity root: {e}"))
+            })?;
+            for (name, path) in [("executable", &config.executable), ("model", &config.model)] {
+                let resolved = std::fs::canonicalize(path).map_err(|e| {
+                    ModelError::InvalidConfiguration(format!("cannot resolve Whisper {name} path: {e}"))
+                })?;
+                if !resolved.starts_with(&canonical_root) {
+                    return Err(ModelError::InvalidConfiguration(format!(
+                        "Whisper {name} must be inside SWARAI_WHISPER_INTEGRITY_ROOT when manifest verification is enabled"
+                    )));
+                }
+            }
+        }
+        Ok(Some(config))
+    }
+
+    /// Backwards-compatible optional loader; application code should use the checked loader.
     pub fn from_env() -> Option<Self> {
-        let executable = PathBuf::from(std::env::var_os("SWARAI_WHISPER_SERVER_BIN")?);
-        let model = PathBuf::from(std::env::var_os("SWARAI_WHISPER_MODEL")?);
-        let port = std::env::var("SWARAI_WHISPER_PORT")
-            .ok()
-            .and_then(|v| v.parse::<u16>().ok())
-            .filter(|v| *v != 0)
-            .unwrap_or(18080);
-        let threads = std::env::var("SWARAI_WHISPER_THREADS")
-            .ok()
-            .and_then(|v| v.parse::<usize>().ok())
-            .filter(|v| (1..=4).contains(v))
-            .unwrap_or(2);
-        Self::new(executable, model, port, threads).ok()
+        Self::from_env_checked().ok().flatten()
     }
 
     /// Construct an argument-safe command. No shell is involved and the host
