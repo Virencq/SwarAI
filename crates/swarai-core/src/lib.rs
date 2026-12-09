@@ -100,6 +100,19 @@ pub trait SpeechRecognizer: Send + Sync {
     ) -> Result<Transcription, SwarError>;
 }
 
+/// Synchronous text-to-speech boundary. CPU-bound implementations must be called
+/// from a blocking executor and must enforce their own input/resource limits.
+/// Voice identifiers are provider-neutral product IDs; adapters own the mapping
+/// to upstream speaker assets.
+pub trait SpeechSynthesizer: Send + Sync {
+    fn synthesize_wav(
+        &self,
+        text: &str,
+        language: &str,
+        voice: &str,
+    ) -> Result<Vec<u8>, SwarError>;
+}
+
 #[cfg(test)]
 mod recognition_contract_tests {
     use super::*;
