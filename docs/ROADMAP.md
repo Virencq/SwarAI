@@ -9,6 +9,7 @@
 
 ## Phase 1 — Lightweight speech MVP
 - [x] Add isolated model adapter crate.
+- [x] Add provider-neutral Rust TTS trait and route the API through it (Mithi is the current adapter; future Kokoro integration remains optional).
 - [x] Add experimental Mithi Tiny CPU TTS adapter.
 - [x] Add bounded REST endpoint for WAV synthesis.
 - [x] Add model installation and licensing documentation.
