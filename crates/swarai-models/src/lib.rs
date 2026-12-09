@@ -796,11 +796,7 @@ impl swarai_core::SpeechRecognizer for WhisperRecognizer {
         const MAX_AUDIO_DURATION_MS: u64 = 10 * 60 * 1000;
         swarai_core::validate_pcm_wav(audio, MAX_AUDIO_BYTES, MAX_AUDIO_DURATION_MS)?;
 
-        let language = match options.language {
-            swarai_core::LanguageMode::Auto | swarai_core::LanguageMode::HinglishIn => "auto",
-            swarai_core::LanguageMode::HindiIn => "hi",
-            swarai_core::LanguageMode::EnglishIn => "en",
-        };
+        let language = whisper_language_parameter(options.language);
         let mut form = reqwest::blocking::multipart::Form::new()
             .part(
                 "file",
@@ -841,5 +837,26 @@ impl swarai_core::SpeechRecognizer for WhisperRecognizer {
 
         parse_whisper_verbose_json_bytes(&body)
             .map_err(|error| swarai_core::SwarError::Inference(error.to_string()))
+    }
+}
+
+
+fn whisper_language_parameter(mode: swarai_core::LanguageMode) -> &'static str {
+    match mode {
+        swarai_core::LanguageMode::Auto | swarai_core::LanguageMode::HinglishIn => "auto",
+        swarai_core::LanguageMode::HindiIn => "hi",
+        swarai_core::LanguageMode::EnglishIn => "en",
+    }
+}
+
+#[cfg(test)]
+mod whisper_language_mapping_tests {
+    use super::*;
+    #[test]
+    fn maps_language_modes_explicitly() {
+        assert_eq!(whisper_language_parameter(swarai_core::LanguageMode::Auto), "auto");
+        assert_eq!(whisper_language_parameter(swarai_core::LanguageMode::HindiIn), "hi");
+        assert_eq!(whisper_language_parameter(swarai_core::LanguageMode::EnglishIn), "en");
+        assert_eq!(whisper_language_parameter(swarai_core::LanguageMode::HinglishIn), "auto");
     }
 }
