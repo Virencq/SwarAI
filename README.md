@@ -21,7 +21,7 @@ It is an independent product—not a wrapper around a single speech API and not 
 
 - Rust workspace with shared core types and Axum API.
 - Experimental Mithi Tiny process adapter for local CPU TTS.
-- Provider-neutral Rust speech-recognition contract with normalized transcript and segment types (no STT inference backend integrated yet).
+- Provider-neutral Rust speech-recognition contract plus an optional Whisper.cpp process adapter and HTTP inference client. The Axum application initializes this backend when both executable and model paths are configured; actual model inference and recognition quality remain unverified.
 - POST /v1/audio/speech returns WAV audio for Hindi (hi) or English (en), with charvi and satvik voices.
 - One synthesis at a time by default, with a bounded text length and configurable CPU thread count.
 - Model weights are installed separately; the API does not silently download them.
@@ -70,7 +70,7 @@ The health endpoint is available at http://127.0.0.1:8787/health. Set SWARAI_BIN
 
 POST /v1/audio/speech returns a WAV file. Supported language values are currently hi and en; supported voices are charvi and satvik.
 
-POST /v1/audio/transcriptions accepts a raw PCM WAV body (16-bit, mono/stereo, 8–48 kHz, maximum 25 MiB / 10 minutes). Use `X-SwarAI-Language: auto|hindi_in|english_in|hinglish_in` and optional `X-SwarAI-Prompt` headers. The endpoint validates audio and request options, but currently returns `503 stt_not_configured` until a recognition backend is integrated. See [docs/AUDIO_API.md](docs/AUDIO_API.md) for the full contract.
+POST /v1/audio/transcriptions accepts a raw PCM WAV body (16-bit, mono/stereo, 8–48 kHz, maximum 25 MiB / 10 minutes). Use `X-SwarAI-Language: auto|hindi_in|english_in|hinglish_in` and optional `X-SwarAI-Prompt` headers. The endpoint validates audio and request options. It returns `503 stt_not_configured` when no Whisper backend is configured; when configured, it dispatches inference through the local adapter. See [docs/AUDIO_API.md](docs/AUDIO_API.md) for the full contract.
 
 ## Deployment
 
@@ -82,7 +82,7 @@ See docs/MODEL_LICENSE_REGISTER.md and docs/MODEL_PACK_MITHI_TINY.md. Model weig
 
 ## Development status
 
-SwarAI now has an experimental offline TTS adapter and a bounded WAV API endpoint. It is still an MVP in progress: STT, Hinglish auto-routing, real-time streaming, model lifecycle management, authentication, API keys, metering, Studio UI, Pipecat adapter, security hardening and target-host benchmarks remain open.
+SwarAI now has an experimental offline TTS adapter and an optional Whisper.cpp STT adapter behind a bounded WAV API. Actual inference, Hindi/Indian-English/Hinglish quality, real-time streaming, robust model lifecycle recovery, authentication, API keys, metering, Studio UI, Pipecat adapter, security hardening and target-host benchmarks remain open.
 
 See docs/ARCHITECTURE.md, docs/AUDIO_API.md, docs/VOICE_REQUIREMENTS.md, docs/MODEL_EVALUATION.md, docs/ROADMAP.md, docs/STT_IMPLEMENTATION_PLAN.md and docs/MODEL_LICENSE_REGISTER.md.
 
