@@ -22,7 +22,8 @@
 - [x] Add deterministic transcript-level Hindi / English / mixed-script Hinglish detection and mixed-script segmentation in the Rust core (not acoustic language identification).
 - [ ] Add acoustic/utterance-level language identification and confidence-aware Hinglish routing.
 - [ ] Add offline transcription CLI.
-- [ ] Add benchmark harness for RAM, CPU, latency and quality.
+- [x] Add standard-library TTS HTTP benchmark harness for cold-start latency, warm latency and WAV real-time factor (Hindi/English baseline cases; harness not executed).
+- [ ] Measure service CPU, peak RSS, native-speaker quality and 1–3-call capacity on the factory host.
 - [ ] Publish reproducible benchmark results and model pack checksums.
 
 ## Phase 2 — Streaming runtime
