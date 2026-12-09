@@ -1,19 +1,29 @@
 use axum::{
-    extract::State,
-    http::{header, StatusCode},
+    body::Bytes,
+    extract::{DefaultBodyLimit, State},
+    http::{header, HeaderMap, StatusCode},
     response::{IntoResponse, Response},
     routing::{get, post},
     Json, Router,
 };
 use serde::{Deserialize, Serialize};
 use std::{env, net::SocketAddr, sync::Arc};
+use swarai_core::{
+    validate_pcm_wav, LanguageMode, RecognitionOptions, SpeechRecognizer, SwarError,
+    Transcription,
+};
 use swarai_models::MithiTiny;
 use tokio::sync::Semaphore;
+
+const MAX_AUDIO_BYTES: usize = 25 * 1024 * 1024;
+const MAX_AUDIO_DURATION_MS: u64 = 10 * 60 * 1000;
 
 #[derive(Clone)]
 struct AppState {
     mithi: Option<MithiTiny>,
+    recognizer: Option<Arc<dyn SpeechRecognizer>>,
     tts_slots: Arc<Semaphore>,
+    stt_slots: Arc<Semaphore>,
 }
 
 #[derive(Serialize)]
@@ -22,6 +32,7 @@ struct HealthResponse {
     service: &'static str,
     version: &'static str,
     tts_configured: bool,
+    stt_configured: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -47,49 +58,59 @@ fn default_voice() -> String {
     "charvi".to_owned()
 }
 
+fn error_response(status: StatusCode, error: &'static str, message: &'static str) -> Response {
+    (status, Json(ErrorResponse { error, message })).into_response()
+}
+
+fn parse_language(value: Option<&str>) -> Result<LanguageMode, Response> {
+    match value.unwrap_or("auto").trim().to_ascii_lowercase().as_str() {
+        "auto" => Ok(LanguageMode::Auto),
+        "hindi_in" => Ok(LanguageMode::HindiIn),
+        "english_in" => Ok(LanguageMode::EnglishIn),
+        "hinglish_in" => Ok(LanguageMode::HinglishIn),
+        _ => Err(error_response(
+            StatusCode::BAD_REQUEST,
+            "invalid_language",
+            "X-SwarAI-Language must be auto, hindi_in, english_in, or hinglish_in.",
+        )),
+    }
+}
+
 async fn health(State(state): State<AppState>) -> Json<HealthResponse> {
     Json(HealthResponse {
         status: "ok",
         service: "swarai-api",
         version: env!("CARGO_PKG_VERSION"),
         tts_configured: state.mithi.is_some(),
+        stt_configured: state.recognizer.is_some(),
     })
 }
 
 async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest>) -> Response {
     let Some(engine) = state.mithi else {
-        return (
+        return error_response(
             StatusCode::SERVICE_UNAVAILABLE,
-            Json(ErrorResponse {
-                error: "tts_not_configured",
-                message: "Install Mithi Tiny and set SWARAI_MITHI_DIR.",
-            }),
-        )
-            .into_response();
+            "tts_not_configured",
+            "Install Mithi Tiny and set SWARAI_MITHI_DIR.",
+        );
     };
 
     if request.text.trim().is_empty() || request.text.chars().count() > 4000 {
-        return (
+        return error_response(
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse {
-                error: "invalid_text",
-                message: "Text must contain between 1 and 4000 characters.",
-            }),
-        )
-            .into_response();
+            "invalid_text",
+            "Text must contain between 1 and 4000 characters.",
+        );
     }
 
     let permit = match state.tts_slots.clone().try_acquire_owned() {
         Ok(permit) => permit,
         Err(_) => {
-            return (
+            return error_response(
                 StatusCode::TOO_MANY_REQUESTS,
-                Json(ErrorResponse {
-                    error: "tts_busy",
-                    message: "The local CPU speech engine is busy. Retry shortly.",
-                }),
-            )
-                .into_response();
+                "tts_busy",
+                "The local CPU speech engine is busy. Retry shortly.",
+            );
         }
     };
 
@@ -109,14 +130,119 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
             .header(header::CACHE_CONTROL, "no-store")
             .body(axum::body::Body::from(audio))
             .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response()),
-        _ => (
+        _ => error_response(
             StatusCode::BAD_GATEWAY,
-            Json(ErrorResponse {
-                error: "tts_failed",
-                message: "Local speech synthesis failed. Check the model runtime logs.",
-            }),
-        )
-            .into_response(),
+            "tts_failed",
+            "Local speech synthesis failed. Check the model runtime logs.",
+        ),
+    }
+}
+
+/// Accepts a raw PCM WAV body. Language and optional vocabulary hints are
+/// supplied through headers to keep the endpoint dependency-light.
+async fn transcriptions(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    audio: Bytes,
+) -> Response {
+    let content_type = headers
+        .get(header::CONTENT_TYPE)
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or("");
+    if !matches!(content_type.split(';').next().unwrap_or("").trim(), "audio/wav" | "audio/x-wav") {
+        return error_response(
+            StatusCode::UNSUPPORTED_MEDIA_TYPE,
+            "unsupported_audio_type",
+            "Send an uncompressed WAV file with Content-Type audio/wav.",
+        );
+    }
+
+    let metadata = match validate_pcm_wav(&audio, MAX_AUDIO_BYTES, MAX_AUDIO_DURATION_MS) {
+        Ok(metadata) => metadata,
+        Err(SwarError::InvalidRequest(_)) => {
+            return error_response(
+                StatusCode::BAD_REQUEST,
+                "invalid_audio",
+                "Audio must be valid 16-bit PCM mono/stereo WAV, 8–48 kHz, up to 10 minutes and 25 MiB.",
+            );
+        }
+        Err(_) => {
+            return error_response(
+                StatusCode::BAD_REQUEST,
+                "invalid_audio",
+                "The uploaded WAV file could not be validated.",
+            );
+        }
+    };
+
+    let language = match parse_language(
+        headers.get("x-swarai-language").and_then(|value| value.to_str().ok()),
+    ) {
+        Ok(language) => language,
+        Err(response) => return response,
+    };
+
+    let prompt = headers
+        .get("x-swarai-prompt")
+        .and_then(|value| value.to_str().ok())
+        .map(str::trim)
+        .filter(|value| !value.is_empty());
+    if prompt.is_some_and(|value| value.chars().count() > 500) {
+        return error_response(
+            StatusCode::BAD_REQUEST,
+            "prompt_too_long",
+            "X-SwarAI-Prompt must not exceed 500 characters.",
+        );
+    }
+
+    let Some(recognizer) = state.recognizer else {
+        return error_response(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "stt_not_configured",
+            "No speech-recognition model is configured. Install a supported STT backend first.",
+        );
+    };
+
+    let permit = match state.stt_slots.clone().try_acquire_owned() {
+        Ok(permit) => permit,
+        Err(_) => {
+            return error_response(
+                StatusCode::TOO_MANY_REQUESTS,
+                "stt_busy",
+                "The local CPU recognition engine is busy. Retry shortly.",
+            );
+        }
+    };
+
+    let options = RecognitionOptions {
+        language,
+        prompt: prompt.map(str::to_owned),
+        timestamps: true,
+    };
+    let audio = audio.to_vec();
+    let result = tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        recognizer.recognize(&audio, &options)
+    })
+    .await;
+
+    match result {
+        Ok(Ok(mut transcription)) => {
+            if transcription.duration_ms.is_none() {
+                transcription.duration_ms = Some(metadata.duration_ms);
+            }
+            (StatusCode::OK, Json(transcription)).into_response()
+        }
+        Ok(Err(SwarError::InvalidRequest(_))) => error_response(
+            StatusCode::BAD_REQUEST,
+            "invalid_audio",
+            "The recognition backend rejected the audio input.",
+        ),
+        _ => error_response(
+            StatusCode::BAD_GATEWAY,
+            "stt_failed",
+            "Speech recognition failed. Check the model runtime logs.",
+        ),
     }
 }
 
@@ -128,14 +254,19 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let state = AppState {
         mithi: MithiTiny::from_env(),
-        // The factory i5/12 GB host starts with one synthesis at a time.
-        // Increase only after measuring CPU, RAM and real-time factor.
+        // The STT adapter remains unset until a pinned backend passes the
+        // model, licensing and Hindi/Hinglish benchmark gates.
+        recognizer: None,
+        // Keep CPU inference serialized on the factory i5/12 GB host initially.
         tts_slots: Arc::new(Semaphore::new(1)),
+        stt_slots: Arc::new(Semaphore::new(1)),
     };
 
     let app = Router::new()
         .route("/health", get(health))
         .route("/v1/audio/speech", post(speech))
+        .route("/v1/audio/transcriptions", post(transcriptions))
+        .layer(DefaultBodyLimit::max(MAX_AUDIO_BYTES))
         .with_state(state);
     let listener = tokio::net::TcpListener::bind(address).await?;
 
