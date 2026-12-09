@@ -256,11 +256,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         if let Some(config) = WhisperServerConfig::from_env_checked()? {
             let startup_secs = bounded_seconds_from_env("SWARAI_WHISPER_STARTUP_TIMEOUT_SECS", 120, 1, 600)?;
             let request_secs = bounded_seconds_from_env("SWARAI_WHISPER_REQUEST_TIMEOUT_SECS", 120, 5, 3600)?;
-            let adapter = WhisperRecognizer::start(
-                &config,
-                Duration::from_secs(startup_secs),
-                Duration::from_secs(request_secs),
-            )?;
+            // Whisper startup includes a blocking HTTP inference probe.
+            // Run process startup and that probe off the Tokio runtime thread.
+            let adapter = tokio::task::spawn_blocking(move || {
+                WhisperRecognizer::start(
+                    &config,
+                    Duration::from_secs(startup_secs),
+                    Duration::from_secs(request_secs),
+                )
+            })
+            .await??;
             Some(Arc::new(adapter))
         } else {
             None
