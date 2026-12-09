@@ -543,7 +543,7 @@ impl SpeechSynthesizer for MithiTiny {
         voice: &str,
     ) -> Result<Vec<u8>, SwarError> {
         MithiTiny::synthesize_wav(self, text, language, voice).map_err(|error| {
-            match error {
+            match &error {
                 ModelError::InvalidText
                 | ModelError::InvalidLanguage(_)
                 | ModelError::InvalidVoice(_) => SwarError::InvalidRequest(error.to_string()),
