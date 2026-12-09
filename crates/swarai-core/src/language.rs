@@ -3,7 +3,7 @@
 //! This module operates on recognized text, not raw audio. It is a deterministic
 //! post-STT fallback and must not be represented as acoustic language identification.
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum TextLanguage {
     Hindi,
     English,
@@ -22,7 +22,7 @@ impl TextLanguage {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct TextSegment {
     pub text: String,
     pub language: TextLanguage,
