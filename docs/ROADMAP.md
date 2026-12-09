@@ -69,3 +69,6 @@ Each phase requires tests, documentation and measured performance. No phase is c
 
 
 - [x] Add strict Rust parsing for the four public product voice identifiers; legacy upstream speaker names are rejected at the product boundary (tests added, not executed).
+
+
+- [x] Define the provider-neutral HTTP synthesis request using product VoiceId, LanguageMode and shared SpeechStyle; providers fail closed when they cannot honor the contract. Mithi remains legacy-only until a verified four-voice provider is integrated (tests added, not executed).
