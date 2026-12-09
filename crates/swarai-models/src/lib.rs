@@ -395,9 +395,28 @@ mod tests {
 
 /// Parse whisper.cpp `verbose_json` output into SwarAI's provider-neutral result.
 /// The caller must request verbose_json; plain json only guarantees full text.
+/// Maximum HTTP response body accepted from the local Whisper server.
+pub const MAX_WHISPER_RESPONSE_BYTES: usize = 1_048_576;
+
+/// Parse a bounded response body before JSON deserialization. HTTP adapters
+/// should collect at most MAX_WHISPER_RESPONSE_BYTES + 1 bytes and pass the
+/// result here; this function independently rejects oversized buffers.
+pub fn parse_whisper_verbose_json_bytes(
+    body: &[u8],
+) -> Result<swarai_core::Transcription, ModelError> {
+    if body.len() > MAX_WHISPER_RESPONSE_BYTES {
+        return Err(ModelError::InvalidResponse);
+    }
+    let body = std::str::from_utf8(body).map_err(|_| ModelError::InvalidResponse)?;
+    parse_whisper_verbose_json(body)
+}
+
 pub fn parse_whisper_verbose_json(
     body: &str,
 ) -> Result<swarai_core::Transcription, ModelError> {
+    if body.len() > MAX_WHISPER_RESPONSE_BYTES {
+        return Err(ModelError::InvalidResponse);
+    }
     #[derive(Deserialize)]
     struct WhisperResponse {
         text: String,
@@ -702,5 +721,36 @@ impl Drop for WhisperServer {
     fn drop(&mut self) {
         let _ = self.child.kill();
         let _ = self.child.wait();
+    }
+}
+
+
+#[cfg(test)]
+mod whisper_response_body_tests {
+    use super::*;
+
+    #[test]
+    fn rejects_oversized_http_response_before_json_parse() {
+        let body = vec![b' '; MAX_WHISPER_RESPONSE_BYTES + 1];
+        assert!(matches!(
+            parse_whisper_verbose_json_bytes(&body),
+            Err(ModelError::InvalidResponse)
+        ));
+    }
+
+    #[test]
+    fn rejects_non_utf8_http_response() {
+        assert!(matches!(
+            parse_whisper_verbose_json_bytes(&[0xff, 0xfe]),
+            Err(ModelError::InvalidResponse)
+        ));
+    }
+
+    #[test]
+    fn accepts_bounded_valid_verbose_json() {
+        let body = br#"{"text":"Namaste","language":"en","duration":1.0,"segments":[{"start":0.0,"end":1.0,"text":"Namaste"}]}"#;
+        let result = parse_whisper_verbose_json_bytes(body).unwrap();
+        assert_eq!(result.text, "Namaste");
+        assert_eq!(result.duration_ms, Some(1000));
     }
 }
