@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 use std::{env, net::SocketAddr, sync::Arc, time::Duration};
 use swarai_core::{
     language::{detect_text_language, segment_mixed_script, TextSegment},
-    validate_pcm_wav, LanguageMode, RecognitionOptions, SpeechRecognizer, SwarError,
+    validate_pcm_wav, LanguageMode, RecognitionOptions, SpeechRecognizer, SpeechSynthesizer, SwarError,
 };
 use swarai_models::{MithiTiny, WhisperRecognizer, WhisperServerConfig};
 use tokio::sync::Semaphore;
@@ -20,7 +20,7 @@ const MAX_AUDIO_DURATION_MS: u64 = 10 * 60 * 1000;
 
 #[derive(Clone)]
 struct AppState {
-    mithi: Option<MithiTiny>,
+    tts: Option<Arc<dyn SpeechSynthesizer>>,
     recognizer: Option<Arc<dyn SpeechRecognizer>>,
     tts_slots: Arc<Semaphore>,
     stt_slots: Arc<Semaphore>,
@@ -117,13 +117,13 @@ async fn health(State(state): State<AppState>) -> Json<HealthResponse> {
         status: "ok",
         service: "swarai-api",
         version: env!("CARGO_PKG_VERSION"),
-        tts_configured: state.mithi.is_some(),
+        tts_configured: state.tts.is_some(),
         stt_configured: state.recognizer.is_some(),
     })
 }
 
 async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest>) -> Response {
-    let Some(engine) = state.mithi else {
+    let Some(engine) = state.tts else {
         return error_response(
             StatusCode::SERVICE_UNAVAILABLE,
             "tts_not_configured",
@@ -308,7 +308,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         };
 
     let state = AppState {
-        mithi: MithiTiny::from_env_checked()?,
+        tts: MithiTiny::from_env_checked()?.map(|engine| Arc::new(engine) as Arc<dyn SpeechSynthesizer>),
         recognizer,
         // Keep CPU inference serialized on the factory i5/12 GB host initially.
         tts_slots: Arc::new(Semaphore::new(1)),
