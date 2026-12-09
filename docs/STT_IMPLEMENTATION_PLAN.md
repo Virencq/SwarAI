@@ -1,6 +1,6 @@
 # SwarAI STT implementation plan
 
-Status: provider-neutral Rust contract implemented; no inference backend selected or integrated yet.
+Status: provider-neutral Rust contract, optional Whisper.cpp process supervisor, bounded HTTP inference client and Axum application activation are implemented in source. Build, runtime inference, model-pack licensing and target-host quality/performance remain unverified.
 
 ## 1. First benchmark candidate
 
@@ -152,7 +152,7 @@ Environment:
 - `SWARAI_WHISPER_PORT`: optional local port, default 18080.
 - `SWARAI_WHISPER_THREADS`: optional CPU thread count, default 2, accepted range 1–4.
 
-The adapter now also provides a `WhisperServer` process owner. `WhisperServer::start` refuses an already-listening configured port, starts the explicit command, checks for early child exit, waits up to a caller-supplied deadline for the loopback TCP listener, and kills/reaps the child on timeout or drop. The startup deadline is clamped to 1–600 seconds. This is TCP-listener readiness only: it does not prove that model loading is complete or that `/inference` works. The bounded HTTP inference client and `SpeechRecognizer` implementation remain pending.
+The adapter now also provides a `WhisperServer` process owner. `WhisperServer::start` refuses an already-listening configured port, starts the explicit command, checks for early child exit, waits up to a caller-supplied deadline for the loopback TCP listener, and kills/reaps the child on timeout or drop. The startup deadline is clamped to 1–600 seconds. This is TCP-listener readiness only: it does not prove that model loading is complete or that `/inference` works. The bounded HTTP inference client and `SpeechRecognizer` implementation are present in source; see sections 13–14. They have not been runtime-verified against an installed Whisper binary/model.
 
 Upstream release reference: whisper.cpp v1.9.6 (released 23 November 2026). Pin and audit the exact release and submodule revisions before packaging. The upstream server source documents `--host`, `--port`, `--threads`, `--model` and `--no-gpu`; its upload route accepts multipart field `file` and supports `verbose_json`. No inference call has been made by SwarAI yet.
 
@@ -161,7 +161,7 @@ Upstream release reference: whisper.cpp v1.9.6 (released 23 November 2026). Pin 
 
 swarai-models exposes MAX_WHISPER_RESPONSE_BYTES (1 MiB) and parse_whisper_verbose_json_bytes. The byte-oriented entry point rejects oversized buffers and invalid UTF-8 before invoking JSON deserialization. The existing string parser enforces the same limit for callers that already hold a string.
 
-The future HTTP transport must still enforce the limit while reading from the socket (read no more than limit + 1 bytes); rejecting after an unbounded body has already been buffered is not sufficient by itself. This change prepares the parser boundary but is not an HTTP client or inference implementation.
+The future HTTP transport must still enforce the limit while reading from the socket (read no more than limit + 1 bytes); rejecting after an unbounded body has already been buffered is not sufficient by itself. This parser boundary is consumed by the bounded HTTP client described in section 13.
 
 
 ## 13. Bounded HTTP inference transport (implemented; not runtime-verified)
