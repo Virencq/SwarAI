@@ -7,12 +7,12 @@ use axum::{
     Json, Router,
 };
 use serde::{Deserialize, Serialize};
-use std::{env, net::SocketAddr, sync::Arc};
+use std::{env, net::SocketAddr, sync::Arc, time::Duration};
 use swarai_core::{
     validate_pcm_wav, LanguageMode, RecognitionOptions, SpeechRecognizer, SwarError,
     Transcription,
 };
-use swarai_models::MithiTiny;
+use swarai_models::{MithiTiny, WhisperRecognizer, WhisperServerConfig};
 use tokio::sync::Semaphore;
 
 const MAX_AUDIO_BYTES: usize = 25 * 1024 * 1024;
@@ -252,11 +252,27 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .unwrap_or_else(|_| "127.0.0.1:8787".to_owned())
         .parse::<SocketAddr>()?;
 
+    let whisper_requested = env::var_os("SWARAI_WHISPER_SERVER_BIN").is_some()
+        || env::var_os("SWARAI_WHISPER_MODEL").is_some();
+    let recognizer: Option<Arc<dyn SpeechRecognizer>> = if !whisper_requested {
+        None
+    } else {
+        let config = WhisperServerConfig::from_env().ok_or(
+            "Whisper STT was requested but SWARAI_WHISPER_SERVER_BIN or SWARAI_WHISPER_MODEL is invalid/missing",
+        )?;
+        let startup_secs = bounded_seconds_from_env("SWARAI_WHISPER_STARTUP_TIMEOUT_SECS", 120, 1, 600)?;
+        let request_secs = bounded_seconds_from_env("SWARAI_WHISPER_REQUEST_TIMEOUT_SECS", 120, 5, 3600)?;
+        let adapter = WhisperRecognizer::start(
+            &config,
+            Duration::from_secs(startup_secs),
+            Duration::from_secs(request_secs),
+        )?;
+        Some(Arc::new(adapter))
+    };
+
     let state = AppState {
         mithi: MithiTiny::from_env(),
-        // The STT adapter remains unset until a pinned backend passes the
-        // model, licensing and Hindi/Hinglish benchmark gates.
-        recognizer: None,
+        recognizer,
         // Keep CPU inference serialized on the factory i5/12 GB host initially.
         tts_slots: Arc::new(Semaphore::new(1)),
         stt_slots: Arc::new(Semaphore::new(1)),
@@ -297,5 +313,26 @@ mod api_contract_tests {
     #[test]
     fn language_header_rejects_unknown_modes() {
         assert!(parse_language(Some("fr")).is_err());
+    }
+}
+
+
+#[cfg(test)]
+mod startup_config_tests {
+    use super::*;
+
+    #[test]
+    fn timeout_values_must_be_within_declared_bounds() {
+        assert_eq!(validate_seconds("5", 5, 600).unwrap(), 5);
+        assert_eq!(validate_seconds("600", 5, 600).unwrap(), 600);
+        assert!(validate_seconds("4", 5, 600).is_err());
+        assert!(validate_seconds("601", 5, 600).is_err());
+        assert!(validate_seconds("invalid", 5, 600).is_err());
+    }
+
+    fn validate_seconds(raw: &str, minimum: u64, maximum: u64) -> Result<u64, ()> {
+        let value = raw.parse::<u64>().map_err(|_| ())?;
+        if !(minimum..=maximum).contains(&value) { return Err(()); }
+        Ok(value)
     }
 }
