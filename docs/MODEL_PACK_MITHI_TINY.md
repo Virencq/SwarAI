@@ -34,6 +34,7 @@ Use a dedicated Python virtual environment. Upstream requires Python 3.10 or new
 ```bash
 sudo apt update
 sudo apt install -y python3 python3-venv
+id -u swarai >/dev/null 2>&1 || sudo useradd --system --home /var/lib/swarai --create-home --shell /usr/sbin/nologin swarai
 sudo install -d -o swarai -g swarai /opt/swarai /var/lib/swarai/models /var/lib/swarai/manifests
 sudo -u swarai python3 -m venv /opt/swarai/venv
 sudo -u swarai /opt/swarai/venv/bin/python -m pip install --upgrade pip huggingface_hub
