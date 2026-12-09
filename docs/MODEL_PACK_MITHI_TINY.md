@@ -76,7 +76,7 @@ For English, use `"language":"en"`. Available voices are `charvi` and `satvik`.
 
 ## Resource and safety controls
 
-- The current adapter starts the upstream CLI for each request, so the model is loaded again for each synthesis. This is acceptable for the first integration smoke test, not for production conversational latency. A persistent warm worker with supervised restart is a required next step.
+- The Rust adapter starts `runtime/mithi_worker.py` lazily on the first synthesis request. The worker loads the model once, sends a readiness handshake, and then handles sequential JSON-lines requests while remaining warm. Rust supervises the child process, applies bounded startup/request timeouts, rejects oversized protocol responses and discards a failed worker so a later request can start cleanly. This reduces repeated model loading but does not provide streaming audio or prove conversational latency.
 - API defaults to one active synthesis at a time; extra requests receive HTTP 429.
 - CPU threads are limited to 1–4; default is 2.
 - Request text is capped at 4,000 characters.
