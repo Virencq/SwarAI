@@ -33,6 +33,7 @@ struct HealthResponse {
     service: &'static str,
     version: &'static str,
     tts_configured: bool,
+    tts_product_ready: bool,
     stt_configured: bool,
 }
 
@@ -112,6 +113,7 @@ async fn health(State(state): State<AppState>) -> Json<HealthResponse> {
         service: "swarai-api",
         version: env!("CARGO_PKG_VERSION"),
         tts_configured: state.tts.is_some(),
+        tts_product_ready: state.tts.as_ref().is_some_and(|engine| engine.supports_product_contract()),
         stt_configured: state.recognizer.is_some(),
     })
 }
