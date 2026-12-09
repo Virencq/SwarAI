@@ -88,3 +88,70 @@ A model may be marked:
 Do not describe a model as ElevenLabs-equivalent unless a published, repeatable evaluation supports that statement.
 
 See docs/MODEL_LICENSE_REGISTER.md and docs/MODEL_PACK_MITHI_TINY.md.
+
+## Repeatable STT evaluation harness
+
+The repository includes `tools/evaluate_stt.py`, a Python-standard-library
+CLI that sends each local WAV file to the running SwarAI
+`POST /v1/audio/transcriptions` endpoint. It does not download audio or
+contact a third-party service. Keep the evaluation corpus private unless its
+recordings and transcripts are licensed for redistribution and all speakers
+have provided the required consent.
+
+Create a corpus directory containing WAV files and a UTF-8 JSONL manifest.
+Each non-empty line is one utterance:
+
+```json
+{"id":"hi-001","audio":"audio/hi-001.wav","reference":"नमस्ते, आप कैसे हैं?","language":"hindi_in"}
+{"id":"en-001","audio":"audio/en-001.wav","reference":"Please confirm the delivery address.","language":"english_in"}
+{"id":"mix-001","audio":"audio/mix-001.wav","reference":"कल delivery कब होगी?","language":"hinglish_in"}
+```
+
+Paths are relative to the manifest directory; paths that escape that directory
+are rejected. Use genuine, consented recordings and human-verified verbatim
+references. Include quiet speech, telephone-bandwidth audio, background noise,
+different speakers and naturally code-switched utterances. Keep train/dev/test
+speakers disjoint where possible. Do not synthesize the reference transcripts
+from the model being evaluated.
+
+Run against the local API:
+
+```bash
+python3 tools/evaluate_stt.py \
+  --manifest ./corpus/manifest.jsonl \
+  --base-url http://127.0.0.1:8787 \
+  --timeout 180 \
+  --output ./results/whisper-tiny.json
+```
+
+On Linux, optionally sample the API process resident memory during the run:
+
+```bash
+API_PID=$(systemctl show -p MainPID --value swarai)
+python3 tools/evaluate_stt.py \
+  --manifest ./corpus/manifest.jsonl \
+  --pid "$API_PID" \
+  --output ./results/whisper-tiny.json
+```
+
+The JSON report contains per-utterance transcripts, requested and detected
+language, model identifier, request latency, corpus-level and requested-
+language-grouped WER/CER, mean latency, p95 latency and optional sampled API
+RSS. WER uses whitespace-delimited normalized words. CER uses normalized
+Unicode characters with whitespace removed. Punctuation and case are ignored;
+Unicode NFKC normalization is applied. These conventions must remain fixed
+when comparing model candidates.
+
+The RSS value is sampled from Linux `/proc/<pid>/status`; it is not a
+kernel-recorded peak and may miss short-lived spikes. Run the harness on the
+factory i5-7500U itself for meaningful latency and memory results. The report
+contains recognized text, so store it with the same access controls as the
+original audio and transcripts.
+
+The harness reports the backend's detected-language field but does not turn
+that field into a language-identification accuracy score: Whisper's language
+field may be a dominant-language label and does not reliably represent
+segment-level Hindi-English code switching. Evaluate Hinglish with native
+speaker review and segment-level annotations. No corpus audio is included in
+the repository; no quality, latency or RAM result is claimed until this
+harness is run on a licensed, representative corpus against the target host.
