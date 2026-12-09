@@ -4,7 +4,7 @@
 
 Mithi Tiny is a compact India-first candidate: 13.2M parameters, approximately 9.9 MB of weights, 24 kHz mono output, Hindi and English support, and two built-in voices (Satvik and Charvi). Its upstream model card declares Apache-2.0 and permits commercial use with attribution. It is CPU-capable.
 
-This is an **experimental first adapter**, not a production-quality voice claim. Upstream documents flatter prosody than larger systems, limited voice choice, pronunciation issues for rare names/loanwords, and no published MOS or independent human evaluation. It does not provide a native Hinglish mode. The API currently accepts `hi` or `en` for each utterance.
+This is an **experimental first adapter**, not a production-quality voice claim. Upstream documents flatter prosody than larger systems, limited voice choice, pronunciation issues for rare names/loanwords, and no published MOS or independent human evaluation. It does not provide a native Hinglish mode. The API currently accepts `hi` or `en` for each utterance. The Rust adapter validates the returned file as bounded 16-bit PCM mono/stereo WAV (maximum 25 MiB and 10 minutes) before returning it; a RIFF/WAVE header alone is not treated as sufficient evidence of valid audio.
 
 Sources:
 - Model card: https://huggingface.co/Oomni/mithi-tiny
