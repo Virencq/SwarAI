@@ -8,7 +8,9 @@ use std::{
     path::PathBuf,
     process::{Child, ChildStdin, ChildStdout, Command, Stdio},
     sync::{mpsc, Arc, Mutex},
-    time::Duration,
+    net::{SocketAddr, TcpStream},
+    thread,
+    time::{Duration, Instant},
 };
 
 use serde::{Deserialize, Serialize};
@@ -636,5 +638,60 @@ mod bounded_worker_protocol_tests {
         let mut input = Cursor::new(vec![0xff, b'\n']);
         let error = read_bounded_worker_line(&mut input).unwrap_err();
         assert_eq!(error.kind(), std::io::ErrorKind::InvalidData);
+    }
+}
+
+
+/// Owns one local Whisper.cpp server process. A successful start means the
+/// TCP listener is accepting connections; it does not verify model quality
+/// or prove that an inference request has completed.
+pub struct WhisperServer {
+    child: Child,
+    address: SocketAddr,
+}
+
+impl WhisperServer {
+    pub fn address(&self) -> SocketAddr {
+        self.address
+    }
+
+    /// Start the configured CPU server and wait for its loopback listener.
+    /// Refuses an already-listening port to avoid attaching to an unrelated
+    /// process that happens to use the configured port.
+    pub fn start(config: &WhisperServerConfig, timeout: Duration) -> Result<Self, ModelError> {
+        let address = SocketAddr::from(([127, 0, 0, 1], config.port));
+        if TcpStream::connect_timeout(&address, Duration::from_millis(100)).is_ok() {
+            return Err(ModelError::ProcessFailed(
+                "configured Whisper port is already occupied".into(),
+            ));
+        }
+
+        let mut child = config.command().spawn()?;
+        let deadline = Instant::now() + timeout;
+        loop {
+            if let Some(status) = child.try_wait()? {
+                return Err(ModelError::ProcessFailed(format!(
+                    "Whisper server exited during startup: {status}"
+                )));
+            }
+
+            if TcpStream::connect_timeout(&address, Duration::from_millis(100)).is_ok() {
+                return Ok(Self { child, address });
+            }
+
+            if Instant::now() >= deadline {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(ModelError::Timeout(timeout.as_secs()));
+            }
+            thread::sleep(Duration::from_millis(100));
+        }
+    }
+}
+
+impl Drop for WhisperServer {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
     }
 }
