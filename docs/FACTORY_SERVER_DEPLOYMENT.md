@@ -49,15 +49,11 @@ sudo apt install -y python3 python3-venv
 id -u swarai >/dev/null 2>&1 || sudo useradd --system --home /var/lib/swarai --create-home --shell /usr/sbin/nologin swarai
 sudo install -d -o swarai -g swarai /opt/swarai /opt/swarai/runtime /var/lib/swarai/models
 sudo -u swarai python3 -m venv /opt/swarai/venv
-sudo -u swarai /opt/swarai/venv/bin/python -m pip install --upgrade pip huggingface_hub
-sudo -u swarai /opt/swarai/venv/bin/hf download Oomni/mithi-tiny --local-dir /var/lib/swarai/models/mithi-tiny
-sudo -u swarai /opt/swarai/venv/bin/pip install \
-  "torch>=2.4" "transformers>=5.0" "safetensors>=0.4" \
-  "numpy>=1.26" "soundfile>=0.12" "misaki[en]>=0.9.4" \
-  "espeakng-loader>=0.2.4" "phonemizer-fork>=3.3.2" \
-  "spacy>=3.8" "num2words>=0.5"
-sudo -u swarai /opt/swarai/venv/bin/python -m spacy download en_core_web_sm
-sudo install -m 0644 runtime/mithi_worker.py /opt/swarai/runtime/mithi_worker.py\nsudo chown -R swarai:swarai /var/lib/swarai /opt/swarai
+# Follow docs/MODEL_PACK_MITHI_TINY.md to install from an explicitly
+# reviewed 40-character Hugging Face revision, capture dependency versions,
+# run the CPU smoke test and generate the SHA-256 integrity manifest.
+sudo install -m 0644 runtime/mithi_worker.py /opt/swarai/runtime/mithi_worker.py
+sudo chown -R swarai:swarai /var/lib/swarai /opt/swarai
 ```
 
 Run an upstream smoke test before starting the service:
