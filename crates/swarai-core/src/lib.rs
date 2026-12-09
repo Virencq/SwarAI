@@ -113,6 +113,12 @@ pub trait SpeechSynthesizer: Send + Sync {
         voice: &str,
     ) -> Result<Vec<u8>, SwarError>;
 
+    /// Whether this adapter can honor the four-voice product synthesis contract.
+    /// Legacy adapters default to false until they explicitly implement it.
+    fn supports_product_contract(&self) -> bool {
+        false
+    }
+
     /// Provider-neutral product entry point. Providers must override this only
     /// when they can honor the requested product voice, language and style.
     /// The default fails closed instead of silently substituting a speaker or
