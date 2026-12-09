@@ -44,7 +44,7 @@ def load_manifest(path: Path) -> list[dict[str, str]]:
         if not isinstance(entry, dict) or set(entry) != {"path", "sha256"}:
             raise ManifestError(f"files[{index}] must contain only path and sha256")
         name, digest = entry["path"], entry["sha256"]
-        if not isinstance(name, str) or not name or "\\x00" in name or "\\\\" in name:
+        if not isinstance(name, str) or not name or chr(0) in name or chr(92) in name:
             raise ManifestError(f"files[{index}].path is invalid")
         relative = PurePosixPath(name)
         if relative.is_absolute() or any(part in ("", ".", "..") for part in name.split("/")):
