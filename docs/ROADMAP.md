@@ -66,3 +66,6 @@ Each phase requires tests, documentation and measured performance. No phase is c
 
 - [x] Add stable four-voice product identifiers and shared bounded prosody types to the Rust core. The HTTP synthesis route, adapter mapping and actual rendering of style controls remain pending.
 - [x] Enforce the shared style intensity and emphasis 0–100 limits in Rust core validation; tests added but not executed.
+
+
+- [x] Add strict Rust parsing for the four public product voice identifiers; legacy upstream speaker names are rejected at the product boundary (tests added, not executed).
