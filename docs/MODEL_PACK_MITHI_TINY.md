@@ -18,8 +18,14 @@ Use a dedicated virtual environment. The model's upstream quick start requires P
 mkdir -p /opt/swarai/models
 python3 -m venv /opt/swarai/venv
 /opt/swarai/venv/bin/python -m pip install --upgrade pip huggingface_hub
-hf download Oomni/mithi-tiny --local-dir /opt/swarai/models/mithi-tiny
-cd /opt/swarai/models/mithi-tiny
+# Supply a reviewed, full 40-character Hugging Face commit SHA; never use main.
+MITHI_REVISION="REPLACE_WITH_REVIEWED_40_CHARACTER_COMMIT_SHA"
+if ! [[ "$MITHI_REVISION" =~ ^[0-9a-fA-F]{40}$ ]]; then
+  echo "MITHI_REVISION must be a reviewed full 40-character commit SHA" >&2
+  exit 1
+fi
+hf download Oomni/mithi-tiny --revision "$MITHI_REVISION" \
+  --local-dir /var/lib/swarai/models/mithi-tiny
 /opt/swarai/venv/bin/pip install \
   "torch>=2.4" "transformers>=5.0" "safetensors>=0.4" \
   "numpy>=1.26" "soundfile>=0.12" "misaki[en]>=0.9.4" \
