@@ -68,17 +68,9 @@ The health endpoint is available at http://127.0.0.1:8787/health. Set SWARAI_BIN
 
 ## API
 
-POST /v1/audio/speech
+POST /v1/audio/speech returns a WAV file. Supported language values are currently hi and en; supported voices are charvi and satvik.
 
-```json
-{
-  "text": "नमस्ते, आप कैसे हैं?",
-  "language": "hi",
-  "voice": "charvi"
-}
-```
-
-The response is a WAV file. Supported language values are currently hi and en; supported voices are charvi and satvik. Hinglish segmentation, streaming and STT are not implemented yet.
+POST /v1/audio/transcriptions accepts a raw PCM WAV body (16-bit, mono/stereo, 8–48 kHz, maximum 25 MiB / 10 minutes). Use `X-SwarAI-Language: auto|hindi_in|english_in|hinglish_in` and optional `X-SwarAI-Prompt` headers. The endpoint validates audio and request options, but currently returns `503 stt_not_configured` until a recognition backend is integrated. See [docs/AUDIO_API.md](docs/AUDIO_API.md) for the full contract.
 
 ## Deployment
 
@@ -92,7 +84,7 @@ See docs/MODEL_LICENSE_REGISTER.md and docs/MODEL_PACK_MITHI_TINY.md. Model weig
 
 SwarAI now has an experimental offline TTS adapter and a bounded WAV API endpoint. It is still an MVP in progress: STT, Hinglish auto-routing, real-time streaming, model lifecycle management, authentication, API keys, metering, Studio UI, Pipecat adapter, security hardening and target-host benchmarks remain open.
 
-See docs/ARCHITECTURE.md, docs/VOICE_REQUIREMENTS.md, docs/MODEL_EVALUATION.md, docs/ROADMAP.md, docs/STT_IMPLEMENTATION_PLAN.md and docs/MODEL_LICENSE_REGISTER.md.
+See docs/ARCHITECTURE.md, docs/AUDIO_API.md, docs/VOICE_REQUIREMENTS.md, docs/MODEL_EVALUATION.md, docs/ROADMAP.md, docs/STT_IMPLEMENTATION_PLAN.md and docs/MODEL_LICENSE_REGISTER.md.
 
 ## Project
 
