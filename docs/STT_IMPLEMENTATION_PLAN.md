@@ -162,3 +162,12 @@ Upstream release reference: whisper.cpp v1.9.6 (released 23 November 2026). Pin 
 swarai-models exposes MAX_WHISPER_RESPONSE_BYTES (1 MiB) and parse_whisper_verbose_json_bytes. The byte-oriented entry point rejects oversized buffers and invalid UTF-8 before invoking JSON deserialization. The existing string parser enforces the same limit for callers that already hold a string.
 
 The future HTTP transport must still enforce the limit while reading from the socket (read no more than limit + 1 bytes); rejecting after an unbounded body has already been buffered is not sufficient by itself. This change prepares the parser boundary but is not an HTTP client or inference implementation.
+
+
+## 13. Bounded HTTP inference transport (implemented; not runtime-verified)
+
+`swarai-models::WhisperRecognizer` owns a `WhisperServer` for its lifetime and uses a blocking reqwest client to POST multipart WAV audio to the private `/inference` endpoint. It requests `verbose_json`, maps SwarAI language modes to Whisper identifiers (Hinglish is sent as `auto`; Whisper's dominant language label is not treated as segment-level code-switch detection), forwards an optional prompt, applies connect and total request timeouts, and reads at most 1 MiB + 1 byte before parsing.
+
+The adapter revalidates PCM WAV input at its own boundary. This is intentionally redundant with API ingress validation because the model adapter is also a public Rust interface. The adapter does not yet restart the child after an inference failure, expose a health/readiness endpoint, or activate itself in the Axum application. The process listener check remains weaker than a model-loaded readiness probe. No actual Whisper server/model has been run by this change.
+
+Commercial packaging remains blocked on pinning the exact whisper.cpp source revision, model file checksum/provenance, and all dependency notices. The reqwest transport dependency must also be included in the release dependency licence inventory.
