@@ -107,6 +107,18 @@ After reviewing the downloaded snapshot and its licence, generate the version-1 
 
 Do not generate a new manifest automatically at service startup. A manifest generated from an untrusted replacement merely blesses those replacement bytes. SHA-256 verifies local files against the retained manifest; it does not prove upstream provenance or licensing.
 
+## Verify model integrity before service start
+
+After provisioning, verify the retained manifest without importing PyTorch or loading model weights:
+
+```bash
+sudo -u swarai python3 tools/verify_model_manifest.py \
+  --model-dir /var/lib/swarai/models/mithi-tiny \
+  --manifest /var/lib/swarai/manifests/mithi-tiny.sha256.json
+```
+
+Exit code 0 means every listed file matches its recorded SHA-256 digest; exit code 1 reports missing or changed files; exit code 2 indicates an invalid manifest or unsafe path. The verifier rejects duplicate entries, path traversal, absolute paths and symlinks. It checks files listed in the manifest; it does not establish upstream provenance, detect unlisted additions, or verify licensing. Keep the manifest protected and generated only during a reviewed installation.
+
 ## Configure SwarAI API
 
 Set these values in the protected service environment:
