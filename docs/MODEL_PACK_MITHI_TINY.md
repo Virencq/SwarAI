@@ -37,8 +37,7 @@ sudo -u swarai /opt/swarai/venv/bin/python -m spacy download en_core_web_sm
 Run the upstream CPU smoke test before connecting the API:
 
 ```bash
-cd /opt/swarai/models/mithi-tiny
-/opt/swarai/venv/bin/python run.py --device cpu --threads 2 \
+/opt/swarai/venv/bin/python /var/lib/swarai/models/mithi-tiny/run.py --device cpu --threads 2 \
   --lang hi --voice charvi \
   --text "नमस्ते, आप कैसे हैं?" --out /tmp/swarai-test.wav
 file /tmp/swarai-test.wav
