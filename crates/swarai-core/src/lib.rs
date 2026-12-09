@@ -105,12 +105,27 @@ pub trait SpeechRecognizer: Send + Sync {
 /// Voice identifiers are provider-neutral product IDs; adapters own the mapping
 /// to upstream speaker assets.
 pub trait SpeechSynthesizer: Send + Sync {
+    /// Legacy provider-specific entry point retained for existing adapters.
     fn synthesize_wav(
         &self,
         text: &str,
         language: &str,
         voice: &str,
     ) -> Result<Vec<u8>, SwarError>;
+
+    /// Provider-neutral product entry point. Providers must override this only
+    /// when they can honor the requested product voice, language and style.
+    /// The default fails closed instead of silently substituting a speaker or
+    /// ignoring prosody controls.
+    fn synthesize_with_options(
+        &self,
+        _text: &str,
+        _options: &SynthesisOptions,
+    ) -> Result<Vec<u8>, SwarError> {
+        Err(SwarError::UnsupportedCapability(
+            "provider does not implement the product synthesis contract".into(),
+        ))
+    }
 }
 
 #[cfg(test)]
