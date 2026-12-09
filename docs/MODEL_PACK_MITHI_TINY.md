@@ -27,9 +27,20 @@ fi
 
 Keep this SHA in the deployment record. A model revision identifies the upstream snapshot; the local SHA-256 manifest described below records the exact files actually installed. Neither one replaces the other.
 
-## Install on Ubuntu
+## Automated provisioning helper
 
-Use a dedicated Python virtual environment. Upstream requires Python 3.10 or newer. Keep model data under `/var/lib/swarai` and the runtime environment under `/opt/swarai`:
+From the repository root on Ubuntu, the provisioning script can create the service account, install the pinned model snapshot and Python runtime, capture the dependency freeze, and generate the local SHA-256 manifest:
+
+```bash
+sudo env MITHI_REVISION="REPLACE_WITH_REVIEWED_40_CHARACTER_COMMIT_SHA" \
+  bash tools/install_mithi_tiny.sh
+```
+
+The script requires a full 40-character Hugging Face commit SHA and refuses to overwrite a non-empty model directory. It does not run an audio-quality test or start the API. After it finishes, complete the manual Hindi/English smoke tests below. If provisioning stops part-way through, inspect the paths it reports and move any partial model directory aside before retrying; the script intentionally will not overwrite it.
+
+## Manual install on Ubuntu
+
+Use a dedicated Python virtual environment. Upstream requires Python 3.10 or newer. Keep model data under the service data directory and the runtime environment under /opt/swarai./var/lib/swarai` and the runtime environment under `/opt/swarai`:
 
 ```bash
 sudo apt update
