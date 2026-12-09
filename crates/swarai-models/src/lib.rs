@@ -863,7 +863,7 @@ impl WhisperServerConfig {
                         "Whisper {name} must be inside SWARAI_WHISPER_INTEGRITY_ROOT when manifest verification is enabled"
                     ))
                 })?;
-                let relative = relative.to_string_lossy().replace('\\\\', "/");
+                let relative = relative.to_string_lossy().replace(std::path::MAIN_SEPARATOR, "/");
                 if !verified.contains(&relative) {
                     return Err(ModelError::InvalidConfiguration(format!(
                         "Whisper {name} is not covered by SWARAI_WHISPER_MANIFEST: {relative}"
