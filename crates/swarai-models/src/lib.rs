@@ -17,7 +17,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use thiserror::Error;
 
-use swarai_core::SpeechRecognizer;
+use swarai_core::{SpeechRecognizer, SpeechSynthesizer, SwarError};
 
 #[derive(Debug, Error)]
 pub enum ModelError {
@@ -532,6 +532,24 @@ impl MithiTiny {
         let audio = audio.map_err(|_| ModelError::MissingOutput)?;
         validate_tts_wav(&audio)?;
         Ok(audio)
+    }
+}
+
+impl SpeechSynthesizer for MithiTiny {
+    fn synthesize_wav(
+        &self,
+        text: &str,
+        language: &str,
+        voice: &str,
+    ) -> Result<Vec<u8>, SwarError> {
+        MithiTiny::synthesize_wav(self, text, language, voice).map_err(|error| {
+            match error {
+                ModelError::InvalidText
+                | ModelError::InvalidLanguage(_)
+                | ModelError::InvalidVoice(_) => SwarError::InvalidRequest(error.to_string()),
+                _ => SwarError::Inference(error.to_string()),
+            }
+        })
     }
 }
 
