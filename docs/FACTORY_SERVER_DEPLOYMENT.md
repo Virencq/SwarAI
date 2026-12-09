@@ -358,3 +358,17 @@ When TTS is enabled, `SWARAI_TTS_THREADS` must be an integer from 1 to 4
 back to defaults. The Python executable is still resolved by the operating
 system when the worker is launched; confirm that `SWARAI_PYTHON` points to
 the intended virtual-environment interpreter.
+
+
+## Repeatable TTS latency benchmark
+
+After the service and one of the currently supported Mithi voices are manually configured, run the repository's standard-library benchmark client from the repository root:
+
+```bash
+python3 tools/benchmark_tts.py --base-url http://127.0.0.1:8787 \
+  --voice charvi --iterations 5 --output-dir benchmark-results
+```
+
+The first request for each language case is recorded separately as cold-start latency (including lazy worker/model startup if this is the first request after service start). Subsequent requests are warm samples. The JSON report contains median and p95 client-observed latency and real-time factor (RTF = synthesis wall time / generated WAV duration). WAV samples and the report are written to the selected output directory; no source or model files are changed. Use the same service state, host load and utterance set when comparing runs.
+
+The current harness covers a Hindi and an English request using the two currently implemented Mithi voice IDs (charvi, satvik). It does not claim Hinglish synthesis support or implement the requested four final voice identities. It does not measure service CPU, peak RSS, acoustic quality, first streamed audio (the endpoint is non-streaming), or concurrent-call capacity. Capture CPU/RAM separately on the target host (for example with pidstat and /usr/bin/time -v) and complete native-speaker and 1/2/3-call acceptance tests before assigning capacity figures. Do not interpret the client-side RTF alone as proof of real-time telephony readiness.
