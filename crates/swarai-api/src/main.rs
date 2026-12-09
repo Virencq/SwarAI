@@ -275,3 +275,27 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     Ok(())
 }
+
+
+#[cfg(test)]
+mod api_contract_tests {
+    use super::*;
+
+    #[test]
+    fn language_header_defaults_to_auto() {
+        assert!(matches!(parse_language(None), Ok(LanguageMode::Auto)));
+    }
+
+    #[test]
+    fn language_header_accepts_all_declared_modes() {
+        assert!(matches!(parse_language(Some("hindi_in")), Ok(LanguageMode::HindiIn)));
+        assert!(matches!(parse_language(Some("english_in")), Ok(LanguageMode::EnglishIn)));
+        assert!(matches!(parse_language(Some("hinglish_in")), Ok(LanguageMode::HinglishIn)));
+        assert!(matches!(parse_language(Some("AUTO")), Ok(LanguageMode::Auto)));
+    }
+
+    #[test]
+    fn language_header_rejects_unknown_modes() {
+        assert!(parse_language(Some("fr")).is_err());
+    }
+}
