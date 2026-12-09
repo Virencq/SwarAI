@@ -6,7 +6,7 @@ This document describes the first bounded, non-streaming HTTP API surface. It is
 
 `GET /health`
 
-Returns service version and whether TTS/STT adapters are configured:
+Returns service version and whether TTS/STT adapters are configured: `tts_product_ready` is true only when the configured provider explicitly implements the four-voice product synthesis contract. A legacy adapter may be configured while product synthesis remains unavailable.
 
 ```json
 {
@@ -14,6 +14,7 @@ Returns service version and whether TTS/STT adapters are configured:
   "service": "swarai-api",
   "version": "0.1.0",
   "tts_configured": false,
+  "tts_product_ready": false,
   "stt_configured": false
 }
 ```
