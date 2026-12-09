@@ -9,4 +9,5 @@ axum.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
+swarai-core = { path = "../swarai-core" }
 swarai-models = { path = "../swarai-models" }
