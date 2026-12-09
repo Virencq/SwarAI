@@ -85,7 +85,7 @@ Errors use a stable JSON envelope:
 | 503 | `stt_not_configured` | No recognizer adapter is installed |
 | 502 | `stt_failed` | Recognition backend failed |
 
-The STT route returns `503 stt_not_configured` when Whisper is not configured. If either `SWARAI_WHISPER_SERVER_BIN` or `SWARAI_WHISPER_MODEL` is supplied, startup requires both paths to be valid, starts the supervised local server and registers the HTTP recognizer. A successful `/health` response with `stt_configured: true` confirms adapter initialization and TCP-listener availability only; it does not prove the model is loaded correctly, that inference succeeds, or that Hindi/Indian-English/Hinglish quality is acceptable. Pinning, licence review and target-host evaluation remain release gates.
+The STT route returns `503 stt_not_configured` when Whisper is not configured. If either `SWARAI_WHISPER_SERVER_BIN` or `SWARAI_WHISPER_MODEL` is supplied, startup requires both paths to be valid, starts the supervised local server and registers the HTTP recognizer. A successful `/health` response with `stt_configured: true` confirms that the adapter started, the local listener became available, and a one-second PCM-silence request completed through the real multipart inference endpoint with a valid `verbose_json` response. It is a model-load/inference-path readiness check, not a recognition-quality test. Hindi/Indian-English/Hinglish quality, target-host performance, pinned model provenance and licence review remain release gates.
 
 ## Operational defaults
 
