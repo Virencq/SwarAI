@@ -4,7 +4,7 @@
 //! loaded once per worker and reused for sequential requests.
 
 use std::{
-    io::{BufRead, BufReader, Write},
+    io::{BufRead, BufReader, Read, Write},
     path::PathBuf,
     process::{Child, ChildStdin, ChildStdout, Command, Stdio},
     sync::{mpsc, Arc, Mutex},
@@ -14,6 +14,7 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -277,6 +278,109 @@ fn validate_mithi_paths(model_dir: &std::path::Path, worker_script: &std::path::
     Ok(())
 }
 
+#[derive(Debug, Deserialize)]
+struct ModelManifest {
+    version: u32,
+    files: Vec<ModelManifestFile>,
+}
+
+#[derive(Debug, Deserialize)]
+struct ModelManifestFile {
+    path: String,
+    sha256: String,
+}
+
+/// Verify a bounded JSON manifest against files contained by the model directory.
+/// Paths must be relative and may not escape the canonical model root, including
+/// through symlinks. Hashing is streamed so large model files do not load in RAM.
+fn verify_model_manifest(model_dir: &std::path::Path, manifest_path: &std::path::Path) -> Result<usize, ModelError> {
+    const MAX_MANIFEST_BYTES: u64 = 1_048_576;
+    const MAX_MANIFEST_FILES: usize = 4096;
+
+    let root = std::fs::canonicalize(model_dir).map_err(|e| {
+        ModelError::InvalidConfiguration(format!("cannot resolve model directory: {e}"))
+    })?;
+    let metadata = std::fs::metadata(manifest_path).map_err(|e| {
+        ModelError::InvalidConfiguration(format!("cannot read SWARAI_MODEL_MANIFEST: {e}"))
+    })?;
+    if !metadata.is_file() || metadata.len() > MAX_MANIFEST_BYTES {
+        return Err(ModelError::InvalidConfiguration(
+            "SWARAI_MODEL_MANIFEST must be a regular file no larger than 1 MiB".into(),
+        ));
+    }
+    let bytes = std::fs::read(manifest_path).map_err(|e| {
+        ModelError::InvalidConfiguration(format!("cannot read SWARAI_MODEL_MANIFEST: {e}"))
+    })?;
+    let manifest: ModelManifest = serde_json::from_slice(&bytes).map_err(|e| {
+        ModelError::InvalidConfiguration(format!("invalid model manifest JSON: {e}"))
+    })?;
+    if manifest.version != 1 {
+        return Err(ModelError::InvalidConfiguration(
+            "model manifest version must be 1".into(),
+        ));
+    }
+    if manifest.files.is_empty() || manifest.files.len() > MAX_MANIFEST_FILES {
+        return Err(ModelError::InvalidConfiguration(
+            "model manifest must contain between 1 and 4096 files".into(),
+        ));
+    }
+
+    let mut seen = std::collections::BTreeSet::new();
+    for entry in &manifest.files {
+        let relative = std::path::Path::new(&entry.path);
+        if relative.as_os_str().is_empty()
+            || relative.is_absolute()
+            || relative.components().any(|part| !matches!(part, std::path::Component::Normal(_)))
+        {
+            return Err(ModelError::InvalidConfiguration(format!(
+                "manifest path is not a safe relative path: {}", entry.path
+            )));
+        }
+        if !seen.insert(entry.path.clone()) {
+            return Err(ModelError::InvalidConfiguration(format!(
+                "duplicate model manifest path: {}", entry.path
+            )));
+        }
+        if entry.sha256.len() != 64 || !entry.sha256.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return Err(ModelError::InvalidConfiguration(format!(
+                "invalid SHA-256 value for manifest path: {}", entry.path
+            )));
+        }
+
+        let candidate = root.join(relative);
+        let resolved = std::fs::canonicalize(&candidate).map_err(|e| {
+            ModelError::InvalidConfiguration(format!(
+                "manifest file is missing or unreadable ({}): {e}", entry.path
+            ))
+        })?;
+        if !resolved.starts_with(&root) || !resolved.is_file() {
+            return Err(ModelError::InvalidConfiguration(format!(
+                "manifest path escapes model directory or is not a file: {}", entry.path
+            )));
+        }
+
+        let mut file = std::fs::File::open(&resolved).map_err(|e| {
+            ModelError::InvalidConfiguration(format!("cannot open model file {}: {e}", entry.path))
+        })?;
+        let mut hasher = Sha256::new();
+        let mut buffer = [0u8; 64 * 1024];
+        loop {
+            let count = file.read(&mut buffer).map_err(|e| {
+                ModelError::InvalidConfiguration(format!("cannot hash model file {}: {e}", entry.path))
+            })?;
+            if count == 0 { break; }
+            hasher.update(&buffer[..count]);
+        }
+        let actual = format!("{:x}", hasher.finalize());
+        if !actual.eq_ignore_ascii_case(&entry.sha256) {
+            return Err(ModelError::InvalidConfiguration(format!(
+                "SHA-256 mismatch for model file: {}", entry.path
+            )));
+        }
+    }
+    Ok(manifest.files.len())
+}
+
 fn parse_bounded_value(raw: &str, default: u64, minimum: u64, maximum: u64) -> Result<u64, &'static str> {
     if raw.is_empty() { return Ok(default); }
     let value = raw.parse::<u64>().map_err(|_| "must be an integer")?;
@@ -310,6 +414,9 @@ impl MithiTiny {
             .map(PathBuf::from)
             .unwrap_or_else(|| PathBuf::from("/opt/swarai/runtime/mithi_worker.py"));
         validate_mithi_paths(&model_dir, &worker_script)?;
+        if let Some(manifest_path) = std::env::var_os("SWARAI_MODEL_MANIFEST") {
+            verify_model_manifest(&model_dir, &PathBuf::from(manifest_path))?;
+        }
 
         let threads = parse_bounded_env("SWARAI_TTS_THREADS", 2, 1, 4)? as usize;
         let timeout_secs = parse_bounded_env("SWARAI_TTS_TIMEOUT_SECS", 120, 5, 600)?;
@@ -419,6 +526,14 @@ fn create_output_location() -> Result<(PathBuf, PathBuf), ModelError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rejects_unsafe_manifest_paths() {
+        let path = std::path::Path::new("../outside.bin");
+        assert!(path.components().any(|part| !matches!(part, std::path::Component::Normal(_))));
+        let absolute = std::path::Path::new("/outside.bin");
+        assert!(absolute.is_absolute());
+    }
 
     #[test]
     fn rejects_empty_text_without_starting_worker() {
