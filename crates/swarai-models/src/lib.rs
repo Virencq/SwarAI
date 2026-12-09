@@ -346,9 +346,7 @@ impl MithiTiny {
         let audio = std::fs::read(&output_path);
         let _ = std::fs::remove_dir_all(&output_dir);
         let audio = audio.map_err(|_| ModelError::MissingOutput)?;
-        if audio.len() < 44 || &audio[0..4] != b"RIFF" || &audio[8..12] != b"WAVE" {
-            return Err(ModelError::MissingOutput);
-        }
+        validate_tts_wav(&audio)?;
         Ok(audio)
     }
 }
@@ -391,6 +389,54 @@ mod tests {
         assert!(matches!(model.synthesize_wav("Namaste", "hi", "unknown"), Err(ModelError::InvalidVoice(_))));
     }
 }
+
+
+/// Validate generated TTS output structurally before returning it to an API caller.
+/// Keep the same bounded PCM contract used at the STT ingress boundary.
+fn validate_tts_wav(audio: &[u8]) -> Result<(), ModelError> {
+    swarai_core::validate_pcm_wav(audio, 25 * 1024 * 1024, 10 * 60 * 1000)
+        .map(|_| ())
+        .map_err(|_| ModelError::MissingOutput)
+}
+
+#[cfg(test)]
+mod tts_output_validation_tests {
+    use super::*;
+
+    fn pcm_wav() -> Vec<u8> {
+        let sample_rate = 24_000u32;
+        let channels = 1u16;
+        let frames = 24_000u32;
+        let data_len = frames * 2;
+        let mut bytes = Vec::with_capacity(44 + data_len as usize);
+        bytes.extend_from_slice(b"RIFF");
+        bytes.extend_from_slice(&(36 + data_len).to_le_bytes());
+        bytes.extend_from_slice(b"WAVEfmt ");
+        bytes.extend_from_slice(&16u32.to_le_bytes());
+        bytes.extend_from_slice(&1u16.to_le_bytes());
+        bytes.extend_from_slice(&channels.to_le_bytes());
+        bytes.extend_from_slice(&sample_rate.to_le_bytes());
+        bytes.extend_from_slice(&(sample_rate * 2).to_le_bytes());
+        bytes.extend_from_slice(&2u16.to_le_bytes());
+        bytes.extend_from_slice(&16u16.to_le_bytes());
+        bytes.extend_from_slice(b"data");
+        bytes.extend_from_slice(&data_len.to_le_bytes());
+        bytes.resize(44 + data_len as usize, 0);
+        bytes
+    }
+
+    #[test]
+    fn accepts_well_formed_generated_pcm_wav() {
+        assert!(validate_tts_wav(&pcm_wav()).is_ok());
+    }
+
+    #[test]
+    fn rejects_truncated_or_non_wav_worker_output() {
+        assert!(matches!(validate_tts_wav(b"RIFF"), Err(ModelError::MissingOutput)));
+        assert!(matches!(validate_tts_wav(b"not audio"), Err(ModelError::MissingOutput)));
+    }
+}
+
 
 
 /// Parse whisper.cpp `verbose_json` output into SwarAI's provider-neutral result.
