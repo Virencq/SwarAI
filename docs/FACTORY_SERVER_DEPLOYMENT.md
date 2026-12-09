@@ -223,3 +223,20 @@ The transcription endpoint accepts validated 16-bit PCM WAV and optional
 `en`/automatic detection respectively; they do not guarantee Indian accent
 classification or Hinglish code-switch accuracy. Verify those with a
 representative native-speaker evaluation set before production use.
+
+
+## TTS startup configuration validation
+
+If `SWARAI_MITHI_DIR` is unset, TTS remains disabled and the API can start
+without a local TTS model. If it is set, startup now requires an existing
+model directory containing `run.py` and an existing worker script at
+`SWARAI_WORKER_SCRIPT` (or the default
+`/opt/swarai/runtime/mithi_worker.py`). Invalid explicit paths stop API
+startup with a configuration error rather than silently disabling TTS.
+
+When TTS is enabled, `SWARAI_TTS_THREADS` must be an integer from 1 to 4
+(default 2), and `SWARAI_TTS_TIMEOUT_SECS` must be an integer from 5 to 600
+(default 120). Invalid values now fail startup instead of silently falling
+back to defaults. The Python executable is still resolved by the operating
+system when the worker is launched; confirm that `SWARAI_PYTHON` points to
+the intended virtual-environment interpreter.
