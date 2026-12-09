@@ -260,6 +260,8 @@ SWARAI_WHISPER_SERVER_BIN=/opt/swarai/bin/whisper-server
 SWARAI_WHISPER_MODEL=/opt/swarai/models/ggml-tiny.bin
 SWARAI_WHISPER_PORT=18080
 SWARAI_WHISPER_THREADS=2
+SWARAI_WHISPER_INTEGRITY_ROOT=/opt/swarai
+SWARAI_WHISPER_MANIFEST=/var/lib/swarai/manifests/whisper.sha256.json
 SWARAI_WHISPER_STARTUP_TIMEOUT_SECS=120
 SWARAI_WHISPER_REQUEST_TIMEOUT_SECS=120
 ```
@@ -277,6 +279,64 @@ The transcription endpoint accepts validated 16-bit PCM WAV and optional
 classification or Hinglish code-switch accuracy. Verify those with a
 representative native-speaker evaluation set before production use.
 
+
+## Whisper executable and model integrity preflight
+
+For controlled STT deployments, place the Whisper executable and model under
+one integrity root (the example uses `/opt/swarai`) and keep the manifest
+outside that root. Set both `SWARAI_WHISPER_INTEGRITY_ROOT` and
+`SWARAI_WHISPER_MANIFEST`. Startup verifies every manifest entry and also
+requires that the exact configured executable and model paths are individually
+covered by verified entries. A valid manifest that omits either file is
+rejected. The manifest uses the same version-1 JSON structure as the Mithi
+manifest, but has its own root and file list.
+
+Example layout:
+
+```text
+/opt/swarai/
+  bin/whisper-server
+  models/ggml-tiny.bin
+/var/lib/swarai/manifests/whisper.sha256.json
+```
+
+Generate the manifest only after fetching and auditing the intended upstream
+binary and model revision. This script hashes exactly the two configured
+artifacts and uses Python's standard library:
+
+```bash
+sudo -u swarai /opt/swarai/venv/bin/python - <<'PY'
+import hashlib
+import json
+from pathlib import Path
+
+root = Path("/opt/swarai").resolve()
+files = []
+for relative in ("bin/whisper-server", "models/ggml-tiny.bin"):
+    path = root / relative
+    if path.is_symlink() or not path.is_file():
+        raise SystemExit(f"Expected regular file, refusing: {path}")
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    files.append({"path": relative, "sha256": digest.hexdigest()})
+
+manifest = Path("/var/lib/swarai/manifests/whisper.sha256.json")
+manifest.parent.mkdir(parents=True, exist_ok=True)
+manifest.write_text(json.dumps({"version": 1, "files": files},
+                               indent=2) + "\n", encoding="utf-8")
+print(f"Wrote hashes for {len(files)} Whisper artifacts to {manifest}")
+PY
+sudo chown swarai:swarai /var/lib/swarai/manifests/whisper.sha256.json
+sudo chmod 0640 /var/lib/swarai/manifests/whisper.sha256.json
+```
+
+The manifest must be regenerated and reviewed after an intentional binary or
+model update. Never regenerate it automatically during API startup, because
+that would bless an unverified replacement. SHA-256 establishes local
+integrity against the retained manifest; it does not prove upstream
+authenticity, source revision or licensing. Record and audit those separately.
 
 ## TTS startup configuration validation
 
