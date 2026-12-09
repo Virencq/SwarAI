@@ -659,6 +659,7 @@ impl WhisperServer {
     /// Refuses an already-listening port to avoid attaching to an unrelated
     /// process that happens to use the configured port.
     pub fn start(config: &WhisperServerConfig, timeout: Duration) -> Result<Self, ModelError> {
+        let timeout = timeout.clamp(Duration::from_secs(1), Duration::from_secs(600));
         let address = SocketAddr::from(([127, 0, 0, 1], config.port));
         if TcpStream::connect_timeout(&address, Duration::from_millis(100)).is_ok() {
             return Err(ModelError::ProcessFailed(
@@ -669,10 +670,18 @@ impl WhisperServer {
         let mut child = config.command().spawn()?;
         let deadline = Instant::now() + timeout;
         loop {
-            if let Some(status) = child.try_wait()? {
-                return Err(ModelError::ProcessFailed(format!(
-                    "Whisper server exited during startup: {status}"
-                )));
+            match child.try_wait() {
+                Ok(Some(status)) => {
+                    return Err(ModelError::ProcessFailed(format!(
+                        "Whisper server exited during startup: {status}"
+                    )));
+                }
+                Ok(None) => {}
+                Err(error) => {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return Err(ModelError::ProcessStart(error));
+                }
             }
 
             if TcpStream::connect_timeout(&address, Duration::from_millis(100)).is_ok() {
