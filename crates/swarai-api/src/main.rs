@@ -9,6 +9,7 @@ use axum::{
 use serde::{Deserialize, Serialize};
 use std::{env, net::SocketAddr, sync::Arc, time::Duration};
 use swarai_core::{
+    language::{detect_text_language, segment_mixed_script, TextSegment},
     validate_pcm_wav, LanguageMode, RecognitionOptions, SpeechRecognizer, SwarError,
 };
 use swarai_models::{MithiTiny, WhisperRecognizer, WhisperServerConfig};
@@ -41,6 +42,17 @@ struct SpeechRequest {
     language: String,
     #[serde(default = "default_voice")]
     voice: String,
+}
+
+#[derive(Debug, Deserialize)]
+struct LanguageDetectRequest {
+    text: String,
+}
+
+#[derive(Serialize)]
+struct LanguageDetectResponse {
+    language: &'static str,
+    segments: Vec<TextSegment>,
 }
 
 #[derive(Serialize)]
@@ -85,6 +97,19 @@ fn parse_language(value: Option<&str>) -> Result<LanguageMode, Response> {
             "X-SwarAI-Language must be auto, hindi_in, english_in, or hinglish_in.",
         )),
     }
+}
+
+async fn detect_language(Json(request): Json<LanguageDetectRequest>) -> Response {
+    if request.text.trim().is_empty() || request.text.chars().count() > 10_000 {
+        return error_response(
+            StatusCode::BAD_REQUEST,
+            "invalid_text",
+            "Text must contain between 1 and 10000 characters.",
+        );
+    }
+    let language = detect_text_language(&request.text).as_str();
+    let segments = segment_mixed_script(&request.text);
+    (StatusCode::OK, Json(LanguageDetectResponse { language, segments })).into_response()
 }
 
 async fn health(State(state): State<AppState>) -> Json<HealthResponse> {
@@ -292,6 +317,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let app = Router::new()
         .route("/health", get(health))
+        .route("/v1/language/detect", post(detect_language))
         .route("/v1/audio/speech", post(speech))
         .route("/v1/audio/transcriptions", post(transcriptions))
         .layer(DefaultBodyLimit::max(MAX_AUDIO_BYTES))
