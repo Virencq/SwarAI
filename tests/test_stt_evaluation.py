@@ -115,8 +115,44 @@ class HttpContractTests(unittest.TestCase):
             self.assertEqual(request.get_header("Content-type"), "audio/wav")
             self.assertEqual(request.get_header("X-swarai-language"), "hinglish_in")
             self.assertEqual(request.get_header("X-swarai-prompt"), "Neway OT table")
-            self.assertEqual(payload["text"], "namaste")
-            self.assertGreaterEqual(latency, 0)
+            self.assertEqual(payload["text"], "namaste")            self.assertGreaterEqual(latency, 0)
+
+    def test_transcribe_reports_http_status_and_bounded_error_body(self):
+        import urllib.error
+
+        error = urllib.error.HTTPError(
+            "http://127.0.0.1:8787/v1/audio/transcriptions",
+            503,
+            "Unavailable",
+            {},
+            BytesIO(b'{"error":"stt_not_configured"}'),
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            audio_path = Path(temporary) / "sample.wav"
+            audio_path.write_bytes(b"RIFF-test")
+            case = {"id": "offline-case", "_audio_path": audio_path, "language": "auto"}
+            with patch("evaluate_stt.urllib.request.urlopen", side_effect=error):
+                with self.assertRaisesRegex(RuntimeError, "HTTP 503.*stt_not_configured"):
+                    transcribe("http://127.0.0.1:8787", case, 5.0)
+
+    def test_transcribe_rejects_response_without_text(self):
+        class FakeResponse:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+            def read(self):
+                return b'{"language":"hi"}'
+
+        with tempfile.TemporaryDirectory() as temporary:
+            audio_path = Path(temporary) / "sample.wav"
+            audio_path.write_bytes(b"RIFF-test")
+            case = {"id": "bad-response", "_audio_path": audio_path, "language": "auto"}
+            with patch("evaluate_stt.urllib.request.urlopen", return_value=FakeResponse()):
+                with self.assertRaisesRegex(RuntimeError, "invalid transcription response"):
+                    transcribe("http://127.0.0.1:8787", case, 5.0)
 
 
 if __name__ == "__main__":
