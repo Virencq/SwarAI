@@ -189,3 +189,37 @@ Supported language values are hi and en. Supported voices are charvi and satvik.
 ## Current implementation status
 
 The repository now contains an experimental persistent Mithi Tiny TTS worker, a Rust JSON-lines process adapter and a bounded REST endpoint for WAV synthesis, in addition to the Rust core and health endpoint. This repository work has **not** installed or started the service on the factory Ubuntu server. STT, Hinglish auto-routing, real-time streaming, authentication, API keys, tenant quotas, metering, Pipecat adapter and production security remain incomplete. Run the installation and acceptance tests above before calling the server deployed.
+
+
+## Optional local Whisper STT activation
+
+The Rust API can now start the local Whisper adapter when both
+`SWARAI_WHISPER_SERVER_BIN` and `SWARAI_WHISPER_MODEL` are set. If neither is
+set, STT remains disabled and `/health` reports `stt_configured: false`.
+If only one is set, or either path is invalid, the API fails startup rather
+than silently advertising an unusable STT backend.
+
+Add these entries to the protected `/etc/swarai/swarai.env` only after
+installing and auditing the exact whisper.cpp binary and model:
+
+```ini
+SWARAI_WHISPER_SERVER_BIN=/opt/swarai/bin/whisper-server
+SWARAI_WHISPER_MODEL=/opt/swarai/models/ggml-tiny.bin
+SWARAI_WHISPER_PORT=18080
+SWARAI_WHISPER_THREADS=2
+SWARAI_WHISPER_STARTUP_TIMEOUT_SECS=120
+SWARAI_WHISPER_REQUEST_TIMEOUT_SECS=120
+```
+
+Startup timeout accepts 1–600 seconds; request timeout accepts 5–3600
+seconds. The server binds to IPv4 loopback and the API serializes local STT
+inference to one request at a time. `/health` reports whether the adapter
+was initialized; this does not prove transcription quality or model readiness
+beyond the current TCP-listener startup check. Do not expose port 18080.
+
+The transcription endpoint accepts validated 16-bit PCM WAV and optional
+`X-SwarAI-Language` values `auto`, `hindi_in`, `english_in`, or
+`hinglish_in`. The latter two regional modes map to Whisper's generic
+`en`/automatic detection respectively; they do not guarantee Indian accent
+classification or Hinglish code-switch accuracy. Verify those with a
+representative native-speaker evaluation set before production use.
