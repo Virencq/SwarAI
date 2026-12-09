@@ -1,0 +1,100 @@
+# Four-Voice TTS Model Decision
+
+Status: **candidate evaluation — no production model selected**
+
+## Locked product voice library
+
+SwarAI exposes exactly four selectable product voices:
+
+| Product ID | Display name | Required character |
+|---|---|---|
+| `male_natural_1` | Male Natural | Warm, conversational |
+| `male_professional_1` | Male Professional | Mature, clear, confident |
+| `female_natural_1` | Female Natural | Warm, friendly, conversational |
+| `female_professional_1` | Female Professional | Mature, polished, confident |
+
+These are product-level identities, not assumptions about upstream speaker IDs. Each must map to a genuinely distinct upstream speaker/voice asset. Do not create four labels that alias two recordings.
+
+All four must be evaluated for Hindi, Indian English and natural Hindi-English code-switching. Emotion/style controls are a shared conditioning layer and must not require one model per emotion.
+
+## Hardware and runtime constraints
+
+Primary deployment target: Ubuntu Server, Intel Core i5-7500U, 12 GB system RAM, SSD, CPU-only, initially 1–3 simultaneous calls.
+
+- Rust owns the public API, orchestration, model lifecycle, resource limits and observability.
+- Load only the selected voice asset/model at a time where the backend permits it.
+- Do not load four independent model copies to expose four product choices.
+- Keep model assets optional and separately installed; never download silently.
+- No GPU, Docker or WSL requirement.
+- Do not claim 1–3-call capacity until measured on the target machine.
+
+## Candidate screening
+
+### 1. Mithi Tiny — retain as current experimental baseline, not the four-voice solution
+
+- Upstream documents approximately 13.2M parameters / 9.9 MB weights and two voices (Satvik and Charvi).
+- Hindi and English are documented; native Hinglish code-switching is not.
+- Current SwarAI adapter is a persistent worker process, but the current public API exposes only these two upstream voices.
+- Its small footprint is attractive, but it cannot satisfy four genuinely distinct identities as currently packaged.
+
+Decision: keep the existing adapter available as a lightweight baseline/fallback during evaluation. Do not alias its two voices into four product voices.
+
+References:
+- https://huggingface.co/Oomni/mithi-tiny
+- https://github.com/Virencq/SwarAI/blob/feat/production-runtime-foundation/docs/MODEL_PACK_MITHI_TINY.md
+
+### 2. Kokoro 82M — first candidate to evaluate
+
+- Model family is approximately 82M parameters.
+- The ONNX community package documents an int8 model around 92 MB and separate voice files, so only the required voice files need to be installed.
+- A Rust inference implementation exists and documents offline CPU fallback, streaming, Windows/Linux/macOS support and Hindi voice support.
+- The Rust implementation explicitly says it is only battle-tested with English; Hindi pronunciation and quality must therefore be treated as unverified.
+- The four product identities must be mapped only after confirming the actual Hindi voice assets and listening to the same test corpus in all four.
+- Review the exact model-weight, voice-asset, tokenizer, phonemizer and dependency licences independently before distribution.
+
+Decision: **P0 pilot candidate** because the quantized model and separate voice assets offer a plausible low-footprint path to four identities. This is not an adoption or quality approval.
+
+References:
+- https://github.com/pguso/kokoro
+- https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX
+
+### 3. Supertonic 3 — second candidate / quality fallback
+
+- The Rust wrapper documents CPU operation, Hindi among 31 languages, 10 speaker styles (five male and five female), and a model download around 401 MB.
+- It can provide at least two male and two female upstream styles without duplicating the model.
+- The model licence is BigScience OpenRAIL-M, not Apache-2.0; legal/use restrictions must be reviewed before commercial adoption.
+- The larger model footprint makes it a fallback if Kokoro fails Hindi or Indian English quality tests.
+
+Decision: **P1 evaluation fallback**, not the default lightweight choice.
+
+References:
+- https://github.com/DavidValin/supertonic3-tts
+- https://huggingface.co/Supertone/supertonic-3
+
+### 4. Veena — do not target the factory CPU host initially
+
+- Public model information describes a 3B-parameter model with Hindi/English code-mixing and four voices.
+- Its size is inconsistent with the current low-resource factory-server priority.
+
+Decision: defer unless future hardware or a separately hosted inference tier makes it practical.
+
+Reference:
+- https://huggingface.co/maya-research/Veena
+
+## Required pilot protocol
+
+Evaluate Kokoro first, then Supertonic only if needed. Do not add either dependency or model assets to the production workspace until this gate is complete.
+
+1. Verify upstream repository activity, exact release/commit, build requirements and Windows/Linux/macOS compatibility.
+2. Verify licences for source, model weights, all four chosen voice files, phonemizer, tokenizer and runtime dependencies.
+3. Confirm four distinct Hindi-capable male/female voice assets actually exist. Record their upstream IDs and checksums.
+4. Generate the same Hindi, Indian English and Hinglish corpus for all four identities. Include names, dates, rupee amounts, acronyms and Neway medical-equipment vocabulary.
+5. Have native speakers rate pronunciation, intelligibility, accent naturalness, identity distinction, warmth and telephone-band quality.
+6. On the factory i5-7500U, measure model load time, idle RSS, peak RSS, CPU use, first-audio latency, real-time factor and sustained 1-call performance. Increase to 2 and 3 only after one-call stability is demonstrated.
+7. Confirm that switching voices does not keep all four model/voice assets resident in memory. Record actual memory behaviour rather than assuming it.
+8. Test shared emotion controls (neutral, friendly, happy, empathetic, confident, serious) and intensity 0–100. Prefer lightweight prosody controls; do not load separate emotion models.
+9. Record the result and make an explicit adopt/pilot/reject decision before integrating.
+
+## Release rule
+
+No model is approved merely because its README claims CPU support or lists Hindi. SwarAI's four-voice product contract is fixed, but the model mapping remains evidence-driven. If no candidate meets all four-voice, language, licence and target-hardware gates, keep the TTS layer modular and report the blocker rather than shipping duplicate voices or overstating quality.
