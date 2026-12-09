@@ -85,12 +85,12 @@ Errors use a stable JSON envelope:
 | 503 | `stt_not_configured` | No recognizer adapter is installed |
 | 502 | `stt_failed` | Recognition backend failed |
 
-The STT route currently validates the request and returns `503 stt_not_configured` because no recognition provider has been wired into application state. This is deliberate: the Whisper.cpp candidate remains gated on a pinned build, licensing review and Hindi/Indian-English/Hinglish evaluation.
+The STT route returns `503 stt_not_configured` when Whisper is not configured. If either `SWARAI_WHISPER_SERVER_BIN` or `SWARAI_WHISPER_MODEL` is supplied, startup requires both paths to be valid, starts the supervised local server and registers the HTTP recognizer. A successful `/health` response with `stt_configured: true` confirms adapter initialization and TCP-listener availability only; it does not prove the model is loaded correctly, that inference succeeds, or that Hindi/Indian-English/Hinglish quality is acceptable. Pinning, licence review and target-host evaluation remain release gates.
 
 ## Operational defaults
 
 - Bind address: `127.0.0.1:8787`; set `SWARAI_BIND` to expose another interface.
 - One TTS slot and one STT slot initially, appropriate as a conservative starting point for the factory CPU host.
-- STT execution is dispatched to Tokio's blocking pool when a provider is configured.
+- STT execution is dispatched to Tokio's blocking pool when Whisper is configured.
 - Keep the API behind a trusted reverse proxy for remote access. Authentication, API keys, tenant quotas and TLS termination are not implemented yet.
 - Do not expose the unauthenticated development API directly to the public internet.
