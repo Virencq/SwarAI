@@ -18,6 +18,19 @@ Returns service version and whether TTS/STT adapters are configured:
 }
 ```
 
+
+## Transcript language detection
+
+`POST /v1/language/detect`
+
+JSON request:
+
+```json
+{ "text": "नमस्ते, how are you?" }
+```
+
+Returns a best-effort transcript-level label (`hi-IN`, `en-IN`, `hi-en-IN`, or `und`) and mixed-script spans. This endpoint analyses text after recognition; it does not identify language directly from audio. Roman-Hindi detection uses a small conservative vocabulary and must not be treated as a general-purpose Hinglish classifier.
+
 ## Text to speech
 
 `POST /v1/audio/speech`
