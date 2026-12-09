@@ -1106,12 +1106,46 @@ impl WhisperRecognizer {
             .timeout(request_timeout)
             .build()
             .map_err(|error| ModelError::ProcessFailed(format!("HTTP client setup failed: {error}")))?;
-        Ok(Self {
+        let recognizer = Self {
             _server: Mutex::new(server),
             client,
             endpoint,
-        })
+        };
+
+        // A loopback listener only proves that the HTTP socket is open. Run a
+        // tiny, valid PCM silence probe so startup also verifies that the model
+        // is loaded and the real multipart inference path returns valid JSON.
+        // Empty transcription text is acceptable for silence; HTTP/schema
+        // failures are not. The normal request timeout bounds this probe.
+        let probe = whisper_readiness_audio();
+        recognizer
+            .recognize(&probe, &swarai_core::RecognitionOptions::default())
+            .map_err(|error| ModelError::ProcessFailed(format!(
+                "Whisper inference readiness probe failed: {error}"
+            )))?;
+        Ok(recognizer)
     }
+}
+
+fn whisper_readiness_audio() -> Vec<u8> {
+    // 1 second, 16 kHz, mono, signed 16-bit PCM silence.
+    const SAMPLE_RATE: u32 = 16_000;
+    const DATA_BYTES: u32 = SAMPLE_RATE * 2;
+    let mut wav = Vec::with_capacity(44 + DATA_BYTES as usize);
+    wav.extend_from_slice(b"RIFF");
+    wav.extend_from_slice(&(36 + DATA_BYTES).to_le_bytes());
+    wav.extend_from_slice(b"WAVEfmt ");
+    wav.extend_from_slice(&16u32.to_le_bytes());
+    wav.extend_from_slice(&1u16.to_le_bytes());
+    wav.extend_from_slice(&1u16.to_le_bytes());
+    wav.extend_from_slice(&SAMPLE_RATE.to_le_bytes());
+    wav.extend_from_slice(&(SAMPLE_RATE * 2).to_le_bytes());
+    wav.extend_from_slice(&2u16.to_le_bytes());
+    wav.extend_from_slice(&16u16.to_le_bytes());
+    wav.extend_from_slice(b"data");
+    wav.extend_from_slice(&DATA_BYTES.to_le_bytes());
+    wav.resize(44 + DATA_BYTES as usize, 0);
+    wav
 }
 
 impl swarai_core::SpeechRecognizer for WhisperRecognizer {
@@ -1174,6 +1208,22 @@ fn whisper_language_parameter(mode: swarai_core::LanguageMode) -> &'static str {
         swarai_core::LanguageMode::Auto | swarai_core::LanguageMode::HinglishIn => "auto",
         swarai_core::LanguageMode::HindiIn => "hi",
         swarai_core::LanguageMode::EnglishIn => "en",
+    }
+}
+
+#[cfg(test)]
+mod whisper_readiness_probe_tests {
+    use super::*;
+
+    #[test]
+    fn readiness_audio_is_one_second_of_valid_pcm_silence() {
+        let audio = whisper_readiness_audio();
+        let metadata = swarai_core::validate_pcm_wav(&audio, 1024 * 1024, 2000).unwrap();
+        assert_eq!(metadata.sample_rate_hz, 16_000);
+        assert_eq!(metadata.channels, 1);
+        assert_eq!(metadata.bits_per_sample, 16);
+        assert_eq!(metadata.duration_ms, 1_000);
+        assert!(audio[44..].iter().all(|sample| *sample == 0));
     }
 }
 
