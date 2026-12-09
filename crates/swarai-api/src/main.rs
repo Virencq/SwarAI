@@ -10,7 +10,6 @@ use serde::{Deserialize, Serialize};
 use std::{env, net::SocketAddr, sync::Arc, time::Duration};
 use swarai_core::{
     validate_pcm_wav, LanguageMode, RecognitionOptions, SpeechRecognizer, SwarError,
-    Transcription,
 };
 use swarai_models::{MithiTiny, WhisperRecognizer, WhisperServerConfig};
 use tokio::sync::Semaphore;
@@ -56,6 +55,18 @@ fn default_language() -> String {
 
 fn default_voice() -> String {
     "charvi".to_owned()
+}
+
+fn bounded_seconds_from_env(name: &str, default: u64, minimum: u64, maximum: u64) -> Result<u64, Box<dyn std::error::Error>> {
+    let raw = match std::env::var_os(name) {
+        Some(value) => value.into_string().map_err(|_| format!("{name} must be valid UTF-8"))?,
+        None => return Ok(default),
+    };
+    let value = raw.parse::<u64>().map_err(|_| format!("{name} must be an integer"))?;
+    if !(minimum..=maximum).contains(&value) {
+        return Err(format!("{name} must be between {minimum} and {maximum}").into());
+    }
+    Ok(value)
 }
 
 fn error_response(status: StatusCode, error: &'static str, message: &'static str) -> Response {
@@ -320,7 +331,6 @@ mod api_contract_tests {
 
 #[cfg(test)]
 mod startup_config_tests {
-    use super::*;
 
     #[test]
     fn timeout_values_must_be_within_declared_bounds() {

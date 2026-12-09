@@ -17,6 +17,8 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use thiserror::Error;
 
+use swarai_core::SpeechRecognizer;
+
 #[derive(Debug, Error)]
 pub enum ModelError {
     #[error("Mithi Tiny is not configured; set SWARAI_MITHI_DIR")]
@@ -1178,7 +1180,7 @@ impl swarai_core::SpeechRecognizer for WhisperRecognizer {
             form = form.text("prompt", prompt.clone());
         }
 
-        let mut response = self.client.post(&self.endpoint).multipart(form).send()
+        let response = self.client.post(&self.endpoint).multipart(form).send()
             .map_err(|error| swarai_core::SwarError::Inference(format!("Whisper request failed: {error}")))?;
         if !response.status().is_success() {
             return Err(swarai_core::SwarError::Inference(format!(
