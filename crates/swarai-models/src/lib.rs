@@ -527,12 +527,62 @@ fn create_output_location() -> Result<(PathBuf, PathBuf), ModelError> {
 mod tests {
     use super::*;
 
+    fn manifest_test_dir() -> PathBuf {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let path = std::env::temp_dir().join(format!("swarai-manifest-test-{}-{nonce}", std::process::id()));
+        std::fs::create_dir(&path).unwrap();
+        path
+    }
+
     #[test]
-    fn rejects_unsafe_manifest_paths() {
-        let path = std::path::Path::new("../outside.bin");
-        assert!(path.components().any(|part| !matches!(part, std::path::Component::Normal(_))));
-        let absolute = std::path::Path::new("/outside.bin");
-        assert!(absolute.is_absolute());
+    fn verifies_manifest_hash_for_model_file() {
+        let root = manifest_test_dir();
+        let model_dir = root.join("model");
+        std::fs::create_dir(&model_dir).unwrap();
+        std::fs::write(model_dir.join("weights.bin"), b"model-data").unwrap();
+        let digest = format!("{:x}", Sha256::digest(b"model-data"));
+        let manifest = root.join("manifest.json");
+        std::fs::write(
+            &manifest,
+            format!(r#"{{"version":1,"files":[{{"path":"weights.bin","sha256":"{digest}"}}]}}"#),
+        ).unwrap();
+
+        assert_eq!(verify_model_manifest(&model_dir, &manifest).unwrap(), 1);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn rejects_manifest_hash_mismatch() {
+        let root = manifest_test_dir();
+        let model_dir = root.join("model");
+        std::fs::create_dir(&model_dir).unwrap();
+        std::fs::write(model_dir.join("weights.bin"), b"model-data").unwrap();
+        let manifest = root.join("manifest.json");
+        std::fs::write(
+            &manifest,
+            r#"{"version":1,"files":[{"path":"weights.bin","sha256":"0000000000000000000000000000000000000000000000000000000000000000"}]}"#,
+        ).unwrap();
+
+        assert!(verify_model_manifest(&model_dir, &manifest).is_err());
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn rejects_manifest_path_traversal() {
+        let root = manifest_test_dir();
+        let model_dir = root.join("model");
+        std::fs::create_dir(&model_dir).unwrap();
+        let manifest = root.join("manifest.json");
+        std::fs::write(
+            &manifest,
+            r#"{"version":1,"files":[{"path":"../outside.bin","sha256":"0000000000000000000000000000000000000000000000000000000000000000"}]}"#,
+        ).unwrap();
+
+        assert!(verify_model_manifest(&model_dir, &manifest).is_err());
+        std::fs::remove_dir_all(root).unwrap();
     }
 
     #[test]
