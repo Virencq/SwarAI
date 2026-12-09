@@ -252,23 +252,19 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .unwrap_or_else(|_| "127.0.0.1:8787".to_owned())
         .parse::<SocketAddr>()?;
 
-    let whisper_requested = env::var_os("SWARAI_WHISPER_SERVER_BIN").is_some()
-        || env::var_os("SWARAI_WHISPER_MODEL").is_some();
-    let recognizer: Option<Arc<dyn SpeechRecognizer>> = if !whisper_requested {
-        None
-    } else {
-        let config = WhisperServerConfig::from_env().ok_or(
-            "Whisper STT was requested but SWARAI_WHISPER_SERVER_BIN or SWARAI_WHISPER_MODEL is invalid/missing",
-        )?;
-        let startup_secs = bounded_seconds_from_env("SWARAI_WHISPER_STARTUP_TIMEOUT_SECS", 120, 1, 600)?;
-        let request_secs = bounded_seconds_from_env("SWARAI_WHISPER_REQUEST_TIMEOUT_SECS", 120, 5, 3600)?;
-        let adapter = WhisperRecognizer::start(
-            &config,
-            Duration::from_secs(startup_secs),
-            Duration::from_secs(request_secs),
-        )?;
-        Some(Arc::new(adapter))
-    };
+    let recognizer: Option<Arc<dyn SpeechRecognizer>> =
+        if let Some(config) = WhisperServerConfig::from_env_checked()? {
+            let startup_secs = bounded_seconds_from_env("SWARAI_WHISPER_STARTUP_TIMEOUT_SECS", 120, 1, 600)?;
+            let request_secs = bounded_seconds_from_env("SWARAI_WHISPER_REQUEST_TIMEOUT_SECS", 120, 5, 3600)?;
+            let adapter = WhisperRecognizer::start(
+                &config,
+                Duration::from_secs(startup_secs),
+                Duration::from_secs(request_secs),
+            )?;
+            Some(Arc::new(adapter))
+        } else {
+            None
+        };
 
     let state = AppState {
         mithi: MithiTiny::from_env_checked()?,
