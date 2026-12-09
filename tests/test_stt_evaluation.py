@@ -115,7 +115,8 @@ class HttpContractTests(unittest.TestCase):
             self.assertEqual(request.get_header("Content-type"), "audio/wav")
             self.assertEqual(request.get_header("X-swarai-language"), "hinglish_in")
             self.assertEqual(request.get_header("X-swarai-prompt"), "Neway OT table")
-            self.assertEqual(payload["text"], "namaste")            self.assertGreaterEqual(latency, 0)
+            self.assertEqual(payload["text"], "namaste")
+            self.assertGreaterEqual(latency, 0)
 
     def test_transcribe_reports_http_status_and_bounded_error_body(self):
         import urllib.error
