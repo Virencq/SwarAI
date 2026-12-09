@@ -1,10 +1,12 @@
 """Unit tests for the dependency-free STT evaluation helpers."""
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-from tools.evaluate_stt import error_counts, load_cases, normalize_text, summarize
+sys.path.insert(0, str(Path(__file__).parents[1] / "tools"))
+from evaluate_stt import error_counts, load_cases, normalize_text, summarize
 
 
 class TextMetricTests(unittest.TestCase):
