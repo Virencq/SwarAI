@@ -72,3 +72,4 @@ Each phase requires tests, documentation and measured performance. No phase is c
 
 
 - [x] Define the provider-neutral HTTP synthesis request using product VoiceId, LanguageMode and shared SpeechStyle; providers fail closed when they cannot honor the contract. Mithi remains legacy-only until a verified four-voice provider is integrated (tests added, not executed).
+- [x] Expose `tts_product_ready` separately from adapter configuration in `/health`; legacy adapters default to not product-ready until they explicitly opt in.
