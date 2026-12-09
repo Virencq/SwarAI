@@ -4,9 +4,11 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+from io import BytesIO
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "tools"))
-from evaluate_stt import error_counts, load_cases, normalize_text, summarize
+from evaluate_stt import error_counts, load_cases, normalize_text, summarize, transcribe
 
 
 class TextMetricTests(unittest.TestCase):
@@ -81,6 +83,40 @@ class CorpusManifestTests(unittest.TestCase):
             }) + "\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "language must be one of"):
                 load_cases(manifest)
+
+
+class HttpContractTests(unittest.TestCase):
+    def test_transcribe_sends_raw_wav_body_and_parses_api_response(self):
+        class FakeResponse:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+            def read(self):
+                return b'{"text":"namaste","language":"hi","model":"whisper-tiny"}'
+
+        with tempfile.TemporaryDirectory() as temporary:
+            audio_path = Path(temporary) / "sample.wav"
+            audio_path.write_bytes(b"RIFF-test-wav-bytes")
+            case = {
+                "id": "case-1",
+                "_audio_path": audio_path,
+                "language": "hinglish_in",
+                "prompt": "Neway OT table",
+            }
+            with patch("evaluate_stt.urllib.request.urlopen", return_value=FakeResponse()) as urlopen:
+                payload, latency = transcribe("http://127.0.0.1:8787/", case, 5.0)
+
+            request = urlopen.call_args.args[0]
+            self.assertEqual(request.full_url, "http://127.0.0.1:8787/v1/audio/transcriptions")
+            self.assertEqual(request.data, b"RIFF-test-wav-bytes")
+            self.assertEqual(request.get_header("Content-type"), "audio/wav")
+            self.assertEqual(request.get_header("X-swarai-language"), "hinglish_in")
+            self.assertEqual(request.get_header("X-swarai-prompt"), "Neway OT table")
+            self.assertEqual(payload["text"], "namaste")
+            self.assertGreaterEqual(latency, 0)
 
 
 if __name__ == "__main__":
