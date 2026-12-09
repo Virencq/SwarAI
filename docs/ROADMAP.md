@@ -12,6 +12,8 @@
 - [x] Add experimental Mithi Tiny CPU TTS adapter.
 - [x] Add bounded REST endpoint for WAV synthesis.
 - [x] Add model installation and licensing documentation.
+- [x] Document pinned Mithi Tiny acquisition, dependency-version capture and SHA-256 deployment integrity procedure.
+- [ ] Acquire the reviewed model revision and record factory-host RAM, CPU, latency and native-speaker quality results.
 - [ ] Verify Rust CI on Windows, Linux and macOS after the model adapter changes.
 - [x] Replace per-request CLI startup with a supervised persistent warm TTS worker and readiness handshake.
 - [ ] Install model and run an end-to-end synthesis test on the factory server.
