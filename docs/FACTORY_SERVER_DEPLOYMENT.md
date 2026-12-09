@@ -268,9 +268,14 @@ SWARAI_WHISPER_REQUEST_TIMEOUT_SECS=120
 
 Startup timeout accepts 1–600 seconds; request timeout accepts 5–3600
 seconds. The server binds to IPv4 loopback and the API serializes local STT
-inference to one request at a time. `/health` reports whether the adapter
-was initialized; this does not prove transcription quality or model readiness
-beyond the current TCP-listener startup check. Do not expose port 18080.
+inference to one request at a time. After the listener starts, SwarAI submits
+a one-second 16 kHz mono PCM-silence request through the actual multipart
+`/inference` endpoint and validates the returned `verbose_json` schema.
+An empty transcript is valid for silence; an HTTP or schema failure prevents
+startup. The probe uses the configured request timeout and runs on a blocking
+thread outside the Tokio runtime. `/health` reports STT configured only after
+this probe succeeds. This verifies model-load/inference-path readiness, not
+Hindi/Hinglish accuracy or production performance. Do not expose port 18080.
 
 The transcription endpoint accepts validated 16-bit PCM WAV and optional
 `X-SwarAI-Language` values `auto`, `hindi_in`, `english_in`, or
