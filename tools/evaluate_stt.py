@@ -70,7 +70,7 @@ def error_counts(reference: str, hypothesis: str) -> dict[str, int]:
 
 
 class RssSampler:
-    """Sample Linux VmRSS for the API PID; values are sampled, not kernel peaks."""
+    """Sample Linux VmRSS for selected process PIDs; values are sampled, not kernel peaks."""
 
     def __init__(self, pids: list[int], interval: float = 0.05) -> None:
         self.pids = pids
