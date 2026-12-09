@@ -394,6 +394,12 @@ impl SpeechStyle {
         if self.pause_ms > 2_000 {
             return Err(SwarError::InvalidRequest("pause_ms must not exceed 2000".into()));
         }
+        if self.intensity > 100 {
+            return Err(SwarError::InvalidRequest("intensity must be between 0 and 100".into()));
+        }
+        if self.emphasis > 100 {
+            return Err(SwarError::InvalidRequest("emphasis must be between 0 and 100".into()));
+        }
         Ok(())
     }
 }
@@ -452,6 +458,12 @@ mod synthesis_product_contract_tests {
         assert!(style.validate().is_err());
         style.pace_percent = 100;
         style.pause_ms = 2001;
+        assert!(style.validate().is_err());
+        style.pause_ms = 0;
+        style.intensity = 101;
+        assert!(style.validate().is_err());
+        style.intensity = 50;
+        style.emphasis = 101;
         assert!(style.validate().is_err());
     }
 }
