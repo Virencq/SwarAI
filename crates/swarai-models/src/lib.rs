@@ -957,10 +957,13 @@ mod mithi_configuration_tests {
 
     #[test]
     fn rejects_missing_model_entrypoint_and_worker_script() {
-        let root = std::env::temp_dir().join(format!("swarai-config-test-{}", std::process::id()));
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!("swarai-config-test-{}-{nonce}", std::process::id()));
         let model = root.join("model");
         let worker = root.join("worker.py");
-        let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&model).unwrap();
         assert!(validate_mithi_paths(&model, &worker).is_err());
         std::fs::write(model.join("run.py"), "# model entrypoint").unwrap();
