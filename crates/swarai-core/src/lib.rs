@@ -339,6 +339,18 @@ impl VoiceId {
             Self::F2FemaleProfessional => "f2_female_professional",
         }
     }
+
+    /// Parse only the stable public product identifiers; upstream model speaker
+    /// names are deliberately not accepted at this API boundary.
+    pub fn parse(value: &str) -> Result<Self, SwarError> {
+        match value {
+            "m1_male_natural" => Ok(Self::M1MaleNatural),
+            "m2_male_professional" => Ok(Self::M2MaleProfessional),
+            "f1_female_natural" => Ok(Self::F1FemaleNatural),
+            "f2_female_professional" => Ok(Self::F2FemaleProfessional),
+            _ => Err(SwarError::InvalidRequest("unsupported product voice identifier".into())),
+        }
+    }
 }
 
 /// Shared style conditioning. These values do not imply separate emotion models.
@@ -432,6 +444,16 @@ mod synthesis_product_contract_tests {
             "f1_female_natural",
             "f2_female_professional",
         ]);
+    }
+
+    #[test]
+    fn parses_only_the_four_public_product_voice_ids() {
+        for voice in VoiceId::ALL {
+            assert_eq!(VoiceId::parse(voice.as_str()).unwrap(), voice);
+        }
+        assert!(VoiceId::parse("charvi").is_err());
+        assert!(VoiceId::parse("satvik").is_err());
+        assert!(VoiceId::parse("unknown").is_err());
     }
 
     #[test]
