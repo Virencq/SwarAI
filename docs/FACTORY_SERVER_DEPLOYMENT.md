@@ -74,6 +74,58 @@ Listen to the output. Verify Hindi pronunciation, voice quality and resource use
 
 More detail: docs/MODEL_PACK_MITHI_TINY.md and docs/MODEL_LICENSE_REGISTER.md.
 
+
+## Model-pack integrity preflight
+
+When TTS is enabled, create a SHA-256 manifest from the exact model directory
+after downloading and reviewing the intended model revision. Keep the manifest
+outside the model directory so it cannot hash itself. The API verifies every
+listed file before startup completes when `SWARAI_MODEL_MANIFEST` is set.
+A missing file, unsafe path, duplicate entry, malformed digest or hash
+mismatch is a startup error. The manifest is optional for backwards
+compatibility, but should be configured for controlled deployments.
+
+Create the manifest on the trusted download/build machine (Python standard
+library only; no model files are uploaded anywhere):
+
+```bash
+sudo install -d -o swarai -g swarai -m 0750 /var/lib/swarai/manifests
+sudo -u swarai /opt/swarai/venv/bin/python - <<'PY'
+import hashlib
+import json
+from pathlib import Path
+
+root = Path("/var/lib/swarai/models/mithi-tiny").resolve()
+manifest = Path("/var/lib/swarai/manifests/mithi-tiny.sha256.json")
+files = []
+for path in sorted(root.rglob("*")):
+    if path.is_symlink():
+        raise SystemExit(f"Refusing symlink in model pack: {path}")
+    if path.is_file():
+        digest = hashlib.sha256()
+        with path.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+        files.append({"path": path.relative_to(root).as_posix(),
+                      "sha256": digest.hexdigest()})
+if not files:
+    raise SystemExit("No regular files found in model directory")
+manifest.write_text(json.dumps({"version": 1, "files": files},
+                                indent=2) + "\\n", encoding="utf-8")
+print(f"Wrote {len(files)} file hashes to {manifest}")
+PY
+sudo chown swarai:swarai /var/lib/swarai/manifests/mithi-tiny.sha256.json
+sudo chmod 0640 /var/lib/swarai/manifests/mithi-tiny.sha256.json
+```
+
+Review and retain the manifest alongside the model revision record. Regenerate
+it only after an intentional model update; do not use a freshly generated
+manifest to bless an unexplained or untrusted change. The verifier streams
+file contents in 64 KiB chunks and rejects paths that escape the model root,
+including symlink escapes. It does not establish upstream provenance or
+licence rights: pin the source revision and retain its licence/attribution
+separately.
+
 ## Build and run SwarAI
 
 Install the stable Rust toolchain and build on the Ubuntu host (or build for the exact target architecture):
@@ -98,6 +150,7 @@ SWARAI_MITHI_DIR=/var/lib/swarai/models/mithi-tiny
 SWARAI_PYTHON=/opt/swarai/venv/bin/python
 SWARAI_TTS_THREADS=2
 SWARAI_TTS_TIMEOUT_SECS=120
+SWARAI_MODEL_MANIFEST=/var/lib/swarai/manifests/mithi-tiny.sha256.json
 EOF
 sudo chown root:swarai /etc/swarai/swarai.env
 sudo chmod 0640 /etc/swarai/swarai.env
