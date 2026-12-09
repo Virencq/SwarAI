@@ -293,7 +293,7 @@ struct ModelManifestFile {
 /// Verify a bounded JSON manifest against files contained by the model directory.
 /// Paths must be relative and may not escape the canonical model root, including
 /// through symlinks. Hashing is streamed so large model files do not load in RAM.
-fn verify_file_manifest(root_dir: &std::path::Path, manifest_path: &std::path::Path, setting_name: &str) -> Result<usize, ModelError> {
+fn verify_file_manifest(root_dir: &std::path::Path, manifest_path: &std::path::Path, setting_name: &str) -> Result<std::collections::BTreeSet<String>, ModelError> {
     const MAX_MANIFEST_BYTES: u64 = 1_048_576;
     const MAX_MANIFEST_FILES: usize = 4096;
 
@@ -378,7 +378,7 @@ fn verify_file_manifest(root_dir: &std::path::Path, manifest_path: &std::path::P
             )));
         }
     }
-    Ok(manifest.files.len())
+    Ok(seen)
 }
 
 fn parse_bounded_value(raw: &str, default: u64, minimum: u64, maximum: u64) -> Result<u64, &'static str> {
@@ -550,7 +550,7 @@ mod tests {
             format!(r#"{{"version":1,"files":[{{"path":"weights.bin","sha256":"{digest}"}}]}}"#),
         ).unwrap();
 
-        assert_eq!(verify_file_manifest(&model_dir, &manifest, "test manifest").unwrap(), 1);
+        assert!(verify_file_manifest(&model_dir, &manifest, "test manifest").unwrap().contains("weights.bin"));
         std::fs::remove_dir_all(root).unwrap();
     }
 
@@ -850,7 +850,7 @@ impl WhisperServerConfig {
                 .ok_or_else(|| ModelError::InvalidConfiguration(
                     "SWARAI_WHISPER_INTEGRITY_ROOT is required with SWARAI_WHISPER_MANIFEST".into()
                 ))?;
-            verify_file_manifest(&root, &PathBuf::from(manifest), "SWARAI_WHISPER_MANIFEST")?;
+            let verified = verify_file_manifest(&root, &PathBuf::from(manifest), "SWARAI_WHISPER_MANIFEST")?;
             let canonical_root = std::fs::canonicalize(&root).map_err(|e| {
                 ModelError::InvalidConfiguration(format!("cannot resolve Whisper integrity root: {e}"))
             })?;
@@ -858,9 +858,15 @@ impl WhisperServerConfig {
                 let resolved = std::fs::canonicalize(path).map_err(|e| {
                     ModelError::InvalidConfiguration(format!("cannot resolve Whisper {name} path: {e}"))
                 })?;
-                if !resolved.starts_with(&canonical_root) {
-                    return Err(ModelError::InvalidConfiguration(format!(
+                let relative = resolved.strip_prefix(&canonical_root).map_err(|_| {
+                    ModelError::InvalidConfiguration(format!(
                         "Whisper {name} must be inside SWARAI_WHISPER_INTEGRITY_ROOT when manifest verification is enabled"
+                    ))
+                })?;
+                let relative = relative.to_string_lossy().replace('\\\\', "/");
+                if !verified.contains(&relative) {
+                    return Err(ModelError::InvalidConfiguration(format!(
+                        "Whisper {name} is not covered by SWARAI_WHISPER_MANIFEST: {relative}"
                     )));
                 }
             }
