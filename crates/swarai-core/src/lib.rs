@@ -310,3 +310,148 @@ mod pcm_wav_validation_tests {
 
 /// Deterministic transcript-language detection and mixed-script segmentation.
 pub mod language;
+
+
+/// Stable SwarAI product voice IDs. These are not upstream model speaker IDs;
+/// each adapter must explicitly map them to a distinct, verified voice asset.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum VoiceId {
+    M1MaleNatural,
+    M2MaleProfessional,
+    F1FemaleNatural,
+    F2FemaleProfessional,
+}
+
+impl VoiceId {
+    pub const ALL: [Self; 4] = [
+        Self::M1MaleNatural,
+        Self::M2MaleProfessional,
+        Self::F1FemaleNatural,
+        Self::F2FemaleProfessional,
+    ];
+
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::M1MaleNatural => "m1_male_natural",
+            Self::M2MaleProfessional => "m2_male_professional",
+            Self::F1FemaleNatural => "f1_female_natural",
+            Self::F2FemaleProfessional => "f2_female_professional",
+        }
+    }
+}
+
+/// Shared style conditioning. These values do not imply separate emotion models.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum VocalStyle {
+    Neutral,
+    Friendly,
+    Happy,
+    Empathetic,
+    Confident,
+    Serious,
+}
+
+/// Provider-neutral prosody controls. Adapters may reject controls they cannot
+/// faithfully implement; they must not silently claim model-native emotion.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SpeechStyle {
+    pub style: VocalStyle,
+    /// Style strength, 0–100.
+    pub intensity: u8,
+    /// Pitch shift in semitones, -12–12.
+    pub pitch_semitones: i8,
+    /// Relative speaking pace in percent, 50–200.
+    pub pace_percent: u16,
+    /// Additional pause after sentence boundaries, milliseconds, 0–2000.
+    pub pause_ms: u16,
+    /// Emphasis strength, 0–100.
+    pub emphasis: u8,
+}
+
+impl Default for SpeechStyle {
+    fn default() -> Self {
+        Self {
+            style: VocalStyle::Neutral,
+            intensity: 50,
+            pitch_semitones: 0,
+            pace_percent: 100,
+            pause_ms: 0,
+            emphasis: 0,
+        }
+    }
+}
+
+impl SpeechStyle {
+    pub fn validate(&self) -> Result<(), SwarError> {
+        if !(-12..=12).contains(&self.pitch_semitones) {
+            return Err(SwarError::InvalidRequest("pitch_semitones must be between -12 and 12".into()));
+        }
+        if !(50..=200).contains(&self.pace_percent) {
+            return Err(SwarError::InvalidRequest("pace_percent must be between 50 and 200".into()));
+        }
+        if self.pause_ms > 2_000 {
+            return Err(SwarError::InvalidRequest("pause_ms must not exceed 2000".into()));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SynthesisOptions {
+    pub voice: VoiceId,
+    pub language: LanguageMode,
+    #[serde(default)]
+    pub style: SpeechStyle,
+}
+
+impl SynthesisOptions {
+    pub fn validate(&self) -> Result<(), SwarError> {
+        self.style.validate()
+    }
+}
+
+#[cfg(test)]
+mod synthesis_product_contract_tests {
+    use super::*;
+
+    #[test]
+    fn exposes_exactly_four_stable_product_voice_ids() {
+        assert_eq!(VoiceId::ALL.len(), 4);
+        let ids: Vec<_> = VoiceId::ALL.iter().map(|voice| voice.as_str()).collect();
+        assert_eq!(ids, [
+            "m1_male_natural",
+            "m2_male_professional",
+            "f1_female_natural",
+            "f2_female_professional",
+        ]);
+    }
+
+    #[test]
+    fn voice_ids_and_shared_styles_have_stable_json_names() {
+        assert_eq!(serde_json::to_string(&VoiceId::F1FemaleNatural).unwrap(), "\"f1_female_natural\"");
+        assert_eq!(serde_json::to_string(&VocalStyle::Empathetic).unwrap(), "\"empathetic\"");
+    }
+
+    #[test]
+    fn default_style_is_neutral_and_valid() {
+        let style = SpeechStyle::default();
+        assert_eq!(style.style, VocalStyle::Neutral);
+        assert_eq!(style.pace_percent, 100);
+        assert!(style.validate().is_ok());
+    }
+
+    #[test]
+    fn rejects_out_of_range_pitch_pace_and_pause() {
+        let mut style = SpeechStyle::default();
+        style.pitch_semitones = 13;
+        assert!(style.validate().is_err());
+        style.pitch_semitones = 0;
+        style.pace_percent = 201;
+        assert!(style.validate().is_err());
+        style.pace_percent = 100;
+        style.pause_ms = 2001;
+        assert!(style.validate().is_err());
+    }
+}
