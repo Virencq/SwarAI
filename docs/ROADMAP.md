@@ -18,7 +18,7 @@
 - [x] Define a provider-neutral Rust STT contract and normalized transcript schema.
 - [x] Add bounded PCM WAV ingress validation with malformed-file and duration-limit test cases.
 - [x] Add raw-WAV transcription HTTP contract with language/prompt headers, request limits, health capability flag and explicit unconfigured-provider response.
-- [ ] Integrate supervised loopback `whisper-server` behind the Rust `SpeechRecognizer` contract (response normalization, defensive parser bounds and loopback CPU-only launch configuration implemented; process supervision and HTTP integration pending).
+- [ ] Integrate supervised loopback `whisper-server` behind the Rust `SpeechRecognizer` contract (response normalization, defensive parser bounds, loopback CPU-only launch configuration and child-process lifecycle implemented; TCP readiness is not model readiness; bounded HTTP inference client and trait implementation pending).
 - [ ] Add automatic Hinglish segmentation and language routing.
 - [ ] Add offline transcription CLI.
 - [ ] Add benchmark harness for RAM, CPU, latency and quality.
