@@ -61,3 +61,6 @@
 Each phase requires tests, documentation and measured performance. No phase is complete because a screen or endpoint exists; the end-to-end workflow must work on supported operating systems. The factory i5-7500U / 12 GB CPU-only server is the first target. Start with one synthesis/call and only increase concurrency after measurements.
 
 - [x] Add byte-oriented Whisper response parser with pre-deserialization size and UTF-8 checks (HTTP streaming cap still required).
+
+
+- [x] Add stable four-voice product identifiers and shared bounded prosody types to the Rust core. The HTTP synthesis route, adapter mapping and actual rendering of style controls remain pending.
