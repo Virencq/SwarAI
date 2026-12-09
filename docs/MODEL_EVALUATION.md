@@ -92,9 +92,9 @@ See docs/MODEL_LICENSE_REGISTER.md and docs/MODEL_PACK_MITHI_TINY.md.
 ## Repeatable STT evaluation harness
 
 The repository includes `tools/evaluate_stt.py`, a Python-standard-library
-CLI that sends each local WAV file to the running SwarAI
-`POST /v1/audio/transcriptions` endpoint. It does not download audio or
-contact a third-party service. Keep the evaluation corpus private unless its
+CLI that sends each local WAV file to the configured SwarAI
+`POST /v1/audio/transcriptions` endpoint (local by default). It does not
+upload audio anywhere except that configured endpoint. Keep the evaluation corpus private unless its
 recordings and transcripts are licensed for redistribution and all speakers
 have provided the required consent.
 
@@ -140,15 +140,16 @@ python3 tools/evaluate_stt.py \
 The JSON report contains per-utterance transcripts, requested and detected
 language, model identifier, request latency, corpus-level and requested-
 language-grouped WER/CER, mean latency, p95 latency and optional sampled API
-RSS for the selected API/model process IDs. WER uses whitespace-delimited normalized words. CER uses normalized
-Unicode characters with whitespace removed. Punctuation and case are ignored;
+RSS for the selected API/model process IDs. WER uses whitespace-delimited
+normalized words. CER uses normalized Unicode characters with whitespace removed. Punctuation and case are ignored;
 Unicode NFKC normalization is applied. These conventions must remain fixed
 when comparing model candidates.
 
 The RSS value sums samples from Linux `/proc/<pid>/status` for each selected
 PID; include both the API and its Whisper child process. It is not a
-kernel-recorded peak, may miss short-lived spikes and can double-count shared pages. Run the harness on the
-factory i5-7500U itself for meaningful latency and memory results. The report
+kernel-recorded peak, may miss short-lived spikes and can double-count shared
+pages. Run the harness on the factory i5-7500U itself for meaningful latency
+and memory results. The report
 contains recognized text, so store it with the same access controls as the
 original audio and transcripts.
 
