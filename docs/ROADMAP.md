@@ -29,6 +29,7 @@
 - [x] Confirm four distinct Hindi Kokoro voice assets (two female, two male) and record provisional product mapping.
 - [x] Document Kokoro Rust integration architecture and identify CPU-only build and Hindi G2P as blocking pilot gates.
 - [ ] Pin Kokoro source/model/voice revisions and verify all redistributed asset and dependency licences.
+- [x] Remove floating Mithi `main` downloads from factory deployment instructions; require an owner-reviewed full model revision before download. This is a documentation safeguard, not proof that the revision or all dependency licences have been verified.
 - [ ] Establish a CPU-only ONNX Runtime build profile without unused CUDA, DirectML or CoreML provider baggage.
 - [ ] Implement optional Kokoro adapter with one shared model session and four Hindi voice embeddings.
 - [ ] Validate Hindi, Indian English and Hinglish G2P; add Neway pronunciation lexicon where needed.
