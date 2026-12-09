@@ -10,7 +10,8 @@ use serde::{Deserialize, Serialize};
 use std::{env, net::SocketAddr, sync::Arc, time::Duration};
 use swarai_core::{
     language::{detect_text_language, segment_mixed_script, TextSegment},
-    validate_pcm_wav, LanguageMode, RecognitionOptions, SpeechRecognizer, SpeechSynthesizer, SwarError,
+    validate_pcm_wav, LanguageMode, RecognitionOptions, SpeechRecognizer, SpeechSynthesizer,
+    SpeechStyle, SynthesisOptions, VoiceId, SwarError,
 };
 use swarai_models::{MithiTiny, WhisperRecognizer, WhisperServerConfig};
 use tokio::sync::Semaphore;
@@ -36,12 +37,13 @@ struct HealthResponse {
 }
 
 #[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct SpeechRequest {
     text: String,
-    #[serde(default = "default_language")]
-    language: String,
-    #[serde(default = "default_voice")]
-    voice: String,
+    voice: VoiceId,
+    language: LanguageMode,
+    #[serde(default)]
+    style: SpeechStyle,
 }
 
 #[derive(Debug, Deserialize)]
@@ -59,14 +61,6 @@ struct LanguageDetectResponse {
 struct ErrorResponse {
     error: &'static str,
     message: &'static str,
-}
-
-fn default_language() -> String {
-    "hi".to_owned()
-}
-
-fn default_voice() -> String {
-    "charvi".to_owned()
 }
 
 fn bounded_seconds_from_env(name: &str, default: u64, minimum: u64, maximum: u64) -> Result<u64, Box<dyn std::error::Error>> {
@@ -139,6 +133,19 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
         );
     }
 
+    let options = SynthesisOptions {
+        voice: request.voice,
+        language: request.language,
+        style: request.style,
+    };
+    if options.validate().is_err() {
+        return error_response(
+            StatusCode::BAD_REQUEST,
+            "invalid_synthesis_options",
+            "The requested speech style contains values outside the supported ranges.",
+        );
+    }
+
     let permit = match state.tts_slots.clone().try_acquire_owned() {
         Ok(permit) => permit,
         Err(_) => {
@@ -151,15 +158,23 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
     };
 
     let text = request.text;
-    let language = request.language;
-    let voice = request.voice;
     let result = tokio::task::spawn_blocking(move || {
         let _permit = permit;
-        engine.synthesize_wav(&text, &language, &voice)
+        engine.synthesize_with_options(&text, &options)
     })
     .await;
 
     match result {
+        Ok(Err(SwarError::UnsupportedCapability(_))) => error_response(
+            StatusCode::NOT_IMPLEMENTED,
+            "voice_not_supported",
+            "The configured TTS provider does not implement this product voice or requested controls.",
+        ),
+        Ok(Err(SwarError::InvalidRequest(_))) => error_response(
+            StatusCode::BAD_REQUEST,
+            "invalid_synthesis_request",
+            "The synthesis provider rejected the requested voice, language or style.",
+        ),
         Ok(Ok(audio)) => Response::builder()
             .status(StatusCode::OK)
             .header(header::CONTENT_TYPE, "audio/wav")
@@ -334,6 +349,29 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 #[cfg(test)]
 mod api_contract_tests {
     use super::*;
+
+    #[test]
+    fn speech_request_requires_product_voice_and_language() {
+        let request = serde_json::json!({
+            "text": "नमस्ते",
+            "voice": "f1_female_natural",
+            "language": "hindi_in"
+        });
+        let parsed: SpeechRequest = serde_json::from_value(request).expect("valid product request");
+        assert_eq!(parsed.voice, VoiceId::F1FemaleNatural);
+        assert_eq!(parsed.language, LanguageMode::HindiIn);
+        assert_eq!(parsed.style, SpeechStyle::default());
+    }
+
+    #[test]
+    fn speech_request_rejects_upstream_speaker_aliases() {
+        let request = serde_json::json!({
+            "text": "Hello",
+            "voice": "charvi",
+            "language": "english_in"
+        });
+        assert!(serde_json::from_value::<SpeechRequest>(request).is_err());
+    }
 
     #[test]
     fn language_header_defaults_to_auto() {
