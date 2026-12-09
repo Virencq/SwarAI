@@ -117,3 +117,27 @@ scores and flag any sample rated 1 or 2 for manual review.
 
 This fixture is a repeatability aid, not a quality result. No candidate has passed
 the listening or target-hardware gates merely by being added to the fixture.
+
+## Kokoro Hindi asset inventory — confirmed IDs, quality still unverified
+
+The current ONNX Community v1.0 voice directory lists four Hindi voice assets:
+- Female: `hf_alpha`, `hf_beta`
+- Male: `hm_omega`, `hm_psi`
+
+The Kokoro Rust project documents the `hf_` and `hm_` prefixes as Hindi female and male voices, and the four corresponding IDs are independently enumerated in Google's Kokoro voice documentation. This satisfies the *asset-count and gender-count screening gate* for the four product slots. It does not establish that the four voices sound sufficiently distinct or natural for Indian business calls.
+
+Provisional mapping for the listening pilot only (not a final quality ranking):
+- `female_natural_1` → `hf_alpha`
+- `female_professional_1` → `hf_beta`
+- `male_natural_1` → `hm_omega`
+- `male_professional_1` → `hm_psi`
+
+The pilot must be allowed to swap these mappings based on native-speaker ratings. Record the exact asset revision and SHA-256 values before adopting them. The ONNX Community model repository declares Apache-2.0; still preserve the model and voice-asset notices and audit the Rust runtime, G2P/phonemizer and all redistributed artifacts independently.
+
+For the lightweight factory target, begin with the int8 `model_quantized.onnx` (documented at approximately 92 MB) and install only the four Hindi `.bin` voice assets. The Rust implementation also documents a larger fp16/int8 variant (~160 MB) and fp32 variant (~325 MB); do not bundle multiple model variants. Its default build includes an eSpeak NG native build path, while a leaner Misaki-only build is documented. Compare the lean build first, and only add eSpeak if Hindi/Hinglish pronunciation testing demonstrates a need.
+
+References:
+- https://github.com/pguso/kokoro
+- https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/tree/main/voices
+- https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX
+- https://developers.google.cn/edge/mediapipe/solutions/audio/text_to_speech
