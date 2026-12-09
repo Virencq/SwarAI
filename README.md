@@ -22,6 +22,7 @@ It is an independent product—not a wrapper around a single speech API and not 
 - Rust workspace with shared core types and Axum API.
 - Experimental Mithi Tiny process adapter for local CPU TTS.
 - Provider-neutral Rust speech-recognition contract plus an optional Whisper.cpp process adapter and HTTP inference client. The Axum application initializes this backend when both executable and model paths are configured; actual model inference and recognition quality remain unverified.
+- Deterministic transcript-language routing in `swarai-core` for Devanagari Hindi, English, mixed-script Hinglish and a conservative Roman-Hindi vocabulary. This is post-STT text classification, not acoustic language identification.
 - POST /v1/audio/speech returns WAV audio for Hindi (hi) or English (en), with charvi and satvik voices.
 - One synthesis at a time by default, with a bounded text length and configurable CPU thread count.
 - Model weights are installed separately; the API does not silently download them.
