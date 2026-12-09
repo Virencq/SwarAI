@@ -20,6 +20,8 @@ use thiserror::Error;
 pub enum ModelError {
     #[error("Mithi Tiny is not configured; set SWARAI_MITHI_DIR")]
     NotConfigured,
+    #[error("invalid TTS configuration: {0}")]
+    InvalidConfiguration(String),
     #[error("invalid language code: {0}")]
     InvalidLanguage(String),
     #[error("invalid voice: {0}")]
@@ -247,37 +249,66 @@ pub struct MithiTiny {
     worker: Arc<Mutex<Option<Worker>>>,
 }
 
+fn validate_mithi_paths(model_dir: &std::path::Path, worker_script: &std::path::Path) -> Result<(), ModelError> {
+    if !model_dir.join("run.py").is_file() {
+        return Err(ModelError::InvalidConfiguration(
+            "SWARAI_MITHI_DIR does not contain run.py".into(),
+        ));
+    }
+    if !worker_script.is_file() {
+        return Err(ModelError::InvalidConfiguration(
+            "SWARAI_WORKER_SCRIPT must name an existing worker script".into(),
+        ));
+    }
+    Ok(())
+}
+
+fn parse_bounded_env(name: &str, default: u64, minimum: u64, maximum: u64) -> Result<u64, ModelError> {
+    let Some(raw) = std::env::var_os(name) else { return Ok(default); };
+    let value = raw.to_str().and_then(|value| value.parse::<u64>().ok())
+        .ok_or_else(|| ModelError::InvalidConfiguration(format!("{name} must be an integer")))?;
+    if !(minimum..=maximum).contains(&value) {
+        return Err(ModelError::InvalidConfiguration(format!("{name} must be between {minimum} and {maximum}")));
+    }
+    Ok(value)
+}
+
 impl MithiTiny {
-    pub fn from_env() -> Option<Self> {
-        let model_dir = PathBuf::from(std::env::var_os("SWARAI_MITHI_DIR")?);
+    /// Absence disables TTS; partial or invalid explicit configuration is an error.
+    pub fn from_env_checked() -> Result<Option<Self>, ModelError> {
+        let Some(model_dir) = std::env::var_os("SWARAI_MITHI_DIR").map(PathBuf::from) else {
+            return Ok(None);
+        };
+        if model_dir.as_os_str().is_empty() || !model_dir.is_dir() {
+            return Err(ModelError::InvalidConfiguration(
+                "SWARAI_MITHI_DIR must name an existing model directory".into(),
+            ));
+        }
+
         let python = std::env::var_os("SWARAI_PYTHON")
             .map(PathBuf::from)
             .unwrap_or_else(|| PathBuf::from("python3"));
         let worker_script = std::env::var_os("SWARAI_WORKER_SCRIPT")
             .map(PathBuf::from)
             .unwrap_or_else(|| PathBuf::from("/opt/swarai/runtime/mithi_worker.py"));
-        let threads = std::env::var("SWARAI_TTS_THREADS")
-            .ok()
-            .and_then(|value| value.parse::<usize>().ok())
-            .filter(|value| (1..=4).contains(value))
-            .unwrap_or(2);
-        let timeout_secs = std::env::var("SWARAI_TTS_TIMEOUT_SECS")
-            .ok()
-            .and_then(|value| value.parse::<u64>().ok())
-            .filter(|value| (5..=600).contains(value))
-            .unwrap_or(120);
+        validate_mithi_paths(&model_dir, &worker_script)?;
 
-        if !model_dir.join("run.py").is_file() || !worker_script.is_file() {
-            return None;
-        }
-        Some(Self {
+        let threads = parse_bounded_env("SWARAI_TTS_THREADS", 2, 1, 4)? as usize;
+        let timeout_secs = parse_bounded_env("SWARAI_TTS_TIMEOUT_SECS", 120, 5, 600)?;
+
+        Ok(Some(Self {
             model_dir,
             python,
             worker_script,
             threads,
             timeout_secs,
             worker: Arc::new(Mutex::new(None)),
-        })
+        }))
+    }
+
+    /// Backwards-compatible optional loader; application code should use the checked loader.
+    pub fn from_env() -> Option<Self> {
+        Self::from_env_checked().ok().flatten()
     }
 
     pub fn new(
@@ -904,5 +935,41 @@ mod whisper_language_mapping_tests {
         assert_eq!(whisper_language_parameter(swarai_core::LanguageMode::HindiIn), "hi");
         assert_eq!(whisper_language_parameter(swarai_core::LanguageMode::EnglishIn), "en");
         assert_eq!(whisper_language_parameter(swarai_core::LanguageMode::HinglishIn), "auto");
+    }
+}
+
+#[cfg(test)]
+mod mithi_configuration_tests {
+    use super::*;
+
+    #[test]
+    fn rejects_invalid_tts_numeric_configuration() {
+        assert!(parse_bounded_value("bad", 2, 1, 4).is_err());
+        assert!(parse_bounded_value("0", 2, 1, 4).is_err());
+        assert!(parse_bounded_value("5", 2, 1, 4).is_err());
+        assert_eq!(parse_bounded_value("3", 2, 1, 4).unwrap(), 3);
+        assert_eq!(parse_bounded_value("", 2, 1, 4).unwrap(), 2);
+    }
+
+    fn parse_bounded_value(raw: &str, default: u64, minimum: u64, maximum: u64) -> Result<u64, ()> {
+        if raw.is_empty() { return Ok(default); }
+        let value = raw.parse::<u64>().map_err(|_| ())?;
+        if !(minimum..=maximum).contains(&value) { return Err(()); }
+        Ok(value)
+    }
+
+    #[test]
+    fn rejects_missing_model_entrypoint_and_worker_script() {
+        let root = std::env::temp_dir().join(format!("swarai-config-test-{}", std::process::id()));
+        let model = root.join("model");
+        let worker = root.join("worker.py");
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&model).unwrap();
+        assert!(validate_mithi_paths(&model, &worker).is_err());
+        std::fs::write(model.join("run.py"), "# model entrypoint").unwrap();
+        assert!(validate_mithi_paths(&model, &worker).is_err());
+        std::fs::write(&worker, "# worker").unwrap();
+        assert!(validate_mithi_paths(&model, &worker).is_ok());
+        std::fs::remove_dir_all(root).unwrap();
     }
 }
