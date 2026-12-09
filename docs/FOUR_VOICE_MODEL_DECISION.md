@@ -141,3 +141,10 @@ References:
 - https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/tree/main/voices
 - https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX
 - https://developers.google.cn/edge/mediapipe/solutions/audio/text_to_speech
+
+
+## Rust product contract milestone
+
+The shared Rust core now defines the four stable product IDs (m1_male_natural, m2_male_professional, f1_female_natural, f2_female_professional) and a provider-neutral SynthesisOptions / SpeechStyle value. Shared styles are neutral, friendly, happy, empathetic, confident and serious; intensity is 0–100. Pitch, pace, pause and emphasis are bounded numeric controls. These are request contracts only: the current HTTP route and Mithi adapter have not yet been wired to them, and the controls do not imply that the current model can render them.
+
+The core contract intentionally does not assign upstream speaker IDs. The Kokoro mapping above remains a pilot proposal, not an approved production mapping. The next integration must keep one shared model session and verify actual voice asset residency and unloading behaviour. Existing Mithi remains limited to its two upstream voices; no aliasing to four product identities is permitted.
