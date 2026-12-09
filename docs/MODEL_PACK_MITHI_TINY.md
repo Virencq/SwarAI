@@ -40,7 +40,7 @@ The script requires a full 40-character Hugging Face commit SHA and refuses to o
 
 ## Manual install on Ubuntu
 
-Use a dedicated Python virtual environment. Upstream requires Python 3.10 or newer. Keep model data under the service data directory and the runtime environment under /opt/swarai./var/lib/swarai` and the runtime environment under `/opt/swarai`:
+Use a dedicated Python virtual environment. Upstream requires Python 3.10 or newer. Keep model data under `/var/lib/swarai` and the runtime environment under `/opt/swarai`:
 
 ```bash
 sudo apt update
