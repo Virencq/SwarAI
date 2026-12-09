@@ -98,3 +98,22 @@ Evaluate Kokoro first, then Supertonic only if needed. Do not add either depende
 ## Release rule
 
 No model is approved merely because its README claims CPU support or lists Hindi. SwarAI's four-voice product contract is fixed, but the model mapping remains evidence-driven. If no candidate meets all four-voice, language, licence and target-hardware gates, keep the TTS layer modular and report the blocker rather than shipping duplicate voices or overstating quality.
+
+## Versioned evaluation fixture
+
+The fixed comparison corpus is checked in at
+[`tests/fixtures/tts_pilot_corpus.json`](../tests/fixtures/tts_pilot_corpus.json).
+It contains 18 stable utterances: six Hindi, six Indian English and six Hinglish.
+Every candidate and each of the four product voice slots must use the exact same
+text. The fixture includes greetings, business follow-ups, dates, rupee amounts,
+GST, acronyms, Neway OT-table terminology, and an empathetic response.
+
+For each generated sample, retain the candidate/model version, upstream voice ID,
+voice-asset SHA-256, generation settings and output file checksum. Native listeners
+should rate intelligibility, pronunciation, Indian-accent naturalness, identity
+distinction, telephone-band clarity, and prosody/pacing on a 1–5 scale. Do not
+average away a severe pronunciation or intelligibility failure: report per-sample
+scores and flag any sample rated 1 or 2 for manual review.
+
+This fixture is a repeatability aid, not a quality result. No candidate has passed
+the listening or target-hardware gates merely by being added to the fixture.
