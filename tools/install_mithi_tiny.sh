@@ -5,6 +5,7 @@ set -Eeuo pipefail
 umask 027
 
 SERVICE_USER="${SWARAI_SERVICE_USER:-swarai}"
+SERVICE_GROUP=""
 MODEL_ID="Oomni/mithi-tiny"
 MODEL_REVISION="${MITHI_REVISION:-}"
 VENV="/opt/swarai/venv"
@@ -32,7 +33,8 @@ if ! id "$SERVICE_USER" >/dev/null 2>&1; then
   useradd --system --home /var/lib/swarai --create-home --shell /usr/sbin/nologin "$SERVICE_USER"
 fi
 
-install -d -o "$SERVICE_USER" -g "$SERVICE_USER" /opt/swarai "$MODEL_DIR" "$MANIFEST_DIR"
+SERVICE_GROUP="$(id -gn "$SERVICE_USER")"
+install -d -o "$SERVICE_USER" -g "$SERVICE_GROUP" /opt/swarai "$MODEL_DIR" "$MANIFEST_DIR"
 
 if find "$MODEL_DIR" -mindepth 1 -maxdepth 1 -print -quit | grep -q .; then
   fail "$MODEL_DIR is not empty. Refusing to overwrite an existing model pack; move it aside after reviewing it."
@@ -61,7 +63,7 @@ runuser -u "$SERVICE_USER" -- "$VENV/bin/python" -m pip check
 
 printf '%s\n' "$MODEL_REVISION" > "$REVISION_RECORD"
 runuser -u "$SERVICE_USER" -- "$VENV/bin/python" -m pip freeze --all > "$FREEZE_RECORD"
-chown "$SERVICE_USER:$SERVICE_USER" "$REVISION_RECORD" "$FREEZE_RECORD"
+chown "$SERVICE_USER:$SERVICE_GROUP" "$REVISION_RECORD" "$FREEZE_RECORD"
 chmod 0640 "$REVISION_RECORD" "$FREEZE_RECORD"
 
 python3 - "$MODEL_DIR" "$MANIFEST" <<'PY'
@@ -113,9 +115,9 @@ except Exception:
 print(f"Created SHA-256 manifest for {len(entries)} model files: {manifest}")
 PY
 
-chown "$SERVICE_USER:$SERVICE_USER" "$MANIFEST"
+chown "$SERVICE_USER:$SERVICE_GROUP" "$MANIFEST"
 chmod 0640 "$MANIFEST"
-chown -R "$SERVICE_USER:$SERVICE_USER" "$MODEL_DIR" "$VENV"
+chown -R "$SERVICE_USER:$SERVICE_GROUP" "$MODEL_DIR" "$VENV"
 
 printf '\nMithi Tiny provisioning completed.\n'
 printf 'Model: %s\nRevision: %s\nManifest: %s\nPython freeze: %s\n' \
