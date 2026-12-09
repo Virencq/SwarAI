@@ -383,6 +383,7 @@ pub enum VocalStyle {
 /// Provider-neutral prosody controls. Adapters may reject controls they cannot
 /// faithfully implement; they must not silently claim model-native emotion.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct SpeechStyle {
     pub style: VocalStyle,
     /// Style strength, 0–100.
@@ -475,6 +476,16 @@ mod synthesis_product_contract_tests {
     fn voice_ids_and_shared_styles_have_stable_json_names() {
         assert_eq!(serde_json::to_string(&VoiceId::F1FemaleNatural).unwrap(), "\"f1_female_natural\"");
         assert_eq!(serde_json::to_string(&VocalStyle::Empathetic).unwrap(), "\"empathetic\"");
+    }
+
+    #[test]
+    fn partial_style_json_uses_shared_defaults() {
+        let style: SpeechStyle = serde_json::from_str(r#"{"style":"friendly","intensity":70}"#)
+            .expect("partial style uses defaults");
+        assert_eq!(style.style, VocalStyle::Friendly);
+        assert_eq!(style.intensity, 70);
+        assert_eq!(style.pace_percent, 100);
+        assert_eq!(style.pitch_semitones, 0);
     }
 
     #[test]
