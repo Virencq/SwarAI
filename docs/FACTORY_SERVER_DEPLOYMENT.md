@@ -111,7 +111,7 @@ for path in sorted(root.rglob("*")):
 if not files:
     raise SystemExit("No regular files found in model directory")
 manifest.write_text(json.dumps({"version": 1, "files": files},
-                                indent=2) + "\\n", encoding="utf-8")
+                                indent=2) + "\n", encoding="utf-8")
 print(f"Wrote {len(files)} file hashes to {manifest}")
 PY
 sudo chown swarai:swarai /var/lib/swarai/manifests/mithi-tiny.sha256.json
