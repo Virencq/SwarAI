@@ -41,38 +41,7 @@ Promote to two and then three simultaneous calls only when all active sessions m
 
 The first experimental model pack is Oomni/Mithi Tiny. Its upstream model card declares Apache-2.0, permits commercial use with attribution, lists Hindi and English, reports 13.2M parameters / approximately 9.9 MB of weights and documents CPU execution. It has two voices (Satvik and Charvi), flatter prosody than larger systems, no published MOS evaluation and no native Hinglish mode. Do not describe it as production quality until native-speaker tests pass. The Rust adapter starts runtime/mithi_worker.py lazily on the first request. After loading Mithi, the worker sends an explicit JSON readiness handshake; Rust waits for this signal before sending synthesis requests. Startup and synthesis each have a bounded timeout. A startup timeout or worker failure discards the child process so a later request can start a clean worker. Install the worker at /opt/swarai/runtime/mithi_worker.py and set SWARAI_WORKER_SCRIPT.
 
-Install Python prerequisites, create the service account, then install the model under the service data directory and the Python environment under /opt/swarai:
-
-```bash
-sudo apt update
-sudo apt install -y python3 python3-venv
-id -u swarai >/dev/null 2>&1 || sudo useradd --system --home /var/lib/swarai --create-home --shell /usr/sbin/nologin swarai
-sudo install -d -o swarai -g swarai /opt/swarai /opt/swarai/runtime /var/lib/swarai/models
-sudo -u swarai python3 -m venv /opt/swarai/venv
-sudo -u swarai /opt/swarai/venv/bin/python -m pip install --upgrade pip huggingface_hub
-sudo -u swarai /opt/swarai/venv/bin/hf download Oomni/mithi-tiny --local-dir /var/lib/swarai/models/mithi-tiny
-sudo -u swarai /opt/swarai/venv/bin/pip install \
-  "torch>=2.4" "transformers>=5.0" "safetensors>=0.4" \
-  "numpy>=1.26" "soundfile>=0.12" "misaki[en]>=0.9.4" \
-  "espeakng-loader>=0.2.4" "phonemizer-fork>=3.3.2" \
-  "spacy>=3.8" "num2words>=0.5"
-sudo -u swarai /opt/swarai/venv/bin/python -m spacy download en_core_web_sm
-sudo install -m 0644 runtime/mithi_worker.py /opt/swarai/runtime/mithi_worker.py\nsudo chown -R swarai:swarai /var/lib/swarai /opt/swarai
-```
-
-Run an upstream smoke test before starting the service:
-
-```bash
-sudo -u swarai /opt/swarai/venv/bin/python \
-  /var/lib/swarai/models/mithi-tiny/run.py \
-  --device cpu --threads 2 --lang hi --voice charvi \
-  --text "नमस्ते, आप कैसे हैं?" --out /tmp/swarai-test.wav
-file /tmp/swarai-test.wav
-```
-
-Listen to the output. Verify Hindi pronunciation, voice quality and resource use. Preserve the model licence and attribution. Review each installed Python dependency's licence separately.
-
-More detail: docs/MODEL_PACK_MITHI_TINY.md and docs/MODEL_LICENSE_REGISTER.md.
+Install the model using the pinned procedure in [MODEL_PACK_MITHI_TINY.md](MODEL_PACK_MITHI_TINY.md). Do not download from the moving `main` revision. The model pack guide requires a reviewed full 40-character source revision before download. Keep model files under `/var/lib/swarai/models/mithi-tiny`, the isolated Python environment under `/opt/swarai/venv`, and the worker under `/opt/swarai/runtime`. The worker script must be copied from this repository before enabling TTS. The repository does not currently provide a verified one-command installer on this branch; provision these paths manually and review every dependency licence before production use.
 
 
 ## Model-pack integrity preflight
