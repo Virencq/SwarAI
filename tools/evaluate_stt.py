@@ -72,8 +72,8 @@ def error_counts(reference: str, hypothesis: str) -> dict[str, int]:
 class RssSampler:
     """Sample Linux VmRSS for the API PID; values are sampled, not kernel peaks."""
 
-    def __init__(self, pid: int, interval: float = 0.05) -> None:
-        self.pid = pid
+    def __init__(self, pids: list[int], interval: float = 0.05) -> None:
+        self.pids = pids
         self.interval = interval
         self.peak_kib = 0
         self._stop = threading.Event()
@@ -84,14 +84,17 @@ class RssSampler:
         self._thread.start()
 
     def _sample(self) -> None:
-        status = Path(f"/proc/{self.pid}/status")
-        try:
-            for line in status.read_text(encoding="utf-8").splitlines():
-                if line.startswith("VmRSS:"):
-                    self.peak_kib = max(self.peak_kib, int(line.split()[1]))
-                    break
-        except (OSError, ValueError, IndexError):
-            return
+        total_kib = 0
+        for pid in self.pids:
+            status = Path(f"/proc/{pid}/status")
+            try:
+                for line in status.read_text(encoding="utf-8").splitlines():
+                    if line.startswith("VmRSS:"):
+                        total_kib += int(line.split()[1])
+                        break
+            except (OSError, ValueError, IndexError):
+                continue
+        self.peak_kib = max(self.peak_kib, total_kib)
 
     def _run(self) -> None:
         while not self._stop.wait(self.interval):
@@ -167,12 +170,9 @@ def transcribe(base_url: str, case: dict[str, Any], timeout: float) -> tuple[dic
 
 
 def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    totals = defaultdict(int)
     groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in rows:
         groups[row["requested_language"]].append(row)
-        for key in ("word_errors", "reference_words", "character_errors", "reference_characters"):
-            totals[key] += row[key]
 
     def rates(values: list[dict[str, Any]]) -> dict[str, Any]:
         counts = {key: sum(item[key] for item in values) for key in (
@@ -197,7 +197,7 @@ def main() -> int:
     parser.add_argument("--manifest", required=True, type=Path, help="JSONL corpus manifest")
     parser.add_argument("--base-url", default="http://127.0.0.1:8787", help="SwarAI API base URL")
     parser.add_argument("--timeout", type=float, default=180.0, help="per-utterance HTTP timeout in seconds")
-    parser.add_argument("--pid", type=int, help="optional Linux PID of swarai-api for sampled RSS")
+    parser.add_argument("--pid", type=int, action="append", help="Linux PID to include in sampled RSS; repeat for API and model child processes")
     parser.add_argument("--output", type=Path, default=Path("stt-evaluation-results.json"))
     args = parser.parse_args()
 
@@ -205,6 +205,8 @@ def main() -> int:
         parser.error("--timeout must be positive")
     try:
         cases = load_cases(args.manifest)
+        if args.pid and any(pid <= 0 for pid in args.pid):
+            raise ValueError("--pid values must be positive process IDs")
         sampler = RssSampler(args.pid) if args.pid else None
         if sampler:
             sampler.start()
@@ -233,8 +235,8 @@ def main() -> int:
             "endpoint": args.base_url.rstrip("/") + ENDPOINT_PATH,
             "case_count": len(rows),
             "metrics": summarize(rows),
-            "sampled_api_peak_rss_mib": round(sampler.peak_kib / 1024, 2) if sampler else None,
-            "rss_note": "Linux /proc VmRSS sampled during this run; not a guaranteed kernel peak." if sampler else "Not measured; pass --pid on Linux to sample the API process.",
+            "sampled_selected_processes_peak_rss_mib": round(sampler.peak_kib / 1024, 2) if sampler else None,
+            "rss_note": "Sum of VmRSS for selected PIDs sampled from Linux /proc; not a guaranteed peak and may double-count shared pages." if sampler else "Not measured; pass --pid on Linux for the API and model child processes.",
             "cases": rows,
         }
         args.output.parent.mkdir(parents=True, exist_ok=True)
