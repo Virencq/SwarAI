@@ -82,6 +82,19 @@ def main() -> int:
     if not isinstance(result, dict) or result.get("error") != "invalid_audio":
         raise AssertionError("unexpected malformed-WAV error envelope")
 
+    # TTS input validation is independent of model availability.
+    for label, body, expected_error in (
+        ("reject empty TTS text", {"text": "   ", "language": "hi", "voice": "charvi"}, "invalid_text"),
+        ("reject unsupported TTS language", {"text": "hello", "language": "fr", "voice": "charvi"}, "invalid_language"),
+        ("reject unsupported TTS voice", {"text": "hello", "language": "en", "voice": "unknown"}, "invalid_voice"),
+    ):
+        status, result = request(
+            "/v1/audio/speech", "POST", json.dumps(body).encode(), "application/json"
+        )
+        require_status(label, status, 400)
+        if not isinstance(result, dict) or result.get("error") != expected_error:
+            raise AssertionError(f"{label}: unexpected error envelope")
+
     if health["tts_configured"] is False:
         status, result = request(
             "/v1/audio/speech", "POST",
