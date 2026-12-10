@@ -1,22 +1,42 @@
 #!/usr/bin/env python3
-"""Dependency-free contract smoke checks for a running SwarAI API.
+"""Dependency-free smoke checks for a running SwarAI API.
 
 Usage:
-  python3 scripts/smoke_api.py [http://127.0.0.1:8787]
+  python3 scripts/smoke_api.py [--base-url URL]
+  python3 scripts/smoke_api.py --live-tts
+  python3 scripts/smoke_api.py --audio sample.wav
 
-This deliberately does not synthesize speech or run model inference. It checks
-health and deterministic request-validation/configuration responses only.
+Default checks cover health and deterministic validation responses. Live model
+inference is opt-in so routine checks never trigger expensive CPU inference.
 """
 from __future__ import annotations
 
+import argparse
+import io
 import json
 import sys
 import urllib.error
 import urllib.request
 import wave
-import io
+from pathlib import Path
 
-BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8787").rstrip("/")
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="SwarAI API smoke checks")
+    parser.add_argument("--base-url", default="http://127.0.0.1:8787")
+    parser.add_argument(
+        "--audio", type=Path,
+        help="WAV fixture for an actual STT inference request (requires configured STT)",
+    )
+    parser.add_argument(
+        "--live-tts", action="store_true",
+        help="Generate short Hindi and English samples with both configured voices",
+    )
+    return parser.parse_args()
+
+
+ARGS = parse_args()
+BASE = ARGS.base_url.rstrip("/")
 
 
 def request(path: str, method: str = "GET", data: bytes | None = None,
@@ -26,7 +46,7 @@ def request(path: str, method: str = "GET", data: bytes | None = None,
         headers["Content-Type"] = content_type
     req = urllib.request.Request(BASE + path, data=data, headers=headers, method=method)
     try:
-        response = urllib.request.urlopen(req, timeout=10)
+        response = urllib.request.urlopen(req, timeout=180 if path.startswith("/v1/") else 10)
     except urllib.error.HTTPError as error:
         response = error
     with response:
@@ -52,8 +72,55 @@ def pcm_wav() -> bytes:
         audio.setnchannels(1)
         audio.setsampwidth(2)
         audio.setframerate(16000)
-        audio.writeframes(b"\x00\x00" * 1600)
+        audio.writeframes(b"\\x00\\x00" * 1600)
     return buffer.getvalue()
+
+
+def check_live_tts(health: dict) -> None:
+    if health.get("tts_configured") is not True:
+        raise AssertionError("--live-tts requires health.tts_configured=true")
+    samples = (
+        ("hi", "charvi", "नमस्ते, आप कैसे हैं?"),
+        ("hi", "satvik", "नमस्ते, आज मौसम अच्छा है।"),
+        ("en", "charvi", "Hello, how are you today?"),
+        ("en", "satvik", "This is an Indian English speech test."),
+    )
+    for language, voice, text in samples:
+        status, payload = request(
+            "/v1/audio/speech", "POST",
+            json.dumps({"text": text, "language": language, "voice": voice},
+                       ensure_ascii=False).encode("utf-8"),
+            "application/json",
+        )
+        require_status(f"live TTS {language}/{voice}", status, 200)
+        if not isinstance(payload, bytes) or len(payload) <= 44:
+            raise AssertionError(f"live TTS {language}/{voice}: empty or invalid audio body")
+        if payload[:4] != b"RIFF" or payload[8:12] != b"WAVE":
+            raise AssertionError(f"live TTS {language}/{voice}: response is not a RIFF/WAVE file")
+        print(f"PASS live TTS WAV: {len(payload)} bytes")
+
+
+def check_live_stt(audio_path: Path, health: dict) -> None:
+    if health.get("stt_configured") is not True:
+        raise AssertionError("--audio requires health.stt_configured=true")
+    audio = audio_path.read_bytes()
+    if len(audio) > 25 * 1024 * 1024:
+        raise AssertionError("STT fixture exceeds the 25 MiB API limit")
+    with wave.open(io.BytesIO(audio), "rb") as wav:
+        if wav.getcomptype() != "NONE" or wav.getsampwidth() != 2:
+            raise AssertionError("STT fixture must be uncompressed 16-bit PCM WAV")
+    status, result = request(
+        "/v1/audio/transcriptions", "POST", audio, "audio/wav"
+    )
+    require_status("live STT inference", status, 200)
+    if not isinstance(result, dict) or not isinstance(result.get("text"), str):
+        raise AssertionError("STT response must contain a text string")
+    if not isinstance(result.get("segments"), list):
+        raise AssertionError("STT response must contain a segments array")
+    print(f"PASS live STT response: {len(result['text'])} transcript characters, "
+          f"{len(result['segments'])} segments")
+    if result.get("language"):
+        print(f"STT reported language: {result['language']}")
 
 
 def main() -> int:
@@ -82,7 +149,6 @@ def main() -> int:
     if not isinstance(result, dict) or result.get("error") != "invalid_audio":
         raise AssertionError("unexpected malformed-WAV error envelope")
 
-    # TTS input validation is independent of model availability.
     for label, body, expected_error in (
         ("reject empty TTS text", {"text": "   ", "language": "hi", "voice": "charvi"}, "invalid_text"),
         ("reject unsupported TTS language", {"text": "hello", "language": "fr", "voice": "charvi"}, "invalid_language"),
@@ -95,7 +161,7 @@ def main() -> int:
         if not isinstance(result, dict) or result.get("error") != expected_error:
             raise AssertionError(f"{label}: unexpected error envelope")
 
-    if health["tts_configured"] is False:
+    if health["tts_configured"] is False and not ARGS.live_tts:
         status, result = request(
             "/v1/audio/speech", "POST",
             json.dumps({"text": "test", "language": "hi", "voice": "charvi"}).encode(),
@@ -105,7 +171,7 @@ def main() -> int:
         if not isinstance(result, dict) or result.get("error") != "tts_not_configured":
             raise AssertionError("unexpected unconfigured-TTS error envelope")
 
-    if health["stt_configured"] is False:
+    if health["stt_configured"] is False and ARGS.audio is None:
         status, result = request(
             "/v1/audio/transcriptions", "POST", pcm_wav(), "audio/wav"
         )
@@ -113,13 +179,18 @@ def main() -> int:
         if not isinstance(result, dict) or result.get("error") != "stt_not_configured":
             raise AssertionError("unexpected unconfigured-STT error envelope")
 
-    print("Smoke checks completed. No model inference or quality evaluation was performed.")
+    if ARGS.live_tts:
+        check_live_tts(health)
+    if ARGS.audio is not None:
+        check_live_stt(ARGS.audio, health)
+
+    print("Smoke checks completed. Live inference ran only for explicitly requested checks.")
     return 0
 
 
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except (AssertionError, OSError, TimeoutError) as error:
+    except (AssertionError, OSError, TimeoutError, wave.Error) as error:
         print(f"FAIL: {error}", file=sys.stderr)
         raise SystemExit(1)
