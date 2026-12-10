@@ -91,14 +91,6 @@ async fn health(State(state): State<AppState>) -> Json<HealthResponse> {
 }
 
 async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest>) -> Response {
-    let Some(engine) = state.mithi else {
-        return error_response(
-            StatusCode::SERVICE_UNAVAILABLE,
-            "tts_not_configured",
-            "Install Mithi Tiny and set SWARAI_MITHI_DIR.",
-        );
-    };
-
     if request.text.trim().is_empty() || request.text.chars().count() > 4000 {
         return error_response(
             StatusCode::BAD_REQUEST,
@@ -120,6 +112,14 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
             "voice must be charvi or satvik.",
         );
     }
+
+    let Some(engine) = state.mithi else {
+        return error_response(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "tts_not_configured",
+            "Install Mithi Tiny and set SWARAI_MITHI_DIR.",
+        );
+    };
 
     let permit = match state.tts_slots.clone().try_acquire_owned() {
         Ok(permit) => permit,
