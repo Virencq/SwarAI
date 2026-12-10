@@ -106,6 +106,20 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
             "Text must contain between 1 and 4000 characters.",
         );
     }
+    if !matches!(request.language.as_str(), "hi" | "en") {
+        return error_response(
+            StatusCode::BAD_REQUEST,
+            "invalid_language",
+            "language must be hi or en.",
+        );
+    }
+    if !matches!(request.voice.as_str(), "charvi" | "satvik") {
+        return error_response(
+            StatusCode::BAD_REQUEST,
+            "invalid_voice",
+            "voice must be charvi or satvik.",
+        );
+    }
 
     let permit = match state.tts_slots.clone().try_acquire_owned() {
         Ok(permit) => permit,
