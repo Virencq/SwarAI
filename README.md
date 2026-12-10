@@ -25,6 +25,7 @@ It is an independent product—not a wrapper around a single speech API and not 
 - POST /v1/audio/speech returns WAV audio for Hindi (hi) or English (en), with charvi and satvik voices.
 - One synthesis at a time by default, with a bounded text length and configurable CPU thread count.
 - Model weights are installed separately; the API does not silently download them.
+- A lightweight browser-based Studio is served at `/` by the Rust API; it provides TTS generation, WAV transcription upload and engine configuration status without a separate frontend build.
 
 The TTS adapter is not yet a finished voice product. Mithi Tiny is compact and commercially permissive under its declared Apache-2.0 model licence, but has flatter prosody than larger systems, limited voices, no native Hinglish mode and no published MOS evaluation. Peak RAM, latency and real-time factor remain unmeasured on the factory server.
 
