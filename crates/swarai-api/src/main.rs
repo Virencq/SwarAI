@@ -2,7 +2,7 @@ use axum::{
     body::Bytes,
     extract::{DefaultBodyLimit, State},
     http::{header, HeaderMap, StatusCode},
-    response::{IntoResponse, Response},
+    response::{Html, IntoResponse, Response},
     routing::{get, post},
     Json, Router,
 };
@@ -74,6 +74,10 @@ fn parse_language(value: Option<&str>) -> Result<LanguageMode, Response> {
             "X-SwarAI-Language must be auto, hindi_in, english_in, or hinglish_in.",
         )),
     }
+}
+
+async fn studio() -> Html<&'static str> {
+    Html(include_str!("../../../web/index.html"))
 }
 
 async fn health(State(state): State<AppState>) -> Json<HealthResponse> {
@@ -280,6 +284,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
 
     let app = Router::new()
+        .route("/", get(studio))
         .route("/health", get(health))
         .route("/v1/audio/speech", post(speech))
         .route("/v1/audio/transcriptions", post(transcriptions))
