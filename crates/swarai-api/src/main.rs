@@ -22,8 +22,8 @@ const MAX_AUDIO_DURATION_MS: u64 = 10 * 60 * 1000;
 struct AppState {
     mithi: Option<MithiTiny>,
     recognizer: Option<Arc<dyn SpeechRecognizer>>,
-    tts_slots: Arc<Semaphore>,
-    stt_slots: Arc<Semaphore>,
+    // One shared permit prevents TTS and STT from saturating the small CPU together.
+    inference_slots: Arc<Semaphore>,
 }
 
 #[derive(Serialize)]
@@ -121,13 +121,13 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
         );
     }
 
-    let permit = match state.tts_slots.clone().try_acquire_owned() {
+    let permit = match state.inference_slots.clone().try_acquire_owned() {
         Ok(permit) => permit,
         Err(_) => {
             return error_response(
                 StatusCode::TOO_MANY_REQUESTS,
                 "tts_busy",
-                "The local CPU speech engine is busy. Retry shortly.",
+                "The local CPU inference engine is busy. Retry shortly.",
             );
         }
     };
@@ -221,13 +221,13 @@ async fn transcriptions(
         );
     };
 
-    let permit = match state.stt_slots.clone().try_acquire_owned() {
+    let permit = match state.inference_slots.clone().try_acquire_owned() {
         Ok(permit) => permit,
         Err(_) => {
             return error_response(
                 StatusCode::TOO_MANY_REQUESTS,
                 "stt_busy",
-                "The local CPU recognition engine is busy. Retry shortly.",
+                "The local CPU inference engine is busy. Retry shortly.",
             );
         }
     };
@@ -292,9 +292,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let state = AppState {
         mithi: MithiTiny::from_env_checked()?,
         recognizer,
-        // Keep CPU inference serialized on the factory i5/12 GB host initially.
-        tts_slots: Arc::new(Semaphore::new(1)),
-        stt_slots: Arc::new(Semaphore::new(1)),
+        // Share one slot across TTS and STT: two separate slots could run both
+        // neural models at once and saturate the factory's 2-core CPU.
+        inference_slots: Arc::new(Semaphore::new(1)),
     };
 
     let app = Router::new()
