@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "status": "pilot_only",
+  "use": "Untuned first-pass check for a materially changed, license-cleared voice or text frontend. Keep this fixture out of tuning data.",
+  "rules": {
+    "same_input_across_candidates": true,
+    "record_raw_and_actual_synthesis_text": true,
+    "telephone_codec": "G.711 mu-law at 8000 Hz",
+    "require_native_listening_for_release": true,
+    "machine_readback_is_diagnostic_only": true,
+    "fail_on_critical_meaning_change": true
+  },
+  "pairs": [
+    {
+      "id": "installation_window",
+      "critical": "Do not reverse whether the service lift can be used.",
+      "mixed": {
+        "a": "Service lift अभी इस्तेमाल कीजिए, installation team ऊपर इंतज़ार कर रही है।",
+        "b": "Service lift अभी इस्तेमाल मत कीजिए, installation team ऊपर इंतज़ार कर रही है।"
+      },
+      "roman": {
+        "a": "Service lift abhi istemaal kijiye, installation team upar intezaar kar rahi hai.",
+        "b": "Service lift abhi istemaal mat kijiye, installation team upar intezaar kar rahi hai."
+      },
+      "keep": [
+        "service lift",
+        "installation team",
+        "use now vs do not use now"
+      ]
+    },
+    {
+      "id": "inspection_sequence",
+      "critical": "Keep the same two events and distinguish before from after.",
+      "mixed": {
+        "a": "Calibration report, site inspection के पहले भेजिए।",
+        "b": "Calibration report, site inspection के बाद भेजिए।"
+      },
+      "roman": {
+        "a": "Calibration report, site inspection ke pehle bhejiye.",
+        "b": "Calibration report, site inspection ke baad bhejiye."
+      },
+      "keep": [
+        "calibration report",
+        "site inspection",
+        "before vs after"
+      ]
+    },
+    {
+      "id": "service_fee",
+      "critical": "Do not confuse fifteen with fifty thousand rupees.",
+      "mixed": {
+        "a": "Service visit की कुल fee पंद्रह हज़ार रुपये है।",
+        "b": "Service visit की कुल fee पचास हज़ार रुपये है।"
+      },
+      "roman": {
+        "a": "Service visit ki kul fee pandrah hazaar rupaye hai.",
+        "b": "Service visit ki kul fee pachaas hazaar rupaye hai."
+      },
+      "keep": [
+        "service visit",
+        "15,000 vs 50,000 rupees"
+      ]
+    },
+    {
+      "id": "job_reference",
+      "critical": "Do not reorder the reference digits.",
+      "mixed": {
+        "a": "Demo booking के लिए reference code एच चार सात नौ है।",
+        "b": "Demo booking के लिए reference code एच सात चार नौ है।"
+      },
+      "roman": {
+        "a": "Demo booking ke liye reference code H chaar saat nau hai.",
+        "b": "Demo booking ke liye reference code H saat chaar nau hai."
+      },
+      "keep": [
+        "demo booking",
+        "H479 vs H749"
+      ]
+    }
+  ]
+}
