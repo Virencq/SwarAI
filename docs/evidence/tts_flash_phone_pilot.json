@@ -1,0 +1,190 @@
+{
+  "status": "diagnostic_only",
+  "flash_trial": {
+    "revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+    "voice": "ahana",
+    "seed": 101,
+    "threads": 2,
+    "torch": "2.8.0+cpu",
+    "device": "cpu",
+    "load_seconds": 0.926,
+    "published_preset_count": 10,
+    "results": [
+      {
+        "fixture": "neway_quotation_whatsapp_quality_gate",
+        "variant": "mixed",
+        "text": "OT table का quotation WhatsApp पर भेज दिया है।",
+        "duration_s": 3.175,
+        "time_s": 3.228,
+        "files": {
+          "quotation-mixed.wav": "3b39841633649adf7bf9558fac6aa55100306adae4d9647df37512662e85a570",
+          "quotation-mixed-g711.wav": "aa19cfa75d3b8bbfc4bb6e3402318b1e97c050d879ecc04eefa72e9519fe70d7"
+        }
+      },
+      {
+        "fixture": "neway_quotation_whatsapp_quality_gate",
+        "variant": "spoken",
+        "text": "ओटी टेबल का कोटेशन वॉट्सऐप पर भेज दिया है।",
+        "duration_s": 2.9,
+        "time_s": 1.567,
+        "files": {
+          "quotation-spoken.wav": "99039097a2905fc4403dcfdf79336dcd558c377c248c5012bcf24b10b5212b4e",
+          "quotation-spoken-g711.wav": "ce807480245f62dccbab71a4f841fe969a9ea30a025c4b290a16163162055fb1"
+        }
+      },
+      {
+        "fixture": "neway_dispatch_battery_backup_holdout",
+        "variant": "mixed",
+        "text": "Please dispatch से पहले battery backup check कर लीजिए।",
+        "duration_s": 3.15,
+        "time_s": 1.87,
+        "files": {
+          "dispatch-mixed.wav": "732ea544e9c2de326163b403105e7f31e488de488392ad84cc888e4a3baaac46",
+          "dispatch-mixed-g711.wav": "954b2d42a32b8b505e1eda502e876d70541be706cb59fcacde0be114f251a59a"
+        }
+      },
+      {
+        "fixture": "neway_dispatch_battery_backup_holdout",
+        "variant": "spoken",
+        "text": "प्लीज़ डिस्पैच से पहले बैटरी बैकअप चेक कर लीजिए।",
+        "duration_s": 3.125,
+        "time_s": 2.076,
+        "files": {
+          "dispatch-spoken.wav": "3059528a3738ea11da8d4bcae77e4d6e9bbf7793833a9cf1f26be47430fd4932",
+          "dispatch-spoken-g711.wav": "2fcee7e434c012a1e923cebacae66ef688a53e2c17b57b2136cdcba046ea46e0"
+        }
+      }
+    ]
+  },
+  "whisper_base": {
+    "dispatch-mixed-g711.wav": {
+      "auto": {
+        "language": "hi",
+        "text": "Please check the battery back up before the display."
+      },
+      "hi": {
+        "language": "hi",
+        "text": "Please check the battery back up before the display."
+      },
+      "sha256": "954b2d42a32b8b505e1eda502e876d70541be706cb59fcacde0be114f251a59a"
+    },
+    "dispatch-mixed.wav": {
+      "auto": {
+        "language": "hi",
+        "text": "Please check the battery back up before the display."
+      },
+      "hi": {
+        "language": "hi",
+        "text": "Please check the battery back up before the display."
+      },
+      "sha256": "732ea544e9c2de326163b403105e7f31e488de488392ad84cc888e4a3baaac46"
+    },
+    "dispatch-spoken-g711.wav": {
+      "auto": {
+        "language": "hi",
+        "text": "Please check the battery back up before the dispatch."
+      },
+      "hi": {
+        "language": "hi",
+        "text": "Please check the battery back up before the dispatch."
+      },
+      "sha256": "2fcee7e434c012a1e923cebacae66ef688a53e2c17b57b2136cdcba046ea46e0"
+    },
+    "dispatch-spoken.wav": {
+      "auto": {
+        "language": "hi",
+        "text": "PLEASE DISPATSE BEHLE BATTERY BACKUP CHECK HER LIEGES"
+      },
+      "hi": {
+        "language": "hi",
+        "text": "PLEASE DISPATSE BEHLE BATTERY BACKUP CHECK HER LIEGES"
+      },
+      "sha256": "3059528a3738ea11da8d4bcae77e4d6e9bbf7793833a9cf1f26be47430fd4932"
+    },
+    "quotation-mixed-g711.wav": {
+      "auto": {
+        "language": "hi",
+        "text": "O.T. table's quotation whatsapp per bhajdia hai"
+      },
+      "hi": {
+        "language": "hi",
+        "text": "O.T. table's quotation whatsapp per bhajdia hai"
+      },
+      "sha256": "aa19cfa75d3b8bbfc4bb6e3402318b1e97c050d879ecc04eefa72e9519fe70d7"
+    },
+    "quotation-mixed.wav": {
+      "auto": {
+        "language": "hi",
+        "text": "O.T. table's quotation whatsapp per bhajdia hai"
+      },
+      "hi": {
+        "language": "hi",
+        "text": "O.T. table's quotation whatsapp per bhajdia hai"
+      },
+      "sha256": "3b39841633649adf7bf9558fac6aa55100306adae4d9647df37512662e85a570"
+    },
+    "quotation-spoken-g711.wav": {
+      "auto": {
+        "language": "hi",
+        "text": "O.D. TABLE COTATION VOD SAPPPAR BHAJ DIAH"
+      },
+      "hi": {
+        "language": "hi",
+        "text": "O.D. TABLE COTATION VOD SAPPPAR BHAJ DIAH"
+      },
+      "sha256": "ce807480245f62dccbab71a4f841fe969a9ea30a025c4b290a16163162055fb1"
+    },
+    "quotation-spoken.wav": {
+      "auto": {
+        "language": "hi",
+        "text": "O.D. table's quotation whatsapp per page diya hai"
+      },
+      "hi": {
+        "language": "hi",
+        "text": "O.D. table's quotation whatsapp per page diya hai"
+      },
+      "sha256": "99039097a2905fc4403dcfdf79336dcd558c377c248c5012bcf24b10b5212b4e"
+    }
+  },
+  "whisper_small": {
+    "model_repository": "Systran/faster-whisper-small",
+    "revision": "536b0662742c02347bc0e980a01041f333bce120",
+    "dispatch_spoken_g711": {
+      "auto": {
+        "language": "hi",
+        "text": "प्लीज दिस्पाच से पहले बाट्री बाखओप चेक कर लिजे"
+      },
+      "hi": {
+        "language": "hi",
+        "text": "प्लीज दिस्पाच से पहले बाट्री बाखओप चेक कर लिजे"
+      },
+      "sha256": "2fcee7e434c012a1e923cebacae66ef688a53e2c17b57b2136cdcba046ea46e0"
+    }
+  },
+  "human_controls": [
+    {
+      "row_index": 0,
+      "source": "agarwalayushi/hinglish/default/train",
+      "base_result": "Unusable repetitions on both original and G.711.",
+      "g711_small_result": "Mostly recovered the tutorial sentence; several English terms became phonetic approximations.",
+      "source_pcm_sha256": "f74ba4cd1b5de903991821a3ed9854f36cb3ac1c794b8474310336f2699ec597",
+      "g711_sha256": "f957609005738cc043e5888909f0cfafe6617f3bce618f57687a8f5565446b68"
+    },
+    {
+      "row_index": 1,
+      "source": "agarwalayushi/hinglish/default/train",
+      "base_result": "Recovered much technical vocabulary but paraphrased or translated Hindi in both audio versions.",
+      "source_pcm_sha256": "fb9e6155d660d41ec1a9b765f67b100e13875ab3d045a76d530a6e775e584298",
+      "g711_sha256": "e1983ed15f186f20b1229240b682a8a3c8dd42c01d036898c941f9599d4667f7"
+    }
+  ],
+  "shared_readback_settings": {
+    "runtime": "faster-whisper 1.2.1",
+    "compute": "CPU int8",
+    "input_rate_hz": 16000,
+    "beam_size": 5,
+    "condition_on_previous_text": false,
+    "base_repository": "Systran/faster-whisper-base",
+    "base_revision": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66"
+  }
+}
