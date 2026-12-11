@@ -1,0 +1,261 @@
+{
+  "revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "voice": "ahana",
+  "language": "hi",
+  "seed": 101,
+  "threads": 2,
+  "torch": "2.8.0+cpu",
+  "sample_rate": 24000,
+  "pause_ms": 180,
+  "cases": [
+    {
+      "id": "packing-negative-joined",
+      "context": "packing",
+      "negative": true,
+      "mode": "joined",
+      "clauses": [
+        "पहले packing list देख लीजिए",
+        "spare kit अभी मत भेजिए"
+      ],
+      "actual_text": [
+        "पहले packing list देख लीजिए, spare kit अभी मत भेजिए।"
+      ],
+      "generation_s": 5.894,
+      "duration_s": 3.675,
+      "files": {
+        "packing-negative-joined.wav": "a7e08589f197900479c6abe0796e12b4b5b4297daafdaf52e991efe216de4440",
+        "packing-negative-joined-g711.wav": "83e896fd5194479c067f7586996851520a3e4a43622e450d4d2a311b5074cad2"
+      },
+      "diagnostic_negation_present": false
+    },
+    {
+      "id": "packing-negative-split",
+      "context": "packing",
+      "negative": true,
+      "mode": "split",
+      "clauses": [
+        "पहले packing list देख लीजिए",
+        "spare kit अभी मत भेजिए"
+      ],
+      "actual_text": [
+        "पहले packing list देख लीजिए।",
+        "spare kit अभी मत भेजिए।"
+      ],
+      "generation_s": 2.85,
+      "duration_s": 3.88,
+      "files": {
+        "packing-negative-split.wav": "a3c8183c85ec4510d99bde5eac54f2f36cd0736b29ecb71ef6ad2f672447aeca",
+        "packing-negative-split-g711.wav": "354a3be9b6f8b286681080873efb610f7325c3326905422ce162b0e83146653f"
+      },
+      "diagnostic_negation_present": false
+    },
+    {
+      "id": "packing-positive-joined",
+      "context": "packing",
+      "negative": false,
+      "mode": "joined",
+      "clauses": [
+        "पहले packing list देख लीजिए",
+        "spare kit अभी भेजिए"
+      ],
+      "actual_text": [
+        "पहले packing list देख लीजिए, spare kit अभी भेजिए।"
+      ],
+      "generation_s": 3.164,
+      "duration_s": 3.4,
+      "files": {
+        "packing-positive-joined.wav": "33fc21fcaf34a5087ef7417f2906b0b2267acafee936577cfe67d4d228100657",
+        "packing-positive-joined-g711.wav": "73b2e7dc7742b75c0d3ccf97159ca2a1e43948152a7d657c301410c0b9635faa"
+      },
+      "diagnostic_negation_present": false
+    },
+    {
+      "id": "packing-positive-split",
+      "context": "packing",
+      "negative": false,
+      "mode": "split",
+      "clauses": [
+        "पहले packing list देख लीजिए",
+        "spare kit अभी भेजिए"
+      ],
+      "actual_text": [
+        "पहले packing list देख लीजिए।",
+        "spare kit अभी भेजिए।"
+      ],
+      "generation_s": 2.656,
+      "duration_s": 3.48,
+      "files": {
+        "packing-positive-split.wav": "b1165225511636592cea8ca08c6cd0983ed554f533ad123a56292dba00260257",
+        "packing-positive-split-g711.wav": "4d833401eacf8226ce7bea07cc5650ac57352382335b515d1b81b27659702550"
+      },
+      "diagnostic_negation_present": false
+    },
+    {
+      "id": "pickup-negative-joined",
+      "context": "pickup",
+      "negative": true,
+      "mode": "joined",
+      "clauses": [
+        "पहले return label जाँच लीजिए",
+        "pickup अभी मत बुक कीजिए"
+      ],
+      "actual_text": [
+        "पहले return label जाँच लीजिए, pickup अभी मत बुक कीजिए।"
+      ],
+      "generation_s": 4.094,
+      "duration_s": 4.1,
+      "files": {
+        "pickup-negative-joined.wav": "04f4b94e878a6d4e8200064aac4b27ebd410598b163eaa16e105db80a970531b",
+        "pickup-negative-joined-g711.wav": "8684d6fc825b105b9471964e1b8b40de0a5d0c4d2e07d35e3662de54d35f13d1"
+      },
+      "diagnostic_negation_present": true
+    },
+    {
+      "id": "pickup-negative-split",
+      "context": "pickup",
+      "negative": true,
+      "mode": "split",
+      "clauses": [
+        "पहले return label जाँच लीजिए",
+        "pickup अभी मत बुक कीजिए"
+      ],
+      "actual_text": [
+        "पहले return label जाँच लीजिए।",
+        "pickup अभी मत बुक कीजिए।"
+      ],
+      "generation_s": 3.088,
+      "duration_s": 4.055,
+      "files": {
+        "pickup-negative-split.wav": "7f429f812e5094fafea4fc851ede41f9c0c8df03e20ba4ea7b07a3c5ed4db2e5",
+        "pickup-negative-split-g711.wav": "c8e8e7934ad10da2c255fabcaba47533bb165e3fa4c2ee6877f1cab999c135c9"
+      },
+      "diagnostic_negation_present": true
+    },
+    {
+      "id": "pickup-positive-joined",
+      "context": "pickup",
+      "negative": false,
+      "mode": "joined",
+      "clauses": [
+        "पहले return label जाँच लीजिए",
+        "pickup अभी बुक कीजिए"
+      ],
+      "actual_text": [
+        "पहले return label जाँच लीजिए, pickup अभी बुक कीजिए।"
+      ],
+      "generation_s": 2.71,
+      "duration_s": 3.625,
+      "files": {
+        "pickup-positive-joined.wav": "dd34dd687178be40196304961a8c115937a2834b1ca8fee59ba0adecb754bcb7",
+        "pickup-positive-joined-g711.wav": "29a71c2ecf0d1f337ba841f44dd41d11a3ccc730d9e02b6b7ed105c01344b51c"
+      },
+      "diagnostic_negation_present": false
+    },
+    {
+      "id": "pickup-positive-split",
+      "context": "pickup",
+      "negative": false,
+      "mode": "split",
+      "clauses": [
+        "पहले return label जाँच लीजिए",
+        "pickup अभी बुक कीजिए"
+      ],
+      "actual_text": [
+        "पहले return label जाँच लीजिए।",
+        "pickup अभी बुक कीजिए।"
+      ],
+      "generation_s": 3.049,
+      "duration_s": 3.805,
+      "files": {
+        "pickup-positive-split.wav": "832bc75bf35c87de249e37ff72a5454cea050a2952e06d9ef155ec074e6f7b20",
+        "pickup-positive-split-g711.wav": "384ab2d0fa77895a2ace0fde4d92a7d59ffb3d1852d03b0c597dc9fc0390fbef"
+      },
+      "diagnostic_negation_present": false
+    }
+  ],
+  "host": "AMD EPYC 9V74 cloud; not the factory host",
+  "repeated_file_count": 16,
+  "score": {
+    "joined": {
+      "negative_found": 1,
+      "negative_total": 2,
+      "positive_clear": 2,
+      "positive_total": 2
+    },
+    "split": {
+      "negative_found": 1,
+      "negative_total": 2,
+      "positive_clear": 2,
+      "positive_total": 2
+    }
+  },
+  "readback": {
+    "model": "Systran/faster-whisper-small",
+    "revision": "536b0662742c02347bc0e980a01041f333bce120",
+    "language": "hi",
+    "device": "cpu",
+    "compute_type": "int8",
+    "threads": 2,
+    "beam_size": 5,
+    "temperature": 0,
+    "vad": false,
+    "results": {
+      "packing-negative-joined-g711.wav": {
+        "hi": {
+          "language": "hi",
+          "text": "पहले पाकिं लिस्त देख लिए, स्पैकित अभी मद्वेजे"
+        },
+        "sha256": "83e896fd5194479c067f7586996851520a3e4a43622e450d4d2a311b5074cad2"
+      },
+      "packing-negative-split-g711.wav": {
+        "hi": {
+          "language": "hi",
+          "text": "पहले पाकिं लिस्त देख लिए, स्पैर कित अभी मदभेजे"
+        },
+        "sha256": "354a3be9b6f8b286681080873efb610f7325c3326905422ce162b0e83146653f"
+      },
+      "packing-positive-joined-g711.wav": {
+        "hi": {
+          "language": "hi",
+          "text": "पहले पाकिं लिस्त देख लिए, स्पैर के तभी भीजे"
+        },
+        "sha256": "73b2e7dc7742b75c0d3ccf97159ca2a1e43948152a7d657c301410c0b9635faa"
+      },
+      "packing-positive-split-g711.wav": {
+        "hi": {
+          "language": "hi",
+          "text": "पहले पाकिं लिस्त देखलीजे, सपैर की तभी भीजे"
+        },
+        "sha256": "4d833401eacf8226ce7bea07cc5650ac57352382335b515d1b81b27659702550"
+      },
+      "pickup-negative-joined-g711.wav": {
+        "hi": {
+          "language": "hi",
+          "text": "पहले रिट्रन लेबल जान्चलीजे पिकःप अभी मत बुक कीजे"
+        },
+        "sha256": "8684d6fc825b105b9471964e1b8b40de0a5d0c4d2e07d35e3662de54d35f13d1"
+      },
+      "pickup-negative-split-g711.wav": {
+        "hi": {
+          "language": "hi",
+          "text": "पहले रेटरन लेबल जानचलीजे, पिकःब अभी मत बुक कीजे"
+        },
+        "sha256": "c8e8e7934ad10da2c255fabcaba47533bb165e3fa4c2ee6877f1cab999c135c9"
+      },
+      "pickup-positive-joined-g711.wav": {
+        "hi": {
+          "language": "hi",
+          "text": "अपहले रेटून लेबल जान्चलीजे, पिकप भी बुख कीजे"
+        },
+        "sha256": "29a71c2ecf0d1f337ba841f44dd41d11a3ccc730d9e02b6b7ed105c01344b51c"
+      },
+      "pickup-positive-split-g711.wav": {
+        "hi": {
+          "language": "hi",
+          "text": "पहले रिट्रन लेबल जाचलीजे, पिकःप अभी बुक कीजे"
+        },
+        "sha256": "384ab2d0fa77895a2ace0fde4d92a7d59ffb3d1852d03b0c597dc9fc0390fbef"
+      }
+    }
+  }
+}
