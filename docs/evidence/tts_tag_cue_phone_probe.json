@@ -1,0 +1,66 @@
+{
+  "mp-bare": {
+    "input": "Repair token P six zero seven अभी नोट कर लीजिए।",
+    "expected_id": "P607",
+    "cue_word": null,
+    "phone_sha256": "216838b6c37b281b81b5049d936f3081d7188afd5b37bcb957569bb825ebf5df",
+    "shruti": "अतः रिपेयर token p 607 अभी नोट कर लीजिए",
+    "swift": "Paper token P 06 07 abhi note kar lijie."
+  },
+  "mp-cue": {
+    "input": "Repair token P as in Papa, six zero seven अभी नोट कर लीजिए।",
+    "expected_id": "P607",
+    "cue_word": "Papa",
+    "phone_sha256": "60b8c2d4c7433891b9a4dac9002ede70dcc5a138166a85eba9f250f43ce0aa83",
+    "shruti": "अतः रिपेयर टोकन पी as in papa 6 0 7 अभी नोट कर लीजिये",
+    "swift": "Repeat token p as in papa 06 0 7 abhi note kar lijie."
+  },
+  "mb-bare": {
+    "input": "Repair token B six zero seven अभी नोट कर लीजिए।",
+    "expected_id": "B607",
+    "cue_word": null,
+    "phone_sha256": "aa05b1fed9e8308cc76e7701aa6b9c908295caec7e769fd52e9da689e2ba3240",
+    "shruti": "प्रीपेयर टोकन भी 6 0 7 अभी नोट कर लीजिये",
+    "swift": "Paper token bhi 06.07 abhi note kar lijie."
+  },
+  "mb-cue": {
+    "input": "Repair token B as in Bravo, six zero seven अभी नोट कर लीजिए।",
+    "expected_id": "B607",
+    "cue_word": "Bravo",
+    "phone_sha256": "b83bd84290479ed97fc6b69bc5df9521cc76b3cd4afc82a0fcbcc03bded59d49",
+    "shruti": "और रिपेयर टोकन भी as in bravo 6 0 7 अभी नोट कर लीजिये",
+    "swift": "Repair token bhi as in bravo 06 0 7 abhi note kar lijie."
+  },
+  "rt-bare": {
+    "input": "Naya return token T six seven zero note kar lijiye.",
+    "expected_id": "T670",
+    "cue_word": null,
+    "phone_sha256": "9416c87aae0c038bf40dbb6d5e8fdb176ec793a6216a97f23feeb20fd76dd5a7",
+    "shruti": "नए अ return token to six seven zero note car लीजिए",
+    "swift": "Naya return token to 6 07 0 note car lijie."
+  },
+  "rt-cue": {
+    "input": "Naya return token T as in Tango, six seven zero note kar lijiye.",
+    "expected_id": "T670",
+    "cue_word": "Tango",
+    "phone_sha256": "1babf09b103ab196009c1bf044d9b88fe690a0e6585dc072f91430d5d2bb4813",
+    "shruti": "नए अ return tokens as in tango six seven zero note car लीजिए",
+    "swift": "Naya return token has in tango 06 0 0 car lijie."
+  },
+  "rd-bare": {
+    "input": "Naya return token D six seven zero note kar lijiye.",
+    "expected_id": "D670",
+    "cue_word": null,
+    "phone_sha256": "9d0cd1c9ea69425bef653832845ca57305c846f52c37d2e15990105a6d50073c",
+    "shruti": "ने अ return token d six seven zero note car लीजिए",
+    "swift": "Near return token di 6 07 0 note car lijie."
+  },
+  "rd-cue": {
+    "input": "Naya return token D as in Delta, six seven zero note kar lijiye.",
+    "expected_id": "D670",
+    "cue_word": "Delta",
+    "phone_sha256": "4810d87560917920bf5e18832bc8c2263c95a09cddca4a2b9aca179955bae038",
+    "shruti": "नए आर्य टर्न टोकन डी as in delta six seven zero note car लीजिए",
+    "swift": "May I return token D as in delta 0670 note car lijie."
+  }
+}
