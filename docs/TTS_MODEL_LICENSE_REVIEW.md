@@ -32,10 +32,10 @@ Candidate repository: https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX
 
 The project decision record identifies four Hindi-labelled voice asset IDs in this candidate inventory: hf_alpha, hf_beta, hm_omega and hm_psi. The upstream candidate is described as Apache-2.0 in its repository metadata. The base model card above, however, lists English as its language metadata; Hindi voice-file names or gender prefixes alone do not prove correct Hindi phonemisation, intelligibility, or Indian-accent quality.
 
-No exact immutable repository revision, per-file checksum inventory, independent voice-file rights review, or complete tokenizer/phonemizer/runtime dependency bill of materials has been approved in this review. The four IDs remain pilot candidates only. Do not bundle or redistribute these files yet.
+The [pilot asset manifest](../tests/fixtures/tts_kokoro_pilot_assets.json) pins the exact upstream revision and records SHA-256 values for the int8 model and all four voice files. The five downloaded files matched upstream LFS metadata in a local check. This verifies artifact identity only. Independent voice-file rights review and the complete tokenizer/phonemizer/runtime dependency inventory remain unapproved. The four IDs remain pilot candidates only. Do not bundle or redistribute these files yet.
 
 Before adoption, record:
-1. A full immutable repository commit/revision and SHA-256 for the ONNX model and each selected voice file.
+1. The checked-in immutable revision and SHA-256 inventory, updated and reverified if any artifact changes.
 2. The licence and notices at that exact revision, including whether the voice files are covered by the repository licence.
 3. The exact Rust runtime, ONNX Runtime build, G2P/phonemizer, tokenizer and text-normalisation dependency versions and licences.
 4. Any native build dependency (including eSpeak NG, if enabled) and its licence obligations.
@@ -46,7 +46,7 @@ Before adoption, record:
 
 - Mithi Tiny: Apache-2.0 model/code claim documented upstream; two-voice limitation blocks the four-voice product.
 - Kokoro base: Apache-2.0 model-weight declaration documented upstream; language metadata is English, so it is not by itself evidence of Hindi capability.
-- ONNX Community Kokoro: candidate only; exact revision, individual voice-file terms, complete dependency audit and language-quality validation remain release gates.
+- ONNX Community Kokoro: candidate only; individual voice-file terms, complete dependency audit and language-quality validation remain release gates.
 - No candidate is approved for production redistribution by this review.
 
 The final release inventory must be generated from the exact artifacts actually shipped, not copied from a model card. Legal review remains necessary where third-party data, voice likeness/publicity rights, or additional licence obligations are unclear.
