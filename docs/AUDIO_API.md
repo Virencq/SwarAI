@@ -81,7 +81,7 @@ Errors use a stable JSON envelope:
 | 400 | `invalid_audio`, `invalid_language`, `prompt_too_long` | Request content or options failed validation |
 | 413 | framework body-limit response | Request exceeded 25 MiB |
 | 415 | `unsupported_audio_type` | Content-Type is not WAV |
-| 429 | `stt_busy` | Single local STT slot is occupied |
+| 429 | `stt_busy` or `tts_busy` | Shared local inference slot is occupied by either TTS or STT |
 | 503 | `stt_not_configured` | No recognizer adapter is installed |
 | 502 | `stt_failed` | Recognition backend failed |
 
@@ -90,7 +90,7 @@ The STT route returns `503 stt_not_configured` when Whisper is not configured. I
 ## Operational defaults
 
 - Bind address: `127.0.0.1:8787`; set `SWARAI_BIND` to expose another interface.
-- One TTS slot and one STT slot initially, appropriate as a conservative starting point for the factory CPU host.
+- One shared inference slot across TTS and STT; requests are rejected with HTTP 429 while another local inference job is running. This prevents simultaneous model execution on the factory CPU host.
 - STT execution is dispatched to Tokio's blocking pool when Whisper is configured.
 - Keep the API behind a trusted reverse proxy for remote access. Authentication, API keys, tenant quotas and TLS termination are not implemented yet.
 - Do not expose the unauthenticated development API directly to the public internet.
