@@ -1,0 +1,16 @@
+{
+  "id": "neway_quotation_whatsapp_quality_gate",
+  "status": "pilot_only",
+  "intended_reading": "The OT table quotation has been sent on WhatsApp.",
+  "variants": {
+    "roman": "OT table ka quotation WhatsApp par bhej diya hai.",
+    "mixed": "OT table का quotation WhatsApp पर भेज दिया है।",
+    "spoken": "ओटी टेबल का कोटेशन वॉट्सऐप पर भेज दिया है।"
+  },
+  "must_keep": ["OT table", "quotation", "WhatsApp", "bhej diya hai"],
+  "listening_checks": [
+    "Keep all four important words and phrases intelligible.",
+    "Sound like one continuous Indian call, without a jarring accent or pause on a borrowed term.",
+    "Do not advance on an automatic transcription alone."
+  ]
+}
