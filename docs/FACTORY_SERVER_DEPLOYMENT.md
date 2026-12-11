@@ -28,7 +28,7 @@ Pipecat is Python-based; keeping it separate does not change SwarAI's Rust-owned
 
 Initial conservative limits:
 
-- One active local neural inference job at a time; the API returns HTTP 429 if another synthesis is active.
+- One active local neural inference job across both TTS and STT; the API returns HTTP 429 if either endpoint is already using the shared slot.
 - One live call for the first acceptance test.
 - Mithi Tiny thread count defaults to 2 and is configurable from 1 to 4.
 - Keep the number of Pipecat workers low; do not spawn one heavyweight model process per call.
@@ -196,7 +196,7 @@ The health response includes tts_configured. It should be true when the model pa
 
 ## API smoke test
 
-The current experimental endpoint accepts a single utterance and returns a WAV file. It is not yet a streaming API. The Mithi model is kept loaded in a persistent worker process between requests; synthesis remains serialized to one job at a time. Each worker response has a configurable timeout (`SWARAI_TTS_TIMEOUT_SECS`, default 120 seconds, accepted range 5–600). On timeout the Rust adapter kills and discards the worker; the next request starts a fresh process and reloads the model. The timeout includes cold model startup on the first request, so choose a value that accommodates measured startup time on the target host. The Rust reader also rejects worker protocol lines larger than 1 MiB and terminates the failed worker rather than parsing an unbounded response.
+The current experimental endpoint accepts a single utterance and returns a WAV file. It is not yet a streaming API. The Mithi model is kept loaded in a persistent worker process between requests; TTS and STT share one inference slot, so only one neural job runs at a time. Each worker response has a configurable timeout (`SWARAI_TTS_TIMEOUT_SECS`, default 120 seconds, accepted range 5–600). On timeout the Rust adapter kills and discards the worker; the next request starts a fresh process and reloads the model. The timeout includes cold model startup on the first request, so choose a value that accommodates measured startup time on the target host. The Rust reader also rejects worker protocol lines larger than 1 MiB and terminates the failed worker rather than parsing an unbounded response.
 
 ```bash
 curl -X POST http://127.0.0.1:8787/v1/audio/speech \
@@ -206,7 +206,7 @@ curl -X POST http://127.0.0.1:8787/v1/audio/speech \
 file /tmp/swarai-output.wav
 ```
 
-Supported language values are hi and en. Supported voices are charvi and satvik. One synthesis runs at a time. Keep port 8787 on loopback; do not expose it directly to the internet.
+Supported language values are hi and en. Supported voices are charvi and satvik. Only one local neural inference job (TTS or STT) runs at a time. Keep port 8787 on loopback; do not expose it directly to the internet.
 
 ## Agent platform and Pipecat
 
