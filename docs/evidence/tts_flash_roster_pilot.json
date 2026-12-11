@@ -1,0 +1,288 @@
+{
+  "revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "torch": "2.8.0+cpu",
+  "threads": 2,
+  "seed": 101,
+  "text": {
+    "en": "Your quotation is ready. The battery backup is included.",
+    "hi": "नमस्ते, आपका ऑर्डर कल भेजा जाएगा।"
+  },
+  "load_s": 0.942,
+  "max_rss_mib": 1185.0,
+  "records": [
+    {
+      "lang": "en",
+      "voice": "ahana",
+      "duration_s": 3.725,
+      "time_s": 3.364,
+      "rtf": 0.903,
+      "full_sha256": "aa94904b411285d4de4712b4d1c8c923190532ac4e16d001dd608050988755c6",
+      "phone_sha256": "55321be2d795b16e8d8b834962abdcd439ef85188f96227d4d45d8ebc51aeb9c"
+    },
+    {
+      "lang": "en",
+      "voice": "vaidehi",
+      "duration_s": 3.625,
+      "time_s": 1.783,
+      "rtf": 0.492,
+      "full_sha256": "459dbf549982bb25dbe1e5b53181f5e0ca9160bd964bd2889275be133685b742",
+      "phone_sha256": "cdb30a888746d2f27c62eb39ec03939875c7aad17ec5654f3dc6b8c4fc63a6f1"
+    },
+    {
+      "lang": "en",
+      "voice": "anirban",
+      "duration_s": 3.475,
+      "time_s": 1.581,
+      "rtf": 0.455,
+      "full_sha256": "d4b71482951cf9cbe618395daadff90ca1a09b3d8ae6191befd94a309b9397fe",
+      "phone_sha256": "ad34674f36090797ea9b68b80ea7b89b0738036971b0bd9b3d2c79f9e659d5f8"
+    },
+    {
+      "lang": "en",
+      "voice": "nakul",
+      "duration_s": 3.5,
+      "time_s": 1.696,
+      "rtf": 0.485,
+      "full_sha256": "d6f8785a2d76b1ef31b0881e78b16f29a8e20e132818894e5193b061714dd707",
+      "phone_sha256": "ae6f001fbf100f81326e238efd7a0fa5ba27af97cbbcd5975fc13085712641fb"
+    },
+    {
+      "lang": "hi",
+      "voice": "ahana",
+      "duration_s": 2.6,
+      "time_s": 1.83,
+      "rtf": 0.704,
+      "full_sha256": "35a4d9cdf985e399f9c157cb34df84f4e2f6ce06a483c843e19e3cbab277ad1e",
+      "phone_sha256": "341bd1fe10fea947ef3eaead6bf98feee90b24a1933391563e224df72b6a7ecd"
+    },
+    {
+      "lang": "hi",
+      "voice": "vaidehi",
+      "duration_s": 2.6,
+      "time_s": 1.243,
+      "rtf": 0.478,
+      "full_sha256": "d0381f198db93a739b75b075f0db2586603287e535ad41fe9894a37f284f9d5c",
+      "phone_sha256": "8a8b7a8269366ec396188f66217ba686ccc27fdfa2f4a4d6dc88c2f3cf44422d"
+    },
+    {
+      "lang": "hi",
+      "voice": "anirban",
+      "duration_s": 2.5,
+      "time_s": 1.259,
+      "rtf": 0.504,
+      "full_sha256": "30ff1db032b8d50b7fb6384ee08da0d61993f81d87b557b02be6ba3904b87f40",
+      "phone_sha256": "ae0c1981e98f3b66c0d839f02948c91c519f006725801b69df49b0691548aeae"
+    },
+    {
+      "lang": "hi",
+      "voice": "nakul",
+      "duration_s": 2.55,
+      "time_s": 1.27,
+      "rtf": 0.498,
+      "full_sha256": "a63691e423d028f1efa626505f92ade20e95fa7eae28e867dc2291a4723f6741",
+      "phone_sha256": "e24aaff203d80abb90cca9e77cda5b88f4d56a10dcff2d736acd043b7d7eb3ff"
+    }
+  ],
+  "preset_metadata": {
+    "ahana": "female",
+    "vaidehi": "female",
+    "anirban": "male",
+    "nakul": "male"
+  },
+  "preset_tensor_f32_sha256": {
+    "ahana": "0fd679732f6b0ec1b55f9b29592b8dc01c4dd70905067fab016bfb67f59e36fe",
+    "vaidehi": "1ca73f7d0a8f94a9d70741f5a10ee05de58152271b88fbd175a6f133eacdce06",
+    "anirban": "3bd1acb49e759cd4fa238b017bc602ace509c1e8511dfabff73e3d594c420cd2",
+    "nakul": "2f342c2505d826553d93db5ecd2d171bcc1da91c0ce513a6f41875108b400e77"
+  },
+  "host": "Intel Xeon Platinum 8573C cloud; not the target i5",
+  "reproduced_files": 16,
+  "legacy_hinglish_unchanged_files": 8,
+  "asr": {
+    "engine": "faster-whisper 1.2.1, Systran/faster-whisper-small",
+    "revision": "536b0662742c02347bc0e980a01041f333bce120",
+    "cpu_threads": 2,
+    "compute_type": "int8",
+    "beam_size": 5,
+    "temperature": 0,
+    "vad": false,
+    "results": {
+      "en-ahana-g711.wav": {
+        "auto": {
+          "language": "en",
+          "text": "Your quotation is ready. The battery backup is included."
+        },
+        "en": {
+          "language": "en",
+          "text": "Your quotation is ready. The battery backup is included."
+        },
+        "sha256": "55321be2d795b16e8d8b834962abdcd439ef85188f96227d4d45d8ebc51aeb9c"
+      },
+      "en-ahana.wav": {
+        "auto": {
+          "language": "en",
+          "text": "your quotation is ready. The battery backup is included."
+        },
+        "en": {
+          "language": "en",
+          "text": "your quotation is ready. The battery backup is included."
+        },
+        "sha256": "aa94904b411285d4de4712b4d1c8c923190532ac4e16d001dd608050988755c6"
+      },
+      "en-anirban-g711.wav": {
+        "auto": {
+          "language": "en",
+          "text": "your quotation is ready. The battery backup is included."
+        },
+        "en": {
+          "language": "en",
+          "text": "your quotation is ready. The battery backup is included."
+        },
+        "sha256": "ad34674f36090797ea9b68b80ea7b89b0738036971b0bd9b3d2c79f9e659d5f8"
+      },
+      "en-anirban.wav": {
+        "auto": {
+          "language": "en",
+          "text": "your quotation is ready. The battery backup is included."
+        },
+        "en": {
+          "language": "en",
+          "text": "your quotation is ready. The battery backup is included."
+        },
+        "sha256": "d4b71482951cf9cbe618395daadff90ca1a09b3d8ae6191befd94a309b9397fe"
+      },
+      "en-nakul-g711.wav": {
+        "auto": {
+          "language": "en",
+          "text": "Your quotation is ready. The battery backup is included."
+        },
+        "en": {
+          "language": "en",
+          "text": "Your quotation is ready. The battery backup is included."
+        },
+        "sha256": "ae6f001fbf100f81326e238efd7a0fa5ba27af97cbbcd5975fc13085712641fb"
+      },
+      "en-nakul.wav": {
+        "auto": {
+          "language": "en",
+          "text": "Your quotation is ready, the battery backup is included."
+        },
+        "en": {
+          "language": "en",
+          "text": "Your quotation is ready, the battery backup is included."
+        },
+        "sha256": "d6f8785a2d76b1ef31b0881e78b16f29a8e20e132818894e5193b061714dd707"
+      },
+      "en-vaidehi-g711.wav": {
+        "auto": {
+          "language": "en",
+          "text": "your quotation is ready. The battery backup is included."
+        },
+        "en": {
+          "language": "en",
+          "text": "your quotation is ready. The battery backup is included."
+        },
+        "sha256": "cdb30a888746d2f27c62eb39ec03939875c7aad17ec5654f3dc6b8c4fc63a6f1"
+      },
+      "en-vaidehi.wav": {
+        "auto": {
+          "language": "en",
+          "text": "your quotation is ready. The battery backup is included."
+        },
+        "en": {
+          "language": "en",
+          "text": "your quotation is ready. The battery backup is included."
+        },
+        "sha256": "459dbf549982bb25dbe1e5b53181f5e0ca9160bd964bd2889275be133685b742"
+      },
+      "hi-ahana-g711.wav": {
+        "auto": {
+          "language": "hi",
+          "text": "नमस्ते आपका अडर कल भीजा जाएगा"
+        },
+        "hi": {
+          "language": "hi",
+          "text": "नमस्ते आपका अडर कल भीजा जाएगा"
+        },
+        "sha256": "341bd1fe10fea947ef3eaead6bf98feee90b24a1933391563e224df72b6a7ecd"
+      },
+      "hi-ahana.wav": {
+        "auto": {
+          "language": "hi",
+          "text": "नमस्ते अपका अडर कल भीजा जाएगा"
+        },
+        "hi": {
+          "language": "hi",
+          "text": "नमस्ते अपका अडर कल भीजा जाएगा"
+        },
+        "sha256": "35a4d9cdf985e399f9c157cb34df84f4e2f6ce06a483c843e19e3cbab277ad1e"
+      },
+      "hi-anirban-g711.wav": {
+        "auto": {
+          "language": "hi",
+          "text": "नमस्ते आपका अडर कल भीजा जाएगा"
+        },
+        "hi": {
+          "language": "hi",
+          "text": "नमस्ते आपका अडर कल भीजा जाएगा"
+        },
+        "sha256": "ae0c1981e98f3b66c0d839f02948c91c519f006725801b69df49b0691548aeae"
+      },
+      "hi-anirban.wav": {
+        "auto": {
+          "language": "hi",
+          "text": "नमस्ते, आपका अडर कल भीजा जाएगा"
+        },
+        "hi": {
+          "language": "hi",
+          "text": "नमस्ते, आपका अडर कल भीजा जाएगा"
+        },
+        "sha256": "30ff1db032b8d50b7fb6384ee08da0d61993f81d87b557b02be6ba3904b87f40"
+      },
+      "hi-nakul-g711.wav": {
+        "auto": {
+          "language": "hi",
+          "text": "नमस्ते, आपका अडर कल भीजा जाएगा"
+        },
+        "hi": {
+          "language": "hi",
+          "text": "नमस्ते, आपका अडर कल भीजा जाएगा"
+        },
+        "sha256": "e24aaff203d80abb90cca9e77cda5b88f4d56a10dcff2d736acd043b7d7eb3ff"
+      },
+      "hi-nakul.wav": {
+        "auto": {
+          "language": "hi",
+          "text": "नमस्ते, आपका अडर कल भीजा जाएगा"
+        },
+        "hi": {
+          "language": "hi",
+          "text": "नमस्ते, आपका अडर कल भीजा जाएगा"
+        },
+        "sha256": "a63691e423d028f1efa626505f92ade20e95fa7eae28e867dc2291a4723f6741"
+      },
+      "hi-vaidehi-g711.wav": {
+        "auto": {
+          "language": "hi",
+          "text": "नमस्ते आपका अडर कल भीजा जाएगा"
+        },
+        "hi": {
+          "language": "hi",
+          "text": "नमस्ते आपका अडर कल भीजा जाएगा"
+        },
+        "sha256": "8a8b7a8269366ec396188f66217ba686ccc27fdfa2f4a4d6dc88c2f3cf44422d"
+      },
+      "hi-vaidehi.wav": {
+        "auto": {
+          "language": "hi",
+          "text": "नमस्ते अपका अडर कल भीजा जाएगा"
+        },
+        "hi": {
+          "language": "hi",
+          "text": "नमस्ते अपका अडर कल भीजा जाएगा"
+        },
+        "sha256": "d0381f198db93a739b75b075f0db2586603287e535ad41fe9894a37f284f9d5c"
+      }
+    }
+  }
+}
