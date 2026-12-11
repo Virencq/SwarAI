@@ -1,0 +1,21 @@
+{
+  "id": "neway_dispatch_battery_backup_holdout",
+  "status": "pilot_only",
+  "intended_reading": "Please check the battery backup before dispatch.",
+  "variants": {
+    "roman": "Please dispatch se pehle battery backup check kar lijiye.",
+    "mixed": "Please dispatch से पहले battery backup check कर लीजिए।",
+    "spoken": "प्लीज़ डिस्पैच से पहले बैटरी बैकअप चेक कर लीजिए।"
+  },
+  "must_keep": [
+    "dispatch",
+    "se pehle",
+    "battery backup",
+    "check kar lijiye"
+  ],
+  "listening_checks": [
+    "Do not move the check to after dispatch.",
+    "Keep the product term battery backup intelligible over an 8 kHz telephone codec.",
+    "Keep one continuous delivery across the Hindi and English words."
+  ]
+}
