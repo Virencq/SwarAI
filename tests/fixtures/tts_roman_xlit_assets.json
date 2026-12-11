@@ -1,0 +1,53 @@
+{
+  "id": "sourojitdotcom/AksharaLP-1M-v2",
+  "revision": "610c0fc730e20b4219badaeb5c4c716ee22f84b7",
+  "files": [
+    [
+      "LICENSE",
+      11726,
+      "e61722325c93e58388069e84e208e43ca5b6294050676ee27194921cf453a071"
+    ],
+    [
+      "NOTICE",
+      3901,
+      "8a552ad1ad2ee205d7fc518bbb4e941e1b8ef3a41413e725a98525b0b649dfea"
+    ],
+    [
+      "aksharalp.mjs",
+      61854,
+      "ee861e642143cb0406b207998dcb848467a39069f6e3fb5ccb86aab1e378112f"
+    ],
+    [
+      "manifest.json",
+      1279,
+      "37868374002382205cf752ebe4718e1097cab56c003ba30f52adaaf5d89876fd"
+    ],
+    [
+      "params.json",
+      14780,
+      "1dc58564cd649278c819641a65141e9e96a42f3fc7fba555b9072628674c2935"
+    ],
+    [
+      "xlit.q4",
+      588891,
+      "652eafe0c1e2b46fec85663825621284f0a5911f2d7cc6e13b1182ce47cd9803"
+    ]
+  ],
+  "dict_files": [
+    [
+      "dict/lex.bin",
+      11675371,
+      "73bd5436b77db4ee433c564521f19a2b78cb6a45c429f274d43bef909708347f"
+    ],
+    [
+      "dict/lm.bin",
+      3913284,
+      "254e34abe7c1e6ed82f74d5cbf175aba1aedbee316363fe2a67e06291ba589ee"
+    ],
+    [
+      "dict/params.json",
+      27828,
+      "6d60eaf2b4e89a847a750a226680021460e454c6d1a06070a56e8f8664500565"
+    ]
+  ]
+}

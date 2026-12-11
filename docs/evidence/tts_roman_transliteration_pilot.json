@@ -1,0 +1,1968 @@
+{
+  "core": {
+    "model": "sourojitdotcom/AksharaLP-1M-v2",
+    "revision": "610c0fc730e20b4219badaeb5c4c716ee22f84b7",
+    "comi_train_sha256": "d17e256c92604bbadd4fcbcc7e82035985349551f9889e39afabbde8be8bc85f",
+    "dictionary_pack": false,
+    "totals": {
+      "preserved_control": 53,
+      "correct": 30,
+      "wrong_spelling": 9,
+      "missed_hindi": 7,
+      "incorrect_critical": 4
+    },
+    "cases": [
+      {
+        "id": "dispatch_regression",
+        "input": "Please dispatch se pehle battery backup check kar lijiye.",
+        "output": "Please dispatch से पहले battery backup check कर लिजिए.",
+        "disagreements_and_hindi": [
+          {
+            "input": "se",
+            "output": "से",
+            "expected": [
+              "से"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "pehle",
+            "output": "पहले",
+            "expected": [
+              "पहले"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "kar",
+            "output": "कर",
+            "expected": [
+              "कर"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "lijiye.",
+            "output": "लिजिए.",
+            "expected": [
+              "लीजिए",
+              "लीजिये"
+            ],
+            "kind": "wrong_spelling",
+            "critical": false
+          }
+        ]
+      },
+      {
+        "id": "warranty_variant",
+        "input": "Aap warranty certificate email kar dijiye, aur receipt sambhal kar rakhiye.",
+        "output": "आप warranty certificate email कर दीजिए, और receipt संभाल कर rakhiye.",
+        "disagreements_and_hindi": [
+          {
+            "input": "Aap",
+            "output": "आप",
+            "expected": [
+              "आप"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "kar",
+            "output": "कर",
+            "expected": [
+              "कर"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "dijiye,",
+            "output": "दीजिए,",
+            "expected": [
+              "दीजिए",
+              "दीजिये"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "aur",
+            "output": "और",
+            "expected": [
+              "और"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "sambhal",
+            "output": "संभाल",
+            "expected": [
+              "संभाल",
+              "सम्भाल"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "kar",
+            "output": "कर",
+            "expected": [
+              "कर"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "rakhiye.",
+            "output": "rakhiye.",
+            "expected": [
+              "रखिए",
+              "रखिये"
+            ],
+            "kind": "missed_hindi",
+            "critical": false
+          }
+        ]
+      },
+      {
+        "id": "negation",
+        "input": "Kal inspection se pahle packing mat kholiye.",
+        "output": "कल inspection से पहले packing मट kholiye.",
+        "disagreements_and_hindi": [
+          {
+            "input": "Kal",
+            "output": "कल",
+            "expected": [
+              "कल"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "se",
+            "output": "से",
+            "expected": [
+              "से"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "pahle",
+            "output": "पहले",
+            "expected": [
+              "पहले"
+            ],
+            "kind": "correct",
+            "critical": true
+          },
+          {
+            "input": "mat",
+            "output": "मट",
+            "expected": [
+              "मत"
+            ],
+            "kind": "wrong_spelling",
+            "critical": true
+          },
+          {
+            "input": "kholiye.",
+            "output": "kholiye.",
+            "expected": [
+              "खोलिए",
+              "खोलिये"
+            ],
+            "kind": "missed_hindi",
+            "critical": false
+          }
+        ]
+      },
+      {
+        "id": "negative_shipment",
+        "input": "Agar payment nhi aaya, toh dispatch abhi mat kijiye.",
+        "output": "अगर payment एनएचआई आया, तोह dispatch अभी मट किजिए.",
+        "disagreements_and_hindi": [
+          {
+            "input": "Agar",
+            "output": "अगर",
+            "expected": [
+              "अगर"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "nhi",
+            "output": "एनएचआई",
+            "expected": [
+              "नहीं",
+              "नही"
+            ],
+            "kind": "wrong_spelling",
+            "critical": true
+          },
+          {
+            "input": "aaya,",
+            "output": "आया,",
+            "expected": [
+              "आया"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "toh",
+            "output": "तोह",
+            "expected": [
+              "तो"
+            ],
+            "kind": "wrong_spelling",
+            "critical": false
+          },
+          {
+            "input": "abhi",
+            "output": "अभी",
+            "expected": [
+              "अभी"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "mat",
+            "output": "मट",
+            "expected": [
+              "मत"
+            ],
+            "kind": "wrong_spelling",
+            "critical": true
+          },
+          {
+            "input": "kijiye.",
+            "output": "किजिए.",
+            "expected": [
+              "कीजिए",
+              "कीजिये"
+            ],
+            "kind": "wrong_spelling",
+            "critical": false
+          }
+        ]
+      },
+      {
+        "id": "code_amount_date",
+        "input": "Kripya ₹1,25,000 ka balance 21 March tak UPI se bhejiye. Model OT-750 hai.",
+        "output": "कृप्य ₹1,25,000 का balance 21 March तक UPI से bhejiye. Model OT-750 है.",
+        "disagreements_and_hindi": [
+          {
+            "input": "Kripya",
+            "output": "कृप्य",
+            "expected": [
+              "कृपया"
+            ],
+            "kind": "wrong_spelling",
+            "critical": false
+          },
+          {
+            "input": "ka",
+            "output": "का",
+            "expected": [
+              "का"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "tak",
+            "output": "तक",
+            "expected": [
+              "तक"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "se",
+            "output": "से",
+            "expected": [
+              "से"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "bhejiye.",
+            "output": "bhejiye.",
+            "expected": [
+              "भेजिए",
+              "भेजिये"
+            ],
+            "kind": "missed_hindi",
+            "critical": true
+          },
+          {
+            "input": "hai.",
+            "output": "है.",
+            "expected": [
+              "है"
+            ],
+            "kind": "correct",
+            "critical": false
+          }
+        ]
+      },
+      {
+        "id": "english_controls",
+        "input": "Is the invoice for Neway OT-750 on hold? Please WhatsApp or email support@example.com.",
+        "output": "Is the invoice for Neway OT-750 on hold? Please WhatsApp or email support@example.com.",
+        "disagreements_and_hindi": []
+      },
+      {
+        "id": "support_contact",
+        "input": "Is receipt ko online verify kar dein: https://example.com/order/NW-51",
+        "output": "Is receipt को online verify कर dein: https://example.com/order/NW-51",
+        "disagreements_and_hindi": [
+          {
+            "input": "Is",
+            "output": "Is",
+            "expected": [
+              "इस"
+            ],
+            "kind": "missed_hindi",
+            "critical": false
+          },
+          {
+            "input": "ko",
+            "output": "को",
+            "expected": [
+              "को"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "kar",
+            "output": "कर",
+            "expected": [
+              "कर"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "dein:",
+            "output": "dein:",
+            "expected": [
+              "दें"
+            ],
+            "kind": "missed_hindi",
+            "critical": false
+          }
+        ]
+      },
+      {
+        "id": "business_outcome",
+        "input": "Pehle delivery slot confirm kijiye, phir engineer ko call kar lijiye.",
+        "output": "पहले delivery slot confirm किजिए, फिर engineer को call कर लिजिए.",
+        "disagreements_and_hindi": [
+          {
+            "input": "Pehle",
+            "output": "पहले",
+            "expected": [
+              "पहले"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "kijiye,",
+            "output": "किजिए,",
+            "expected": [
+              "कीजिए",
+              "कीजिये"
+            ],
+            "kind": "wrong_spelling",
+            "critical": false
+          },
+          {
+            "input": "phir",
+            "output": "फिर",
+            "expected": [
+              "फिर"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "ko",
+            "output": "को",
+            "expected": [
+              "को"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "kar",
+            "output": "कर",
+            "expected": [
+              "कर"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "lijiye.",
+            "output": "लिजिए.",
+            "expected": [
+              "लीजिए",
+              "लीजिये"
+            ],
+            "kind": "wrong_spelling",
+            "critical": false
+          }
+        ]
+      },
+      {
+        "id": "spelling_variants",
+        "input": "Krupya kal tak proforma invoice bhej dijiye, hamein dispatch date chahiye.",
+        "output": "Krupya कल तक proforma invoice भेज दीजिए, hamein dispatch date चाहिए.",
+        "disagreements_and_hindi": [
+          {
+            "input": "Krupya",
+            "output": "Krupya",
+            "expected": [
+              "कृपया"
+            ],
+            "kind": "missed_hindi",
+            "critical": false
+          },
+          {
+            "input": "kal",
+            "output": "कल",
+            "expected": [
+              "कल"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "tak",
+            "output": "तक",
+            "expected": [
+              "तक"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "bhej",
+            "output": "भेज",
+            "expected": [
+              "भेज"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "dijiye,",
+            "output": "दीजिए,",
+            "expected": [
+              "दीजिए",
+              "दीजिये"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "hamein",
+            "output": "hamein",
+            "expected": [
+              "हमें"
+            ],
+            "kind": "missed_hindi",
+            "critical": false
+          },
+          {
+            "input": "chahiye.",
+            "output": "चाहिए.",
+            "expected": [
+              "चाहिए",
+              "चाहिये"
+            ],
+            "kind": "correct",
+            "critical": false
+          }
+        ]
+      },
+      {
+        "id": "mixed_script_control",
+        "input": "कृपया NW-51 का quotation sales@example.com पर भेजें।",
+        "output": "कृपया NW-51 का quotation sales@example.com पर भेजें।",
+        "disagreements_and_hindi": []
+      }
+    ],
+    "model_timings": {
+      "node": "v24.24.0",
+      "load_ms": 42.308,
+      "rows": {
+        "aap": {
+          "text": "आप",
+          "ms": 74.805
+        },
+        "aaya": {
+          "text": "आया",
+          "ms": 54.96
+        },
+        "abhi": {
+          "text": "अभी",
+          "ms": 79.663
+        },
+        "agar": {
+          "text": "अगर",
+          "ms": 83.995
+        },
+        "aur": {
+          "text": "और",
+          "ms": 56.126
+        },
+        "bhej": {
+          "text": "भेज",
+          "ms": 52.947
+        },
+        "chahiye": {
+          "text": "चाहिए",
+          "ms": 78.13
+        },
+        "dijiye": {
+          "text": "दीजिए",
+          "ms": 80.811
+        },
+        "hai": {
+          "text": "है",
+          "ms": 59.585
+        },
+        "ka": {
+          "text": "का",
+          "ms": 46.325
+        },
+        "kal": {
+          "text": "कल",
+          "ms": 58.115
+        },
+        "kar": {
+          "text": "कर",
+          "ms": 57.135
+        },
+        "kijiye": {
+          "text": "किजिए",
+          "ms": 77.486
+        },
+        "ko": {
+          "text": "को",
+          "ms": 56.329
+        },
+        "kripya": {
+          "text": "कृप्य",
+          "ms": 102.6
+        },
+        "lijiye": {
+          "text": "लिजिए",
+          "ms": 79.911
+        },
+        "mat": {
+          "text": "मट",
+          "ms": 60.767
+        },
+        "nhi": {
+          "text": "एनएचआई",
+          "ms": 100.459
+        },
+        "pahle": {
+          "text": "पहले",
+          "ms": 69.425
+        },
+        "pehle": {
+          "text": "पहले",
+          "ms": 75.7
+        },
+        "phir": {
+          "text": "फिर",
+          "ms": 92.642
+        },
+        "sambhal": {
+          "text": "संभाल",
+          "ms": 78.407
+        },
+        "se": {
+          "text": "से",
+          "ms": 46.681
+        },
+        "tak": {
+          "text": "तक",
+          "ms": 62.852
+        },
+        "toh": {
+          "text": "तोह",
+          "ms": 66.211
+        }
+      }
+    },
+    "summary": {
+      "decode_unit": "word",
+      "median_ms": 69.425
+    }
+  },
+  "dictionary": {
+    "model": "sourojitdotcom/AksharaLP-1M-v2",
+    "revision": "610c0fc730e20b4219badaeb5c4c716ee22f84b7",
+    "comi_train_sha256": "d17e256c92604bbadd4fcbcc7e82035985349551f9889e39afabbde8be8bc85f",
+    "dictionary_pack": true,
+    "totals": {
+      "preserved_control": 53,
+      "correct": 29,
+      "wrong_spelling": 10,
+      "missed_hindi": 7,
+      "incorrect_critical": 3
+    },
+    "cases": [
+      {
+        "id": "dispatch_regression",
+        "input": "Please dispatch se pehle battery backup check kar lijiye.",
+        "output": "Please dispatch से पहले battery backup check कार लीजिए.",
+        "disagreements_and_hindi": [
+          {
+            "input": "se",
+            "output": "से",
+            "expected": [
+              "से"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "pehle",
+            "output": "पहले",
+            "expected": [
+              "पहले"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "kar",
+            "output": "कार",
+            "expected": [
+              "कर"
+            ],
+            "kind": "wrong_spelling",
+            "critical": false
+          },
+          {
+            "input": "lijiye.",
+            "output": "लीजिए.",
+            "expected": [
+              "लीजिए",
+              "लीजिये"
+            ],
+            "kind": "correct",
+            "critical": false
+          }
+        ]
+      },
+      {
+        "id": "warranty_variant",
+        "input": "Aap warranty certificate email kar dijiye, aur receipt sambhal kar rakhiye.",
+        "output": "आप warranty certificate email कार दीजिए, और receipt संभाल कार rakhiye.",
+        "disagreements_and_hindi": [
+          {
+            "input": "Aap",
+            "output": "आप",
+            "expected": [
+              "आप"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "kar",
+            "output": "कार",
+            "expected": [
+              "कर"
+            ],
+            "kind": "wrong_spelling",
+            "critical": false
+          },
+          {
+            "input": "dijiye,",
+            "output": "दीजिए,",
+            "expected": [
+              "दीजिए",
+              "दीजिये"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "aur",
+            "output": "और",
+            "expected": [
+              "और"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "sambhal",
+            "output": "संभाल",
+            "expected": [
+              "संभाल",
+              "सम्भाल"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "kar",
+            "output": "कार",
+            "expected": [
+              "कर"
+            ],
+            "kind": "wrong_spelling",
+            "critical": false
+          },
+          {
+            "input": "rakhiye.",
+            "output": "rakhiye.",
+            "expected": [
+              "रखिए",
+              "रखिये"
+            ],
+            "kind": "missed_hindi",
+            "critical": false
+          }
+        ]
+      },
+      {
+        "id": "negation",
+        "input": "Kal inspection se pahle packing mat kholiye.",
+        "output": "काल inspection से पहले packing मात kholiye.",
+        "disagreements_and_hindi": [
+          {
+            "input": "Kal",
+            "output": "काल",
+            "expected": [
+              "कल"
+            ],
+            "kind": "wrong_spelling",
+            "critical": false
+          },
+          {
+            "input": "se",
+            "output": "से",
+            "expected": [
+              "से"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "pahle",
+            "output": "पहले",
+            "expected": [
+              "पहले"
+            ],
+            "kind": "correct",
+            "critical": true
+          },
+          {
+            "input": "mat",
+            "output": "मात",
+            "expected": [
+              "मत"
+            ],
+            "kind": "wrong_spelling",
+            "critical": true
+          },
+          {
+            "input": "kholiye.",
+            "output": "kholiye.",
+            "expected": [
+              "खोलिए",
+              "खोलिये"
+            ],
+            "kind": "missed_hindi",
+            "critical": false
+          }
+        ]
+      },
+      {
+        "id": "negative_shipment",
+        "input": "Agar payment nhi aaya, toh dispatch abhi mat kijiye.",
+        "output": "अगर payment नहीं आया, तोह dispatch अभी मात कीजिए.",
+        "disagreements_and_hindi": [
+          {
+            "input": "Agar",
+            "output": "अगर",
+            "expected": [
+              "अगर"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "nhi",
+            "output": "नहीं",
+            "expected": [
+              "नहीं",
+              "नही"
+            ],
+            "kind": "correct",
+            "critical": true
+          },
+          {
+            "input": "aaya,",
+            "output": "आया,",
+            "expected": [
+              "आया"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "toh",
+            "output": "तोह",
+            "expected": [
+              "तो"
+            ],
+            "kind": "wrong_spelling",
+            "critical": false
+          },
+          {
+            "input": "abhi",
+            "output": "अभी",
+            "expected": [
+              "अभी"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "mat",
+            "output": "मात",
+            "expected": [
+              "मत"
+            ],
+            "kind": "wrong_spelling",
+            "critical": true
+          },
+          {
+            "input": "kijiye.",
+            "output": "कीजिए.",
+            "expected": [
+              "कीजिए",
+              "कीजिये"
+            ],
+            "kind": "correct",
+            "critical": false
+          }
+        ]
+      },
+      {
+        "id": "code_amount_date",
+        "input": "Kripya ₹1,25,000 ka balance 21 March tak UPI se bhejiye. Model OT-750 hai.",
+        "output": "कृपया ₹1,25,000 का balance 21 March तक UPI से bhejiye. Model OT-750 है.",
+        "disagreements_and_hindi": [
+          {
+            "input": "Kripya",
+            "output": "कृपया",
+            "expected": [
+              "कृपया"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "ka",
+            "output": "का",
+            "expected": [
+              "का"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "tak",
+            "output": "तक",
+            "expected": [
+              "तक"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "se",
+            "output": "से",
+            "expected": [
+              "से"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "bhejiye.",
+            "output": "bhejiye.",
+            "expected": [
+              "भेजिए",
+              "भेजिये"
+            ],
+            "kind": "missed_hindi",
+            "critical": true
+          },
+          {
+            "input": "hai.",
+            "output": "है.",
+            "expected": [
+              "है"
+            ],
+            "kind": "correct",
+            "critical": false
+          }
+        ]
+      },
+      {
+        "id": "english_controls",
+        "input": "Is the invoice for Neway OT-750 on hold? Please WhatsApp or email support@example.com.",
+        "output": "Is the invoice for Neway OT-750 on hold? Please WhatsApp or email support@example.com.",
+        "disagreements_and_hindi": []
+      },
+      {
+        "id": "support_contact",
+        "input": "Is receipt ko online verify kar dein: https://example.com/order/NW-51",
+        "output": "Is receipt को online verify कार dein: https://example.com/order/NW-51",
+        "disagreements_and_hindi": [
+          {
+            "input": "Is",
+            "output": "Is",
+            "expected": [
+              "इस"
+            ],
+            "kind": "missed_hindi",
+            "critical": false
+          },
+          {
+            "input": "ko",
+            "output": "को",
+            "expected": [
+              "को"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "kar",
+            "output": "कार",
+            "expected": [
+              "कर"
+            ],
+            "kind": "wrong_spelling",
+            "critical": false
+          },
+          {
+            "input": "dein:",
+            "output": "dein:",
+            "expected": [
+              "दें"
+            ],
+            "kind": "missed_hindi",
+            "critical": false
+          }
+        ]
+      },
+      {
+        "id": "business_outcome",
+        "input": "Pehle delivery slot confirm kijiye, phir engineer ko call kar lijiye.",
+        "output": "पहले delivery slot confirm कीजिए, फिर engineer को call कार लीजिए.",
+        "disagreements_and_hindi": [
+          {
+            "input": "Pehle",
+            "output": "पहले",
+            "expected": [
+              "पहले"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "kijiye,",
+            "output": "कीजिए,",
+            "expected": [
+              "कीजिए",
+              "कीजिये"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "phir",
+            "output": "फिर",
+            "expected": [
+              "फिर"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "ko",
+            "output": "को",
+            "expected": [
+              "को"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "kar",
+            "output": "कार",
+            "expected": [
+              "कर"
+            ],
+            "kind": "wrong_spelling",
+            "critical": false
+          },
+          {
+            "input": "lijiye.",
+            "output": "लीजिए.",
+            "expected": [
+              "लीजिए",
+              "लीजिये"
+            ],
+            "kind": "correct",
+            "critical": false
+          }
+        ]
+      },
+      {
+        "id": "spelling_variants",
+        "input": "Krupya kal tak proforma invoice bhej dijiye, hamein dispatch date chahiye.",
+        "output": "Krupya काल तक proforma invoice भेज दीजिए, hamein dispatch date चाहिए.",
+        "disagreements_and_hindi": [
+          {
+            "input": "Krupya",
+            "output": "Krupya",
+            "expected": [
+              "कृपया"
+            ],
+            "kind": "missed_hindi",
+            "critical": false
+          },
+          {
+            "input": "kal",
+            "output": "काल",
+            "expected": [
+              "कल"
+            ],
+            "kind": "wrong_spelling",
+            "critical": false
+          },
+          {
+            "input": "tak",
+            "output": "तक",
+            "expected": [
+              "तक"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "bhej",
+            "output": "भेज",
+            "expected": [
+              "भेज"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "dijiye,",
+            "output": "दीजिए,",
+            "expected": [
+              "दीजिए",
+              "दीजिये"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "hamein",
+            "output": "hamein",
+            "expected": [
+              "हमें"
+            ],
+            "kind": "missed_hindi",
+            "critical": false
+          },
+          {
+            "input": "chahiye.",
+            "output": "चाहिए.",
+            "expected": [
+              "चाहिए",
+              "चाहिये"
+            ],
+            "kind": "correct",
+            "critical": false
+          }
+        ]
+      },
+      {
+        "id": "mixed_script_control",
+        "input": "कृपया NW-51 का quotation sales@example.com पर भेजें।",
+        "output": "कृपया NW-51 का quotation sales@example.com पर भेजें।",
+        "disagreements_and_hindi": []
+      }
+    ],
+    "model_timings": {
+      "node": "v24.24.0",
+      "load_ms": 8369.174,
+      "rows": {
+        "aap": {
+          "text": "आप",
+          "ms": 167.001
+        },
+        "aaya": {
+          "text": "आया",
+          "ms": 91.981
+        },
+        "abhi": {
+          "text": "अभी",
+          "ms": 193.288
+        },
+        "agar": {
+          "text": "अगर",
+          "ms": 172.366
+        },
+        "aur": {
+          "text": "और",
+          "ms": 149.598
+        },
+        "bhej": {
+          "text": "भेज",
+          "ms": 142.865
+        },
+        "chahiye": {
+          "text": "चाहिए",
+          "ms": 217.266
+        },
+        "dijiye": {
+          "text": "दीजिए",
+          "ms": 194.883
+        },
+        "hai": {
+          "text": "है",
+          "ms": 154.47
+        },
+        "ka": {
+          "text": "का",
+          "ms": 111.005
+        },
+        "kal": {
+          "text": "काल",
+          "ms": 151.059
+        },
+        "kar": {
+          "text": "कार",
+          "ms": 163.761
+        },
+        "kijiye": {
+          "text": "कीजिए",
+          "ms": 196.614
+        },
+        "ko": {
+          "text": "को",
+          "ms": 129.318
+        },
+        "kripya": {
+          "text": "कृपया",
+          "ms": 246.591
+        },
+        "lijiye": {
+          "text": "लीजिए",
+          "ms": 198.689
+        },
+        "mat": {
+          "text": "मात",
+          "ms": 160.304
+        },
+        "nhi": {
+          "text": "नहीं",
+          "ms": 249.435
+        },
+        "pahle": {
+          "text": "पहले",
+          "ms": 165.64
+        },
+        "pehle": {
+          "text": "पहले",
+          "ms": 162.415
+        },
+        "phir": {
+          "text": "फिर",
+          "ms": 195.702
+        },
+        "sambhal": {
+          "text": "संभाल",
+          "ms": 196.507
+        },
+        "se": {
+          "text": "से",
+          "ms": 123.113
+        },
+        "tak": {
+          "text": "तक",
+          "ms": 132.546
+        },
+        "toh": {
+          "text": "तोह",
+          "ms": 142.109
+        }
+      }
+    },
+    "summary": {
+      "decode_unit": "word",
+      "median_ms": 163.761
+    }
+  },
+  "context": {
+    "model": "sourojitdotcom/AksharaLP-1M-v2",
+    "revision": "610c0fc730e20b4219badaeb5c4c716ee22f84b7",
+    "comi_train_sha256": "d17e256c92604bbadd4fcbcc7e82035985349551f9889e39afabbde8be8bc85f",
+    "dictionary_pack": true,
+    "context": true,
+    "totals": {
+      "preserved_control": 53,
+      "correct": 38,
+      "missed_hindi": 7,
+      "wrong_spelling": 1,
+      "incorrect_critical": 2
+    },
+    "cases": [
+      {
+        "id": "dispatch_regression",
+        "input": "Please dispatch se pehle battery backup check kar lijiye.",
+        "output": "Please dispatch से पहले battery backup check कर लीजिए.",
+        "disagreements_and_hindi": [
+          {
+            "input": "se",
+            "output": "से",
+            "expected": [
+              "से"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "pehle",
+            "output": "पहले",
+            "expected": [
+              "पहले"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "kar",
+            "output": "कर",
+            "expected": [
+              "कर"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "lijiye.",
+            "output": "लीजिए.",
+            "expected": [
+              "लीजिए",
+              "लीजिये"
+            ],
+            "kind": "correct",
+            "critical": false
+          }
+        ]
+      },
+      {
+        "id": "warranty_variant",
+        "input": "Aap warranty certificate email kar dijiye, aur receipt sambhal kar rakhiye.",
+        "output": "आप warranty certificate email कर दीजिए, और receipt संभाल कर rakhiye.",
+        "disagreements_and_hindi": [
+          {
+            "input": "Aap",
+            "output": "आप",
+            "expected": [
+              "आप"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "kar",
+            "output": "कर",
+            "expected": [
+              "कर"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "dijiye,",
+            "output": "दीजिए,",
+            "expected": [
+              "दीजिए",
+              "दीजिये"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "aur",
+            "output": "और",
+            "expected": [
+              "और"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "sambhal",
+            "output": "संभाल",
+            "expected": [
+              "संभाल",
+              "सम्भाल"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "kar",
+            "output": "कर",
+            "expected": [
+              "कर"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "rakhiye.",
+            "output": "rakhiye.",
+            "expected": [
+              "रखिए",
+              "रखिये"
+            ],
+            "kind": "missed_hindi",
+            "critical": false
+          }
+        ]
+      },
+      {
+        "id": "negation",
+        "input": "Kal inspection se pahle packing mat kholiye.",
+        "output": "कल inspection से पहले packing मात kholiye.",
+        "disagreements_and_hindi": [
+          {
+            "input": "Kal",
+            "output": "कल",
+            "expected": [
+              "कल"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "se",
+            "output": "से",
+            "expected": [
+              "से"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "pahle",
+            "output": "पहले",
+            "expected": [
+              "पहले"
+            ],
+            "kind": "correct",
+            "critical": true
+          },
+          {
+            "input": "mat",
+            "output": "मात",
+            "expected": [
+              "मत"
+            ],
+            "kind": "wrong_spelling",
+            "critical": true
+          },
+          {
+            "input": "kholiye.",
+            "output": "kholiye.",
+            "expected": [
+              "खोलिए",
+              "खोलिये"
+            ],
+            "kind": "missed_hindi",
+            "critical": false
+          }
+        ]
+      },
+      {
+        "id": "negative_shipment",
+        "input": "Agar payment nhi aaya, toh dispatch abhi mat kijiye.",
+        "output": "अगर payment नहीं आया, तो dispatch अभी मत कीजिए.",
+        "disagreements_and_hindi": [
+          {
+            "input": "Agar",
+            "output": "अगर",
+            "expected": [
+              "अगर"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "nhi",
+            "output": "नहीं",
+            "expected": [
+              "नहीं",
+              "नही"
+            ],
+            "kind": "correct",
+            "critical": true
+          },
+          {
+            "input": "aaya,",
+            "output": "आया,",
+            "expected": [
+              "आया"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "toh",
+            "output": "तो",
+            "expected": [
+              "तो"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "abhi",
+            "output": "अभी",
+            "expected": [
+              "अभी"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "mat",
+            "output": "मत",
+            "expected": [
+              "मत"
+            ],
+            "kind": "correct",
+            "critical": true
+          },
+          {
+            "input": "kijiye.",
+            "output": "कीजिए.",
+            "expected": [
+              "कीजिए",
+              "कीजिये"
+            ],
+            "kind": "correct",
+            "critical": false
+          }
+        ]
+      },
+      {
+        "id": "code_amount_date",
+        "input": "Kripya ₹1,25,000 ka balance 21 March tak UPI se bhejiye. Model OT-750 hai.",
+        "output": "कृपया ₹1,25,000 का balance 21 March तक UPI से bhejiye. Model OT-750 है.",
+        "disagreements_and_hindi": [
+          {
+            "input": "Kripya",
+            "output": "कृपया",
+            "expected": [
+              "कृपया"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "ka",
+            "output": "का",
+            "expected": [
+              "का"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "tak",
+            "output": "तक",
+            "expected": [
+              "तक"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "se",
+            "output": "से",
+            "expected": [
+              "से"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "bhejiye.",
+            "output": "bhejiye.",
+            "expected": [
+              "भेजिए",
+              "भेजिये"
+            ],
+            "kind": "missed_hindi",
+            "critical": true
+          },
+          {
+            "input": "hai.",
+            "output": "है.",
+            "expected": [
+              "है"
+            ],
+            "kind": "correct",
+            "critical": false
+          }
+        ]
+      },
+      {
+        "id": "english_controls",
+        "input": "Is the invoice for Neway OT-750 on hold? Please WhatsApp or email support@example.com.",
+        "output": "Is the invoice for Neway OT-750 on hold? Please WhatsApp or email support@example.com.",
+        "disagreements_and_hindi": []
+      },
+      {
+        "id": "support_contact",
+        "input": "Is receipt ko online verify kar dein: https://example.com/order/NW-51",
+        "output": "Is receipt को online verify कर dein: https://example.com/order/NW-51",
+        "disagreements_and_hindi": [
+          {
+            "input": "Is",
+            "output": "Is",
+            "expected": [
+              "इस"
+            ],
+            "kind": "missed_hindi",
+            "critical": false
+          },
+          {
+            "input": "ko",
+            "output": "को",
+            "expected": [
+              "को"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "kar",
+            "output": "कर",
+            "expected": [
+              "कर"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "dein:",
+            "output": "dein:",
+            "expected": [
+              "दें"
+            ],
+            "kind": "missed_hindi",
+            "critical": false
+          }
+        ]
+      },
+      {
+        "id": "business_outcome",
+        "input": "Pehle delivery slot confirm kijiye, phir engineer ko call kar lijiye.",
+        "output": "पहले delivery slot confirm कीजिए, फिर engineer को call कर लीजिए.",
+        "disagreements_and_hindi": [
+          {
+            "input": "Pehle",
+            "output": "पहले",
+            "expected": [
+              "पहले"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "kijiye,",
+            "output": "कीजिए,",
+            "expected": [
+              "कीजिए",
+              "कीजिये"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "phir",
+            "output": "फिर",
+            "expected": [
+              "फिर"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "ko",
+            "output": "को",
+            "expected": [
+              "को"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "kar",
+            "output": "कर",
+            "expected": [
+              "कर"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "lijiye.",
+            "output": "लीजिए.",
+            "expected": [
+              "लीजिए",
+              "लीजिये"
+            ],
+            "kind": "correct",
+            "critical": false
+          }
+        ]
+      },
+      {
+        "id": "spelling_variants",
+        "input": "Krupya kal tak proforma invoice bhej dijiye, hamein dispatch date chahiye.",
+        "output": "Krupya कल तक proforma invoice भेज दीजिए, hamein dispatch date चाहिए.",
+        "disagreements_and_hindi": [
+          {
+            "input": "Krupya",
+            "output": "Krupya",
+            "expected": [
+              "कृपया"
+            ],
+            "kind": "missed_hindi",
+            "critical": false
+          },
+          {
+            "input": "kal",
+            "output": "कल",
+            "expected": [
+              "कल"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "tak",
+            "output": "तक",
+            "expected": [
+              "तक"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "bhej",
+            "output": "भेज",
+            "expected": [
+              "भेज"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "dijiye,",
+            "output": "दीजिए,",
+            "expected": [
+              "दीजिए",
+              "दीजिये"
+            ],
+            "kind": "correct",
+            "critical": false
+          },
+          {
+            "input": "hamein",
+            "output": "hamein",
+            "expected": [
+              "हमें"
+            ],
+            "kind": "missed_hindi",
+            "critical": false
+          },
+          {
+            "input": "chahiye.",
+            "output": "चाहिए.",
+            "expected": [
+              "चाहिए",
+              "चाहिये"
+            ],
+            "kind": "correct",
+            "critical": false
+          }
+        ]
+      },
+      {
+        "id": "mixed_script_control",
+        "input": "कृपया NW-51 का quotation sales@example.com पर भेजें।",
+        "output": "कृपया NW-51 का quotation sales@example.com पर भेजें।",
+        "disagreements_and_hindi": []
+      }
+    ],
+    "model_timings": {
+      "node": "v24.24.0",
+      "load_ms": 8498.235,
+      "rows": {},
+      "sentences": {
+        "dispatch_regression": {
+          "text": [
+            "Please",
+            "dispatch",
+            "से",
+            "पहले",
+            "battery",
+            "backup",
+            "check",
+            "कर",
+            "लीजिए"
+          ],
+          "ms": 762.852
+        },
+        "warranty_variant": {
+          "text": [
+            "आप",
+            "warranty",
+            "certificate",
+            "email",
+            "कर",
+            "दीजिए",
+            "और",
+            "receipt",
+            "संभाल",
+            "कर",
+            "rakhiye."
+          ],
+          "ms": 793.626
+        },
+        "negation": {
+          "text": [
+            "कल",
+            "inspection",
+            "से",
+            "पहले",
+            "packing",
+            "मात",
+            "kholiye."
+          ],
+          "ms": 496.081
+        },
+        "negative_shipment": {
+          "text": [
+            "अगर",
+            "payment",
+            "नहीं",
+            "आया",
+            "तो",
+            "dispatch",
+            "अभी",
+            "मत",
+            "कीजिए"
+          ],
+          "ms": 1274.725
+        },
+        "code_amount_date": {
+          "text": [
+            "कृपया",
+            "₹1,25,000",
+            "का",
+            "balance",
+            "21",
+            "March",
+            "तक",
+            "UPI",
+            "से",
+            "bhejiye.",
+            "Model",
+            "OT-750",
+            "है"
+          ],
+          "ms": 684.458
+        },
+        "english_controls": {
+          "text": [
+            "Is",
+            "the",
+            "invoice",
+            "for",
+            "Neway",
+            "OT-750",
+            "on",
+            "hold?",
+            "Please",
+            "WhatsApp",
+            "or",
+            "email",
+            "support@example.com."
+          ],
+          "ms": 0.073
+        },
+        "support_contact": {
+          "text": [
+            "Is",
+            "receipt",
+            "को",
+            "online",
+            "verify",
+            "कर",
+            "dein:",
+            "https://example.com/order/NW-51"
+          ],
+          "ms": 136.664
+        },
+        "business_outcome": {
+          "text": [
+            "पहले",
+            "delivery",
+            "slot",
+            "confirm",
+            "कीजिए",
+            "फिर",
+            "engineer",
+            "को",
+            "call",
+            "कर",
+            "लीजिए"
+          ],
+          "ms": 246.654
+        },
+        "spelling_variants": {
+          "text": [
+            "Krupya",
+            "कल",
+            "तक",
+            "proforma",
+            "invoice",
+            "भेज",
+            "दीजिए",
+            "hamein",
+            "dispatch",
+            "date",
+            "चाहिए"
+          ],
+          "ms": 410.385
+        },
+        "mixed_script_control": {
+          "text": [
+            "कृपया",
+            "NW-51",
+            "का",
+            "quotation",
+            "sales@example.com",
+            "पर",
+            "भेजें।"
+          ],
+          "ms": 0.146
+        }
+      }
+    },
+    "summary": {
+      "decode_unit": "sentence",
+      "median_ms": 453.233
+    }
+  },
+  "one_line_speech_check": {
+    "case_id": "negative_shipment",
+    "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+    "model": "Oomni/mithi-v2-flash",
+    "voice": "ahana",
+    "language": "hi",
+    "seed": 101,
+    "threads": 2,
+    "renders": {
+      "roman": {
+        "text": "Agar payment nhi aaya, toh dispatch abhi mat kijiye.",
+        "duration_s": 4.35,
+        "files": {
+          "roman.wav": "f358e0622515547e1d544444bc3ef40288d01bf8a3b7eb7d15460c730b910e5b",
+          "roman-g711.wav": "fe0d9d8e9da27b2ad54ca285216fcd47eae7eb06ebea6090046ce807e5aa6ef1"
+        }
+      },
+      "routed": {
+        "text": "अगर payment नहीं आया, तो dispatch अभी मत कीजिए.",
+        "duration_s": 3.4,
+        "files": {
+          "routed.wav": "abc18563f324fcebd81cf4d785b3589f55017cee48dfc069349f978c2d2c71a9",
+          "routed-g711.wav": "9b486183142e99a24774dc986643e3bbbbac73a29c8cb3f01bd1e68833bd75a6"
+        }
+      }
+    },
+    "readback": {
+      "model": "Systran/faster-whisper-small",
+      "revision": "536b0662742c02347bc0e980a01041f333bce120",
+      "compute_type": "int8",
+      "beam_size": 5,
+      "cpu_threads": 2,
+      "rows": {
+        "roman-g711.wav": {
+          "auto": {
+            "language": "hi",
+            "text": "अगर पीमेंट एने चाया या, तो दिस्पाच अभाई मात कीजे आई."
+          },
+          "hi": {
+            "language": "hi",
+            "text": "अगर पीमेंट एने चाया या, तो दिस्पाच अभाई मात कीजे आई."
+          },
+          "sha256": "fe0d9d8e9da27b2ad54ca285216fcd47eae7eb06ebea6090046ce807e5aa6ef1"
+        },
+        "routed-g711.wav": {
+          "auto": {
+            "language": "hi",
+            "text": "अगर पेमिल्त नहीं आया, तो दस पैच अभी मत कीजे."
+          },
+          "hi": {
+            "language": "hi",
+            "text": "अगर पेमिल्त नहीं आया, तो दस पैच अभी मत कीजे."
+          },
+          "sha256": "9b486183142e99a24774dc986643e3bbbbac73a29c8cb3f01bd1e68833bd75a6"
+        }
+      }
+    }
+  }
+}
