@@ -1,0 +1,74 @@
+{
+  "id-a-raw": {
+    "input": "Warranty claim के लिए आपका tag B204 है।",
+    "phone_sha256": "3ebabfc90d69997ec62b2f92d0a02b862baa9ba70e4a4da877f045ab7a06db5b",
+    "shruti": "quantity claim के लिए आपका tag भी",
+    "swift": "Want hi claim ke lie aapka tag bhi ab."
+  },
+  "id-a-hi": {
+    "input": "Warranty claim के लिए आपका tag बी दो शून्य चार है।",
+    "phone_sha256": "2c9680b50af5936cb34ac321ae1af41bd25431e9a461de4b48ad93a22f572b12",
+    "shruti": "quantity claim के लिए आपका tag भी दो शून्य चार है",
+    "swift": "Wanty claim ke lie aapka tag bhi do shoony chaar hai."
+  },
+  "id-a-en": {
+    "input": "Warranty claim के लिए आपका tag B two zero four है।",
+    "phone_sha256": "5c997b39ed41fdca6dcbb7502a5588b94f35502636883d4265907f3f0be8c606",
+    "shruti": "quantity claim के लिए आपका tag p two zero four है",
+    "swift": "Quarantee claim ke lie aapka tag p 02 04 hai."
+  },
+  "id-b-raw": {
+    "input": "Warranty claim के लिए आपका tag B240 है।",
+    "phone_sha256": "3287455f97e0e163777ab17723667602fdef1fc68549de0a003986553356cdac",
+    "shruti": "quantity claim के लिए आपका tag भी",
+    "swift": "Want hi claim ke lie aapka tag bhi."
+  },
+  "id-b-hi": {
+    "input": "Warranty claim के लिए आपका tag बी दो चार शून्य है।",
+    "phone_sha256": "7ff69013655f160a804b8f792a26c88af230c27149099896982a6cc22c88ee08",
+    "shruti": "quantity claim के लिए आपका tag भी दो चार शून्य है",
+    "swift": "Vaanti claim ke lie aapka tag bhi do chaar shoony hai."
+  },
+  "id-b-en": {
+    "input": "Warranty claim के लिए आपका tag B two four zero है।",
+    "phone_sha256": "daa99be91779bee8b840e0b91100d959abbf65e8f282aea07d9188726e824d1e",
+    "shruti": "warranty claim के लिए आपका tag b two four zero है",
+    "swift": "Quarity claim ke lie aapka tag B240 hai."
+  },
+  "amount-a-raw": {
+    "input": "Insurance top-up ki fee ₹28,500 hai.",
+    "phone_sha256": "3e0abd5ca3bb8a003114df2dda60b9ca874f89ba66b3a5698f19b0e37baa2b3f",
+    "shruti": "यह वर्तमान",
+    "swift": "Insurance top up ki fee, even tender."
+  },
+  "amount-a-hi": {
+    "input": "Insurance top-up ki fee अट्ठाईस हज़ार पाँच सौ रुपये hai.",
+    "phone_sha256": "460ce08335c5f4db3d49225b9d0792005887a1b8059cdd65a1ae8a0d5f88ee0e",
+    "shruti": "insurance topup kfi अट्ठाईस हजार पाँच सौ रुपये है",
+    "swift": "Insurance stop up key fee atthais hazaar paanch sau rupe hai."
+  },
+  "amount-a-en": {
+    "input": "Insurance top-up ki fee twenty-eight thousand five hundred rupees hai.",
+    "phone_sha256": "d404b546ca9a93057b1cc7fe4d7a4bb567544dfe52a0956f34b1445dc1777620",
+    "shruti": "की fee twenty eight thousand five hundred rupees है",
+    "swift": "Insurance top, key fee 28500 rupees hai."
+  },
+  "amount-b-raw": {
+    "input": "Insurance top-up ki fee ₹82,500 hai.",
+    "phone_sha256": "cfdc4dedc5fe3c889b40c4c3011d2147ca734d898e7d5683e349cc1886a25694",
+    "shruti": "इन्सोडब्ल्यूटोरियल में इन्सोडब्ल्यूटोरियल में इन्सोडब्ल्यू",
+    "swift": "Insurance top up ki fee."
+  },
+  "amount-b-hi": {
+    "input": "Insurance top-up ki fee बयासी हज़ार पाँच सौ रुपये hai.",
+    "phone_sha256": "1aeea6e3ab2ac63972f8476d7942b912be76bb7b8bcac9335278811e523c8ff8",
+    "shruti": "incurrence topup कीफी बयासी हजार 500 रुपये है",
+    "swift": "Insurance top up, key fee bayaasi hazaar paanch sau rupe hai."
+  },
+  "amount-b-en": {
+    "input": "Insurance top-up ki fee eighty-two thousand five hundred rupees hai.",
+    "phone_sha256": "fd62315b0ce1be8d03f3539a40b82968619d785bfc4190354bb4ec538d317124",
+    "shruti": "की fee eighty two thousand five hundred rupees है",
+    "swift": "Insurance top up key fee 82500 rupees hai."
+  }
+}
