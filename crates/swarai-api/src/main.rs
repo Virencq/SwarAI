@@ -10,7 +10,6 @@ use serde::{Deserialize, Serialize};
 use std::{env, net::SocketAddr, sync::Arc, time::Duration};
 use swarai_core::{
     validate_pcm_wav, LanguageMode, RecognitionOptions, SpeechRecognizer, SwarError,
-    Transcription,
 };
 use swarai_models::{MithiTiny, WhisperRecognizer, WhisperServerConfig};
 use tokio::sync::Semaphore;
@@ -264,6 +263,30 @@ async fn transcriptions(
     }
 }
 
+fn validate_seconds(raw: &str, minimum: u64, maximum: u64) -> Result<u64, ()> {
+    let value = raw.parse::<u64>().map_err(|_| ())?;
+    if !(minimum..=maximum).contains(&value) {
+        return Err(());
+    }
+    Ok(value)
+}
+
+fn bounded_seconds_from_env(
+    name: &str, default: u64, minimum: u64, maximum: u64,
+) -> Result<u64, Box<dyn std::error::Error>> {
+    let raw = match env::var(name) {
+        Ok(raw) => raw,
+        Err(env::VarError::NotPresent) => default.to_string(),
+        Err(error) => return Err(error.into()),
+    };
+    validate_seconds(&raw, minimum, maximum).map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("{name} must be an integer between {minimum} and {maximum} seconds"),
+        ).into()
+    })
+}
+
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let address = env::var("SWARAI_BIND")
@@ -350,9 +373,4 @@ mod startup_config_tests {
         assert!(validate_seconds("invalid", 5, 600).is_err());
     }
 
-    fn validate_seconds(raw: &str, minimum: u64, maximum: u64) -> Result<u64, ()> {
-        let value = raw.parse::<u64>().map_err(|_| ())?;
-        if !(minimum..=maximum).contains(&value) { return Err(()); }
-        Ok(value)
-    }
 }
