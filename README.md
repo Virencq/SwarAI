@@ -23,7 +23,7 @@ It is an independent product—not a wrapper around a single speech API and not 
 - Experimental Mithi Tiny process adapter for local CPU TTS.
 - Provider-neutral Rust speech-recognition contract plus an optional Whisper.cpp process adapter and HTTP inference client. The Axum application initializes this backend when both executable and model paths are configured; actual model inference and recognition quality remain unverified.
 - POST /v1/audio/speech returns WAV audio for Hindi (hi) or English (en), with charvi and satvik voices.
-- One synthesis at a time by default, with a bounded text length and configurable CPU thread count.
+- One shared local inference job at a time across TTS and STT, with bounded requests and configurable CPU thread count; overlapping requests receive HTTP 429.
 - Model weights are installed separately; the API does not silently download them.
 - A lightweight browser-based Studio is served at `/` by the Rust API; it provides TTS generation, WAV transcription upload and engine configuration status without a separate frontend build.
 
@@ -83,7 +83,7 @@ See docs/MODEL_LICENSE_REGISTER.md and docs/MODEL_PACK_MITHI_TINY.md. Model weig
 
 ## Development status
 
-SwarAI now has an experimental offline TTS adapter and an optional Whisper.cpp STT adapter behind a bounded WAV API. Actual inference, Hindi/Indian-English/Hinglish quality, real-time streaming, robust model lifecycle recovery, authentication, API keys, metering, Studio UI, Pipecat adapter, security hardening and target-host benchmarks remain open.
+SwarAI now has an experimental offline TTS adapter and an optional Whisper.cpp STT adapter behind a bounded WAV API. The browser Studio currently provides basic TTS generation, WAV upload/transcription and configuration status; it is not a full voice-management console. Actual factory-host inference and quality, automatic Hinglish segmentation, real-time streaming, robust model lifecycle recovery, authentication, API keys, metering, advanced Studio controls, Pipecat adapter, security hardening and target-host benchmarks remain open.
 
 See docs/ARCHITECTURE.md, docs/AUDIO_API.md, docs/VOICE_REQUIREMENTS.md, docs/MODEL_EVALUATION.md, docs/ROADMAP.md, docs/STT_IMPLEMENTATION_PLAN.md and docs/MODEL_LICENSE_REGISTER.md.
 
