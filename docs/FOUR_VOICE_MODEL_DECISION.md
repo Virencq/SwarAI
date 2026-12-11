@@ -8,10 +8,10 @@ SwarAI exposes exactly four selectable product voices:
 
 | Product ID | Display name | Required character |
 |---|---|---|
-| `male_natural_1` | Male Natural | Warm, conversational |
-| `male_professional_1` | Male Professional | Mature, clear, confident |
-| `female_natural_1` | Female Natural | Warm, friendly, conversational |
-| `female_professional_1` | Female Professional | Mature, polished, confident |
+| `m1_male_natural` | Male Natural | Warm, conversational |
+| `m2_male_professional` | Male Professional | Mature, clear, confident |
+| `f1_female_natural` | Female Natural | Warm, friendly, conversational |
+| `f2_female_professional` | Female Professional | Mature, polished, confident |
 
 These are product-level identities, not assumptions about upstream speaker IDs. Each must map to a genuinely distinct upstream speaker/voice asset. Do not create four labels that alias two recordings.
 
@@ -103,7 +103,7 @@ No model is approved merely because its README claims CPU support or lists Hindi
 
 The fixed comparison corpus is checked in at
 [`tests/fixtures/tts_pilot_corpus.json`](../tests/fixtures/tts_pilot_corpus.json).
-It contains 18 stable utterances: six Hindi, six Indian English and six Hinglish.
+It contains 20 stable utterances: six Hindi, six Indian English and eight Hinglish (six Roman-script, two mixed Devanagari/Latin). That is 80 clips per four-voice candidate.
 Every candidate and each of the four product voice slots must use the exact same
 text. The fixture includes greetings, business follow-ups, dates, rupee amounts,
 GST, acronyms, Neway OT-table terminology, and an empathetic response.
@@ -127,10 +127,10 @@ The current ONNX Community v1.0 voice directory lists four Hindi voice assets:
 The Kokoro Rust project documents the `hf_` and `hm_` prefixes as Hindi female and male voices, and the four corresponding IDs are independently enumerated in Google's Kokoro voice documentation. This satisfies the *asset-count and gender-count screening gate* for the four product slots. It does not establish that the four voices sound sufficiently distinct or natural for Indian business calls.
 
 Provisional mapping for the listening pilot only (not a final quality ranking):
-- `female_natural_1` → `hf_alpha`
-- `female_professional_1` → `hf_beta`
-- `male_natural_1` → `hm_omega`
-- `male_professional_1` → `hm_psi`
+- `f1_female_natural` → `hf_alpha`
+- `f2_female_professional` → `hf_beta`
+- `m1_male_natural` → `hm_omega`
+- `m2_male_professional` → `hm_psi`
 
 The pilot must be allowed to swap these mappings based on native-speaker ratings. Record the exact asset revision and SHA-256 values before adopting them. The ONNX Community model repository declares Apache-2.0; still preserve the model and voice-asset notices and audit the Rust runtime, G2P/phonemizer and all redistributed artifacts independently.
 
@@ -147,4 +147,10 @@ References:
 
 The shared Rust core now defines the four stable product IDs (m1_male_natural, m2_male_professional, f1_female_natural, f2_female_professional) and a provider-neutral SynthesisOptions / SpeechStyle value. Shared styles are neutral, friendly, happy, empathetic, confident and serious; intensity is 0–100. Pitch, pace, pause and emphasis are bounded numeric controls. These are request contracts only: the current HTTP route and Mithi adapter have not yet been wired to them, and the controls do not imply that the current model can render them.
 
-The core contract intentionally does not assign upstream speaker IDs. The Kokoro mapping above remains a pilot proposal, not an approved production mapping. The next integration must keep one shared model session and verify actual voice asset residency and unloading behaviour. Existing Mithi remains limited to its two upstream voices; no aliasing to four product identities is permitted.
+The core contract intentionally does not assign upstream speaker IDs. The Kokoro mapping above remains a pilot proposal, not an approved production mapping. The pilot integration must keep one shared model session and verify actual voice asset residency and unloading behaviour. Existing Mithi remains limited to its two upstream voices; no aliasing to four product identities is permitted.
+
+## Pilot report handoff
+
+Keep the corpus text unchanged across candidates. For each clip, record `sample_id`, `product_voice_id`, `upstream_voice_id`, `model_revision`, `model_sha256`, `voice_asset_sha256`, `audio_sha256` and the generation settings. Save raw ratings per listener, language and clip. Include separate notes for skipped/repeated words and wrongly spoken names, dates, amounts and acronyms. Flag any intelligibility or pronunciation rating below 3 rather than hiding it in an average.
+
+Record whether the runtime performs genuine language switching or a fallback. An English-only phonemizer, transliteration-only workaround, or a switch between duplicate voices does not pass this gate. Record the outcome and next step in [the release tracker](https://github.com/Virencq/SwarAI/issues/3). No model clears this gate until real candidate audio, licence evidence and a CPU-only factory smoke test are available.
