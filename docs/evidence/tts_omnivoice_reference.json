@@ -1,0 +1,101 @@
+{
+  "model_revision": "3fc979d1cd72492cd679c5ac2611e0d7ac047ba1",
+  "runtime_revision": "e3c7218c3b4ed7271d712a47f88085bda802bada",
+  "torch": "2.8.0+cpu",
+  "transformers": "5.3.0",
+  "load_s": 2.402,
+  "threads": 2,
+  "settings": {
+    "dtype": "float32",
+    "device": "cpu",
+    "voice_instruct": "female, young adult, moderate pitch, indian accent",
+    "seed": 101,
+    "num_step": 16,
+    "normalize_text": false
+  },
+  "rows": [
+    {
+      "id": "dispatch-roman",
+      "language": "hi",
+      "text": "Please dispatch se pehle battery backup check kar lijiye.",
+      "time_s": 33.371,
+      "duration_s": 3.26,
+      "rtf": 10.237,
+      "files": {
+        "dispatch-roman.wav": "557b3e25a7fdf61b93de0507e7b5407e750b90699e215fa1366f322d9b9001c1",
+        "dispatch-roman-g711.wav": "0851ef04cf0981aaf3d6e4fdd7196a01eb6688e43cd95dc4c5972f9116b21509"
+      }
+    },
+    {
+      "id": "dispatch-mixed",
+      "language": "hi",
+      "text": "Please dispatch से पहले battery backup check कर लीजिए।",
+      "time_s": 33.933,
+      "duration_s": 3.36,
+      "rtf": 10.099,
+      "files": {
+        "dispatch-mixed.wav": "dea39705ef7ad8d17859908f76123f5f8793283ec1267fcc49d1f93582c5ed29",
+        "dispatch-mixed-g711.wav": "239c726955c43f1682677b89a0740c3ff41431f8f75a8513f4bd8c6680bcf7d6"
+      }
+    },
+    {
+      "id": "amount-date",
+      "language": "en",
+      "text": "The warranty starts on 21 March. The balance is ₹1,25,000.",
+      "time_s": 42.304,
+      "duration_s": 5.04,
+      "rtf": 8.394,
+      "files": {
+        "amount-date.wav": "4d6aeca85f436c3add271ac1068de2da80c64b04a7b1fa81b34bdcd3953ba601",
+        "amount-date-g711.wav": "6849d328d88c8103817411da034fc82e521f3af35bc763add48ac063615db9b7"
+      }
+    }
+  ],
+  "peak_rss_mib": 2620.7,
+  "host": "AMD EPYC 9V74 cloud, not factory",
+  "reference_only": "Official model weights CC BY-NC; separate Higgs codec terms. Not a deployable candidate.",
+  "readback": {
+    "model": "Systran/faster-whisper-small",
+    "revision": "536b0662742c02347bc0e980a01041f333bce120",
+    "settings": {
+      "compute_type": "int8",
+      "device": "cpu",
+      "threads": 2,
+      "beam_size": 5,
+      "temperature": 0,
+      "vad": false
+    },
+    "phone_clips": {
+      "dispatch-roman-g711.wav": {
+        "auto": {
+          "language": "hi",
+          "text": "प्लीज दिस्पाछ से प्यल बाट्री बैक्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्"
+        },
+        "hi": {
+          "language": "hi",
+          "text": "प्लीज दिस्पाछ से प्यल बाट्री बैक्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्"
+        }
+      },
+      "dispatch-mixed-g711.wav": {
+        "auto": {
+          "language": "hi",
+          "text": "प्लीज दिस्पाच से पहले बाट्री बैकट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्�"
+        },
+        "hi": {
+          "language": "hi",
+          "text": "प्लीज दिस्पाच से पहले बाट्री बैकट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्ट्�"
+        }
+      },
+      "amount-date-g711.wav": {
+        "auto": {
+          "language": "en",
+          "text": "The warranty starts on the 24 March. The balance is £1,025,000."
+        },
+        "en": {
+          "language": "en",
+          "text": "The warranty starts on the 24 March. The balance is £1,025,000."
+        }
+      }
+    }
+  }
+}
