@@ -1,0 +1,169 @@
+{
+  "status": "screening_only",
+  "onnxruntime": "1.21.0",
+  "platform": "cloud Linux; not factory i5",
+  "measurements": {
+    "kokoro": {
+      "provider": "CPUExecutionProvider",
+      "threads": 1,
+      "load_seconds": 0.6718821420000012,
+      "engine": "kokoro",
+      "clips": [
+        {
+          "sample": "hi_greeting_01",
+          "voice": "hf_alpha",
+          "mode": "hi",
+          "audio_seconds": 7.25,
+          "elapsed_seconds": 8.520815866000007,
+          "sha256": "8d77cc023bab5773f1fb4b6d9cf420ab979ce2b223c0305709fc85ac24a34bba",
+          "phonemes": "nˌəmskˈaːɾ, mɛ̃ swˈɔːɹ ˈeɪ ˈaɪ seː bˈoːl ɾˌəhaː hũ kːjaː ˈʌbʰi dˈoː mˈɪnəʈ bˈaːt kˈʌɾnˌaː sˌʊʋɪdʰˈaːɟənˌək ɾəhˈeːɡaː? "
+        },
+        {
+          "sample": "hi_greeting_01",
+          "voice": "hf_beta",
+          "mode": "hi",
+          "audio_seconds": 6.75,
+          "elapsed_seconds": 7.796517454000011,
+          "sha256": "c2df5d7d39e4241f8a944f0d794ecef0ffed4943c3136138107bce41cc78558a",
+          "phonemes": "nˌəmskˈaːɾ, mɛ̃ swˈɔːɹ ˈeɪ ˈaɪ seː bˈoːl ɾˌəhaː hũ kːjaː ˈʌbʰi dˈoː mˈɪnəʈ bˈaːt kˈʌɾnˌaː sˌʊʋɪdʰˈaːɟənˌək ɾəhˈeːɡaː? "
+        },
+        {
+          "sample": "hi_greeting_01",
+          "voice": "hm_omega",
+          "mode": "hi",
+          "audio_seconds": 7.65,
+          "elapsed_seconds": 9.055256244000006,
+          "sha256": "d5ce30509f0f91599d8f549bfe39652e6b1288cf10d9cf024c8057309bbf399f",
+          "phonemes": "nˌəmskˈaːɾ, mɛ̃ swˈɔːɹ ˈeɪ ˈaɪ seː bˈoːl ɾˌəhaː hũ kːjaː ˈʌbʰi dˈoː mˈɪnəʈ bˈaːt kˈʌɾnˌaː sˌʊʋɪdʰˈaːɟənˌək ɾəhˈeːɡaː? "
+        },
+        {
+          "sample": "hi_greeting_01",
+          "voice": "hm_psi",
+          "mode": "hi",
+          "audio_seconds": 7.65,
+          "elapsed_seconds": 9.137849181999982,
+          "sha256": "d90ef2d417ae03aeb43799416562ce3916d2708e514d909ad85fc7bf935f9748",
+          "phonemes": "nˌəmskˈaːɾ, mɛ̃ swˈɔːɹ ˈeɪ ˈaɪ seː bˈoːl ɾˌəhaː hũ kːjaː ˈʌbʰi dˈoː mˈɪnəʈ bˈaːt kˈʌɾnˌaː sˌʊʋɪdʰˈaːɟənˌək ɾəhˈeːɡaː? "
+        },
+        {
+          "sample": "en_greeting_01",
+          "voice": "hf_alpha",
+          "mode": "en-gb",
+          "audio_seconds": 6.125,
+          "elapsed_seconds": 7.074828360999987,
+          "sha256": "a622d20d7160758f425a33f1b50644001b1002257376f71cd726dab1165463e2",
+          "phonemes": "ɡˈʊd mˈɔːnɪŋ. aɪɐm kˈɔːlɪŋ fɹɒm nˈɛweɪ ɹɪɡˈɑːdɪŋ jɔːɹ ɛŋkwˈaɪəɹi fəɹən ˈɒpəɹˌeɪtɪŋ tˈeɪbəl. "
+        },
+        {
+          "sample": "hinglish_medical_01",
+          "voice": "hf_alpha",
+          "mode": "hi",
+          "audio_seconds": 10.725,
+          "elapsed_seconds": 12.514886322000024,
+          "sha256": "8a1a76ab54ec856e7d19e50c4b449cfdb30e65dd2817ff020e3d81198ff06168",
+          "phonemes": "ɪz ˈəʊ tˈiː tˈeɪbəl mˈeɪn hˈaɪt ɐdʒˈʌstmənt ˈɔː tɹˈɛndɪlənbˌɜːɡ mˈuːvmənt ɪlˈɛktɹɪkli kəntɹˈəʊld hˈaɪ, ˈɔː pˈaʊə kˈʌt hˈəʊn pˈɑː bˈatəɹi bˈakʌp bˈaɪ ɐvˈeɪləbəl hˈaɪ. "
+        },
+        {
+          "sample": "hinglish_mixed_script_01",
+          "voice": "hf_alpha",
+          "mode": "script-spans",
+          "audio_seconds": 8.125,
+          "elapsed_seconds": 9.338115541999997,
+          "sha256": "a373b24303dbc769c064c271cc9cf4a4c16d1994578e00744c1b58e8099b2103",
+          "phonemes": "nəmˈʌsteː , ˌaːpkˌaː pˈɜːtʃɪs ˈɔːdə mˈɪl ɡˈʌjaː hɛː kɾˈɪpjˌaː dɪlˈɪvəɹi ɐdɹˈɛs ɔːɾ dʒˌiːˌɛstˈiː nˈʌmbə kənfˈɜːm kˈʌɾ dˈiːɟɪˌeː"
+        }
+      ],
+      "peak_rss_kib": 559600
+    },
+    "super": {
+      "provider": "CPUExecutionProvider",
+      "threads": 1,
+      "load_seconds": 0.6213432909999881,
+      "engine": "super",
+      "clips": [
+        {
+          "sample": "hi_greeting_01",
+          "voice": "F1",
+          "mode": "hi",
+          "audio_seconds": 6.2693877551020405,
+          "elapsed_seconds": 1.7327041720000125,
+          "sha256": "b3b9485ac768df4fd93675d9b99cf53d9207991bdb9024202d6d99464fe9ff5a",
+          "steps": 5
+        },
+        {
+          "sample": "hi_greeting_01",
+          "voice": "F2",
+          "mode": "hi",
+          "audio_seconds": 5.850997732426304,
+          "elapsed_seconds": 1.6807414950000066,
+          "sha256": "6859829568fc12ac93c935903b462889247de118e5a578646e7f9816431d58c2",
+          "steps": 5
+        },
+        {
+          "sample": "hi_greeting_01",
+          "voice": "M1",
+          "mode": "hi",
+          "audio_seconds": 6.2739455782312925,
+          "elapsed_seconds": 1.7212761190000094,
+          "sha256": "16fabae0cd74f8606fd2db067cee692c5ba6923ded48eb313bf4560c17c678d8",
+          "steps": 5
+        },
+        {
+          "sample": "hi_greeting_01",
+          "voice": "M2",
+          "mode": "hi",
+          "audio_seconds": 6.123990929705215,
+          "elapsed_seconds": 1.678272050000004,
+          "sha256": "cc240e73c28eac3eede8ec8b2ff794b4c92213e3ca99fa1cd7e5d4050c870773",
+          "steps": 5
+        },
+        {
+          "sample": "en_greeting_01",
+          "voice": "F1",
+          "mode": "en",
+          "audio_seconds": 6.034036281179138,
+          "elapsed_seconds": 1.7025938220000114,
+          "sha256": "ad7e014835f7bf48977a3641000f52ecdb33f9730e4fc9d4a9c8ceb11aa1690f",
+          "steps": 5
+        },
+        {
+          "sample": "hinglish_medical_01",
+          "voice": "F1",
+          "mode": "na",
+          "audio_seconds": 10.500816326530613,
+          "elapsed_seconds": 2.8659298369999817,
+          "sha256": "fcc95b4e48ba0839339aeb636c2752cc760c7226947e1f4acd7fd54d88a3de32",
+          "steps": 5
+        },
+        {
+          "sample": "hinglish_medical_01",
+          "voice": "F1",
+          "mode": "hi",
+          "audio_seconds": 12.216984126984126,
+          "elapsed_seconds": 3.2100074490000168,
+          "sha256": "81eeecf1d50beec525d2cf21e331d22ff2ad36e6af4efbd90515a1906b719aa7",
+          "steps": 5
+        },
+        {
+          "sample": "hinglish_mixed_script_01",
+          "voice": "F1",
+          "mode": "na",
+          "audio_seconds": 7.886213151927437,
+          "elapsed_seconds": 2.261590893999994,
+          "sha256": "dfda56ba0371505cf4d023abc68304343c437561a02262d8ac488e8922f2b8dc",
+          "steps": 5
+        },
+        {
+          "sample": "hinglish_mixed_script_01",
+          "voice": "F1",
+          "mode": "hi",
+          "audio_seconds": 8.750068027210885,
+          "elapsed_seconds": 2.2944300380000016,
+          "sha256": "91f57ee7b09b769639e315e7b98ce4d43feaca9e0ed18184c37aa4cb389ffb84",
+          "steps": 5
+        }
+      ],
+      "peak_rss_kib": 675668
+    }
+  }
+}
