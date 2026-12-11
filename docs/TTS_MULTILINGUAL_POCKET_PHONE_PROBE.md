@@ -1,5 +1,7 @@
 # Milestone 1: multilingual Pocket TTS phone probe
 
+> Follow-up: [an independent Hinglish readback](TTS_HINGLISH_JUDGE_DISAGREEMENT.md) recovered both Roman service-lift instructions from these exact WAVs. The finding below records Shruti, not an established audio omission. The candidate remains unselected.
+
 **Decision:** do not select this checkpoint. In a one-voice diagnostic, direct Roman Hinglish readback lost both service-lift instructions. Mixed-script readback had a stronger result but did not preserve the complete reference code in both cases. This is diagnostic ASR evidence, not native listening or proof of an acoustic error.
 
 ## Reproduction
