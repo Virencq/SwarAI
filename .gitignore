@@ -8,3 +8,10 @@
 Thumbs.db
 .idea/
 .vscode/
+
+# Local model assets and test environments
+/.venv-flash/
+/.flash-assets/
+/flash-local-review/
+/flash-code-review/
+__pycache__/

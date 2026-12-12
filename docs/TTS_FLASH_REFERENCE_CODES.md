@@ -1,0 +1,45 @@
+# Flash: reference-code phone check
+
+This is a TTS evaluation, not a runtime change or STT acceptance test. The pinned Flash preview remains experimental and is not enabled by default.
+
+## Method
+
+The [previous phone holdout](TTS_FLASH_FOUR_VOICE_PHONE_HOLDOUT.md) recovered both full H codes in both offline readbacks only for Nakul. This test asks whether writing the code as a separate, deliberate phrase helps. It compares three script forms across all four candidates and four codes:
+
+- **Plain:** `Demo booking के लिए reference code एच चार सात नौ है।`
+- **Paused:** `Demo booking के लिए reference code है: एच, चार, सात, नौ।`
+- **Clarified:** `Demo booking के लिए reference code है: एच, जैसे Hotel, फिर चार, सात, नौ।`
+
+The other codes are H749, P806 and P860. The two P codes introduce an unseen initial and a zero that changes position. The paused form changes the sentence ending as well as adding commas, so the diagnostic does not isolate the effect of punctuation.
+
+The 48 WAVs were rendered through the actual local Flash preview, neutral settings and seed 101, and converted to G.711 μ-law, 8 kHz mono, 300–3,400 Hz. All eight plain H phone SHA-256 hashes matched the corresponding earlier, direct-model holdout WAVs. The phone files were hash-checked before separate offline decoding by Shruti and Oriserve Swift (same settings as the previous holdout). This is readback evidence only: the existing human controls checked English terms, not code accuracy.
+
+A pass requires **both** transcripts to recover the letter and all three digits in the correct order. Standard representations such as `एच` / `H` and `चार` / `four` are accepted; missing, reordered or extra digits fail. A separate score accepts a clearly recognized cue word instead of an absent letter in the clarified variant; it is not a literal code pass. A contradictory recognized letter still fails.
+
+## Results
+
+| Script | H479 | H749 | P806 | P860 | Both judges, exact code |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Plain | 2/4 | 1/4 | 1/4 | 2/4 | 6/16 |
+| Paused | 2/4 | 3/4 | 1/4 | 2/4 | 8/16 |
+| Clarified | 4/4 | 3/4 | 1/4 | 4/4 | 12/16 |
+
+The cue-only rule added no passes. Clarified Ahana was the only voice with all four codes recovered by both judges. For H749, Swift wrote `saath` on clarified Vaidehi, not unambiguous `saat`. For P806, Swift recovered all clarified takes, but Shruti wrote `art` instead of `आठ` on the other three voices. Both disagreements need listening rather than an assumption that the audio dropped a digit.
+
+**Decision:** retain the clarified script as an Ahana listening candidate. Do not ship it as a general pronunciation fix or route identifiers with the preview. Both the letter and digit order must survive independently on every production voice.
+
+## Replay
+
+Start the [local Flash preview](FLASH_LOCAL_PREVIEW.md) and use FFmpeg on the same machine:
+
+```sh
+python3 tools/probe_flash_codes.py --out ./flash-code-review
+```
+
+This writes full-band and phone WAVs and a manifest with exact input and digests. For a listen-through, conceal the file names and script until after the listener writes down the code. The [checked-in transcripts and hashes](evidence/tts_flash_reference_codes.json) can be rescored with:
+
+```sh
+python3 tools/score_flash_codes.py docs/evidence/tts_flash_reference_codes.json
+```
+
+No suggestion here auto-edits inputs or adds a production code-reading path. Roman Hinglish and factory hardware acceptance remain separate open requirements.
