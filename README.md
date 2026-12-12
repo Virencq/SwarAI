@@ -3,7 +3,7 @@
 **आवाज़ जो आपकी भाषा समझे।**  
 *An India-first, Rust-native voice platform.*
 
-SwarAI is our lightweight voice technology platform for building, serving and managing natural multilingual voices. It is designed for Hindi, Indian English and Hinglish first, with automatic language switching and a modular path to additional Indian languages.
+SwarAI is our lightweight voice technology platform for building, serving and managing natural multilingual voices. It targets Hindi, Indian English and Hinglish. Automatic language switching is a goal, not a verified feature of this build.
 
 It is an independent product—not a wrapper around a single speech API and not a clone of another vendor's interface.
 
@@ -13,34 +13,22 @@ It is an independent product—not a wrapper around a single speech API and not 
 - **Rust-native:** Rust owns the API, orchestration, streaming, audio pipeline, model lifecycle and observability. Model adapters may run in isolated processes where required.
 - **Model-independent:** speech models are replaceable adapters; no model vendor is hard-wired into the product.
 - **India-first:** evaluate real Hindi, Indian English and code-switched Hinglish conversations.
-- **Self-hostable:** Windows, Linux and macOS are first-class deployment targets.
-- **API-first:** REST and WebSocket interfaces for applications and voice agents.
+- **Self-hostable:** Ubuntu CPU-only is the first release target; desktop operating systems have not been validated for this preview.
+- **API-first:** bounded REST endpoints exist now; real-time streaming is a later milestone.
 - **Consent-first:** voice cloning requires explicit speaker permission, provenance and auditable usage controls.
 
-## Current implementation
+## Current development build
 
-- The Rust API serves the browser-only Studio at `/`. The Studio uses the four-slot product API, displays whether the model is configured, and does not substitute legacy voices. Playback speed previews do not modify the downloaded WAV.
-- Rust workspace with shared core types and Axum API.
-- Experimental Mithi Tiny process adapter for local CPU TTS.
-- Provider-neutral Rust speech-recognition contract plus an optional Whisper.cpp process adapter and HTTP inference client. The Axum application initializes this backend when both executable and model paths are configured; actual model inference and recognition quality remain unverified.
-- Deterministic transcript-language routing in `swarai-core` for Devanagari Hindi, English, mixed-script Hinglish and a conservative Roman-Hindi vocabulary. This is post-STT text classification, not acoustic language identification.
-- POST /v1/audio/speech returns WAV audio for Hindi (hi) or English (en), with charvi and satvik voices.
-- One synthesis at a time by default, with a bounded text length and configurable CPU thread count.
-- Model weights are installed separately; the API does not silently download them.
+- The Rust API serves browser-only Studio at `/`; there is no separate frontend build.
+- The [local Flash preview](docs/FLASH_LOCAL_PREVIEW.md) generates WAVs from four candidate voices: Ahana, Vaidehi, Anirban and Nakul. It must be enabled explicitly, stays on loopback, and keeps the production endpoint disabled. It accepts Devanagari Hindi, Latin-script Indian English and mixed-script Hinglish. Roman-only Hinglish and automatic rewriting are not supported by the preview.
+- An optional Whisper.cpp adapter accepts PCM WAV. Real recognition and microphone acceptance remain open.
+- Model weights are installed separately and are never downloaded by the API. Browser playback speed does not change the downloaded WAV.
 
-The TTS adapter is not yet a finished voice product. Mithi Tiny is compact and commercially permissive under its declared Apache-2.0 model licence, but has flatter prosody than larger systems, limited voices, no native Hinglish mode and no published MOS evaluation. Peak RAM, latency and real-time factor remain unmeasured on the factory server.
+Production voices, native listening on the full corpus, factory CPU performance, and the remaining stages are tracked in the [release issue](https://github.com/Virencq/SwarAI/issues/3). The preview is not a production selection.
 
-## Initial product scope
+## Planned architecture
 
-1. Text-to-speech (TTS), including incremental audio streaming.
-2. Speech-to-text (STT), including Hindi-English code-switching.
-3. Voice profiles and consent-based voice cloning.
-4. Voice design controls: speaking rate, style, emotion and pronunciation where supported by the selected model.
-5. Automatic language identification and Hindi/English/Hinglish routing.
-6. Developer API, API keys, usage metering and a lightweight studio UI.
-7. Integration adapter for our Independent AI Agent Platform, Pipecat, VoiceLink and WACRM.
-
-## Architecture at a glance
+The streaming orchestrator and agent integration shown here are not verified in this build.
 
 ```text
 Studio / Client SDK / Voice Agents
@@ -58,21 +46,23 @@ Studio / Client SDK / Voice Agents
       Audio DSP + codecs
 ```
 
-## Quick start
+## Run Studio locally
 
-Requires a stable Rust toolchain. For the experimental TTS model pack and Python environment, follow docs/MODEL_PACK_MITHI_TINY.md.
+From the repository root with stable Rust:
 
 ```bash
-cargo run -p swarai-api
+cargo run --locked -p swarai-api
 ```
 
-Open the Studio at http://127.0.0.1:8787/. The health endpoint is available at http://127.0.0.1:8787/health. Set SWARAI_BIND to change the bind address. Without SWARAI_MITHI_DIR, the speech endpoint reports that TTS is not configured.
+Open [Studio](http://127.0.0.1:8787/) or check [API health](http://127.0.0.1:8787/health). This starts the browser interface without an inference model by default. Follow the [Flash setup and local smoke test](docs/FLASH_LOCAL_PREVIEW.md) for the exact model, CPU dependencies and listening test. [.env.example](.env.example) documents the preview settings; Cargo does not automatically read `.env`.
 
-## API
+## Audio API
 
-POST /v1/audio/speech returns a WAV file. Supported language values are currently hi and en; supported voices are charvi and satvik.
+- `POST /v1/audio/speech` defines the four-voice production contract. No available provider on this branch satisfies it.
+- `POST /v1/audio/speech/flash-preview` returns a local test WAV only when Flash is configured. Preview mode does not set production readiness.
+- `POST /v1/audio/transcriptions` accepts 16-bit PCM WAV. It requires a configured local STT adapter.
 
-POST /v1/audio/transcriptions accepts a raw PCM WAV body (16-bit, mono/stereo, 8–48 kHz, maximum 25 MiB / 10 minutes). Use `X-SwarAI-Language: auto|hindi_in|english_in|hinglish_in` and optional `X-SwarAI-Prompt` headers. The endpoint validates audio and request options. It returns `503 stt_not_configured` when no Whisper backend is configured; when configured, it dispatches inference through the local adapter. See [docs/AUDIO_API.md](docs/AUDIO_API.md) for the full contract.
+See [API requests, limits and errors](docs/AUDIO_API.md).
 
 ## Deployment
 
@@ -84,9 +74,7 @@ See docs/MODEL_LICENSE_REGISTER.md and docs/MODEL_PACK_MITHI_TINY.md. Model weig
 
 ## Development status
 
-SwarAI now has an experimental offline TTS adapter and an optional Whisper.cpp STT adapter behind a bounded WAV API. Actual inference, Hindi/Indian-English/Hinglish quality, real-time streaming, robust model lifecycle recovery, authentication, API keys, metering, Studio UI, Pipecat adapter, security hardening and target-host benchmarks remain open.
-
-See docs/ARCHITECTURE.md, docs/AUDIO_API.md, docs/VOICE_REQUIREMENTS.md, docs/MODEL_EVALUATION.md, docs/ROADMAP.md, docs/STT_IMPLEMENTATION_PLAN.md and docs/MODEL_LICENSE_REGISTER.md.
+See the [seven release gates](https://github.com/Virencq/SwarAI/issues/3) for what has and has not been verified. Follow the [asset and dependency review](docs/TTS_FLASH_ASSET_REVIEW.md) before considering redistribution.
 
 ## Project
 

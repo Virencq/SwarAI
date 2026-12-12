@@ -6,7 +6,7 @@ This document describes the first bounded, non-streaming HTTP API surface. It is
 
 `GET /health`
 
-Returns service version and whether TTS/STT adapters are configured: `tts_product_ready` is true only when the configured provider explicitly implements the four-voice product synthesis contract. A legacy adapter may be configured while product synthesis remains unavailable.
+Returns service version and whether TTS/STT adapters are configured: `tts_product_ready` is true only when the configured provider explicitly implements the four-voice product synthesis contract. A legacy adapter may be configured while product synthesis remains unavailable. `tts_flash_preview_configured` separately reports preview configuration; it is not a successful inference or a production-readiness signal. The worker loads and verifies assets on the first accepted request.
 
 ```json
 {
@@ -15,6 +15,7 @@ Returns service version and whether TTS/STT adapters are configured: `tts_produc
   "version": "0.1.0",
   "tts_configured": false,
   "tts_product_ready": false,
+  "tts_flash_preview_configured": false,
   "stt_configured": false
 }
 ```
@@ -57,6 +58,26 @@ JSON request:
 The `voice` field accepts exactly `m1_male_natural`, `m2_male_professional`, `f1_female_natural`, or `f2_female_professional`. The `language` field accepts `auto`, `hindi_in`, `english_in`, or `hinglish_in`. The optional `style` object defaults to neutral settings; style values are shared controls, not separate emotion models. Pitch is -12 to +12 semitones, pace is 50–200 percent, pause is 0–2000 ms, and intensity/emphasis are 0–100.
 
 A successful response is a WAV byte stream with `Content-Type: audio/wav`. The current Mithi Tiny adapter is legacy-only: it accepts upstream `hi`/`en` and `satvik`/`charvi`, and does not implement the product synthesis contract. It therefore returns `501 voice_not_supported` through this route rather than silently substituting a product voice or ignoring style controls.
+
+## Local Flash preview
+
+`POST /v1/audio/speech/flash-preview`
+
+This endpoint is a test harness, not part of the production contract. Enable it only via the [local setup](FLASH_LOCAL_PREVIEW.md). It uses the same voice identifiers, but only default neutral settings (omit `style`). Set an explicit language and use Devanagari for Hindi, Latin letters for Indian English, and both scripts for Hinglish. It rejects Roman-only Hinglish in Hinglish mode and does not rewrite user text.
+
+```json
+{
+  "text": "Please dispatch से पहले battery backup check कर लीजिए।",
+  "voice": "f1_female_natural",
+  "language": "hinglish_in"
+}
+```
+
+- Returns `audio/wav` on success (24 kHz mono PCM).
+- Requires a loopback bind and direct localhost access. Do not proxy it publicly. It rejects a non-loopback host or a cross-origin request.
+- Limits text to 300 characters, request body to 8 KiB, and simultaneous requests to one.
+- Returns `404 flash_preview_disabled` when not configured, `403 flash_preview_local_only` for a nonlocal request, `400` for unsupported input, and `501 voice_not_supported` for non-default controls. A busy worker returns `429 tts_busy`. A worker error returns `502 tts_failed`.
+- `tts_product_ready` stays false in this mode. Do not point the AI Agent Platform or live calls at this endpoint.
 
 ## Speech to text
 
@@ -103,7 +124,7 @@ Errors use a stable JSON envelope:
 | HTTP status | Error | Meaning |
 |---|---|---|
 | 400 | `invalid_audio`, `invalid_language`, `prompt_too_long`, `invalid_synthesis_options`, `invalid_synthesis_request` | Request content or options failed validation |
-| 413 | framework body-limit response | Request exceeded 25 MiB |
+| 413 | framework body-limit response | Request exceeded the route limit (25 MiB for STT, 8 KiB for Flash preview) |
 | 415 | `unsupported_audio_type` | Content-Type is not WAV |
 | 429 | `stt_busy` | Single local STT slot is occupied |
 | 503 | `stt_not_configured` | No recognizer adapter is installed |
