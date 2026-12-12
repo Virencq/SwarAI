@@ -12,11 +12,7 @@ Start in the repository root on `feat/voice-id-api-boundary` with stable Rust an
 python3.12 -m venv .venv-flash
 . .venv-flash/bin/activate
 python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.8.0'
-python -m pip install 'huggingface_hub==1.33.0' 'transformers==5.0.0' \
-  'numpy==2.3.5' 'safetensors==0.6.2' 'sentencepiece==0.2.1' 'soundfile==0.13.1' \
-  'misaki[en]==0.9.4' 'espeakng-loader==0.2.4' 'phonemizer-fork==3.3.2' \
-  'spacy==3.8.21' 'num2words==0.5.14'
-python -m pip install 'https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl#sha256=1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85'
+python -m pip install -r runtime/requirements-flash-preview.txt
 
 hf download Oomni/mithi-v2-flash \
   LICENSE README.md config.json run.py decoder.safetensors writer.safetensors voices.safetensors \
@@ -30,9 +26,48 @@ export SWARAI_BIND=127.0.0.1:8787
 cargo run --release --locked -p swarai-api
 ```
 
-Keep the server on loopback; it refuses external binds with Flash enabled. Do not expose it through a proxy. The legacy Mithi Tiny engine and Flash preview are mutually exclusive. If you already have the exact files and a compatible Python environment, use their paths instead of downloading again. For Windows PowerShell, set the three `SWARAI_*` variables with `$env:NAME = 'value'` and point `SWARAI_PYTHON` to the virtual environment's `Scripts\python.exe`; this build was not verified on Windows.
+Keep the server on loopback; it refuses external binds with Flash enabled. Do not expose it through a proxy. The legacy Mithi Tiny engine and Flash preview are mutually exclusive. If you already have the exact files and a compatible Python environment, use their paths instead of downloading again.
 
 The Rust server uses UTF-8 for its Python worker pipes, regardless of the parent shell’s Python I/O encoding. This prevents Hindi and mixed-script requests from failing or being misread on legacy code pages. The preview remains unverified on Windows itself.
+
+## Setup on Windows x64 (PowerShell)
+
+Use the [64-bit Python 3.12 launcher](https://docs.python.org/3.12/using/windows.html) and a working Rust/MSVC toolchain. Use 3.12 even if a newer Python is your default. These steps don't require changing PowerShell's execution policy or installing a desktop app. The dependency resolver succeeded for Windows x64 and the asset path check covers Windows separators, but native Windows synthesis is not yet verified. Use normal pip installation; a wheels-only policy would exclude dependencies such as docopt.
+
+```powershell
+py -3.12 -m venv .venv-flash
+if ($LASTEXITCODE -ne 0) { throw 'Install 64-bit Python 3.12 first.' }
+$python = (Resolve-Path '.\.venv-flash\Scripts\python.exe').Path
+& $python -c 'import sys; assert sys.version_info[:2] == (3, 12) and sys.maxsize > 2**32'
+if ($LASTEXITCODE -ne 0) { throw 'Use 64-bit Python 3.12 for the preview.' }
+
+& $python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.8.0'
+if ($LASTEXITCODE -ne 0) { throw 'CPU Torch installation failed.' }
+& $python -m pip install -r runtime/requirements-flash-preview.txt
+if ($LASTEXITCODE -ne 0) { throw 'Flash Python dependencies did not install.' }
+
+$localAssets = Join-Path (Get-Location).Path '.flash-assets'
+$modelArguments = @(
+  'download', 'Oomni/mithi-v2-flash',
+  'LICENSE', 'README.md', 'config.json', 'run.py', 'decoder.safetensors',
+  'writer.safetensors', 'voices.safetensors', 'indic_encoder/config.json',
+  'indic_encoder/model.safetensors', 'indic_encoder/spiece.model', 'indic_encoder/old2new.npy',
+  '--revision', '1fc0dd68496a2483508ec764d310146c41ff90be', '--local-dir', $localAssets
+)
+& .\.venv-flash\Scripts\hf.exe @modelArguments
+if ($LASTEXITCODE -ne 0) { throw 'The pinned Flash download failed.' }
+
+Remove-Item Env:SWARAI_MITHI_DIR -ErrorAction SilentlyContinue
+$env:SWARAI_PYTHON = $python
+$env:SWARAI_FLASH_PREVIEW_DIR = $localAssets
+$env:SWARAI_BIND = '127.0.0.1:8787'
+cargo run --release --locked -p swarai-api
+```
+
+If a correct pinned pack and environment already exist, reuse their paths. The above uses the [published Windows CPU wheel](https://download.pytorch.org/whl/cpu/torch/) and the same checksum-verified Flash pack as Ubuntu; it does not switch to Tiny or enable production mode.
+
+
+## First voice check
 
 Open **http://127.0.0.1:8787/**. In the Text to speech panel, check for **Local Flash preview · Not for production**. Click **Try Hinglish**, select Ahana, then Generate speech. Listen at 1.00× and 1.08× and verify the check stays **before dispatch**. Then use the same line on Vaidehi, Anirban and Nakul. The first request loads and checksum-verifies the [pinned assets](../tests/fixtures/tts_mithi_flash_assets.json) and can be slower than subsequent ones. If a request fails, check the server terminal for the exact missing dependency or asset.
 
@@ -43,6 +78,8 @@ In a second terminal, run from the repository root:
 ```sh
 python3 tools/smoke_flash_preview.py --out ./flash-local-review
 ```
+
+On Windows, use `py -3.12 tools/smoke_flash_preview.py --out ./flash-local-review` in that second terminal.
 
 This makes 12 local synthesis requests (all four voices in each language), checks WAV format and verifies that the preview does not enable the production endpoint. The folder contains WAVs and timing/sha256 in `report.json`. The first timing includes cold load. Waveform differences do not prove the voices sound distinct; a good sample does not certify all pronunciations. If you can share just the report and which voices or phrases sounded wrong, that is enough for the next pass. STT and microphone status are unchanged.
 

@@ -13,6 +13,11 @@ PRESETS = {"ahana", "vaidehi", "anirban", "nakul"}
 MAX_CHARS = 300
 
 
+def manifest_relative_names(root, paths):
+    # The pinned manifest uses "/" separators on every host, including Windows.
+    return {path.relative_to(root).as_posix() for path in paths}
+
+
 def load_runner(root):
     manifest_path = Path(__file__).resolve().parents[1] / "tests/fixtures/tts_mithi_flash_assets.json"
     manifest = json.loads(manifest_path.read_bytes())
@@ -20,7 +25,7 @@ def load_runner(root):
     # Only the pinned flat layout and checked encoder files are supported.
     if (root / "model").exists():
         raise ValueError("unexpected Flash model subdirectory")
-    names = {str(p.relative_to(root)) for p in (root / "indic_encoder").iterdir()}
+    names = manifest_relative_names(root, (root / "indic_encoder").iterdir())
     if names != {name for name, _, _ in manifest["files"] if name.startswith("indic_encoder/")}:
         raise ValueError("unexpected Flash encoder contents")
     source = None
