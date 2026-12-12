@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -118,6 +119,48 @@ class FlashSmokeTest(unittest.TestCase):
     def test_wrong_health_or_redirect_is_rejected(self):
         self.assertIn("preview-only TTS", self.run_case("product-ready"))
         self.assertIn("expected HTTP 200, received 302", self.run_case("redirect"))
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "offline listening packs need FFmpeg")
+    def test_meaning_pack_and_comparison_pack_pair_with_own_keys(self):
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as temp, fixture_server() as port:
+            root = Path(temp)
+            outputs = {}
+            for mode in ("comparison", "meaning-v1"):
+                samples, pack = root / (mode + "-wav"), root / mode
+                subprocess.run([sys.executable, str(CLI), "--port", str(port),
+                                "--corpus", mode, "--out", str(samples)], check=True, capture_output=True)
+                run = subprocess.run([sys.executable, str(CLI.with_name("pack_flash_listening.py")),
+                                      "--smoke", str(samples), "--out", str(pack)],
+                                     check=True, capture_output=True)
+                self.assertEqual(run.returncode, 0)
+                key = json.loads((pack / "key.json").read_text(encoding="utf-8"))
+                html = (pack / "listen.html").read_text(encoding="utf-8")
+                prompts = {row["expected"] for row in key["clips"]}
+                self.assertEqual(len(prompts), 12 if mode == "meaning-v1" else 3)
+                self.assertFalse(any(prompt in html for prompt in prompts))
+                answers = {"schema": 1, "pack": key["pack"],
+                           "responses": [{"id": row["id"], "heard": "परीक्षण", "naturalness": 3}
+                                         for row in key["clips"]],
+                           "sets": [{"id": group, "distinct": "unsure", "notes": ""} for group in "ABC"]}
+                result = root / (mode + "-results.json")
+                result.write_text(json.dumps(answers), encoding="utf-8")
+                report = root / (mode + "-review.json")
+                subprocess.run([sys.executable, str(CLI.with_name("review_flash_listening.py")),
+                                "--key", str(pack / "key.json"), "--results", str(result),
+                                "--out", str(report)], check=True, capture_output=True)
+                review = json.loads(report.read_text(encoding="utf-8"))
+                self.assertEqual(review["corpus"], mode)
+                self.assertEqual(review["assessment"], "human_review_required")
+                self.assertEqual({clip["expected"] for group in review["sets"] for clip in group["clips"]},
+                                 prompts)
+                outputs[mode] = (pack / "key.json", result)
+            wrong = subprocess.run([sys.executable, str(CLI.with_name("review_flash_listening.py")),
+                                    "--key", str(outputs["comparison"][0]),
+                                    "--results", str(outputs["meaning-v1"][1]),
+                                    "--out", str(root / "wrong.json")], capture_output=True, text=True)
+            self.assertNotEqual(wrong.returncode, 0)
+            self.assertIn("Pack ID does not match", wrong.stderr)
 
 
 if __name__ == "__main__":

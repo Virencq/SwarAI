@@ -21,6 +21,40 @@ LINES = {
     "hinglish_in": "Please dispatch से पहले battery backup check कर लीजिए।",
 }
 
+# Unique sentences prevent one voice's clip from giving away the next.
+# Order corresponds to VOICES. Keep these fixed so results can be compared.
+MEANING_LINES = {
+    "hindi_in": (
+        "केवल दो पैड रखें। नीला पैड मत हटाइए।",
+        "जाँच के बाद ही डिब्बा भेजिए। पहले मत भेजिए।",
+        "कुल पंद्रह हज़ार रुपये हैं, पचास हज़ार नहीं।",
+        "वारंटी बारह महीने की है। बिल संभालकर रखिए।",
+    ),
+    "english_in": (
+        "The service fee is fifteen thousand rupees, not fifty thousand.",
+        "Please send the invoice after installation, not before.",
+        "Use reference H four seven nine, not H seven four nine.",
+        "Keep three spare handles. Do not discard the blue one.",
+    ),
+    "hinglish_in": (
+        "Battery backup check के बाद ही dispatch करिए।",
+        "सिर्फ दो spare pads भेजिए। नीला pad मत हटाइए।",
+        "Service fee पंद्रह हज़ार है, पचास हज़ार नहीं।",
+        "Invoice पर H four seven nine लिखिए, H seven four nine नहीं।",
+    ),
+}
+DEFAULT_CORPUS = "comparison"
+HOLDOUT_CORPUS = "meaning-v1"
+CORPORA = (DEFAULT_CORPUS, HOLDOUT_CORPUS)
+
+
+def prompt_for(language, voice, corpus):
+    if corpus == HOLDOUT_CORPUS:
+        return MEANING_LINES[language][VOICES.index(voice)]
+    if corpus != DEFAULT_CORPUS:
+        raise ValueError("Unknown listening corpus")
+    return LINES[language]
+
 
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 
@@ -73,7 +107,7 @@ def expect_status(actual, expected, operation):
         raise ValueError(f"{operation}: expected HTTP {expected}, received {actual}")
 
 
-def run(base, out):
+def run(base, out, corpus=DEFAULT_CORPUS):
     product = "/v1/audio/speech"
     preview = f"{product}/flash-preview"
     status, content_type, data = request(base, "/health")
@@ -96,9 +130,10 @@ def run(base, out):
 
     out.mkdir(parents=True, exist_ok=False)
     samples = []
-    for language, text in LINES.items():
+    for language in LINES:
         digests = set()
         for voice in VOICES:
+            text = prompt_for(language, voice, corpus)
             started = time.monotonic()
             status, content_type, wav = request(base, preview, {"text": text, "voice": voice, "language": language})
             elapsed = time.monotonic() - started
@@ -115,6 +150,8 @@ def run(base, out):
             (out / name).write_bytes(wav)
             record = {"file": name, "sha256": digest, "duration_s": round(seconds, 3),
                       "request_s": round(elapsed, 3), "rtf": round(elapsed / seconds, 3)}
+            if corpus != DEFAULT_CORPUS:
+                record["corpus"] = corpus
             samples.append(record)
             print(record, flush=True)
         # Different waveforms do not prove perceptually distinct voices.
@@ -132,11 +169,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8787, help="Local server port")
     parser.add_argument("--out", type=Path, required=True, help="New output directory")
+    parser.add_argument("--corpus", choices=CORPORA, default=DEFAULT_CORPUS,
+                        help="Use different prompts in each set with meaning-v1")
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("--port must be between 1 and 65535")
     try:
-        run(f"http://127.0.0.1:{args.port}", args.out)
+        run(f"http://127.0.0.1:{args.port}", args.out, args.corpus)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Flash smoke test failed: {error}\n")
 

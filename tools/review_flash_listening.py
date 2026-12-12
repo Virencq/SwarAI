@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 from pack_flash_listening import digest
-from smoke_flash_preview import LINES, VOICES
+from smoke_flash_preview import CORPORA, DEFAULT_CORPUS, LINES, VOICES, prompt_for
 
 CLIP_IDS = tuple(f"{group}{number}" for group in "ABC" for number in range(1, 5))
 MAX_JSON = 64 * 1024
@@ -48,6 +48,10 @@ def pair_review(key, results):
     if key.get("pack") != pack or results.get("pack") != pack:
         raise ValueError("Pack ID does not match. Use the key from the same listening sheet.")
 
+    corpus = clips[CLIP_IDS[0]].get("corpus", DEFAULT_CORPUS)
+    if corpus not in CORPORA or any(clip.get("corpus", DEFAULT_CORPUS) != corpus for clip in clips.values()):
+        raise ValueError("Answer key contains mixed or unknown listening corpora")
+
     responses = index_rows(results.get("responses"), CLIP_IDS, "clip responses")
     choices = index_rows(results.get("sets"), tuple("ABC"), "set responses")
     languages_seen = set()
@@ -67,7 +71,7 @@ def pair_review(key, results):
         reviewed = []
         for clip in group_clips:
             voice = clip.get("voice")
-            if voice not in VOICES or voice in voices_seen or clip.get("expected") != LINES[language]:
+            if voice not in VOICES or voice in voices_seen or clip.get("expected") != prompt_for(language, voice, corpus):
                 raise ValueError(f"Set {group}: invalid voice or reference text")
             voices_seen.add(voice)
             for field in ("source_sha256", "phone_pcm_sha256"):
@@ -78,10 +82,15 @@ def pair_review(key, results):
             rating = answer.get("naturalness")
             if type(rating) is not int or not 1 <= rating <= 5:
                 raise ValueError(f"{clip['id']}: naturalness must be from 1 to 5")
-            reviewed.append({"id": clip["id"], "voice": voice, "heard": heard, "naturalness": rating})
-        groups.append({"id": group, "language": language, "expected": LINES[language],
-                       "distinct": distinct, "notes": text_field(choice, "notes", 1000), "clips": reviewed})
-    return {"schema": 1, "pack": pack, "assessment": "human_review_required", "sets": groups}
+            reviewed.append({"id": clip["id"], "voice": voice, "expected": clip["expected"],
+                             "heard": heard, "naturalness": rating})
+        result_set = {"id": group, "language": language, "distinct": distinct,
+                      "notes": text_field(choice, "notes", 1000), "clips": reviewed}
+        if corpus == DEFAULT_CORPUS:
+            result_set["expected"] = LINES[language]
+        groups.append(result_set)
+    return {"schema": 1, "pack": pack, "corpus": corpus,
+            "assessment": "human_review_required", "sets": groups}
 
 
 def main():

@@ -10,7 +10,7 @@ import random
 import subprocess
 import wave
 
-from smoke_flash_preview import LINES, VOICES
+from smoke_flash_preview import CORPORA, DEFAULT_CORPUS, HOLDOUT_CORPUS, LINES, VOICES, prompt_for
 
 TEMPLATE = """<!doctype html>
 <html lang="en">
@@ -34,7 +34,7 @@ TEMPLATE = """<!doctype html>
 <main>
 <h1>SwarAI listening check</h1>
 <p>Play each phone-quality clip at its normal speed. Before looking up any answer, write what you heard in either script. Note any words you’re unsure of. Rate how natural the delivery sounds for an Indian listener.</p>
-<p>All four samples in a set use the same script, with voice order shuffled. Compare the clips and flag any voices that sound like the same person. No results are submitted automatically.</p>
+<p>__CORPUS_GUIDE__ No results are submitted automatically.</p>
 <form id="review">
 __GROUPS__
 <button type="submit">Download listening results</button>
@@ -89,6 +89,9 @@ def read_manifest(root):
     report = json.loads((root / "report.json").read_text(encoding="utf-8"))
     if len(report) != len(expected) or {row["file"] for row in report} != expected:
         raise ValueError("Run the Flash smoke test to generate the exact 12 samples.")
+    corpus = report[0].get("corpus", DEFAULT_CORPUS)
+    if corpus not in CORPORA or any(row.get("corpus", DEFAULT_CORPUS) != corpus for row in report):
+        raise ValueError("The smoke report contains mixed or unknown listening corpora")
     hashes = {}
     for row in report:
         name = row["file"]
@@ -99,7 +102,7 @@ def read_manifest(root):
             if (audio.getframerate(), audio.getnchannels(), audio.getsampwidth()) != (24000, 1, 2):
                 raise ValueError(f"Expected a 24 kHz mono PCM WAV: {name}")
         hashes[name] = row["sha256"]
-    return hashes
+    return hashes, corpus
 
 
 def phone_audio(path):
@@ -123,7 +126,7 @@ def phone_audio(path):
 
 
 def render(source, output, rng):
-    source_hashes = read_manifest(source)
+    source_hashes, corpus = read_manifest(source)
     languages = list(LINES)
     rng.shuffle(languages)
     cards, key = [], []
@@ -149,8 +152,11 @@ def render(source, output, rng):
 <label for="{cid}-naturalness">Naturalness</label>
 <select id="{cid}-naturalness" name="{cid}-naturalness" required>{options}</select>
 </fieldset>""")
-            key.append({"id": cid, "voice": voice, "language": lang, "expected": LINES[lang],
-                        "source_sha256": source_hashes[name], "phone_pcm_sha256": digest(phone)})
+            entry = {"id": cid, "voice": voice, "language": lang, "expected": prompt_for(lang, voice, corpus),
+                     "source_sha256": source_hashes[name], "phone_pcm_sha256": digest(phone)}
+            if corpus != DEFAULT_CORPUS:
+                entry["corpus"] = corpus
+            key.append(entry)
         group.append(f"""<label for="{set_id}-distinct">Do the four voices sound distinct?</label>
 <select id="{set_id}-distinct" name="{set_id}-distinct" required>
 <option value="">Choose an answer</option><option value="yes">Yes</option>
@@ -162,7 +168,15 @@ def render(source, output, rng):
         cards.extend(group)
     pack = digest(json.dumps(key, sort_keys=True, ensure_ascii=False).encode("utf-8"))
     output.mkdir(parents=True, exist_ok=False)
-    page = TEMPLATE.replace("__GROUPS__", "\n".join(cards)).replace("__PACK__", pack)
+    guide = (
+        "The four voices in each set read different lines. Write down each instruction before playing "
+        "the next clip. Pay attention to quantities, reference codes and words like before, after or not."
+        if corpus == HOLDOUT_CORPUS else
+        "All four samples in a set use the same script, with voice order shuffled. "
+        "Compare the clips and flag any voices that sound like the same person."
+    )
+    page = (TEMPLATE.replace("__CORPUS_GUIDE__", guide)
+            .replace("__GROUPS__", "\n".join(cards)).replace("__PACK__", pack))
     (output / "listen.html").write_text(page, encoding="utf-8")
     (output / "key.json").write_text(json.dumps(
         {"schema": 1, "pack": pack, "clips": key}, ensure_ascii=False, indent=2,
