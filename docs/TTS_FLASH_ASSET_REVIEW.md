@@ -1,0 +1,30 @@
+# Flash preview: asset and dependency review
+
+**Engineering status: local evaluation only. Do not bundle or redistribute the Flash Python environment or voice weights as an approved SwarAI release.** This is an inventory and a review checklist, not legal advice or clearance. The developer build uses separately acquired artifacts; that does not, by itself, determine the obligations for a commercial distribution or clear voice rights.
+
+## Model, voice assets and speaker provenance
+
+- The [publisher's model card](https://huggingface.co/Oomni/mithi-v2-flash) declares Apache-2.0 for Flash code and model and describes commercial use. The SwarAI preview checks the pinned revision `1fc0dd68496a2483508ec764d310146c41ff90be`, including its README, LICENSE, runner, weights, encoder and combined voice tensor file, against the [asset manifest](../tests/fixtures/tts_mithi_flash_assets.json).
+- Ahana, Vaidehi, Anirban and Nakul are separate entries in the checked tensor file, not separate licensed downloads. The pinned README credits Maya2-native, Kokoro-82M, indic-bert, Misaki and eSpeak NG. It does not list individual recording sources, speaker consent terms or any voice-specific commercial rights evidence for these four presets. This is an evidence gap, not a finding that consent is missing. Preserve upstream terms and credits, and obtain review of recording/voice rights before commercial approval.
+- The published licence and matching SHA-256 do not establish language quality, accent or voice distinction. These remain part of the listening gate.
+
+## What the CPU preview actually installs
+
+The [local inventory](evidence/tts_flash_python_inventory.json) resolves the declared dependencies of the documented preview roots, including `misaki[en]` and the installed English spaCy model, using the exact Linux x86-64 Python 3.12.16 environment that ran the original synthesis tests. It records 94 installed packages in the declared closure. Both runs returned identical versions, active dependency requirements, licence metadata and selected file hashes. It is not a complete software bill of materials for a final product.
+
+| Component | Observed in preview | Before shipping any bundled release |
+| --- | --- | --- |
+| eSpeak NG | The wheel `espeakng-loader==0.2.4` supplied a library reporting eSpeak NG 1.52.0 and 364 data files. Three library filenames match the same SHA-256; no licence field/classifier or licence file was listed in this wheel's installed record. [Upstream eSpeak NG](https://github.com/espeak-ng/espeak-ng) declares GPL-3.0-or-later. [Loader metadata discussion](https://github.com/thewh1teagle/espeakng-loader/pull/9). | Reconcile the exact wheel's binary/data and its corresponding source, licences and notices. Do not infer redistribution rights from the loader metadata. |
+| Phonemizer | [`phonemizer-fork==3.3.2`](https://pypi.org/project/phonemizer-fork/3.3.2/) declares GPLv3-or-later and ships a licence file. It is separate from the Flash model. | Audit the proposed distribution and how it links or interacts with this stack; do not assume a Python subprocess resolves licence obligations. |
+| WAV writing | [SoundFile](https://github.com/bastibe/python-soundfile) declares BSD-3-Clause for the wrapper. The wheel's loaded libsndfile reported 1.2.2, and the project documents libsndfile as LGPL. The wheel contains its own `COPYING` and a separate copy of the wrapper licence. | Trace the bundled library and its build/codec dependencies, and retain applicable notices and corresponding source information. |
+| Python and native dependency closure | PyTorch CPU, Transformers, SentencePiece, tokenizers, the spaCy model and other dependencies. The Torch wheel also contains a checksummed `libgomp.so.1`; some other installed records do not include licence files. | Validate the exact target wheels, built-in libraries and notices rather than copying licence labels from package metadata. Audit Rust/Cargo and OS components if included in a future distribution. |
+
+The current development branch does not contain these model weights, wheels or native libraries. FFmpeg is used separately by optional tests, not by the Flash worker; it would need its own inventory if included in an installer.
+
+To regenerate a metadata and selected-artifact inventory in the tested preview environment:
+
+```sh
+python tools/inventory_flash_runtime.py --out flash-python-inventory.json
+```
+
+**Remaining release work:** line up speaker provenance review for the selected presets, identify the precise customer-facing distribution (source-only plus separate acquisition, or a bundled installer), and review its exact dependency/licence/source deliverables. Do not publish an installer, advertise commercial clearance or select the production roster from this audit.

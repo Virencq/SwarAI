@@ -1,10 +1,12 @@
 # Model and dependency licence register
 
-Last reviewed: 2026-12-08. This is an engineering register, not legal advice. Re-check the exact model revision, weights, tokenizer, dataset and dependencies before redistribution or paid deployment.
+Last reviewed: 2026-12-12. This is an engineering register, not legal advice. Re-check the exact model revision, weights, tokenizer, dataset and dependencies before redistribution or paid deployment.
 
 | Candidate | Intended role | Declared terms | Decision |
 |---|---|---|---|
-| ggml-org/whisper.cpp + OpenAI Whisper multilingual weights | STT benchmark candidate | MIT for upstream runtime and Whisper code/weights; verify exact converted weight source and third-party build dependencies in pinned release | Candidate approved for local evaluation only; Hindi supported by multilingual checkpoints; Hinglish accuracy unproven |\n| Oomni/Mithi Tiny | Initial Hindi/English TTS adapter | Apache-2.0; upstream says commercial use is allowed with attribution | Experimental adapter accepted; keep licence and attribution; evaluate Python dependency licences separately |
+| ggml-org/whisper.cpp + OpenAI Whisper multilingual weights | STT benchmark candidate | MIT for upstream runtime and Whisper code/weights; verify exact converted weight source and third-party build dependencies in pinned release | Candidate approved for local evaluation only; Hindi supported by multilingual checkpoints; Hinglish accuracy unproven |
+| Oomni/Mithi Tiny | Initial Hindi/English TTS adapter | Apache-2.0; upstream says commercial use is allowed with attribution | Experimental adapter accepted; keep licence and attribution; evaluate Python dependency licences separately |
+| Oomni/Mithi v2 Flash | Lead for local TTS evaluation | Publisher declares Apache-2.0 for the model; installed dependency terms differ | [Local preview and licence inventory](TTS_FLASH_ASSET_REVIEW.md); no bundled distribution or four-voice clearance |
 | Supertone/Supertonic 3 | Expressive multilingual TTS alternative | OpenRAIL-M with downstream use restrictions and redistribution obligations | Do not bundle as default; separate legal/product review required |
 | Piper hi_IN Pratham | Hindi TTS benchmark reference only | Voice model card identifies CC BY-NC-SA 4.0 training dataset | Excluded from commercial product unless rights holder grants separate permission |
 | Piper hi_IN Priyamvada / Rohan | Hindi TTS benchmark reference only | Verify each exact model card and dataset terms independently | Not approved for commercial use until cleared |
@@ -14,7 +16,7 @@ Last reviewed: 2026-12-08. This is an engineering register, not legal advice. Re
 - A repository's top-level code licence is not automatically the licence for each trained voice.
 - The Piper voices repository may show MIT for repository files while an individual voice model card identifies a non-commercial dataset licence. The model's own provenance matters.
 - OpenRAIL-M permits some commercial use but is not an unrestricted permissive open-source licence. Its use restrictions must be passed to downstream users when distributing the model.
-- Mithi Tiny is the only current first-choice TTS candidate because its model card declares Apache-2.0 and a commercial-use grant. This does not replace a complete dependency and provenance audit.
+- Mithi Tiny is the earlier experimental two-voice baseline. Mithi v2 Flash is the current local evaluation candidate, not an approved production engine.
 
 ## Sources
 

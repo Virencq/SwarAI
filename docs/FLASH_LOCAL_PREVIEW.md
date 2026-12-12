@@ -1,6 +1,6 @@
 # Test the four Flash voices locally
 
-This is a **Milestone 1 evaluation build**, not the production speech engine. It exposes four candidates in the browser: Ahana, Vaidehi, Anirban and Nakul. It runs on CPU through the Rust API and one persistent, local Python model worker.
+This is a **Milestone 1 evaluation build**, not the production speech engine. It exposes four candidates in the browser: Ahana, Vaidehi, Anirban and Nakul. It runs on CPU through the Rust API and one persistent, local Python model worker. See the [asset and dependency review](TTS_FLASH_ASSET_REVIEW.md) before considering redistribution.
 
 Use Hindi in Devanagari, Indian English in Latin script, or Hinglish with both scripts. The preview does not rewrite scripts, detect language automatically or accept Roman-only Hinglish in Hinglish mode. It accepts up to 300 characters and default neutral speech only. Playback speed in Studio changes only browser playback, not the WAV. **Check critical words, before/after, amounts and codes yourself.** See the [phone-band holdout](TTS_FLASH_FOUR_VOICE_PHONE_HOLDOUT.md) for known misreads. Do not route calls or production traffic to the preview.
 
