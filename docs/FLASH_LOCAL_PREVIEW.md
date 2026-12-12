@@ -32,6 +32,8 @@ cargo run --release --locked -p swarai-api
 
 Keep the server on loopback; it refuses external binds with Flash enabled. Do not expose it through a proxy. The legacy Mithi Tiny engine and Flash preview are mutually exclusive. If you already have the exact files and a compatible Python environment, use their paths instead of downloading again. For Windows PowerShell, set the three `SWARAI_*` variables with `$env:NAME = 'value'` and point `SWARAI_PYTHON` to the virtual environment's `Scripts\python.exe`; this build was not verified on Windows.
 
+The Rust server uses UTF-8 for its Python worker pipes, regardless of the parent shell’s Python I/O encoding. This prevents Hindi and mixed-script requests from failing or being misread on legacy code pages. The preview remains unverified on Windows itself.
+
 Open **http://127.0.0.1:8787/**. In the Text to speech panel, check for **Local Flash preview · Not for production**. Click **Try Hinglish**, select Ahana, then Generate speech. Listen at 1.00× and 1.08× and verify the check stays **before dispatch**. Then use the same line on Vaidehi, Anirban and Nakul. The first request loads and checksum-verifies the [pinned assets](../tests/fixtures/tts_mithi_flash_assets.json) and can be slower than subsequent ones. If a request fails, check the server terminal for the exact missing dependency or asset.
 
 ## Repeatable evidence

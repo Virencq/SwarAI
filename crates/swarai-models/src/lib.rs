@@ -81,6 +81,8 @@ impl Worker {
             return Err(ModelError::NotConfigured);
         }
         let mut child = Command::new(python)
+            // The Rust JSONL protocol is UTF-8 even when the parent uses a legacy code page.
+            .env("PYTHONIOENCODING", "utf-8")
             .arg(script)
             .arg(model_dir)
             .arg(threads.to_string())
