@@ -518,35 +518,36 @@ impl MithiWorker {
 
         let result = (|| {
             let mut guard = self.worker.lock().map_err(|_| ModelError::ProcessFailed("worker lock poisoned".into()))?;
-            if guard.is_none() {
-                *guard = Some(Worker::start(
-                    &self.python,
-                    &self.worker_script,
-                    &self.model_dir,
-                    self.threads,
-                    self.timeout_secs,
-                )?);
-            }
-            guard.as_mut().expect("worker initialized").synthesize(&request)
-        })();
+            let attempt = (|| {
+                if guard.is_none() {
+                    *guard = Some(Worker::start(
+                        &self.python,
+                        &self.worker_script,
+                        &self.model_dir,
+                        self.threads,
+                        self.timeout_secs,
+                    )?);
+                }
+                guard.as_mut().expect("worker initialized").synthesize(&request)?;
 
-        if let Err(error) = result {
-            let _ = std::fs::remove_dir_all(&output_dir);
-            if let Ok(mut guard) = self.worker.lock() {
+                let mut audio = Vec::new();
+                std::fs::File::open(&output_path)
+                    .and_then(|file| file.take(25 * 1024 * 1024 + 1).read_to_end(&mut audio))
+                    .map_err(|_| ModelError::MissingOutput)?;
+                validate_tts_wav(&audio)?;
+                Ok(audio)
+            })();
+            // Retire a failed worker before releasing the lock. Otherwise a
+            // waiting caller can reuse the failed child, or have its replacement
+            // killed by an earlier request's cleanup.
+            if attempt.is_err() {
                 *guard = None;
             }
-            return Err(error);
-        }
-
-        let audio = (|| {
-            let mut audio = Vec::new();
-            std::fs::File::open(&output_path)?.take(25 * 1024 * 1024 + 1).read_to_end(&mut audio)?;
-            Ok::<_, std::io::Error>(audio)
+            attempt
         })();
+
         let _ = std::fs::remove_dir_all(&output_dir);
-        let audio = audio.map_err(|_| ModelError::MissingOutput)?;
-        validate_tts_wav(&audio)?;
-        Ok(audio)
+        result
     }
 }
 
@@ -695,6 +696,52 @@ mod tests {
         let path = std::env::temp_dir().join(format!("swarai-manifest-test-{}-{nonce}", std::process::id()));
         std::fs::create_dir(&path).unwrap();
         path
+    }
+
+
+    #[test]
+    fn retires_a_worker_that_reports_success_but_returns_invalid_audio() {
+        let python = std::env::var_os("SWARAI_TEST_PYTHON")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from(if cfg!(windows) { "python" } else { "python3" }));
+        if !Command::new(&python).arg("--version").output().is_ok_and(|out| out.status.success()) {
+            eprintln!("Skipping the subprocess test; set SWARAI_TEST_PYTHON to Python 3");
+            return;
+        }
+        let root = manifest_test_dir();
+        std::fs::write(root.join("run.py"), "# fixture\n").unwrap();
+        let script = root.join("fixture_worker.py");
+        std::fs::write(&script, r#"
+import json
+from pathlib import Path
+import sys
+import wave
+
+marker = Path(sys.argv[1]) / "started"
+is_first = not marker.exists()
+with marker.open("a", encoding="utf-8") as seen:
+    seen.write("start\n")
+print('{"ready":true}', flush=True)
+for line in sys.stdin:
+    request = json.loads(line)
+    if is_first:
+        Path(request["output_path"]).write_bytes(b"incomplete")
+    else:
+        with wave.open(request["output_path"], "wb") as audio:
+            audio.setparams((1, 2, 24000, 0, "NONE", "not compressed"))
+            audio.writeframes(b"\x01\x00" * 240)
+    print('{"ok":true}', flush=True)
+"#).unwrap();
+        let engine = MithiWorker::new(root.clone(), python, script, 1, 5);
+        assert!(matches!(engine.synthesize("Test", "en", "ahana"), Err(ModelError::MissingOutput)));
+        assert!(engine.worker.lock().unwrap().is_none());
+
+        let first = engine.synthesize("Test again", "en", "ahana").unwrap();
+        let second = engine.synthesize("Reuse the healthy worker", "en", "ahana").unwrap();
+        assert_eq!(first, second);
+        assert_eq!(std::fs::read_to_string(root.join("started")).unwrap().lines().count(), 2);
+        drop(engine);
+        std::fs::remove_dir_all(root).unwrap();
     }
 
     #[test]
