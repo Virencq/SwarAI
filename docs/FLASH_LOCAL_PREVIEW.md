@@ -115,6 +115,6 @@ python3 tools/pack_flash_listening.py --smoke ./flash-meaning-wavs --out ./flash
 
 On Windows, use `py -3.12` for both commands. Give the listener only `flash-meaning-review/listen.html`. In this pack, each clip uses a different fixed prompt, so another voice cannot reveal the exact sentence. Ask the listener to write down the instruction before moving on. After downloading the results, pair them with the matching `flash-meaning-review/key.json` as above. Compare each clip's `heard` and `expected` fields manually, with particular attention to amounts, quantities, the reference code and words that reverse the meaning. Do not treat this as an A/B comparison of pronunciations: each prompt is spoken by only one voice. The standard pack is better for comparing the voices on identical text.
 
-This check covers Hindi, Indian English and mixed-script Hinglish, not Roman-only Hinglish. It adds listening evidence, not a production pass or a factory performance benchmark.
+See the [real-model development CPU run](TTS_FLASH_MEANING_V1.md) for example readback results and known weak words. This check covers Hindi, Indian English and mixed-script Hinglish, not Roman-only Hinglish. It adds listening evidence, not a production pass or a factory performance benchmark.
 
 To disable the preview, stop SwarAI and restart it without `SWARAI_FLASH_PREVIEW_DIR`. No deployment, authentication or desktop installation is required.

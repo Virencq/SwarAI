@@ -1,0 +1,152 @@
+{
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "measurement": "Direct worker on development CPU; no Rust API or factory host timing.",
+  "threads": 2,
+  "seed": 101,
+  "setup_seconds": 4.15,
+  "cases": [
+    {
+      "mode": "hindi_in",
+      "voice": "ahana",
+      "text": "केवल दो पैड रखें। नीला पैड मत हटाइए।",
+      "worker_seconds": 3.449,
+      "audio_seconds": 3.3,
+      "worker_rtf": 1.045,
+      "full_sha256": "bcbe925699eb025f8769c6f686f9aef4e14971b7396b06744189f165888dc7dd",
+      "phone_pcm_sha256": "980e0b8c487db5334bfff2e5f25b7a5b9afad6764f3907f5ef9712f6ed96d2f5"
+    },
+    {
+      "mode": "hindi_in",
+      "voice": "vaidehi",
+      "text": "जाँच के बाद ही डिब्बा भेजिए। पहले मत भेजिए।",
+      "worker_seconds": 2.679,
+      "audio_seconds": 3.125,
+      "worker_rtf": 0.857,
+      "full_sha256": "ed1982f6fbd96be209683459e54a7a1a540e9362d848b59b6ac4cb5b4a572cfb",
+      "phone_pcm_sha256": "02f134df17f33668bfde73e67570e5dc05b423347bf2993884b8ef7771da3c58"
+    },
+    {
+      "mode": "hindi_in",
+      "voice": "anirban",
+      "text": "कुल पंद्रह हज़ार रुपये हैं, पचास हज़ार नहीं।",
+      "worker_seconds": 2.014,
+      "audio_seconds": 2.675,
+      "worker_rtf": 0.753,
+      "full_sha256": "e73cb0be2bd9b857e3c289c93bfee7471bcd602c8ca5b8b7c34cb039e9f915b2",
+      "phone_pcm_sha256": "9784b3fef8bc0b2dc408d16f7f527100c400df8d3f849e8d43fe523b7ae3201c"
+    },
+    {
+      "mode": "hindi_in",
+      "voice": "nakul",
+      "text": "वारंटी बारह महीने की है। बिल संभालकर रखिए।",
+      "worker_seconds": 2.586,
+      "audio_seconds": 3.4,
+      "worker_rtf": 0.761,
+      "full_sha256": "96333f23817ff93e42b9caca30443cd48772e2c6f0f37554f7a14b951c06d094",
+      "phone_pcm_sha256": "13ad3a6fef51bf534c1c0f46b0ad5a4d504c204ebba0f832ba044beb7dad7b0c"
+    },
+    {
+      "mode": "english_in",
+      "voice": "ahana",
+      "text": "The service fee is fifteen thousand rupees, not fifty thousand.",
+      "worker_seconds": 2.755,
+      "audio_seconds": 4.125,
+      "worker_rtf": 0.668,
+      "full_sha256": "99522dadcd21f87b55df10b79c1be3822596ae9c501b21f013d6b30f43e896d6",
+      "phone_pcm_sha256": "57288bd9b0ffd1634d0e46cdeef02be9e3af4c70d8f36e615d55e4254cbe2199"
+    },
+    {
+      "mode": "english_in",
+      "voice": "vaidehi",
+      "text": "Please send the invoice after installation, not before.",
+      "worker_seconds": 2.216,
+      "audio_seconds": 3.55,
+      "worker_rtf": 0.624,
+      "full_sha256": "88eae399a25e6c4eab808d42a1ccb991be72d1a133142132e9539cce8581a65b",
+      "phone_pcm_sha256": "21a00ca44203e49a15cff231ae234897da11c0e07ffe548083601cdafba7e463"
+    },
+    {
+      "mode": "english_in",
+      "voice": "anirban",
+      "text": "Use reference H four seven nine, not H seven four nine.",
+      "worker_seconds": 2.782,
+      "audio_seconds": 4.05,
+      "worker_rtf": 0.687,
+      "full_sha256": "1713a8bcc5161896acb455f2afbb8b0c6bf6c11508dfe798677ae004f113d76b",
+      "phone_pcm_sha256": "b8657f773fd06fbcded85af374ced1c46e48e5fe3cddbe6f2d9c66e25d2e8b41"
+    },
+    {
+      "mode": "english_in",
+      "voice": "nakul",
+      "text": "Keep three spare handles. Do not discard the blue one.",
+      "worker_seconds": 2.18,
+      "audio_seconds": 3.6,
+      "worker_rtf": 0.606,
+      "full_sha256": "bc5bc5fcc128093f07a9cfde75d4076ef6a72310176905e6e1029f2722b74bb0",
+      "phone_pcm_sha256": "3f9ffa8328a8b83246feecfdfd5fd00634aa586cbb8b2849cc119e4451618b8b"
+    },
+    {
+      "mode": "hinglish_in",
+      "voice": "ahana",
+      "text": "Battery backup check के बाद ही dispatch करिए।",
+      "worker_seconds": 1.92,
+      "audio_seconds": 2.65,
+      "worker_rtf": 0.725,
+      "full_sha256": "5e98041aa0e85093a48255faeaa1133dea0bbe3e1a94b1ebde60059a19a3650a",
+      "phone_pcm_sha256": "427f54d6b385380d7ca1e52eae275aede1e7c1fd9762bc78351fc8b6fe9af9f5",
+      "swift_phone_readback": "Battery backup check ke baad hi bas patch karie."
+    },
+    {
+      "mode": "hinglish_in",
+      "voice": "vaidehi",
+      "text": "सिर्फ दो spare pads भेजिए। नीला pad मत हटाइए।",
+      "worker_seconds": 2.644,
+      "audio_seconds": 3.875,
+      "worker_rtf": 0.682,
+      "full_sha256": "31665d7eacd55c0b8c8f122773875e34c30b00846a0c80590bf5ecb9381ff7e0",
+      "phone_pcm_sha256": "7eec8bdeaa56eff4cac3ca3ff7814af65fad1967cf8841921f1563e791c0130a",
+      "swift_phone_readback": "Sirf do spare pads bhejie. Mila pad mat hataie."
+    },
+    {
+      "mode": "hinglish_in",
+      "voice": "anirban",
+      "text": "Service fee पंद्रह हज़ार है, पचास हज़ार नहीं।",
+      "worker_seconds": 2.08,
+      "audio_seconds": 2.975,
+      "worker_rtf": 0.699,
+      "full_sha256": "000e6bdd66a0d31ca878c0845d69f9d252fb41cab895bf06f94cf5ef8e2ac6d6",
+      "phone_pcm_sha256": "093b420e550b46ce87da70b85de21fd089c10f300952388b86ce7fd881e951fe",
+      "swift_phone_readback": "Service bhi pandrah hazaar hai pachaas hazaar nahin."
+    },
+    {
+      "mode": "hinglish_in",
+      "voice": "nakul",
+      "text": "Invoice पर H four seven nine लिखिए, H seven four nine नहीं।",
+      "worker_seconds": 3.208,
+      "audio_seconds": 4.325,
+      "worker_rtf": 0.742,
+      "full_sha256": "9e9af5261f27aad045aa4988be7ea0a39e73aa0fc677ed8f11b33a51799e1526",
+      "phone_pcm_sha256": "18364e051ee9e1707f255b736dac573398c47944828e30b8ae22664d686cfb45",
+      "swift_phone_readback": "Invoice par age 479 likhie, age 749 nahin."
+    }
+  ],
+  "readback": {
+    "scope": "Four mixed-script clips only; not a human pass/fail",
+    "model": "TM420/sanketra-oriserve-swift-ct2",
+    "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+    "model_sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+  },
+  "repeat": {
+    "independent_worker": true,
+    "match_full_sha256": 12,
+    "match_phone_pcm_sha256": 12,
+    "median_worker_rtf": 0.84
+  },
+  "environment": {
+    "os": "Linux",
+    "cpu": "AMD EPYC 9V74",
+    "python": "3.12.16",
+    "torch": "2.8.0+cpu",
+    "ffmpeg": "7.1.6"
+  }
+}
