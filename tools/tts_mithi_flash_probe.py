@@ -38,7 +38,19 @@ ROSTER_CASES = {
 ROSTER_VOICES = ("ahana", "vaidehi", "anirban", "nakul")
 
 
-def probe_cases(fixtures, cases, roster):
+def probe_cases(fixtures, cases, roster, holdout=False):
+    if holdout:
+        spec = json.loads((fixtures / "tts_phone_meaning_holdout.json").read_bytes())
+        for pair in spec["pairs"]:
+            for script in ("mixed", "roman"):
+                for side in ("a", "b"):
+                    for voice in ROSTER_VOICES:
+                        variant = f"{script}-{side}"
+                        yield (
+                            pair["id"], variant, "hi", voice, pair[script][side],
+                            f"{pair['id']}-{variant}-{voice}",
+                        )
+        return
     if roster:
         for lang, text in ROSTER_CASES.items():
             for voice in ROSTER_VOICES:
@@ -54,7 +66,9 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--assets", type=Path, required=True, help="Pinned Mithi Flash directory")
     p.add_argument("--out", type=Path, required=True, help="New diagnostic output directory")
-    p.add_argument("--roster", action="store_true", help="Try two published voices per gender on the same English and Hindi lines.")
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--roster", action="store_true", help="Try two published voices per gender on the same English and Hindi lines.")
+    group.add_argument("--phone-holdout", action="store_true", help="Try all four candidate voices on the fixed 16-line mixed-script and Roman holdout.")
     args = p.parse_args()
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
@@ -70,20 +84,22 @@ def main():
     cases = {"quotation": "tts_one_line_quality_gate.json", "dispatch": "tts_dispatch_holdout.json"}
     manifest = json.loads((fixtures / "tts_mithi_flash_assets.json").read_bytes())
     torch.set_num_threads(2)
+    torch.set_num_interop_threads(1)
     mod = checked_module(assets, manifest)
     started = time.monotonic()
     model = mod.Mithi(str(assets), device="cpu")
     report = {
         "revision": manifest["revision"], "seed": 101, "threads": 2,
-        "probe": "roster" if args.roster else "hinglish",
+        "probe": ("phone_holdout" if args.phone_holdout else "roster" if args.roster else "hinglish"),
+        "qualification": "diagnostic_only",
         "torch": torch.__version__, "device": "cpu",
         "load_seconds": round(time.monotonic() - started, 3),
         "published_preset_count": len(model.voices), "results": [],
     }
-    if not args.roster:
+    if not args.roster and not args.phone_holdout:
         report["voice"] = "ahana"
     out.mkdir(parents=True, exist_ok=False)
-    for case_id, variant, language, voice, message, stem in probe_cases(fixtures, cases, args.roster):
+    for case_id, variant, language, voice, message, stem in probe_cases(fixtures, cases, args.roster, args.phone_holdout):
         started = time.monotonic()
         audio = model.synthesize(message, lang=language, voice=voice, seed=101)
         elapsed = time.monotonic() - started
