@@ -97,7 +97,7 @@ footer{padding:0 0 30px;color:var(--muted);font-size:12px}
 </main>
 <script>
 const $ = id => document.getElementById(id);
-let playerObjectUrl, ready = false, flashPreview = false, generating = false;
+let playerObjectUrl, outputRequestKey, ready = false, flashPreview = false, generating = false;
 const flashNames = {f1_female_natural:'Ahana', f2_female_professional:'Vaidehi', m1_male_natural:'Anirban', m2_male_professional:'Nakul'};
 const flashHinglish = 'Please dispatch से पहले battery backup check कर लीजिए।';
 const examples = {
@@ -125,14 +125,37 @@ function count() {
   else field.removeAttribute('aria-invalid');
   $('speak').disabled = !(ready || flashPreview) || generating || n > limit || !text.trim() || !!problem;
 }
-$('ttsText').addEventListener('input', count);
-$('ttsLang').addEventListener('change', count);
+function currentSpeechRequest() {
+  return {text:$('ttsText').value.trim(), language:$('ttsLang').value, voice:document.querySelector('input[name=ttsVoice]:checked').value};
+}
+const staleSpeechMessage = 'Script, language or voice changed. Generate audio for the current settings.';
+function clearSpeechOutput() {
+  const player = $('player');
+  player.pause(); player.removeAttribute('src'); player.load();
+  if (playerObjectUrl) URL.revokeObjectURL(playerObjectUrl);
+  playerObjectUrl = undefined; outputRequestKey = undefined;
+  $('download').removeAttribute('href'); $('audioMeta').textContent = '';
+  $('output').hidden = true;
+}
+function speechInputsChanged() {
+  if (outputRequestKey && outputRequestKey !== JSON.stringify(currentSpeechRequest())) {
+    clearSpeechOutput();
+    $('ttsResult').dataset.error = 'false';
+    $('ttsResult').textContent = staleSpeechMessage;
+  }
+  count();
+}
+$('ttsText').addEventListener('input', speechInputsChanged);
+$('ttsLang').addEventListener('change', speechInputsChanged);
+for (const voice of document.querySelectorAll('input[name=ttsVoice]')) {
+  voice.addEventListener('change', speechInputsChanged);
+}
 for (const button of document.querySelectorAll('[data-example]')) {
   button.addEventListener('click', () => {
     if ($('ttsText').value.trim() && ![...Object.values(examples), flashHinglish].includes($('ttsText').value) &&
         !window.confirm('Replace your current script with this example?')) return;
     const lang = button.dataset.example;
-    $('ttsText').value = flashPreview && lang === 'hinglish_in' ? flashHinglish : examples[lang]; $('ttsLang').value = lang; count(); $('ttsText').focus();
+    $('ttsText').value = flashPreview && lang === 'hinglish_in' ? flashHinglish : examples[lang]; $('ttsLang').value = lang; speechInputsChanged(); $('ttsText').focus();
   });
 }
 for (const [button, other, panel, hidden] of [['openTts','openStt','tts','stt'], ['openStt','openTts','stt','tts']]) {
@@ -179,8 +202,9 @@ $('speak').addEventListener('click', async () => {
   const out = $('ttsResult');
   generating = true; count(); $('speak').textContent = 'Generating…';
   out.dataset.error = 'false'; out.textContent = 'Generating audio on your server…';
+  const data = currentSpeechRequest(), requestKey = JSON.stringify(data);
+  const inputsUnchanged = () => requestKey === JSON.stringify(currentSpeechRequest());
   try {
-    const data = {text:$('ttsText').value.trim(), language:$('ttsLang').value, voice:document.querySelector('input[name=ttsVoice]:checked').value};
     const response = await fetch(flashPreview ? '/v1/audio/speech/flash-preview' : '/v1/audio/speech',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
@@ -192,15 +216,21 @@ $('speak').addEventListener('click', async () => {
     if (blob.size <= 44) throw Error('Server returned an empty WAV file.');
     const mark = new TextDecoder().decode(await blob.slice(0,12).arrayBuffer());
     if (mark.slice(0,4) !== 'RIFF' || mark.slice(8,12) !== 'WAVE') throw Error('Server returned an invalid WAV file.');
+    if (!inputsUnchanged()) { out.textContent = staleSpeechMessage; return; }
     const player = $('player'); player.pause();
     if (playerObjectUrl) URL.revokeObjectURL(playerObjectUrl);
     playerObjectUrl = URL.createObjectURL(blob);
+    outputRequestKey = requestKey;
     player.src = playerObjectUrl; player.playbackRate = Number($('previewPace').value);
     $('download').href = playerObjectUrl;
     $('audioMeta').textContent = document.querySelector('input[name=ttsVoice][value="' + data.voice + '"]').labels[0].children[1].firstChild.textContent + ' · ' + Math.round(blob.size / 1024) + ' KB WAV';
     $('output').hidden = false;
     out.textContent = 'Audio ready.';
-  } catch (e) { out.dataset.error = 'true'; out.textContent = e.message; }
+  } catch (e) {
+    const unchanged = inputsUnchanged();
+    out.dataset.error = unchanged ? 'true' : 'false';
+    out.textContent = unchanged ? e.message : staleSpeechMessage;
+  }
   finally { generating = false; $('speak').textContent = 'Generate speech'; count(); }
 });
 let recordedWav=null,mediaRecorder=null,recordedChunks=[],recordLimitTimer=null,activeMicrophoneStream=null,sttAudioUrl=null,sttPlaybackEnd=null;

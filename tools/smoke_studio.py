@@ -36,6 +36,8 @@ with sync_playwright() as pw:
   preview_sends=[]
   def preview(r):
    preview_sends.append(r.request.post_data_json)
+   if state['response']=='change_while_pending':
+    page.evaluate("() => {\n      const field = document.getElementById('ttsText');\n      field.value = 'Please quotation भेज दीजिए।';\n      field.dispatchEvent(new Event('input', {bubbles:true}));\n    }")
    r.fulfill(body=wav,content_type='audio/wav')
   def stt(r):
    received.append(r.request.headers)
@@ -86,6 +88,9 @@ with sync_playwright() as pw:
   editor=page.locator('#ttsText')
   hint=page.locator('#flashInputHint')
   editor.fill('Please dispatch se pehle battery backup check kar lijiye.')
+  expect(page.get_by_role('link',name='Download WAV')).to_be_hidden()
+  assert page.locator('#download').get_attribute('href') is None
+  assert page.locator('#player').get_attribute('src') is None
   expect(generate).to_be_disabled()
   expect(hint).to_contain_text('Use both scripts for Hinglish.')
   expect(editor).to_have_attribute('aria-invalid','true')
@@ -105,5 +110,23 @@ with sync_playwright() as pw:
   expect(generate).to_be_disabled()
   expect(hint).to_contain_text('Shorten the script to 300 characters or fewer.')
   assert len(preview_sends)==1 and not errors,errors
+  editor.fill('Please dispatch से पहले battery backup check कर लीजिए।')
+  page.select_option('#ttsLang','hinglish_in')
+  generate.click()
+  expect(page.get_by_role('link',name='Download WAV')).to_be_visible()
+  page.get_by_role('radio',name='Ahana Female · Candidate',exact=True).check()
+  expect(page.get_by_role('link',name='Download WAV')).to_be_hidden()
+  generate.click()
+  expect(page.get_by_role('link',name='Download WAV')).to_be_visible()
+  page.select_option('#ttsLang','hindi_in')
+  expect(page.get_by_role('link',name='Download WAV')).to_be_hidden()
+  page.select_option('#ttsLang','hinglish_in')
+  state['response']='change_while_pending'
+  generate.click()
+  expect(page.get_by_text('Script, language or voice changed.',exact=False)).to_be_visible()
+  expect(page.get_by_role('link',name='Download WAV')).to_be_hidden()
+  expect(editor).to_have_value('Please quotation भेज दीजिए।')
+  expect(generate).to_be_enabled()
+  assert len(preview_sends)==4 and not errors,errors
   print(width,'px: Flash script guidance, production separation, WAV/playback and STT upload passed')
   page.close()
