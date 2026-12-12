@@ -5,9 +5,10 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import statistics
 import time
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 import wave
 
 VOICES = (
@@ -21,42 +22,79 @@ LINES = {
 }
 
 
+MAX_RESPONSE_BYTES = 2 * 1024 * 1024
+
+
+class NoRedirects(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+LOCAL_OPENER = build_opener(ProxyHandler({}), NoRedirects())
+
+
+def bounded_body(response):
+    body = response.read(MAX_RESPONSE_BYTES + 1)
+    if len(body) > MAX_RESPONSE_BYTES:
+        raise ValueError("Local server response exceeded 2 MiB")
+    return body
+
+
 def request(base, path, payload=None):
     data = json.dumps(payload).encode() if payload is not None else None
     headers = {"Content-Type": "application/json"} if data is not None else {}
     try:
-        with urlopen(Request(base + path, data, headers), timeout=250) as response:
-            return response.status, response.headers.get_content_type(), response.read()
+        with LOCAL_OPENER.open(Request(base + path, data, headers), timeout=250) as response:
+            return response.status, response.headers.get_content_type(), bounded_body(response)
     except HTTPError as error:
         with error:
-            return error.code, error.headers.get_content_type(), error.read()
+            return error.code, error.headers.get_content_type(), bounded_body(error)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--port", type=int, default=8787, help="Local server port")
-    parser.add_argument("--out", type=Path, required=True, help="New output directory")
-    args = parser.parse_args()
-    base = f"http://127.0.0.1:{args.port}"
+def wav_seconds(body):
+    # wave reports the claimed frame count even if the response ends early.
+    if len(body) < 12 or body[:4] != b"RIFF" or int.from_bytes(body[4:8], "little") + 8 != len(body):
+        raise ValueError("WAV RIFF length did not match the response")
+    try:
+        with wave.open(io.BytesIO(body), "rb") as sound:
+            if (sound.getnchannels(), sound.getsampwidth(), sound.getframerate()) != (1, 2, 24000):
+                raise ValueError("Expected a 24 kHz mono 16-bit PCM WAV")
+            count = sound.getnframes()
+            frames = sound.readframes(count)
+            if count <= 0 or len(frames) != count * 2 or not any(frames):
+                raise ValueError("Expected complete non-silent PCM frames")
+    except (wave.Error, EOFError) as error:
+        raise ValueError("Invalid WAV payload") from error
+    return count / 24000
+
+
+def expect_status(actual, expected, operation):
+    if actual != expected:
+        raise ValueError(f"{operation}: expected HTTP {expected}, received {actual}")
+
+
+def run(base, out):
     product = "/v1/audio/speech"
     preview = f"{product}/flash-preview"
-    status, _, data = request(base, "/health")
-    assert status == 200
+    status, content_type, data = request(base, "/health")
+    expect_status(status, 200, "Health check")
+    if content_type != "application/json":
+        raise ValueError("Health check did not return JSON")
     health = json.loads(data)
-    assert health["tts_flash_preview_configured"] is True
-    assert health["tts_product_ready"] is False
-    assert health["tts_configured"] is False
+    expected_flags = {"tts_flash_preview_configured": True, "tts_product_ready": False, "tts_configured": False}
+    if not isinstance(health, dict) or any(health.get(flag) is not value for flag, value in expected_flags.items()):
+        raise ValueError("Health check did not confirm preview-only TTS")
     payload = {"voice": VOICES[0], "language": "hindi_in", "text": LINES["hindi_in"]}
-    assert request(base, product, payload)[0] == 503
-    for override, expected in [
-        ({"language": "auto"}, 400),
-        ({"language": "hinglish_in", "text": "Please dispatch se pehle check kar lijiye."}, 400),
-        ({"text": "न" * 301}, 400),
-        ({"style": {"pace_percent": 108}}, 501),
+    expect_status(request(base, product, payload)[0], 503, "Production route")
+    for label, override, expected in [
+        ("Auto language", {"language": "auto"}, 400),
+        ("Roman-only Hinglish", {"language": "hinglish_in", "text": "Please dispatch se pehle check kar lijiye."}, 400),
+        ("Input over 300 characters", {"text": "न" * 301}, 400),
+        ("Pace request", {"style": {"pace_percent": 108}}, 501),
     ]:
-        assert request(base, preview, {**payload, **override})[0] == expected, override
+        expect_status(request(base, preview, {**payload, **override})[0], expected, label)
 
-    args.out.mkdir(parents=True, exist_ok=False)
+    out.mkdir(parents=True, exist_ok=False)
     samples = []
     for language, text in LINES.items():
         digests = set()
@@ -64,22 +102,43 @@ def main():
             started = time.monotonic()
             status, content_type, wav = request(base, preview, {"text": text, "voice": voice, "language": language})
             elapsed = time.monotonic() - started
-            assert status == 200 and content_type == "audio/wav", (status, wav[:1000])
-            with wave.open(io.BytesIO(wav)) as sound:
-                assert (sound.getnchannels(), sound.getsampwidth(), sound.getframerate()) == (1, 2, 24000)
-                seconds = sound.getnframes() / sound.getframerate()
-                assert seconds > 0 and any(sound.readframes(sound.getnframes()))
+            name = f"{language}-{voice}.wav"
+            expect_status(status, 200, name)
+            if content_type != "audio/wav":
+                raise ValueError(f"{name}: expected audio/wav, received {content_type}")
+            try:
+                seconds = wav_seconds(wav)
+            except ValueError as error:
+                raise ValueError(f"{name}: {error}") from error
             digest = hashlib.sha256(wav).hexdigest()
             digests.add(digest)
-            name = f"{language}-{voice}.wav"
-            (args.out / name).write_bytes(wav)
+            (out / name).write_bytes(wav)
             record = {"file": name, "sha256": digest, "duration_s": round(seconds, 3),
                       "request_s": round(elapsed, 3), "rtf": round(elapsed / seconds, 3)}
             samples.append(record)
             print(record, flush=True)
         # Different waveforms do not prove perceptually distinct voices.
-        assert len(digests) == len(VOICES), language
-    (args.out / "report.json").write_text(json.dumps(samples, indent=2) + "\n", encoding="utf-8")
+        if len(digests) != len(VOICES):
+            raise ValueError(f"{language}: at least two voices returned identical WAVs")
+    # Keep the pack builder's schema stable. The manifest is a success marker
+    # and must not exist if any response fails validation.
+    (out / "report.json").write_text(json.dumps(samples, indent=2) + "\n", encoding="utf-8")
+    print(f"First successful request observed: {samples[0]['request_s']:.3f} s. "
+          f"Next 11 median: {statistics.median(row['request_s'] for row in samples[1:]):.3f} s.")
+    print("Timings are for complete WAVs, not first audio. Restart the server before testing a cold load.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=8787, help="Local server port")
+    parser.add_argument("--out", type=Path, required=True, help="New output directory")
+    args = parser.parse_args()
+    if not 1 <= args.port <= 65535:
+        parser.error("--port must be between 1 and 65535")
+    try:
+        run(f"http://127.0.0.1:{args.port}", args.out)
+    except (OSError, ValueError) as error:
+        parser.exit(1, f"Flash smoke test failed: {error}\n")
 
 
 if __name__ == "__main__":
