@@ -6,7 +6,7 @@ Use Hindi in Devanagari, Indian English in Latin script, or Hinglish with both s
 
 ## Setup on Ubuntu
 
-Start in the repository root on `feat/voice-id-api-boundary` with stable Rust and Python 3.12 (the baseline used to verify this build). The packages and weights are downloaded once. Use a new model directory; no model or executable is downloaded by the inference worker.
+Start in the repository root on `feat/voice-id-api-boundary` with stable Rust and Python 3.12 (the baseline used to verify this build). The packages and weights are downloaded once. The English pronunciation pipeline is pinned to the [spaCy 3.8.0 wheel and its published checksum](https://github.com/explosion/spacy-models/releases/tag/en_core_web_sm-3.8.0). Use a new model directory; no model or executable is downloaded by the inference worker.
 
 ```sh
 python3.12 -m venv .venv-flash
@@ -16,7 +16,7 @@ python -m pip install 'huggingface_hub==1.33.0' 'transformers==5.0.0' \
   'numpy==2.3.5' 'safetensors==0.6.2' 'sentencepiece==0.2.1' 'soundfile==0.13.1' \
   'misaki[en]==0.9.4' 'espeakng-loader==0.2.4' 'phonemizer-fork==3.3.2' \
   'spacy==3.8.21' 'num2words==0.5.14'
-python -m spacy download en_core_web_sm
+python -m pip install 'https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl#sha256=1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85'
 
 hf download Oomni/mithi-v2-flash \
   LICENSE README.md config.json run.py decoder.safetensors writer.safetensors voices.safetensors \
