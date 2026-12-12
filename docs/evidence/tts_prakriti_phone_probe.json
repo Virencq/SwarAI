@@ -1,0 +1,202 @@
+{
+  "Ahana-installation_window-mixed-a": {
+    "text": "Service lift अभी इस्तेमाल कीजिए, installation team ऊपर इंतज़ार कर रही है।",
+    "normalization": "Service lift अभी इस्तेमाल कीजिए, installation team ऊपर इंतज़ार कर रही है।",
+    "phones": "sˈɜːvɪs lˈɪft ˈʌbʰi ˌɪsteːmˈaːl kˈiːɟɪˌeː, ˌɪnstəlˈAʃən tˈiːm ˈupəɾ ɪ̃tzˈaːɾ kˈʌɾ ɾˌəhi hɛː.",
+    "seconds": 2.2289,
+    "audio_s": 5.45,
+    "phone_sha256": "9083b434b16282efd4f74556b7b1998e63bca83515a8ff29b3a9988ecda50cbd",
+    "shruti": "service लिफ्ट अभी इस्तेमाल कीजिए installation टीम ऊपर इन्ज़ार कर रही है",
+    "swift": "Service lift abhi istemaal kijie installation team oopar intazaar kar rahi hai."
+  },
+  "Rasa_F-installation_window-mixed-a": {
+    "text": "Service lift अभी इस्तेमाल कीजिए, installation team ऊपर इंतज़ार कर रही है।",
+    "normalization": "Service lift अभी इस्तेमाल कीजिए, installation team ऊपर इंतज़ार कर रही है।",
+    "phones": "sˈɜːvɪs lˈɪft ˈʌbʰi ˌɪsteːmˈaːl kˈiːɟɪˌeː, ˌɪnstəlˈAʃən tˈiːm ˈupəɾ ɪ̃tzˈaːɾ kˈʌɾ ɾˌəhi hɛː.",
+    "seconds": 2.8339,
+    "audio_s": 5.75,
+    "phone_sha256": "2c2232fb36de0cca9c2129e3ae38938640eaf91612470cf5ab05c4b18293aa36",
+    "shruti": "service लिफ्ट अभी इस्तेमाल कीजिए installation टीम ऊपर एन्सार कर रही है",
+    "swift": "Service lift abhi istemaal kijie installation team oopar intazaar kar rahi hai."
+  },
+  "Ahana-installation_window-mixed-b": {
+    "text": "Service lift अभी इस्तेमाल मत कीजिए, installation team ऊपर इंतज़ार कर रही है।",
+    "normalization": "Service lift अभी इस्तेमाल मत कीजिए, installation team ऊपर इंतज़ार कर रही है।",
+    "phones": "sˈɜːvɪs lˈɪft ˈʌbʰi ˌɪsteːmˈaːl mˈʌt kˈiːɟɪˌeː, ˌɪnstəlˈAʃən tˈiːm ˈupəɾ ɪ̃tzˈaːɾ kˈʌɾ ɾˌəhi hɛː.",
+    "seconds": 2.3986,
+    "audio_s": 5.65,
+    "phone_sha256": "b81dd523d8c41a4a68389830d5218db132e95fb10891599c42f3d0aae8cdb225",
+    "shruti": "service लिफ्ट अभी इस्तेमाल मत कीजिए installation टीम ऊपर इंजार कर रही है",
+    "swift": "Service lift abhi istemaal mat kijie installation team oopar intazaar kar rahi hai."
+  },
+  "Rasa_F-installation_window-mixed-b": {
+    "text": "Service lift अभी इस्तेमाल मत कीजिए, installation team ऊपर इंतज़ार कर रही है।",
+    "normalization": "Service lift अभी इस्तेमाल मत कीजिए, installation team ऊपर इंतज़ार कर रही है।",
+    "phones": "sˈɜːvɪs lˈɪft ˈʌbʰi ˌɪsteːmˈaːl mˈʌt kˈiːɟɪˌeː, ˌɪnstəlˈAʃən tˈiːm ˈupəɾ ɪ̃tzˈaːɾ kˈʌɾ ɾˌəhi hɛː.",
+    "seconds": 2.629,
+    "audio_s": 6.025,
+    "phone_sha256": "99d5e7c058285db82be2304e5d6df6f972fc6be408991b7eb8f4e6998ad46ccb",
+    "shruti": "service लिफ्ट अभी इस्तेमाल मत कीजिए installation टीम ऊपर एन्सार कर रही है",
+    "swift": "Service lift abhi istemaal mat kijie installation team oopar intazaar kar rahi hai."
+  },
+  "Ahana-installation_window-roman-a": {
+    "text": "Service lift abhi istemaal kijiye, installation team upar intezaar kar rahi hai.",
+    "normalization": "Service lift abhi istemaal kijiye, installation team upar intezaar kar rahi hai.",
+    "phones": "sˈɜːvɪs lˈɪft ɐbhˈI ˈɪstɪmˌɑːl kˈɪʤɪˌI, ˌɪnstəlˈAʃən tˈiːm jˈuːpɑː ɪntɛzˈɑː kˈɑː ɹˈɑːhI hˈI.",
+    "seconds": 2.4894,
+    "audio_s": 5.45,
+    "phone_sha256": "2685b5143ab00b51862fe08472b1010b2a2e7b44543938edf28634752e54c31c",
+    "shruti": "service लिफ्ट अभाई इस्तेमाल की जाए installation तीन यूपा इंटेजा कारोहाय है",
+    "swift": "Service lift abhai istemaal kijie installation tin yupa intaza ka rahe hain."
+  },
+  "Rasa_F-installation_window-roman-a": {
+    "text": "Service lift abhi istemaal kijiye, installation team upar intezaar kar rahi hai.",
+    "normalization": "Service lift abhi istemaal kijiye, installation team upar intezaar kar rahi hai.",
+    "phones": "sˈɜːvɪs lˈɪft ɐbhˈI ˈɪstɪmˌɑːl kˈɪʤɪˌI, ˌɪnstəlˈAʃən tˈiːm jˈuːpɑː ɪntɛzˈɑː kˈɑː ɹˈɑːhI hˈI.",
+    "seconds": 2.3612,
+    "audio_s": 5.7,
+    "phone_sha256": "d4d280d4f6f62067de60287a6b79fc0b46759db17d356462de68262054ae3836",
+    "shruti": "service लिफ्ट अभाई इस्तेमाल की जाए installation team यूपा इंटेजा का रोहय है",
+    "swift": "Service lift abhai istemaal kijie installation team yupa intaza ka rahe hain."
+  },
+  "Ahana-installation_window-roman-b": {
+    "text": "Service lift abhi istemaal mat kijiye, installation team upar intezaar kar rahi hai.",
+    "normalization": "Service lift abhi istemaal mat kijiye, installation team upar intezaar kar rahi hai.",
+    "phones": "sˈɜːvɪs lˈɪft ɐbhˈI ˈɪstɪmˌɑːl mˈat kˈɪʤɪˌI, ˌɪnstəlˈAʃən tˈiːm jˈuːpɑː ɪntɛzˈɑː kˈɑː ɹˈɑːhI hˈI.",
+    "seconds": 2.3034,
+    "audio_s": 5.65,
+    "phone_sha256": "165ff2b05b6df2638525e5b0f74ee6830199814e99a5bea9b3b78a17150c5b1c",
+    "shruti": "service लिफ्ट अभाई इस्तेमाल mat की जाए installation team यूपा इंटेजा कर रहा है",
+    "swift": "Service lift abhai istemaal math ki jae installation tin yupa intaza ka rahe hain."
+  },
+  "Rasa_F-installation_window-roman-b": {
+    "text": "Service lift abhi istemaal mat kijiye, installation team upar intezaar kar rahi hai.",
+    "normalization": "Service lift abhi istemaal mat kijiye, installation team upar intezaar kar rahi hai.",
+    "phones": "sˈɜːvɪs lˈɪft ɐbhˈI ˈɪstɪmˌɑːl mˈat kˈɪʤɪˌI, ˌɪnstəlˈAʃən tˈiːm jˈuːpɑː ɪntɛzˈɑː kˈɑː ɹˈɑːhI hˈI.",
+    "seconds": 2.6872,
+    "audio_s": 5.975,
+    "phone_sha256": "4f7c2d71f8d7ec59968176c50454031ffe6182c11a3c3b043a6af72245e43bcd",
+    "shruti": "service लिफ्ट अभाई इस्तेमाल mat की जाए installation team यूपा इंटेज़ा कर रहा है",
+    "swift": "Service lift abhae istemaal math ki jae. Installation team yupa intaza ka rahe hain."
+  },
+  "Ahana-inspection_sequence-mixed-a": {
+    "text": "Calibration report, site inspection के पहले भेजिए।",
+    "normalization": "Calibration report, site inspection के पहले भेजिए।",
+    "phones": "kˌalɪbɹˈAʃən ɹɪpˈɔːt, sˈIt ɪnspˈɛkʃən keː pˈʌhleː bʰˈeːɟɪˌeː.",
+    "seconds": 1.5946,
+    "audio_s": 3.675,
+    "phone_sha256": "7f7e6ce365de666f07872b51d62d73fbd4efef02c0018208881a7dccd1a55701",
+    "shruti": "calibration report site inspection के पहले भेजिये",
+    "swift": "Calibration report site inspection ke pahle bhejie."
+  },
+  "Ahana-inspection_sequence-mixed-b": {
+    "text": "Calibration report, site inspection के बाद भेजिए।",
+    "normalization": "Calibration report, site inspection के बाद भेजिए।",
+    "phones": "kˌalɪbɹˈAʃən ɹɪpˈɔːt, sˈIt ɪnspˈɛkʃən keː bˈaːd bʰˈeːɟɪˌeː.",
+    "seconds": 1.4036,
+    "audio_s": 3.7,
+    "phone_sha256": "ca694900cded77a1c1403538bcb88efe467dffc7422640b9b336c4ddece7ddc3",
+    "shruti": "calibration report site inspection के बाद भेजिए",
+    "swift": "Calibration report site inspection ke baad bhejie."
+  },
+  "Ahana-inspection_sequence-roman-a": {
+    "text": "Calibration report, site inspection ke pehle bhejiye.",
+    "normalization": "Calibration report, site inspection ke pehle bhejiye.",
+    "phones": "kˌalɪbɹˈAʃən ɹɪpˈɔːt, sˈIt ɪnspˈɛkʃən kˈiː pˈAəl bˈɛʤɪˌI.",
+    "seconds": 1.553,
+    "audio_s": 3.825,
+    "phone_sha256": "0aeaf6a39fa3adbe7df1c216db01f4ffecdd2c24a3cbf77509a4909f2213259e",
+    "shruti": "collebration report site inspection की पेयल बजाय",
+    "swift": "Calibration report site inspection ki payal bajaay."
+  },
+  "Ahana-inspection_sequence-roman-b": {
+    "text": "Calibration report, site inspection ke baad bhejiye.",
+    "normalization": "Calibration report, site inspection ke baad bhejiye.",
+    "phones": "kˌalɪbɹˈAʃən ɹɪpˈɔːt, sˈIt ɪnspˈɛkʃən kˈiː bˈɑːd bˈɛʤɪˌI.",
+    "seconds": 1.5248,
+    "audio_s": 3.825,
+    "phone_sha256": "67f392e22f6c4ca3cc4ed7bfd3ecbd4961ebc786600c5e278ea4bde1f45a587c",
+    "shruti": "calibration report site inspection की बॉट बजाय",
+    "swift": "Calibration report site inspection ki bahut bajai."
+  },
+  "Ahana-service_fee-mixed-a": {
+    "text": "Service visit की कुल fee पंद्रह हज़ार रुपये है।",
+    "normalization": "Service visit की कुल fee पंद्रह हज़ार रुपये है।",
+    "phones": "sˈɜːvɪs vˈɪzɪt ki kˈʊl fˈiː pˈʌndɾəh həzˈaːɾ ɾˈʊpjˌeː hɛː.",
+    "seconds": 1.2766,
+    "audio_s": 3.35,
+    "phone_sha256": "e0529a8b31695b307658952a028b8b8c6f054cd00cd5f3a41e4b97a461af99f1",
+    "shruti": "service visit की कुल fee पंद्रह हजार रुपये है",
+    "swift": "Service visit ki kul phi pandrah hazaar rupe hain."
+  },
+  "Ahana-service_fee-mixed-b": {
+    "text": "Service visit की कुल fee पचास हज़ार रुपये है।",
+    "normalization": "Service visit की कुल fee पचास हज़ार रुपये है।",
+    "phones": "sˈɜːvɪs vˈɪzɪt ki kˈʊl fˈiː pəcˈaːs həzˈaːɾ ɾˈʊpjˌeː hɛː.",
+    "seconds": 1.1902,
+    "audio_s": 3.35,
+    "phone_sha256": "7048c504bd7a7705c72ee348a4d66e7f9d838287af3bbd1dc24d3fa18a52898f",
+    "shruti": "service visit की कुल fee पचास हजार रुपये है",
+    "swift": "Service visit ki kul fee pachaas hazaar rupe hain."
+  },
+  "Ahana-service_fee-roman-a": {
+    "text": "Service visit ki kul fee pandrah hazaar rupaye hai.",
+    "normalization": "Service visit ki kul fee pandrah hazaar rupaye hai.",
+    "phones": "sˈɜːvɪs vˈɪzɪt kˈI kˈʌl fˈiː pˈandɹə hAzˈɑː ɹˈuːpA hˈI.",
+    "seconds": 1.3171,
+    "audio_s": 3.45,
+    "phone_sha256": "7268545cf16ba62a40a85426292db1fd2c1224e985654f589066d50c65b768d6",
+    "shruti": "service visit का एक curl c पांड्रा हिज़ार रुपये है",
+    "swift": "Service visit ka ek kal fee pandrah hazaar rupe aae."
+  },
+  "Ahana-service_fee-roman-b": {
+    "text": "Service visit ki kul fee pachaas hazaar rupaye hai.",
+    "normalization": "Service visit ki kul fee pachaas hazaar rupaye hai.",
+    "phones": "sˈɜːvɪs vˈɪzɪt kˈI kˈʌl fˈiː pˈaʧɑːz hAzˈɑː ɹˈuːpA hˈI.",
+    "seconds": 1.1696,
+    "audio_s": 3.35,
+    "phone_sha256": "20bc1622ede91be98baf3a7412625f54d6cceec97ea796b47cc17400ba6b898b",
+    "shruti": "सर्विस विजिट का एक कल सी पाचार्ज हजार रूपये है",
+    "swift": "Service visit ka ek kal phir pachaas hazaar rupe aae."
+  },
+  "Ahana-job_reference-mixed-a": {
+    "text": "Demo booking के लिए reference code एच चार सात नौ है।",
+    "normalization": "Demo booking के लिए reference code एच चार सात नौ है।",
+    "phones": "dˈɛmQ bˈʊkɪŋ keː lˈɪeː ɹˈɛfɹəns kˈQd ˈeːc cˈaːɾ sˈaːt nˈɔː hɛː.",
+    "seconds": 1.3387,
+    "audio_s": 3.7,
+    "phone_sha256": "ef5687c09122c7eb4997940b23898138279cc87bb6981c33fdee0642203b70ce",
+    "shruti": "demo booking के लिए reference code at चार सात नौ है",
+    "swift": "Demo booking ke lie reference code h chaar saath nau hain."
+  },
+  "Ahana-job_reference-mixed-b": {
+    "text": "Demo booking के लिए reference code एच सात चार नौ है।",
+    "normalization": "Demo booking के लिए reference code एच सात चार नौ है।",
+    "phones": "dˈɛmQ bˈʊkɪŋ keː lˈɪeː ɹˈɛfɹəns kˈQd ˈeːc sˈaːt cˈaːɾ nˈɔː hɛː.",
+    "seconds": 1.3768,
+    "audio_s": 3.775,
+    "phone_sha256": "a749c1dda20ec325113f403bbcc183176cdf1cc7cefd86e5308f420afe2454d8",
+    "shruti": "demo booking के लिए reference code itself चार नौ है",
+    "swift": "Demo booking ke lie reference code is saat chaar nau hai."
+  },
+  "Ahana-job_reference-roman-a": {
+    "text": "Demo booking ke liye reference code H chaar saat nau hai.",
+    "normalization": "Demo booking ke liye reference code H chaar saat nau hai.",
+    "phones": "dˈɛmQ bˈʊkɪŋ kˈiː lˈɪI ɹˈɛfɹəns kˈQd ˈAʧ ʧˈɑː sˈɑːt nˈW hˈI.",
+    "seconds": 1.3284,
+    "audio_s": 3.65,
+    "phone_sha256": "ac3a56bdc1a4acae31dc67b56c025cb38eeb58319bc663c039b1531cff6d3194",
+    "shruti": "demo booking की lay reference को रिश्चात सात नौ है",
+    "swift": "Demo booking ki leh reference code shaah saath na hua hai."
+  },
+  "Ahana-job_reference-roman-b": {
+    "text": "Demo booking ke liye reference code H saat chaar nau hai.",
+    "normalization": "Demo booking ke liye reference code H saat chaar nau hai.",
+    "phones": "dˈɛmQ bˈʊkɪŋ kˈiː lˈɪI ɹˈɛfɹəns kˈQd ˈAʧ sˈɑːt ʧˈɑː nˈW hˈI.",
+    "seconds": 1.364,
+    "audio_s": 3.625,
+    "phone_sha256": "3d0645bae96efbf97dd8d70c11141b536ac1924e50f75b41ad643eb2dd2c17c5",
+    "shruti": "demo booking की ले रिफ्रेंस कोड at सौ चुनाव है",
+    "swift": "Demo booking ki leh reference code at sau chunaav high."
+  }
+}
