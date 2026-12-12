@@ -2,7 +2,7 @@ use axum::{
     body::Bytes,
     extract::{DefaultBodyLimit, State},
     http::{header, HeaderMap, StatusCode},
-    response::{IntoResponse, Response},
+    response::{Html, IntoResponse, Response},
     routing::{get, post},
     Json, Router,
 };
@@ -105,6 +105,10 @@ async fn detect_language(Json(request): Json<LanguageDetectRequest>) -> Response
     let language = detect_text_language(&request.text).as_str();
     let segments = segment_mixed_script(&request.text);
     (StatusCode::OK, Json(LanguageDetectResponse { language, segments })).into_response()
+}
+
+async fn studio() -> Html<&'static str> {
+    Html(include_str!("../../../web/index.html"))
 }
 
 async fn health(State(state): State<AppState>) -> Json<HealthResponse> {
@@ -333,6 +337,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
 
     let app = Router::new()
+        .route("/", get(studio))
         .route("/health", get(health))
         .route("/v1/language/detect", post(detect_language))
         .route("/v1/audio/speech", post(speech))

@@ -19,6 +19,7 @@ It is an independent product—not a wrapper around a single speech API and not 
 
 ## Current implementation
 
+- The Rust API serves the browser-only Studio at `/`. The Studio uses the four-slot product API, displays whether the model is configured, and does not substitute legacy voices. Playback speed previews do not modify the downloaded WAV.
 - Rust workspace with shared core types and Axum API.
 - Experimental Mithi Tiny process adapter for local CPU TTS.
 - Provider-neutral Rust speech-recognition contract plus an optional Whisper.cpp process adapter and HTTP inference client. The Axum application initializes this backend when both executable and model paths are configured; actual model inference and recognition quality remain unverified.
@@ -65,7 +66,7 @@ Requires a stable Rust toolchain. For the experimental TTS model pack and Python
 cargo run -p swarai-api
 ```
 
-The health endpoint is available at http://127.0.0.1:8787/health. Set SWARAI_BIND to change the bind address. Without SWARAI_MITHI_DIR, the speech endpoint reports that TTS is not configured.
+Open the Studio at http://127.0.0.1:8787/. The health endpoint is available at http://127.0.0.1:8787/health. Set SWARAI_BIND to change the bind address. Without SWARAI_MITHI_DIR, the speech endpoint reports that TTS is not configured.
 
 ## API
 

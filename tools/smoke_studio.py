@@ -1,0 +1,72 @@
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+from pathlib import Path
+from playwright.sync_api import sync_playwright,expect
+import io
+import os
+import wave
+
+# Local-only browser smoke with controlled API responses; no engine is started.
+class Handler(SimpleHTTPRequestHandler):
+ def do_GET(self):
+  if self.path=='/':self.path='/web/index.html'
+  super().do_GET()
+server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+Thread(target=server.serve_forever,daemon=True).start()
+base=f'http://127.0.0.1:{server.server_port}'
+os.chdir(Path(__file__).resolve().parents[1])
+buf=io.BytesIO()
+with wave.open(buf,"wb") as writer:
+ writer.setparams((1,2,8000,0,"NONE","not compressed"))
+ writer.writeframes(bytes(16000))
+wav=buf.getvalue()
+with sync_playwright() as pw:
+ browser=pw.chromium.launch(executable_path=os.getenv('SWARAI_CHROMIUM') or None)
+ for width in (1440,390,320):
+  page=browser.new_page(viewport={'width':width,'height':900},accept_downloads=True)
+  errors=[]; page.on('pageerror',lambda err:errors.append(str(err)))
+  sends=[]; state={'ready':False,'response':'valid'}; received=[]
+  def health(r):
+   r.fulfill(json={'status':'ok','version':'0.1.0','tts_configured':True,'tts_product_ready':state['ready'],'stt_configured':False})
+  def speech(r):
+   sends.append(r.request.post_data_json)
+   if state['response']=='bad':r.fulfill(status=429,json={'message':'Engine busy. Retry shortly.'})
+   elif state['response']=='invalid':r.fulfill(body=b'X'*60,content_type='audio/wav')
+   else:r.fulfill(body=wav,content_type='audio/wav')
+  def stt(r):
+   received.append(r.request.headers)
+   r.fulfill(json={'text':'नमस्ते','language':'hi','segments':[]})
+  page.route('**/health',health);page.route('**/v1/audio/speech',speech);page.route('**/v1/audio/transcriptions',stt)
+  page.goto(base)
+  expect(page.get_by_text('These slots are a preview.',exact=False)).to_be_visible()
+  expect(page.get_by_role('radio')).to_have_count(4)
+  page.get_by_role('button',name='Try Hinglish').click()
+  expect(page.locator('#ttsText')).to_have_value('Please dispatch se pehle battery backup check kar lijiye.')
+  expect(page.get_by_role('button',name='Generate speech')).to_be_disabled()
+  assert page.evaluate('document.documentElement.scrollWidth === innerWidth'), width
+  state['ready']=True;page.reload()
+  expect(page.get_by_text('Four-voice engine configured.')).to_be_visible()
+  page.get_by_role('button',name='Try Hinglish').click()
+  page.get_by_role('radio',name='Male Professional Clear · Confident',exact=True).check()
+  page.get_by_role('button',name='Generate speech').click()
+  expect(page.get_by_text('Audio ready.')).to_be_visible()
+  assert sends[-1]=={'text':'Please dispatch se pehle battery backup check kar lijiye.','language':'hinglish_in','voice':'m2_male_professional'}
+  page.select_option('#previewPace','1.08')
+  assert abs(page.locator('#player').evaluate('(audio) => audio.playbackRate')-1.08)<.0001
+  with page.expect_download() as d:page.get_by_role('link',name='Download WAV').click()
+  assert d.value.path().read_bytes()==wav
+  state['response']='bad';page.get_by_role('button',name='Generate speech').click()
+  expect(page.get_by_text('Engine busy. Retry shortly.')).to_be_visible()
+  expect(page.get_by_role('link',name='Download WAV')).to_be_visible()
+  state['response']='invalid';page.get_by_role('button',name='Generate speech').click()
+  expect(page.get_by_text('Server returned an invalid WAV file.')).to_be_visible()
+  page.locator('#ttsText').fill('🙂'*4001);expect(page.get_by_role('button',name='Generate speech')).to_be_disabled()
+  page.get_by_role('button',name='Speech to text',exact=True).click()
+  expect(page.get_by_text('Transcription engine not configured.')).to_be_visible()
+  page.locator('#audioFile').set_input_files({'name':'sample.wav','mimeType':'audio/wav','buffer':wav})
+  page.select_option('#sttLang','hinglish_in')
+  page.get_by_role('button',name='Transcribe audio').click()
+  expect(page.get_by_text('नमस्ते',exact=True)).to_be_visible()
+  assert received[-1]['x-swarai-language']=='hinglish_in' and not errors,errors
+  print(width,'px: endpoint contract, voice gate, playback, WAV, errors, STT upload passed')
+  page.close()
