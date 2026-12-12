@@ -13,7 +13,7 @@ use swarai_core::{
     validate_pcm_wav, LanguageMode, RecognitionOptions, SpeechRecognizer, SpeechSynthesizer,
     SpeechStyle, SynthesisOptions, VoiceId, SwarError,
 };
-use swarai_models::{MithiTiny, WhisperRecognizer, WhisperServerConfig};
+use swarai_models::{FlashPreview, MithiTiny, WhisperRecognizer, WhisperServerConfig, FLASH_PREVIEW_MAX_CHARS};
 use tokio::sync::Semaphore;
 
 const MAX_AUDIO_BYTES: usize = 25 * 1024 * 1024;
@@ -22,6 +22,7 @@ const MAX_AUDIO_DURATION_MS: u64 = 10 * 60 * 1000;
 #[derive(Clone)]
 struct AppState {
     tts: Option<Arc<dyn SpeechSynthesizer>>,
+    flash_preview: Option<FlashPreview>,
     recognizer: Option<Arc<dyn SpeechRecognizer>>,
     tts_slots: Arc<Semaphore>,
     stt_slots: Arc<Semaphore>,
@@ -34,6 +35,7 @@ struct HealthResponse {
     version: &'static str,
     tts_configured: bool,
     tts_product_ready: bool,
+    tts_flash_preview_configured: bool,
     stt_configured: bool,
 }
 
@@ -118,6 +120,7 @@ async fn health(State(state): State<AppState>) -> Json<HealthResponse> {
         version: env!("CARGO_PKG_VERSION"),
         tts_configured: state.tts.is_some(),
         tts_product_ready: state.tts.as_ref().is_some_and(|engine| engine.supports_product_contract()),
+        tts_flash_preview_configured: state.flash_preview.is_some(),
         stt_configured: state.recognizer.is_some(),
     })
 }
@@ -131,11 +134,66 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
         );
     };
 
-    if request.text.trim().is_empty() || request.text.chars().count() > 4000 {
+    run_speech(state.tts_slots, request, 4000, move |text, options| {
+        engine.synthesize_with_options(text, options)
+    }).await
+}
+
+fn is_local_preview_request(headers: &HeaderMap) -> bool {
+    let Some(host) = headers.get(header::HOST).and_then(|value| value.to_str().ok()) else {
+        return false;
+    };
+    let Ok(authority) = host.parse::<axum::http::uri::Authority>() else {
+        return false;
+    };
+    let domain = authority.host();
+    let local = domain.eq_ignore_ascii_case("localhost")
+        || domain.trim_matches(['[', ']']).parse::<std::net::IpAddr>().is_ok_and(|ip| ip.is_loopback());
+    // A loopback socket alone does not protect a browser from DNS rebinding.
+    local && headers.get(header::ORIGIN).is_none_or(|origin| {
+        origin.to_str().is_ok_and(|origin| origin == format!("http://{host}"))
+    })
+}
+
+async fn flash_preview_speech(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(request): Json<SpeechRequest>,
+) -> Response {
+    let Some(engine) = state.flash_preview else {
+        return error_response(
+            StatusCode::NOT_FOUND,
+            "flash_preview_disabled",
+            "The local Flash preview is not enabled.",
+        );
+    };
+    if !is_local_preview_request(&headers) {
+        return error_response(
+            StatusCode::FORBIDDEN,
+            "flash_preview_local_only",
+            "Use the Flash preview directly from localhost.",
+        );
+    }
+    run_speech(state.tts_slots, request, FLASH_PREVIEW_MAX_CHARS, move |text, options| {
+        engine.synthesize(text, options)
+    }).await
+}
+
+async fn run_speech(
+    slots: Arc<Semaphore>,
+    request: SpeechRequest,
+    max_chars: usize,
+    synthesize: impl FnOnce(&str, &SynthesisOptions) -> Result<Vec<u8>, SwarError> + Send + 'static,
+) -> Response {
+    if request.text.trim().is_empty() || request.text.chars().count() > max_chars {
         return error_response(
             StatusCode::BAD_REQUEST,
             "invalid_text",
-            "Text must contain between 1 and 4000 characters.",
+            if max_chars == FLASH_PREVIEW_MAX_CHARS {
+                "Flash preview text must contain between 1 and 300 characters."
+            } else {
+                "Text must contain between 1 and 4000 characters."
+            },
         );
     }
 
@@ -152,7 +210,7 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
         );
     }
 
-    let permit = match state.tts_slots.clone().try_acquire_owned() {
+    let permit = match slots.try_acquire_owned() {
         Ok(permit) => permit,
         Err(_) => {
             return error_response(
@@ -166,7 +224,7 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
     let text = request.text;
     let result = tokio::task::spawn_blocking(move || {
         let _permit = permit;
-        engine.synthesize_with_options(&text, &options)
+        synthesize(&text, &options)
     })
     .await;
 
@@ -179,7 +237,11 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
         Ok(Err(SwarError::InvalidRequest(_))) => error_response(
             StatusCode::BAD_REQUEST,
             "invalid_synthesis_request",
-            "The synthesis provider rejected the requested voice, language or style.",
+            if max_chars == FLASH_PREVIEW_MAX_CHARS {
+                "Choose Hindi with Devanagari, Indian English with Latin text, or Hinglish with both scripts. Automatic and Roman-only Hinglish are not supported."
+            } else {
+                "The synthesis provider rejected the requested voice, language or style."
+            },
         ),
         Ok(Ok(audio)) => Response::builder()
             .status(StatusCode::OK)
@@ -309,6 +371,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .unwrap_or_else(|_| "127.0.0.1:8787".to_owned())
         .parse::<SocketAddr>()?;
 
+    let flash_preview = FlashPreview::from_env_checked()?;
+    if flash_preview.is_some() && !address.ip().is_loopback() {
+        return Err("Flash preview requires a loopback SWARAI_BIND (for example 127.0.0.1:8787)".into());
+    }
+    if flash_preview.is_some() && env::var_os("SWARAI_MITHI_DIR").is_some() {
+        return Err("Unset SWARAI_MITHI_DIR when using the Flash preview".into());
+    }
+
     let recognizer: Option<Arc<dyn SpeechRecognizer>> =
         if let Some(config) = WhisperServerConfig::from_env_checked()? {
             let startup_secs = bounded_seconds_from_env("SWARAI_WHISPER_STARTUP_TIMEOUT_SECS", 120, 1, 600)?;
@@ -330,6 +400,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let state = AppState {
         tts: MithiTiny::from_env_checked()?.map(|engine| Arc::new(engine) as Arc<dyn SpeechSynthesizer>),
+        flash_preview,
         recognizer,
         // Keep CPU inference serialized on the factory i5/12 GB host initially.
         tts_slots: Arc::new(Semaphore::new(1)),
@@ -341,6 +412,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/health", get(health))
         .route("/v1/language/detect", post(detect_language))
         .route("/v1/audio/speech", post(speech))
+        .route("/v1/audio/speech/flash-preview", post(flash_preview_speech).layer(DefaultBodyLimit::max(8 * 1024)))
         .route("/v1/audio/transcriptions", post(transcriptions))
         .layer(DefaultBodyLimit::max(MAX_AUDIO_BYTES))
         .with_state(state);
@@ -356,6 +428,23 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 #[cfg(test)]
 mod api_contract_tests {
     use super::*;
+
+    #[test]
+    fn flash_preview_rejects_external_host_and_cross_origin() {
+        let mut headers = HeaderMap::new();
+        assert!(!is_local_preview_request(&headers));
+        headers.insert(header::HOST, "127.0.0.1:8787".parse().unwrap());
+        assert!(is_local_preview_request(&headers));
+        headers.insert(header::ORIGIN, "http://127.0.0.1:8787".parse().unwrap());
+        assert!(is_local_preview_request(&headers));
+        headers.insert(header::ORIGIN, "https://example.org".parse().unwrap());
+        assert!(!is_local_preview_request(&headers));
+        headers.remove(header::ORIGIN);
+        headers.insert(header::HOST, "[::1]:8787".parse().unwrap());
+        assert!(is_local_preview_request(&headers));
+        headers.insert(header::HOST, "example.org:8787".parse().unwrap());
+        assert!(!is_local_preview_request(&headers));
+    }
 
     #[test]
     fn speech_request_requires_product_voice_and_language() {

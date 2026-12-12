@@ -1,0 +1,106 @@
+"""Persistent CPU worker for the pinned, local-only Mithi Flash preview."""
+
+import contextlib
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import sys
+import traceback
+
+PRESETS = {"ahana", "vaidehi", "anirban", "nakul"}
+MAX_CHARS = 300
+
+
+def load_runner(root):
+    manifest_path = Path(__file__).resolve().parents[1] / "tests/fixtures/tts_mithi_flash_assets.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    # The runner prefers an alternate "model" subdirectory if one exists.
+    # Only the pinned flat layout and checked encoder files are supported.
+    if (root / "model").exists():
+        raise ValueError("unexpected Flash model subdirectory")
+    names = {str(p.relative_to(root)) for p in (root / "indic_encoder").iterdir()}
+    if names != {name for name, _, _ in manifest["files"] if name.startswith("indic_encoder/")}:
+        raise ValueError("unexpected Flash encoder contents")
+    source = None
+    for name, size, digest in manifest["files"]:
+        path = root / name
+        if path.resolve() != path or path.stat().st_size != size:
+            raise ValueError(f"unexpected Flash asset: {name}")
+        with path.open("rb") as file:
+            if name == "run.py":
+                source = file.read()
+                actual = hashlib.sha256(source).hexdigest()
+            else:
+                actual = hashlib.file_digest(file, "sha256").hexdigest()
+        if actual != digest:
+            raise ValueError(f"Flash asset checksum failed: {name}")
+
+    # Execute the exact verified source bytes, never a cached .pyc.
+    spec = importlib.util.spec_from_file_location("pinned_mithi_flash", root / "run.py")
+    if source is None or spec is None:
+        raise RuntimeError("Flash runner missing from pinned manifest")
+    runner = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = runner
+    exec(compile(source, str(root / "run.py"), "exec"), runner.__dict__)
+    return runner
+
+
+def main():
+    if len(sys.argv) != 3:
+        print("usage: mithi_flash_worker.py MODEL_DIR THREADS", file=sys.stderr)
+        return 2
+    try:
+        root = Path(sys.argv[1]).resolve(strict=True)
+        threads = int(sys.argv[2])
+        if not 1 <= threads <= 4:
+            raise ValueError("invalid Flash thread count")
+        os.environ["HF_HUB_OFFLINE"] = "1"
+        os.environ["TRANSFORMERS_OFFLINE"] = "1"
+        for key in ("FR3_TN_LONG_DIGITS", "FR3_TN_URL_SPELL", "FR3_TN_STRICT", "CHUNK_MAX_CHARS", "CHUNK_MIN_CHARS"):
+            os.environ.pop(key, None)
+        with contextlib.redirect_stdout(sys.stderr):
+            import numpy as np
+            import spacy
+            import torch
+
+            # Misaki otherwise tries to install this model on first use.
+            if not spacy.util.is_package("en_core_web_sm"):
+                raise RuntimeError("Install en_core_web_sm in SWARAI_PYTHON before starting Flash")
+            torch.set_num_threads(threads)
+            torch.set_num_interop_threads(1)
+            runner = load_runner(root)
+            model = runner.Mithi(str(root), device="cpu")
+            if runner.SR != 24000 or not PRESETS.issubset(model.voices) or not PRESETS.issubset(model.packs):
+                raise ValueError("Flash sample rate or candidate roster mismatch")
+    except Exception:
+        traceback.print_exc(file=sys.stderr)
+        return 3
+
+    print('{"ready":true}', flush=True)
+    for line in sys.stdin:
+        try:
+            request = json.loads(line)
+            text = request["text"]
+            language = request["language"]
+            voice = request["voice"]
+            output = request["output_path"]
+            if not isinstance(text, str) or not text.strip() or len(text) > MAX_CHARS:
+                raise ValueError("invalid Flash preview text")
+            if language not in ("hi", "en") or voice not in PRESETS:
+                raise ValueError("invalid Flash preview language or preset")
+            with contextlib.redirect_stdout(sys.stderr):
+                audio = model.synthesize(text, lang=language, voice=voice, seed=101)
+                if (audio.ndim != 1 or not 0 < len(audio) <= 120 * runner.SR
+                        or not np.isfinite(audio).all() or np.max(np.abs(audio)) <= 0.001):
+                    raise ValueError("invalid Flash preview audio")
+                model.save(audio, output)
+            print('{"ok":true}', flush=True)
+        except Exception as error:
+            print(json.dumps({"ok": False, "error": str(error)[:1000]}), flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

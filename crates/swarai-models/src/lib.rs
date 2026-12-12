@@ -17,7 +17,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use thiserror::Error;
 
-use swarai_core::{SpeechRecognizer, SpeechSynthesizer, SwarError};
+use swarai_core::{LanguageMode, SpeechRecognizer, SpeechStyle, SpeechSynthesizer, SwarError, SynthesisOptions, VoiceId};
 
 #[derive(Debug, Error)]
 pub enum ModelError {
@@ -257,7 +257,10 @@ impl Drop for Worker {
 
 /// Configuration for the local Mithi Tiny TTS model pack.
 #[derive(Clone)]
-pub struct MithiTiny {
+pub struct MithiTiny(MithiWorker);
+
+#[derive(Clone)]
+struct MithiWorker {
     model_dir: PathBuf,
     python: PathBuf,
     worker_script: PathBuf,
@@ -449,14 +452,14 @@ impl MithiTiny {
         let threads = parse_bounded_env("SWARAI_TTS_THREADS", 2, 1, 4)? as usize;
         let timeout_secs = parse_bounded_env("SWARAI_TTS_TIMEOUT_SECS", 120, 5, 600)?;
 
-        Ok(Some(Self {
+        Ok(Some(Self(MithiWorker {
             model_dir,
             python,
             worker_script,
             threads,
             timeout_secs,
             worker: Arc::new(Mutex::new(None)),
-        }))
+        })))
     }
 
     /// Backwards-compatible optional loader; application code should use the checked loader.
@@ -470,14 +473,7 @@ impl MithiTiny {
         worker_script: impl Into<PathBuf>,
         threads: usize,
     ) -> Self {
-        Self {
-            model_dir: model_dir.into(),
-            python: python.into(),
-            worker_script: worker_script.into(),
-            threads: threads.clamp(1, 4),
-            timeout_secs: 120,
-            worker: Arc::new(Mutex::new(None)),
-        }
+        Self(MithiWorker::new(model_dir.into(), python.into(), worker_script.into(), threads, 120))
     }
 
     /// Synthesize one utterance and return a 24 kHz mono WAV byte stream.
@@ -497,6 +493,19 @@ impl MithiTiny {
             return Err(ModelError::InvalidVoice(voice.to_owned()));
         }
 
+        self.0.synthesize(text, language, voice)
+    }
+}
+
+impl MithiWorker {
+    fn new(model_dir: PathBuf, python: PathBuf, worker_script: PathBuf, threads: usize, timeout_secs: u64) -> Self {
+        Self {
+            model_dir, python, worker_script, threads: threads.clamp(1, 4), timeout_secs,
+            worker: Arc::new(Mutex::new(None)),
+        }
+    }
+
+    fn synthesize(&self, text: &str, language: &str, voice: &str) -> Result<Vec<u8>, ModelError> {
         let (output_dir, output_path) = create_output_location()?;
         let request = WorkerRequest {
             text,
@@ -527,7 +536,11 @@ impl MithiTiny {
             return Err(error);
         }
 
-        let audio = std::fs::read(&output_path);
+        let audio = (|| {
+            let mut audio = Vec::new();
+            std::fs::File::open(&output_path)?.take(25 * 1024 * 1024 + 1).read_to_end(&mut audio)?;
+            Ok::<_, std::io::Error>(audio)
+        })();
         let _ = std::fs::remove_dir_all(&output_dir);
         let audio = audio.map_err(|_| ModelError::MissingOutput)?;
         validate_tts_wav(&audio)?;
@@ -553,6 +566,99 @@ impl SpeechSynthesizer for MithiTiny {
     }
 }
 
+/// A strictly opt-in test adapter. It intentionally does not implement the
+/// production SpeechSynthesizer contract and cannot be installed as one.
+#[derive(Clone)]
+pub struct FlashPreview(MithiWorker);
+
+pub const FLASH_PREVIEW_MAX_CHARS: usize = 300;
+
+impl FlashPreview {
+    pub fn from_env_checked() -> Result<Option<Self>, ModelError> {
+        let Some(model_dir) = std::env::var_os("SWARAI_FLASH_PREVIEW_DIR").map(PathBuf::from) else {
+            return Ok(None);
+        };
+        let worker = PathBuf::from("runtime/mithi_flash_worker.py");
+        if !model_dir.join("run.py").is_file() || !worker.is_file() {
+            return Err(ModelError::InvalidConfiguration(
+                "SWARAI_FLASH_PREVIEW_DIR must contain the pinned run.py; launch SwarAI from the repository root".into(),
+            ));
+        }
+        let python = std::env::var_os("SWARAI_PYTHON")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from("python3"));
+        let threads = parse_bounded_env("SWARAI_TTS_THREADS", 2, 1, 4)? as usize;
+        let timeout = parse_bounded_env("SWARAI_TTS_TIMEOUT_SECS", 120, 5, 600)?;
+        Ok(Some(Self(MithiWorker::new(model_dir, python, worker, threads, timeout))))
+    }
+
+    pub fn synthesize(&self, text: &str, options: &SynthesisOptions) -> Result<Vec<u8>, SwarError> {
+        let (language, voice) = flash_preview_inputs(text, options)?;
+        self.0.synthesize(text, language, voice).map_err(|error| {
+            eprintln!("Flash preview: {error}");
+            SwarError::Inference("Flash preview worker failed".into())
+        })
+    }
+}
+
+fn flash_preview_inputs(text: &str, options: &SynthesisOptions) -> Result<(&'static str, &'static str), SwarError> {
+    if text.trim().is_empty() || text.chars().count() > FLASH_PREVIEW_MAX_CHARS {
+        return Err(SwarError::InvalidRequest("Flash preview takes 1–300 characters".into()));
+    }
+    if options.style != SpeechStyle::default() {
+        return Err(SwarError::UnsupportedCapability("Flash preview accepts neutral defaults only".into()));
+    }
+    let has_devanagari = text.chars().any(|c| matches!(c, '\u{0904}'..='\u{0939}'));
+    let has_latin = text.chars().any(|c| c.is_ascii_alphabetic());
+    let language = match options.language {
+        LanguageMode::HindiIn if has_devanagari => "hi",
+        LanguageMode::EnglishIn if has_latin && !has_devanagari => "en",
+        LanguageMode::HinglishIn if has_devanagari && has_latin => "hi",
+        _ => return Err(SwarError::InvalidRequest(
+            "Choose an explicit language. Use Devanagari for Hindi and mixed Devanagari/Latin for Hinglish.".into(),
+        )),
+    };
+    let voice = match options.voice {
+        VoiceId::F1FemaleNatural => "ahana",
+        VoiceId::F2FemaleProfessional => "vaidehi",
+        VoiceId::M1MaleNatural => "anirban",
+        VoiceId::M2MaleProfessional => "nakul",
+    };
+    Ok((language, voice))
+}
+
+#[cfg(test)]
+mod flash_preview_tests {
+    use super::*;
+
+    #[test]
+    fn keeps_four_candidates_distinct_and_maps_explicit_languages() {
+        for (voice, preset) in VoiceId::ALL.into_iter().zip(["anirban", "nakul", "ahana", "vaidehi"]) {
+            for (language, text, expected) in [
+                (LanguageMode::HindiIn, "नमस्ते", "hi"),
+                (LanguageMode::EnglishIn, "Your order is ready.", "en"),
+                (LanguageMode::HinglishIn, "Please पहले check करें।", "hi"),
+            ] {
+                let opts = SynthesisOptions { voice, language, style: SpeechStyle::default() };
+                assert_eq!(flash_preview_inputs(text, &opts).unwrap(), (expected, preset));
+            }
+        }
+    }
+
+    #[test]
+    fn fails_closed_on_auto_roman_oversized_and_prosody_requests() {
+        let mut opts = SynthesisOptions {
+            voice: VoiceId::F1FemaleNatural, language: LanguageMode::Auto, style: SpeechStyle::default(),
+        };
+        assert!(flash_preview_inputs("Hello", &opts).is_err());
+        opts.language = LanguageMode::HinglishIn;
+        assert!(flash_preview_inputs("Kal dispatch kar dijiye", &opts).is_err());
+        assert!(flash_preview_inputs(&"Please पहले ".repeat(40), &opts).is_err());
+        opts.style.pace_percent = 108;
+        assert!(matches!(flash_preview_inputs("Please पहले।", &opts), Err(SwarError::UnsupportedCapability(_))));
+    }
+}
+
 static NEXT_OUTPUT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
 /// Allocate a dedicated per-request directory rather than a predictable shared file.
@@ -560,7 +666,13 @@ fn create_output_location() -> Result<(PathBuf, PathBuf), ModelError> {
     for _ in 0..32 {
         let sequence = NEXT_OUTPUT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let directory = std::env::temp_dir().join(format!("swarai-tts-{}-{sequence}", std::process::id()));
-        match std::fs::create_dir(&directory) {
+        let mut builder = std::fs::DirBuilder::new();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            builder.mode(0o700);
+        }
+        match builder.create(&directory) {
             Ok(()) => return Ok((directory.clone(), directory.join("output.wav"))),
             Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
             Err(error) => return Err(ModelError::ProcessStart(error)),

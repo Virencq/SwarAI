@@ -25,18 +25,23 @@ with sync_playwright() as pw:
  for width in (1440,390,320):
   page=browser.new_page(viewport={'width':width,'height':900},accept_downloads=True)
   errors=[]; page.on('pageerror',lambda err:errors.append(str(err)))
-  sends=[]; state={'ready':False,'response':'valid'}; received=[]
+  sends=[]; state={'ready':False,'flash':False,'response':'valid'}; received=[]
   def health(r):
-   r.fulfill(json={'status':'ok','version':'0.1.0','tts_configured':True,'tts_product_ready':state['ready'],'stt_configured':False})
+   r.fulfill(json={'status':'ok','version':'0.1.0','tts_configured':True,'tts_product_ready':state['ready'],'tts_flash_preview_configured':state['flash'],'stt_configured':False})
   def speech(r):
    sends.append(r.request.post_data_json)
    if state['response']=='bad':r.fulfill(status=429,json={'message':'Engine busy. Retry shortly.'})
    elif state['response']=='invalid':r.fulfill(body=b'X'*60,content_type='audio/wav')
    else:r.fulfill(body=wav,content_type='audio/wav')
+  preview_sends=[]
+  def preview(r):
+   preview_sends.append(r.request.post_data_json)
+   r.fulfill(body=wav,content_type='audio/wav')
   def stt(r):
    received.append(r.request.headers)
    r.fulfill(json={'text':'नमस्ते','language':'hi','segments':[]})
   page.route('**/health',health);page.route('**/v1/audio/speech',speech);page.route('**/v1/audio/transcriptions',stt)
+  page.route('**/v1/audio/speech/flash-preview',preview)
   page.goto(base)
   expect(page.get_by_text('These slots are a preview.',exact=False)).to_be_visible()
   expect(page.get_by_role('radio')).to_have_count(4)
@@ -68,5 +73,17 @@ with sync_playwright() as pw:
   page.get_by_role('button',name='Transcribe audio').click()
   expect(page.get_by_text('नमस्ते',exact=True)).to_be_visible()
   assert received[-1]['x-swarai-language']=='hinglish_in' and not errors,errors
-  print(width,'px: endpoint contract, voice gate, playback, WAV, errors, STT upload passed')
+  state.update(ready=False,flash=True);page.reload()
+  expect(page.get_by_text('Local Flash preview',exact=False)).to_be_visible()
+  expect(page.get_by_role('radio',name='Ahana Female · Candidate',exact=True)).to_be_visible()
+  assert page.locator('#ttsLang option[value="auto"]').is_disabled()
+  page.get_by_role('button',name='Try Hinglish').click()
+  page.get_by_role('radio',name='Vaidehi Female · Candidate',exact=True).check()
+  page.get_by_role('button',name='Generate speech').click()
+  expect(page.get_by_text('Audio ready.')).to_be_visible()
+  assert preview_sends==[{'text':'Please dispatch से पहले battery backup check कर लीजिए।','language':'hinglish_in','voice':'f2_female_professional'}]
+  page.locator('#ttsText').fill('🙂'*301)
+  expect(page.get_by_role('button',name='Generate speech')).to_be_disabled()
+  assert not errors,errors
+  print(width,'px: production and Flash separation, playback, WAV, errors, STT upload passed')
   page.close()

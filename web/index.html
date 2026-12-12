@@ -94,24 +94,28 @@ footer{padding:0 0 30px;color:var(--muted);font-size:12px}
 </main>
 <script>
 const $ = id => document.getElementById(id);
-let playerObjectUrl, ready = false, generating = false;
+let playerObjectUrl, ready = false, flashPreview = false, generating = false;
+const flashNames = {f1_female_natural:'Ahana', f2_female_professional:'Vaidehi', m1_male_natural:'Anirban', m2_male_professional:'Nakul'};
+const flashHinglish = 'Please dispatch से पहले battery backup check कर लीजिए।';
 const examples = {
   hindi_in: 'नमस्ते। आपका ऑर्डर तैयार है। कृपया कल आने से पहले हमें फ़ोन करें।',
   english_in: 'Your quotation is ready. Please confirm your delivery address.',
   hinglish_in: 'Please dispatch se pehle battery backup check kar lijiye.'
 };
 function count() {
-  const n = Array.from($('ttsText').value).length;
-  $('count').textContent = n.toLocaleString('en-IN') + ' / 4,000 characters';
-  $('speak').disabled = !ready || generating || n > 4000 || !$('ttsText').value.trim();
+  const n = Array.from($('ttsText').value).length, limit = flashPreview ? 300 : 4000;
+  $('count').textContent = n.toLocaleString('en-IN') + ' / ' + limit.toLocaleString('en-IN') + ' characters';
+  $('speak').disabled = !(ready || flashPreview) || generating || n > limit || !$('ttsText').value.trim();
+  if (flashPreview) $('speak').disabled ||= !$('ttsLang').value || $('ttsLang').value === 'auto';
 }
 $('ttsText').addEventListener('input', count);
+$('ttsLang').addEventListener('change', count);
 for (const button of document.querySelectorAll('[data-example]')) {
   button.addEventListener('click', () => {
-    if ($('ttsText').value.trim() && !Object.values(examples).includes($('ttsText').value) &&
+    if ($('ttsText').value.trim() && ![...Object.values(examples), flashHinglish].includes($('ttsText').value) &&
         !window.confirm('Replace your current script with this example?')) return;
     const lang = button.dataset.example;
-    $('ttsText').value = examples[lang]; $('ttsLang').value = lang; count(); $('ttsText').focus();
+    $('ttsText').value = flashPreview && lang === 'hinglish_in' ? flashHinglish : examples[lang]; $('ttsLang').value = lang; count(); $('ttsText').focus();
   });
 }
 for (const [button, other, panel, hidden] of [['openTts','openStt','tts','stt'], ['openStt','openTts','stt','tts']]) {
@@ -130,12 +134,24 @@ async function refreshHealth() {
     const h = await res.json();
     if (h.status !== 'ok') throw Error('Unexpected engine status');
     ready = h.tts_product_ready === true;
+    flashPreview = !ready && h.tts_flash_preview_configured === true;
+    $('ttsLang').querySelector('[value=auto]').disabled = flashPreview;
+    if (flashPreview) {
+      if ($('ttsLang').value === 'auto') $('ttsLang').value = 'hindi_in';
+      for (const radio of document.querySelectorAll('input[name=ttsVoice]')) {
+        const label = radio.labels[0].children[1];
+        label.firstChild.textContent = flashNames[radio.value];
+        label.querySelector('small').textContent = radio.value.startsWith('f') ? 'Female · Candidate' : 'Male · Candidate';
+      }
+    }
     $('dot').className = 'dot ok'; $('health').textContent = 'API online';
-    $('ttsAvailability').textContent = ready ? 'Four-voice engine configured.' : 'Four-voice engine not configured. These slots are a preview.';
+    $('ttsAvailability').textContent = flashPreview
+      ? 'Local Flash preview · Not for production. Choose a language; use both Devanagari and Latin for Hinglish.'
+      : ready ? 'Four-voice engine configured.' : 'Four-voice engine not configured. These slots are a preview.';
     $('sttAvailability').textContent = h.stt_configured ? 'Transcription engine configured.' : 'Transcription engine not configured.';
-    $('details').textContent = 'Version: ' + (h.version || 'Unknown') + '\nTTS configured: ' + (h.tts_configured ? 'Yes' : 'No') + '\nFour-voice engine configured: ' + (ready ? 'Yes' : 'No') + '\nSTT configured: ' + (h.stt_configured ? 'Yes' : 'No');
+    $('details').textContent = 'Version: ' + (h.version || 'Unknown') + '\nTTS configured: ' + (h.tts_configured ? 'Yes' : 'No') + '\nFour-voice engine configured: ' + (ready ? 'Yes' : 'No') + '\nFlash preview configured: ' + (flashPreview ? 'Yes' : 'No') + '\nSTT configured: ' + (h.stt_configured ? 'Yes' : 'No');
   } catch (e) {
-    ready = false; $('dot').className = 'dot'; $('health').textContent = 'API unavailable';
+    ready = false; flashPreview = false; $('dot').className = 'dot'; $('health').textContent = 'API unavailable';
     $('ttsAvailability').textContent = 'Cannot reach the local speech engine.';
     $('sttAvailability').textContent = 'Cannot reach the local transcription engine.';
     $('details').textContent = 'Could not reach /health. ' + e.message;
@@ -148,7 +164,7 @@ $('speak').addEventListener('click', async () => {
   out.dataset.error = 'false'; out.textContent = 'Generating audio on your server…';
   try {
     const data = {text:$('ttsText').value.trim(), language:$('ttsLang').value, voice:document.querySelector('input[name=ttsVoice]:checked').value};
-    const response = await fetch('/v1/audio/speech',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const response = await fetch(flashPreview ? '/v1/audio/speech/flash-preview' : '/v1/audio/speech',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
       throw Error(error.message || 'Request failed (HTTP ' + response.status + ').');
