@@ -1,0 +1,28 @@
+# Flash phone-band quantity clarification test
+
+**Keep the default pace and production status unchanged.** These are three human-written alternatives for one mixed-script instruction, not a rewrite policy or a general Hindi/Hinglish claim.
+
+The [pace comparison](TTS_FLASH_PHONE_PACE.md) found that one recognizer lost the two-pad count on Nakul at 1.08×. The new test renders three variants of that instruction with each of the four voices, at 1.00× and with pitch-preserving 1.08× FFmpeg processing before 8 kHz G.711 conversion. It verifies the hashes of the 12 full-band and 24 phone WAVs and reads the phones with two offline decoders.
+
+A **count hit** is an isolated “two”, “do”, “दो”, or digit 2 in both transcripts. A **count + prohibition cue** also requires a separate “mat” or “मत” followed by a token beginning with “hat” or “हट” in both transcripts. This stricter cue does not certify the object or naturalness, and can miss recognizer spellings such as “matmut”.
+
+| Phrasing | Count at 1.00× | Count at 1.08× | Count + prohibition cue at 1.00× | Count + prohibition cue at 1.08× |
+| --- | ---: | ---: | ---: | ---: |
+| Original: “दो spare pads” (prior pinned clips) | 4/4 | 3/4 | 3/4 | 2/4 |
+| “exactly two spare pads” | 4/4 | 4/4 | 2/4 | 4/4 |
+| “spare pads रखना, कुल दो” | 3/4 | 3/4 | 1/4 | 2/4 |
+| “spare pads रखना, दो pieces” | 4/4 | 4/4 | 2/4 | 4/4 |
+
+The English count and Hindi-plus-unit variants are useful candidates for blind listening on this line. Both retained the isolated count when sped up, but at the default pace the prohibition cue was less consistent than the original. Both recognizers still confused words such as “floor” and “flow” or “pads” and “paths”. Do not market or implement these as an automatic fix. No native listening, user preference or factory-server result was obtained.
+
+[24 exact paired transcripts and WAV hashes](evidence/tts_flash_quantity.json).
+
+## Reproduce
+
+Use the pinned Flash preview assets, a CPU Python environment, and the same two offline recognizers and FFmpeg 7.1.6 as the [homograph test](TTS_FLASH_HOMOGRAPHS.md). Run in the offline recognizer environment, passing the separate Flash interpreter:
+
+```sh
+python tools/probe_flash_quantity.py --engine-python /path/to/flash-venv/bin/python \
+  --assets /path/to/flash --shruti /path/to/shruti/onnx \
+  --swift /path/to/swift-ct2 --out ./flash-quantity
+```
