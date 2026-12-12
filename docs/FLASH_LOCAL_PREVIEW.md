@@ -93,6 +93,15 @@ python3 tools/pack_flash_listening.py --smoke ./flash-local-review --out ./flash
 
 Open `flash-native-review/listen.html` directly in a browser. No server, sign-in or internet connection is needed for listening. Give the listener only the HTML, not `key.json`. All 12 existing samples are checked against their smoke hashes, converted through 8 kHz G.711 μ-law and embedded. Each language is one set; voice order is shuffled separately in each set. The page keeps the script and voice names out of view and downloads the completed results locally. If a clip is not intelligible, write “unclear” rather than guessing.
 
-Keep the original `key.json` for this pack. After the listener finishes, pair it with `swarai-listening-results.json` by their matching `pack` ID. Share those two files and the smoke `report.json` for interpretation; do not open the key before listening. This is an initial phone-band screen, not acceptance: it excludes Roman-only inputs and does not cover the full pronunciation, amount and identifier contrasts. Use the [fixed phone holdout](TTS_FLASH_FOUR_VOICE_PHONE_HOLDOUT.md) for the more demanding test.
+Keep the original `key.json` for this pack. After the listener finishes, pair it with `swarai-listening-results.json` by their matching `pack` ID. Share those two files and the smoke `report.json` for interpretation; do not open the key before listening. To compare the notes with the prompts without mixing up packs, generate a private review file:
+
+```sh
+python3 tools/review_flash_listening.py --key ./flash-native-review/key.json \
+  --results ./swarai-listening-results.json --out ./flash-listening-review.json
+```
+
+The tool checks the pack ID and that all 12 ratings and three distinctness answers are present. It pairs what the listener heard with the expected text, but does not grade pronunciation or choose a voice. For Windows use `py -3.12` instead of `python3`. Keep the output private: it includes listener notes and the key. Later clips in a set repeat the same text, so treat their readback as a comparison, not independent evidence of comprehension.
+
+This is an initial phone-band screen, not acceptance: it excludes Roman-only inputs and does not cover the full pronunciation, amount and identifier contrasts. Use the [fixed phone holdout](TTS_FLASH_FOUR_VOICE_PHONE_HOLDOUT.md) for the more demanding test.
 
 To disable the preview, stop SwarAI and restart it without `SWARAI_FLASH_PREVIEW_DIR`. No deployment, authentication or desktop installation is required.
