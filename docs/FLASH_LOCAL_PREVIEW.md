@@ -44,4 +44,16 @@ python3 tools/smoke_flash_preview.py --out ./flash-local-review
 
 This makes 12 local synthesis requests (all four voices in each language), checks WAV format and verifies that the preview does not enable the production endpoint. The folder contains WAVs and timing/sha256 in `report.json`. The first timing includes cold load. Waveform differences do not prove the voices sound distinct; a good sample does not certify all pronunciations. If you can share just the report and which voices or phrases sounded wrong, that is enough for the next pass. STT and microphone status are unchanged.
 
+## Blind listening pass
+
+Once the smoke test has produced `./flash-local-review/report.json` and its WAVs, build a scorecard with FFmpeg installed:
+
+```sh
+python3 tools/pack_flash_listening.py --smoke ./flash-local-review --out ./flash-native-review
+```
+
+Open `flash-native-review/listen.html` directly in a browser. No server, sign-in or internet connection is needed for listening. Give the listener only the HTML, not `key.json`. All 12 existing samples are checked against their smoke hashes, converted through 8 kHz G.711 μ-law and embedded. Each language is one set; voice order is shuffled separately in each set. The page keeps the script and voice names out of view and downloads the completed results locally. If a clip is not intelligible, write “unclear” rather than guessing.
+
+Keep the original `key.json` for this pack. After the listener finishes, pair it with `swarai-listening-results.json` by their matching `pack` ID. Share those two files and the smoke `report.json` for interpretation; do not open the key before listening. This is an initial phone-band screen, not acceptance: it excludes Roman-only inputs and does not cover the full pronunciation, amount and identifier contrasts. Use the [fixed phone holdout](TTS_FLASH_FOUR_VOICE_PHONE_HOLDOUT.md) for the more demanding test.
+
 To disable the preview, stop SwarAI and restart it without `SWARAI_FLASH_PREVIEW_DIR`. No deployment, authentication or desktop installation is required.

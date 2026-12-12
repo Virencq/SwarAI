@@ -14,4 +14,5 @@ Thumbs.db
 /.flash-assets/
 /flash-local-review/
 /flash-code-review/
+/flash-native-review/
 __pycache__/

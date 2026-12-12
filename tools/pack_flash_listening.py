@@ -1,0 +1,181 @@
+"""Create a blinded, offline browser listening sheet from the Flash smoke WAVs."""
+
+import argparse
+import base64
+import hashlib
+import io
+import json
+from pathlib import Path
+import random
+import subprocess
+import wave
+
+from smoke_flash_preview import LINES, VOICES
+
+TEMPLATE = """<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src data:;">
+<title>SwarAI listening check</title>
+<style>
+  * { box-sizing:border-box; }
+  body { color:#172620; background:#f5f6f1; margin:auto; padding:1rem; max-width:700px; font:1rem/1.45 system-ui,sans-serif; }
+  h1,h2 { line-height:1.15; }
+  section { background:white; border:1px solid #d9e0d9; border-radius:.7rem; padding:1rem; margin:1rem 0; }
+  fieldset { margin:0 0 1rem; border:1px solid #d9e0d9; border-radius:.5rem; min-width:0; }
+  textarea, audio { width:100%; }
+  textarea, select, button { font:inherit; }
+  textarea { min-height:3.2rem; }
+  label { display:block; margin:.4rem 0; }
+  button { background:#183d31; color:white; border:0; border-radius:.5rem; padding:.7rem 1rem; cursor:pointer; }
+  small { display:block; }
+</style>
+<main>
+<h1>SwarAI listening check</h1>
+<p>Play each phone-quality clip at its normal speed. Before looking up any answer, write what you heard in either script. Note any words you’re unsure of. Rate how natural the delivery sounds for an Indian listener.</p>
+<p>All four samples in a set use the same script, with voice order shuffled. Compare the clips and flag any voices that sound like the same person. No results are submitted automatically.</p>
+<form id="review">
+__GROUPS__
+<button type="submit">Download listening results</button>
+<p id="status" role="status"></p>
+</form>
+</main>
+<script>
+const players = Array.from(document.querySelectorAll('audio'));
+for (const player of players) {
+  player.addEventListener('play', () => {
+    for (const other of players) if (other !== player) other.pause();
+  });
+}
+document.getElementById('review').addEventListener('submit', event => {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  const responses = Array.from(document.querySelectorAll('fieldset[data-clip]'), el => {
+    const id = el.dataset.clip;
+    return {id, heard: form.get(id+'-heard').trim(), naturalness: Number(form.get(id+'-naturalness'))};
+  });
+  const sets = Array.from(document.querySelectorAll('section[data-set]'), el => {
+    const id = el.dataset.set;
+    return {id, distinct: form.get(id+'-distinct'), notes: form.get(id+'-notes').trim()};
+  });
+  if (responses.some(row => !row.heard)) {
+    document.getElementById('status').textContent = 'Write what you heard for each clip, or enter “unclear”.';
+    return;
+  }
+  const payload = {schema:1, pack: '__PACK__', responses, sets};
+  const blob = new Blob([JSON.stringify(payload, null, 2)+'\\n'], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'swarai-listening-results.json';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+  document.getElementById('status').textContent = 'Results downloaded. Share the JSON with the person running this test.';
+});
+</script>
+</html>
+"""
+
+
+def digest(wav):
+    return hashlib.sha256(wav).hexdigest()
+
+
+def read_manifest(root):
+    expected = {f"{lang}-{voice}.wav" for lang in LINES for voice in VOICES}
+    report = json.loads((root / "report.json").read_text(encoding="utf-8"))
+    if len(report) != len(expected) or {row["file"] for row in report} != expected:
+        raise ValueError("Run the Flash smoke test to generate the exact 12 samples.")
+    hashes = {}
+    for row in report:
+        name = row["file"]
+        path = root / name
+        if path.stat().st_size > 512 * 1024 or digest(path.read_bytes()) != row["sha256"]:
+            raise ValueError(f"Wrong WAV size or digest: {name}")
+        with wave.open(str(path), "rb") as audio:
+            if (audio.getframerate(), audio.getnchannels(), audio.getsampwidth()) != (24000, 1, 2):
+                raise ValueError(f"Expected a 24 kHz mono PCM WAV: {name}")
+        hashes[name] = row["sha256"]
+    return hashes
+
+
+def phone_audio(path):
+    # One mu-law encode/decode pass; PCM WAV improves playback compatibility
+    # but does not undo telephone band limiting or codec distortion.
+    ulaw = subprocess.check_output([
+        "ffmpeg", "-nostdin", "-v", "error", "-i", str(path), "-ar", "8000", "-ac", "1",
+        "-af", "highpass=f=300,lowpass=f=3400", "-c:a", "pcm_mulaw", "-f", "mulaw", "-",
+    ])
+    raw = subprocess.check_output([
+        "ffmpeg", "-nostdin", "-v", "error", "-f", "mulaw", "-ar", "8000", "-ac", "1", "-i", "-",
+        "-c:a", "pcm_s16le", "-f", "s16le", "-",
+    ], input=ulaw)
+    if not raw or len(raw) % 2:
+        raise ValueError(f"Invalid phone conversion: {path.name}")
+    output = io.BytesIO()
+    with wave.open(output, "wb") as wav:
+        wav.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
+        wav.writeframes(raw)
+    return output.getvalue()
+
+
+def render(source, output, rng):
+    source_hashes = read_manifest(source)
+    languages = list(LINES)
+    rng.shuffle(languages)
+    cards, key = [], []
+    options = '<option value="">Choose a rating</option>' + "".join(
+        f'<option value="{n}">{n} · {label}</option>' for n, label in enumerate(
+            ("Very unnatural", "Unnatural", "Acceptable", "Natural", "Very natural"), 1
+        )
+    )
+    for set_id, lang in zip("ABC", languages, strict=True):
+        group = [f'<section data-set="{set_id}"><h2>Set {set_id}</h2>']
+        voices = list(VOICES)
+        rng.shuffle(voices)
+        for number, voice in enumerate(voices, 1):
+            cid = f"{set_id}{number}"
+            name = f"{lang}-{voice}.wav"
+            phone = phone_audio(source / name)
+            audio = base64.b64encode(phone).decode("ascii")
+            group.append(f"""<fieldset data-clip="{cid}">
+<legend>Clip {cid}</legend>
+<audio controls preload="none" aria-label="Clip {cid}" src="data:audio/wav;base64,{audio}"></audio>
+<label for="{cid}-heard">What did you hear?</label>
+<textarea id="{cid}-heard" name="{cid}-heard" maxlength="700" required></textarea>
+<label for="{cid}-naturalness">Naturalness</label>
+<select id="{cid}-naturalness" name="{cid}-naturalness" required>{options}</select>
+</fieldset>""")
+            key.append({"id": cid, "voice": voice, "language": lang, "expected": LINES[lang],
+                        "source_sha256": source_hashes[name], "phone_pcm_sha256": digest(phone)})
+        group.append(f"""<label for="{set_id}-distinct">Do the four voices sound distinct?</label>
+<select id="{set_id}-distinct" name="{set_id}-distinct" required>
+<option value="">Choose an answer</option><option value="yes">Yes</option>
+<option value="similar">Some sound alike</option><option value="unsure">Unsure</option>
+</select>
+<label for="{set_id}-notes">Notes (e.g. similar clips, accent or pacing)</label>
+<textarea id="{set_id}-notes" name="{set_id}-notes" maxlength="1000"></textarea>
+</section>""")
+        cards.extend(group)
+    pack = digest(json.dumps(key, sort_keys=True, ensure_ascii=False).encode("utf-8"))
+    output.mkdir(parents=True, exist_ok=False)
+    page = TEMPLATE.replace("__GROUPS__", "\n".join(cards)).replace("__PACK__", pack)
+    (output / "listen.html").write_text(page, encoding="utf-8")
+    (output / "key.json").write_text(json.dumps(
+        {"schema": 1, "pack": pack, "clips": key}, ensure_ascii=False, indent=2,
+    ) + "\n", encoding="utf-8")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--smoke", type=Path, required=True, help="Flash smoke output with report.json")
+    parser.add_argument("--out", type=Path, required=True, help="New review directory")
+    args = parser.parse_args()
+    render(args.smoke, args.out, random.SystemRandom())
+
+
+if __name__ == "__main__":
+    main()
