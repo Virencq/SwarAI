@@ -30,6 +30,8 @@ nav button[aria-current]{color:var(--green);border-color:var(--green)}
 label,legend{font-weight:650;font-size:13px}
 textarea,select,input[type=text],input[type=file]{width:100%;font:inherit;border:1px solid var(--line);border-radius:9px;background:#fcfbf7;color:var(--ink);padding:11px}
 textarea{font-size:17px;min-height:245px;resize:vertical;display:block}
+textarea[aria-invalid=true]{border-color:var(--bad)}
+.input-hint{color:var(--bad);margin-top:8px}
 .actions,.row,.samples{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .actions{justify-content:space-between;margin-top:14px}.samples{margin-top:10px}.row{margin-block:10px}
 button,.download{font:inherit;font-weight:700;cursor:pointer;border:1px solid transparent;border-radius:9px;padding:9px 13px}
@@ -60,7 +62,8 @@ footer{padding:0 0 30px;color:var(--muted);font-size:12px}
 <div class="grid">
 <div class="panel">
 <div class="workhead"><h2><label for="ttsText">Your script</label></h2><span class="hint" id="count">0 / 4,000 characters</span></div>
-<textarea id="ttsText" placeholder="Write in Hindi, Indian English or Hinglish…" aria-describedby="count"></textarea>
+<textarea id="ttsText" placeholder="Write in Hindi, Indian English or Hinglish…" aria-describedby="count flashInputHint"></textarea>
+<p class="hint input-hint" id="flashInputHint" hidden></p>
 <div class="samples" aria-label="Sample scripts"><button type="button" class="secondary" data-example="hindi_in">Try Hindi</button><button type="button" class="secondary" data-example="english_in">Try Indian English</button><button type="button" class="secondary" data-example="hinglish_in">Try Hinglish</button></div>
 <p class="result hint" id="ttsResult" role="status"></p>
 <div id="output" class="panel output" hidden>
@@ -102,11 +105,25 @@ const examples = {
   english_in: 'Your quotation is ready. Please confirm your delivery address.',
   hinglish_in: 'Please dispatch se pehle battery backup check kar lijiye.'
 };
+// Mirror the preview adapter's script gate. The Rust API remains authoritative.
+function flashInputProblem(text, language, tooLong) {
+  if (tooLong) return 'Shorten the script to 300 characters or fewer.';
+  if (!text.trim()) return '';
+  const hasHindi = /[\u0904-\u0939]/.test(text), hasLatin = /[A-Za-z]/.test(text);
+  if (language === 'hindi_in') return hasHindi ? '' : 'Use Devanagari for Hindi, or select a different language.';
+  if (language === 'english_in') return hasLatin && !hasHindi ? '' : 'Use Latin letters for Indian English, or select a different language.';
+  if (language === 'hinglish_in') return hasHindi && hasLatin ? '' : 'Use both scripts for Hinglish. Select Try Hinglish for an example.';
+  return 'Choose Hindi, Indian English or Hinglish.';
+}
 function count() {
-  const n = Array.from($('ttsText').value).length, limit = flashPreview ? 300 : 4000;
+  const field = $('ttsText'), hint = $('flashInputHint'), text = field.value;
+  const n = Array.from(text).length, limit = flashPreview ? 300 : 4000;
+  const problem = flashPreview ? flashInputProblem(text, $('ttsLang').value, n > limit) : '';
   $('count').textContent = n.toLocaleString('en-IN') + ' / ' + limit.toLocaleString('en-IN') + ' characters';
-  $('speak').disabled = !(ready || flashPreview) || generating || n > limit || !$('ttsText').value.trim();
-  if (flashPreview) $('speak').disabled ||= !$('ttsLang').value || $('ttsLang').value === 'auto';
+  hint.textContent = problem; hint.hidden = !problem;
+  if (problem) field.setAttribute('aria-invalid', 'true');
+  else field.removeAttribute('aria-invalid');
+  $('speak').disabled = !(ready || flashPreview) || generating || n > limit || !text.trim() || !!problem;
 }
 $('ttsText').addEventListener('input', count);
 $('ttsLang').addEventListener('change', count);
