@@ -8,7 +8,7 @@
 
 | Holdout | Readback result |
 | --- | --- |
-| Service lift, mixed | Both judges kept Ahana’s use/avoid instructions. Shruti dropped `मत` in Rasa_F’s negative despite Swift retaining it; the two voices received the same phonemes. |
+| Service lift, mixed | Both recognizers distinguished use from avoid for Ahana and Rasa_F. A second offline decode of the original Rasa_F G.711 files (both SHA-256 hashes matched the evidence) reproduced `मत` in Shruti and `mat` in Swift on the negative line, and neither on the positive line. This doesn’t replace native listening. |
 | Service lift, Roman | The action was present, but the rest of the wording degraded in both voices. Shruti retained Roman `mat`; Swift returned `math`, so don't claim both verified the negative. |
 | Before/after | Both recovered the mixed-script contrast with Ahana; neither gave a reliable Roman contrast. |
 | Amounts | Both values recovered in mixed script; Swift read both values in Roman, Shruti did not. |
