@@ -117,4 +117,6 @@ On Windows, use `py -3.12` for both commands. Give the listener only `flash-mean
 
 See the [real-model development CPU run](TTS_FLASH_MEANING_V1.md) for example readback results and known weak words. This check covers Hindi, Indian English and mixed-script Hinglish, not Roman-only Hinglish. It adds listening evidence, not a production pass or a factory performance benchmark.
 
+On Ubuntu, the [worker thread-count comparison](TTS_FLASH_THREADS_DEV_CPU.md) can measure local CPU and worker memory separately from the browser. The published development CPU results are not factory measurements and do not change the default.
+
 To disable the preview, stop SwarAI and restart it without `SWARAI_FLASH_PREVIEW_DIR`. No deployment, authentication or desktop installation is required.
