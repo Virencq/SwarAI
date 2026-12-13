@@ -25,6 +25,7 @@ nav{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-bottom:20px
 nav button{border:0;border-radius:0;border-bottom:2px solid transparent;background:none;color:var(--muted);padding:12px 2px;font-weight:700}
 nav button[aria-current]{color:var(--green);border-color:var(--green)}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.script-panel{grid-column:1;grid-row:1}.settings-panel{grid-column:2;grid-row:1/span 2}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;min-width:0;padding:21px}
 .workhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px}
 label,legend{font-weight:650;font-size:13px}
@@ -44,13 +45,13 @@ fieldset{padding:0;border:0;margin:0 0 15px}legend{padding:0;margin-bottom:7px}
 .voice small{color:var(--muted);font-weight:400;display:block;font-size:11px}
 aside select{margin-top:5px;margin-bottom:10px}
 .result{margin-block:9px;white-space:pre-wrap;overflow-wrap:anywhere}.result[data-error=true]{color:var(--bad)}
-.output{margin-top:16px;background:#f4f6ec}.output[hidden]{display:none}.output audio,#sttPlayer{width:100%;margin-block:8px}
+.output{grid-column:1;grid-row:2;background:#f4f6ec}#ttsResult:empty{margin:0}.output[hidden]{display:none}.output audio,#sttPlayer{width:100%;margin-block:8px}
 .pace{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pace select{width:auto;padding:5px}.pace p{font-size:12px;color:var(--muted)}
 .record-panel{max-width:780px}.record-panel label{display:block;margin:14px 0 4px}
 details{margin-block:18px;color:var(--muted);font-size:13px}details summary{cursor:pointer}#details{margin-top:10px}
 footer{padding:0 0 30px;color:var(--muted);font-size:12px}
 :focus-visible{outline:2px solid #2f795e;outline-offset:3px}
-@media(max-width:740px){main,.top{width:calc(100% - 32px)}.intro{padding-top:28px}.intro .chip{display:none}.grid{grid-template-columns:1fr}.panel{padding:15px}textarea{min-height:180px}.voice{min-height:46px}.actions{gap:8px}}
+@media(max-width:740px){main,.top{width:calc(100% - 32px)}.intro{padding-top:28px}.intro .chip{display:none}.grid{grid-template-columns:minmax(0,1fr)}.grid>.panel{grid-column:auto;grid-row:auto}.panel{padding:15px}textarea{min-height:180px}.voice{min-height:46px}.actions{gap:8px}}
 </style>
 </head>
 <body>
@@ -60,18 +61,13 @@ footer{padding:0 0 30px;color:var(--muted);font-size:12px}
 <nav aria-label="Workspaces"><button type="button" id="openTts" aria-current="page" aria-controls="tts">Text to speech</button><button type="button" id="openStt" aria-controls="stt">Speech to text</button></nav>
 <section id="tts" aria-label="Text to speech">
 <div class="grid">
-<div class="panel">
+<div class="panel script-panel">
 <div class="workhead"><h2><label for="ttsText">Your script</label></h2><span class="hint" id="count">0 / 4,000 characters</span></div>
 <textarea id="ttsText" placeholder="Write in Hindi, Indian English or Hinglish…" aria-describedby="count flashInputHint"></textarea>
 <p class="hint input-hint" id="flashInputHint" hidden></p>
 <div class="samples" aria-label="Sample scripts"><button type="button" class="secondary" data-example="hindi_in">Try Hindi</button><button type="button" class="secondary" data-example="english_in">Try Indian English</button><button type="button" class="secondary" data-example="hinglish_in">Try Hinglish</button></div>
-<p class="result hint" id="ttsResult" role="status"></p>
-<div id="output" class="panel output" hidden>
-<div class="workhead"><h3>Generated audio</h3><a id="download" class="download" download="swarai-speech.wav">Download WAV</a></div>
-<p class="hint"><span id="previousTake" hidden>Previous take · </span><span id="audioMeta"></span></p><audio id="player" controls preload="metadata"></audio>
-<div class="pace"><label for="previewPace">Playback speed</label><select id="previewPace"><option value="0.9">0.90×</option><option value="1" selected>1.00×</option><option value="1.08">1.08×</option><option value="1.15">1.15×</option></select><p>Preview only. The WAV downloads at its original speed.</p></div>
-</div></div>
-<aside class="panel" aria-label="Voice settings">
+</div>
+<aside class="panel settings-panel" aria-label="Voice settings">
 <fieldset><legend>Voice</legend>
 <label class="voice"><span class="avatar" aria-hidden="true">F1</span><span>Female Natural<small>Warm · Conversational</small></span><input type="radio" name="ttsVoice" value="f1_female_natural" checked></label>
 <label class="voice"><span class="avatar" aria-hidden="true">F2</span><span>Female Professional<small>Clear · Confident</small></span><input type="radio" name="ttsVoice" value="f2_female_professional"></label>
@@ -81,7 +77,14 @@ footer{padding:0 0 30px;color:var(--muted);font-size:12px}
 <label for="ttsLang">Language</label><select id="ttsLang"><option value="auto">Automatic</option><option value="hindi_in">Hindi</option><option value="english_in">Indian English</option><option value="hinglish_in">Hinglish</option></select>
 <p id="ttsAvailability" class="hint" role="status">Checking voice availability…</p>
 <div class="actions"><button type="button" class="primary" id="speak" disabled>Generate speech</button></div>
-</aside></div></section>
+<p class="result hint" id="ttsResult" role="status"></p>
+</aside>
+<div id="output" class="panel output" hidden>
+<div class="workhead"><h3>Generated audio</h3><a id="download" class="download" download="swarai-speech.wav">Download WAV</a></div>
+<p class="hint"><span id="previousTake" hidden>Previous take · </span><span id="audioMeta"></span></p><audio id="player" controls preload="metadata"></audio>
+<div class="pace"><label for="previewPace">Playback speed</label><select id="previewPace"><option value="0.9">0.90×</option><option value="1" selected>1.00×</option><option value="1.08">1.08×</option><option value="1.15">1.15×</option></select><p>Preview only. The WAV downloads at its original speed.</p></div>
+</div>
+</div></section>
 <section id="stt" class="panel record-panel" aria-label="Speech to text" hidden>
 <h2>Transcribe audio</h2><p id="sttAvailability" class="hint" role="status">Checking transcription availability…</p>
 <label for="audioFile">Choose PCM WAV audio</label><input id="audioFile" type="file" accept=".wav,audio/wav">

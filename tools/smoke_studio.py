@@ -61,6 +61,14 @@ with sync_playwright() as pw:
   page.get_by_role('radio',name='Male Professional Clear · Confident',exact=True).check()
   page.get_by_role('button',name='Generate speech').click()
   expect(page.get_by_text('Audio ready.')).to_be_visible()
+  if width <= 740:
+   # On a narrow phone, the take must appear below the controls that generated it.
+   generate=page.get_by_role('button',name='Generate speech')
+   take=page.get_by_role('link',name='Download WAV')
+   assert take.bounding_box()['y'] >= generate.bounding_box()['y'] + generate.bounding_box()['height']
+   generate.focus()
+   page.keyboard.press('Tab')
+   expect(take).to_be_focused()
   assert sends[-1]=={'text':'Please dispatch se pehle battery backup check kar lijiye.','language':'hinglish_in','voice':'m2_male_professional'}
   meta=page.locator('#audioMeta').inner_text()
   assert re.search(r'WAV ready in \d+\.\d{2} s$',meta),meta
