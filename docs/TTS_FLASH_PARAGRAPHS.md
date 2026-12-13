@@ -16,3 +16,9 @@ python tools/probe_flash_paragraphs.py --port 8787 --out flash-paragraph-review
 ```
 
 Use a fresh output directory. The probe runs entirely on loopback; FFmpeg produces the diagnostic 8 kHz G.711 mu-law copies. For readback, the evidence records both local model revisions and hashes, forced language, and decoder settings. Treat the generated clips as private review material; no model or voice files are distributed.
+
+## Studio limit: two 300-character mixed-script prompts
+
+At 390 CSS pixels, two fictional packing paragraphs at the exact 300-code-point limit generated on Ahana, opened in the Studio player and downloaded byte-for-byte from the same HTTP response. Appending one extra character disabled **Generate speech**, and the API rejected both 301-code-point requests with HTTP 400.
+
+Both offline recognizers retained the different last instructions to keep the **blue** or **yellow** packing slip in the corresponding 8 kHz G.711 clip. Earlier words were not reliably exact: for example, Swift rendered the word “seal” as “C l”, and the reference wording was ambiguous. This shows that the tested final sentence reached the downloaded audio, not that all meanings were preserved. For roughly 22 seconds of audio, both complete downloads took substantially longer than a conversational turn would allow. See [the precise device, timings, hashes and transcripts](evidence/tts_flash_studio_300_boundary.json). Keep short scripts for initial listening; no automatic splitting, default change, native sign-off or milestone credit.

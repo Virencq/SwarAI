@@ -1,0 +1,79 @@
+{
+  "clips": [
+    {
+      "name": "blue",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "script": "Demo order की packing के लिए पहले सफेद label लगाइए। फिर battery backup और दोनों cables की जाँच कीजिए। Invoice में warranty की तारीख लिखिए, और dispatch से पहले box की seal दोबारा देखिए। अगर seal टूटी हो तो उसे मत भेजिए। इस order का reference code नीला सात है, हरा सात नहीं। नीली packing slip साथ रखिए।",
+      "characters": 300,
+      "duration_s": 21.9,
+      "studio_time_label": "Ahana · 1027 KB WAV · WAV ready in 30.00 s",
+      "full_sha256": "701baeeb7effb9c86001885ef9b9e3a0e831f580c1c1e0f191a085da985e8d3b",
+      "phone_sha256": "51a2583b27e234ab72b946a6aa0a3d8a37ac5b27cbb5f28a2f5fb70dce7eb875",
+      "swift": "Demo order ki packing ke lie pahle saphed label lagaie. Phir battery backup aur donon cables ki jaanch kijie. Invoice mein warranty ki taarikh likhie aur das patch se pahle box ki C l dobaara dekhie. Agar C l tooti ho to use mat bheje. Is order ka reference code nila saath hai. Hara saath nahin. Nili packing slip saath rakhie.",
+      "whisper_tiny": "Demo order ki packing kele pehle safeid libal legae. Fair battery backup and donor cables ki jange ki jee. In voice me warranty ki tari klikhe. And despatchse pehle box ki siyael dobaradekhe. Agar siyael dutyho toze matthi jee. Aes order ka reframs kode nila sath hai. Hara sath nahi. Nili packing slip sath rakhe.",
+      "final_instruction_both_decoders": true
+    },
+    {
+      "name": "yellow",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "script": "Demo order की packing के लिए पहले सफेद label लगाइए। फिर battery backup और दोनों cables की जाँच कीजिए। Invoice में warranty की तारीख लिखिए, और dispatch से पहले box की seal दोबारा देखिए। अगर seal टूटी हो तो उसे मत भेजिए। इस order का reference code नीला सात है, हरा सात नहीं। पीली packing slip साथ रखिए।",
+      "characters": 300,
+      "duration_s": 21.95,
+      "studio_time_label": "Ahana · 1029 KB WAV · WAV ready in 18.98 s",
+      "full_sha256": "dcc05dbe918d0b5c7ab55bcf05948eac442c865c444d712cb277bf16f032800a",
+      "phone_sha256": "5c5b6a7bf6c9213b79d0db0ddb99d2a680d895c758b147ee04c64d6c7d2edc71",
+      "swift": "Demo order ki packing ke lie pahle saphed label lagaie. Phir battery backup aur donon cables ki jaanch kijie. Invoice mein warranty ki taarikh likhie. Aur das patch se pahle box ki CL's dubaara dekhie. Agar CL tooti ho to use mat bhejen. Is order ka reference code nila saath hai. Hara saath nahin. Pili packing slip saath rakhie.",
+      "whisper_tiny": "Demo order ki packing kele pehle safei dleballagaya Fair battery backup and donor cables ki jange ki je In voice me warranty ki tari klikhe And despatch si pehle box ki si il dobaradekhe Agar si il tuti ho to se mathi je Aes order ka reference code nila saathe Hara saat nehi Peeli packing slip saatrakhe",
+      "final_instruction_both_decoders": true
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "method": {
+    "tested_base_commit": "5ec94fe17be6395fc0adfade27b6817948cfc948",
+    "machine": "Development Intel Xeon Platinum 8370C Linux, not factory hardware",
+    "browser": "Local Chromium, 390×844 CSS pixels",
+    "boundary": "Both 300-code-point scripts submitted successfully; app blocked both 301-code-point versions and API rejected them with HTTP 400.",
+    "download": "Each browser download matched the SHA-256 of the corresponding HTTP response measured from inside Chromium; the player loaded metadata.",
+    "phone": "FFmpeg downsample to mono 8000 Hz G.711 mu-law; both offline recognizers read the verified phone WAV bytes.",
+    "scoring": "Final instruction only: correct slip colour and keep the packing slip, on both decoders. Preceding words and reference code are not scored as exact.",
+    "limits": "One candidate and one paragraph pair. Automated readbacks are not human listening, cross-voice proof, phone-call latency or full-sentence acceptance."
+  }
+}
