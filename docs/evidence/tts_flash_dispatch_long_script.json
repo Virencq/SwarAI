@@ -1,0 +1,121 @@
+{
+  "clips": [
+    {
+      "name": "latin-blue",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "script": "Demo order की packing के लिए पहले सफेद label लगाइए। फिर battery backup और दोनों cables की जाँच कीजिए। Invoice में warranty की तारीख लिखिए, और dispatch से पहले box की seal दोबारा देखिए। अगर seal टूटी हो तो उसे मत भेजिए। इस order का reference code नीला सात है, हरा सात नहीं। नीली packing slip साथ रखिए।",
+      "characters": 300,
+      "duration_s": 21.9,
+      "full_sha256": "701baeeb7effb9c86001885ef9b9e3a0e831f580c1c1e0f191a085da985e8d3b",
+      "phone_sha256": "51a2583b27e234ab72b946a6aa0a3d8a37ac5b27cbb5f28a2f5fb70dce7eb875",
+      "variant": "latin",
+      "reused": true,
+      "swift": "Demo order ki packing ke lie pahle saphed label lagaie. Phir battery backup aur donon cables ki jaanch kijie. Invoice mein warranty ki taarikh likhie aur das patch se pahle box ki C l dobaara dekhie. Agar C l tooti ho to use mat bheje. Is order ka reference code nila saath hai. Hara saath nahin. Nili packing slip saath rakhie.",
+      "whisper_tiny": "Demo order ki packing kele pehle safeid libal legae. Fair battery backup and donor cables ki jange ki jee. In voice me warranty ki tari klikhe. And despatchse pehle box ki siyael dobaradekhe. Agar siyael dutyho toze matthi jee. Aes order ka reframs kode nila sath hai. Hara sath nahi. Nili packing slip sath rakhe.",
+      "recognized_dispatch_and_before": {
+        "swift": false,
+        "whisper_tiny": true
+      }
+    },
+    {
+      "name": "devanagari-blue",
+      "variant": "devanagari",
+      "reused": false,
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "script": "Demo order की packing के लिए पहले सफेद label लगाइए। फिर battery backup और दोनों cables की जाँच कीजिए। Invoice में warranty की तारीख लिखिए, और डिस्पैच से पहले box की seal दोबारा देखिए। अगर seal टूटी हो तो उसे मत भेजिए। इस order का reference code नीला सात है, हरा सात नहीं। नीली packing slip साथ रखिए।",
+      "characters": 299,
+      "duration_s": 21.85,
+      "full_sha256": "d986fdd611f20d82e0761b3732b3cdc515bfea941ebaba54e1838a2bf83a4390",
+      "phone_sha256": "76762b18ecc06953751e286ac204e9c4ae0e9ee862f3320111e215e2704ea6d9",
+      "swift": "Demo order ki packing ke lie pahle saphed label lagaie. Phir battery backup aur donon cables ki jaanch kijie. Invoice mein warranty ki taarikh likhie aur dispatch se pahle box ki CL dobaara dekhie. Agar CL tooti ho to use mat bhejen. Is order ka reference code nila saath hai. Hara saath nahin. Nili packing slip saath rakhie.",
+      "whisper_tiny": "Demo order ki packing kele pehle safeid libal legae. Fair battery backup and donor cables ki jange ki je. In voice me warranty ki tari klikhe. And dispatch pehle box ki seyal dobaradekhe. Agar seyal tuti ho, to se mathe je. Aes orderka reference code nila saathe. Hara saathe nehli packing slip saatrakhe.",
+      "recognized_dispatch_and_before": {
+        "swift": true,
+        "whisper_tiny": true
+      }
+    },
+    {
+      "name": "latin-yellow",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "script": "Demo order की packing के लिए पहले सफेद label लगाइए। फिर battery backup और दोनों cables की जाँच कीजिए। Invoice में warranty की तारीख लिखिए, और dispatch से पहले box की seal दोबारा देखिए। अगर seal टूटी हो तो उसे मत भेजिए। इस order का reference code नीला सात है, हरा सात नहीं। पीली packing slip साथ रखिए।",
+      "characters": 300,
+      "duration_s": 21.95,
+      "full_sha256": "dcc05dbe918d0b5c7ab55bcf05948eac442c865c444d712cb277bf16f032800a",
+      "phone_sha256": "5c5b6a7bf6c9213b79d0db0ddb99d2a680d895c758b147ee04c64d6c7d2edc71",
+      "variant": "latin",
+      "reused": true,
+      "swift": "Demo order ki packing ke lie pahle saphed label lagaie. Phir battery backup aur donon cables ki jaanch kijie. Invoice mein warranty ki taarikh likhie. Aur das patch se pahle box ki CL's dubaara dekhie. Agar CL tooti ho to use mat bhejen. Is order ka reference code nila saath hai. Hara saath nahin. Pili packing slip saath rakhie.",
+      "whisper_tiny": "Demo order ki packing kele pehle safei dleballagaya Fair battery backup and donor cables ki jange ki je In voice me warranty ki tari klikhe And despatch si pehle box ki si il dobaradekhe Agar si il tuti ho to se mathi je Aes order ka reference code nila saathe Hara saat nehi Peeli packing slip saatrakhe",
+      "recognized_dispatch_and_before": {
+        "swift": false,
+        "whisper_tiny": true
+      }
+    },
+    {
+      "name": "devanagari-yellow",
+      "variant": "devanagari",
+      "reused": false,
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "script": "Demo order की packing के लिए पहले सफेद label लगाइए। फिर battery backup और दोनों cables की जाँच कीजिए। Invoice में warranty की तारीख लिखिए, और डिस्पैच से पहले box की seal दोबारा देखिए। अगर seal टूटी हो तो उसे मत भेजिए। इस order का reference code नीला सात है, हरा सात नहीं। पीली packing slip साथ रखिए।",
+      "characters": 299,
+      "duration_s": 21.9,
+      "full_sha256": "14a984ace4f72736c7b5a67f4471fabdd85f9abecdcfa0837e72ceabc8654aba",
+      "phone_sha256": "bf11081d3439a1e8d130acc5e50d9c062e2aaf4d7d94badb67012315528ad236",
+      "swift": "Demo order ki packing ke lie pahle saphed label lagaie. Phir battery backup aur donon cables ki jaanch kijie. Invoice mein warranty ki taarikh likhie aur dispatch se pahle box ki CL dobaara dekhie. Agar CL tooti ho to use mat bhejen. Is order ka reference code nila saath hai. Hara saath nahin. Pili packing slip saath rakhie.",
+      "whisper_tiny": "Demo order ki packing kele pehle safeid libal legae. Fair battery backup and donor cables ki jange ki je. In voice me warranty ki tari klikhe. And dispatch pehle box ki seyal dobaradekhe. Agar seyal tuti ho, to se mathe je. Aes orderka reference code nila sath hai. Hara sath nahi. Peeli packing slip sath rakehe.",
+      "recognized_dispatch_and_before": {
+        "swift": true,
+        "whisper_tiny": true
+      }
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "design": {
+    "base_commit": "2bd4bc6ea4af33bcd3e2e417ff06b2295ad439de",
+    "controls": "Exact previously generated Latin-spelling phone bytes from the two 300-code-point packing scripts at 04f6626; hashes checked before decoding.",
+    "treatment": "Only dispatch changed to डिस्पैच; re-rendered through the loopback Rust Flash preview on the same development host.",
+    "phone_conversion": "8 kHz mono G.711 mu-law, no additional bandpass in either variant.",
+    "scoring": "Unambiguous dispatch/despatch and before cue together, ignoring superficial formatting or attached 'se'. This does not score the seal condition, reference code or entire paragraph.",
+    "limits": "Two versions of one paragraph frame and one candidate; these are automated readbacks, not native listening or production evidence."
+  }
+}
