@@ -71,6 +71,8 @@ If a correct pinned pack and environment already exist, reuse their paths. The a
 
 Open **http://127.0.0.1:8787/**. In the Text to speech panel, check for **Local Flash preview · Not for production**. Click **Try Hinglish**, select Ahana, then Generate speech. Listen at 1.00× and 1.08× and verify the check stays **before dispatch**. Then use the same line on Vaidehi, Anirban and Nakul. The first request loads and checksum-verifies the [pinned assets](../tests/fixtures/tts_mithi_flash_assets.json) and can be slower than subsequent ones. If a request fails, check the server terminal for the exact missing dependency or asset.
 
+If Studio says **Could not start the Flash preview** (HTTP 503, `flash_preview_startup_failed`), the API is reachable but the preview worker did not signal readiness. Check that `SWARAI_PYTHON` points to the Python 3.12 environment above, that its pinned dependencies are installed, and that the model folders are intact. The server terminal contains the detailed cause; it is not echoed in the browser. Restart the server if you change its environment variables. A failure after worker startup still reports a synthesis error (HTTP 502).
+
 If Studio reports a local synthesis error, that request does not create a new WAV download. An incomplete or invalid worker response retires that worker; retrying starts a fresh one without restarting the browser or Rust server. If the error repeats, check the server log and the pinned Python/model setup rather than repeatedly retrying.
 
 ## Repeatable evidence

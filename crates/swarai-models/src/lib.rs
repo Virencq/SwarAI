@@ -33,6 +33,8 @@ pub enum ModelError {
     InvalidText,
     #[error("failed to start the Mithi worker: {0}")]
     ProcessStart(#[from] std::io::Error),
+    #[error("Mithi worker did not start: {0}")]
+    WorkerStartup(#[source] Box<ModelError>),
     #[error("Mithi worker failed: {0}")]
     ProcessFailed(String),
     #[error("Mithi worker request timed out after {0} seconds")]
@@ -526,7 +528,7 @@ impl MithiWorker {
                         &self.model_dir,
                         self.threads,
                         self.timeout_secs,
-                    )?);
+                    ).map_err(|error| ModelError::WorkerStartup(Box::new(error)))?);
                 }
                 guard.as_mut().expect("worker initialized").synthesize(&request)?;
 
@@ -599,7 +601,11 @@ impl FlashPreview {
         let (language, voice) = flash_preview_inputs(text, options)?;
         self.0.synthesize(text, language, voice).map_err(|error| {
             eprintln!("Flash preview: {error}");
-            SwarError::Inference("Flash preview worker failed".into())
+            if matches!(error, ModelError::WorkerStartup(_)) {
+                SwarError::ModelUnavailable("Flash preview could not start".into())
+            } else {
+                SwarError::Inference("Flash preview worker failed".into())
+            }
         })
     }
 }
@@ -698,6 +704,25 @@ mod tests {
         path
     }
 
+
+    #[test]
+    fn flash_reports_missing_python_as_model_unavailable() {
+        let root = manifest_test_dir();
+        let worker_script = root.join("fixture_worker.py");
+        std::fs::write(root.join("run.py"), "# fixture").unwrap();
+        std::fs::write(&worker_script, "# fixture").unwrap();
+        let preview = FlashPreview(MithiWorker::new(
+            root.clone(), root.join("missing-python"), worker_script, 1, 5,
+        ));
+        let options = SynthesisOptions {
+            voice: VoiceId::F1FemaleNatural,
+            language: LanguageMode::EnglishIn,
+            style: SpeechStyle::default(),
+        };
+        assert!(matches!(preview.synthesize("Test", &options), Err(SwarError::ModelUnavailable(_))));
+        assert!(preview.0.worker.lock().unwrap().is_none());
+        std::fs::remove_dir_all(root).unwrap();
+    }
 
     #[test]
     fn retires_a_worker_that_reports_success_but_returns_invalid_audio() {

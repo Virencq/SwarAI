@@ -243,6 +243,11 @@ async fn run_speech(
                 "The synthesis provider rejected the requested voice, language or style."
             },
         ),
+        Ok(Err(SwarError::ModelUnavailable(_))) if max_chars == FLASH_PREVIEW_MAX_CHARS => error_response(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "flash_preview_startup_failed",
+            "Could not start the Flash preview. Check SWARAI_PYTHON, the installed Flash dependencies, and model files. See the server terminal for details.",
+        ),
         Ok(Ok(audio)) => Response::builder()
             .status(StatusCode::OK)
             .header(header::CONTENT_TYPE, "audio/wav")
@@ -457,6 +462,28 @@ mod api_contract_tests {
         assert_eq!(parsed.voice, VoiceId::F1FemaleNatural);
         assert_eq!(parsed.language, LanguageMode::HindiIn);
         assert_eq!(parsed.style, SpeechStyle::default());
+    }
+
+    #[tokio::test]
+    async fn flash_startup_error_is_distinct_from_synthesis_failure() {
+        for (failure, status, code) in [
+            (SwarError::ModelUnavailable("private setup details".into()), StatusCode::SERVICE_UNAVAILABLE, "flash_preview_startup_failed"),
+            (SwarError::Inference("private synthesis details".into()), StatusCode::BAD_GATEWAY, "tts_failed"),
+        ] {
+            let request = SpeechRequest {
+                text: "Test".into(),
+                voice: VoiceId::F1FemaleNatural,
+                language: LanguageMode::EnglishIn,
+                style: SpeechStyle::default(),
+            };
+            let response = run_speech(Arc::new(Semaphore::new(1)), request, FLASH_PREVIEW_MAX_CHARS,
+                move |_, _| Err(failure)).await;
+            assert_eq!(response.status(), status);
+            let bytes = axum::body::to_bytes(response.into_body(), 1024).await.unwrap();
+            let body: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+            assert_eq!(body["error"], code);
+            assert!(!body["message"].as_str().unwrap().contains("private"));
+        }
     }
 
     #[test]
