@@ -76,6 +76,7 @@ with sync_playwright() as pw:
   expect(page.locator('#audioMeta')).to_have_text(meta)
   assert abs(page.locator('#player').evaluate('(audio) => audio.playbackRate')-1.08)<.0001
   with page.expect_download() as d:page.get_by_role('link',name='Download WAV').click()
+  assert d.value.suggested_filename=='swarai-m2-male-professional-hinglish.wav'
   assert d.value.path().read_bytes()==wav
   state['response']='bad';page.get_by_role('button',name='Generate speech').click()
   expect(page.get_by_text('Engine busy. Retry shortly.',exact=False)).to_be_visible()
@@ -121,6 +122,9 @@ with sync_playwright() as pw:
   page.get_by_role('radio',name='Vaidehi Female · Candidate',exact=True).check()
   page.get_by_role('button',name='Generate speech').click()
   expect(page.get_by_text('Audio ready.')).to_be_visible()
+  with page.expect_download() as first_preview:page.get_by_role('link',name='Download WAV').click()
+  assert first_preview.value.suggested_filename=='swarai-preview-vaidehi-hinglish.wav'
+  assert first_preview.value.path().read_bytes()==wav
   assert preview_sends==[{'text':'Please dispatch से पहले battery backup check कर लीजिए।','language':'hinglish_in','voice':'f2_female_professional'}]
   generate=page.get_by_role('button',name='Generate speech')
   editor=page.locator('#ttsText')

@@ -137,6 +137,12 @@ function count() {
 function currentSpeechRequest() {
   return {text:$('ttsText').value.trim(), language:$('ttsLang').value, voice:document.querySelector('input[name=ttsVoice]:checked').value};
 }
+const speechFilenameLanguage = {auto:'auto', hindi_in:'hindi', english_in:'indian-english', hinglish_in:'hinglish'};
+function speechFilename(data) {
+  // Use selected labels only. Never put script text into a filename.
+  const voice = flashPreview ? 'preview-' + flashNames[data.voice].toLowerCase() : data.voice.replaceAll('_','-');
+  return 'swarai-' + voice + '-' + speechFilenameLanguage[data.language] + '.wav';
+}
 const staleSpeechMessage = 'Script, language or voice changed. Generate audio for the current settings.';
 function clearSpeechOutput() {
   const player = $('player');
@@ -256,6 +262,7 @@ $('speak').addEventListener('click', async () => {
     outputRequestKey = requestKey;
     player.src = playerObjectUrl; player.playbackRate = Number($('previewPace').value);
     $('download').href = playerObjectUrl;
+    $('download').download = speechFilename(data);
     const elapsedSeconds = ((performance.now() - requestedAt) / 1000).toFixed(2);
     $('audioMeta').textContent = document.querySelector('input[name=ttsVoice][value="' + data.voice + '"]').labels[0].children[1].firstChild.textContent + ' · ' + Math.round(blob.size / 1024) + ' KB WAV · WAV ready in ' + elapsedSeconds + ' s';
     $('previousTake').hidden = true; $('output').hidden = false;
