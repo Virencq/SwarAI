@@ -71,6 +71,22 @@ def load_runner(root, source):
     return runner
 
 
+def check_preview_frontend(phonemes):
+    # The pinned runner initializes pronunciation support lazily. Loading its
+    # weights alone does not exercise spaCy, eSpeak or the mixed-script path.
+    for label, text, language in (
+        ("Hindi", "आपका ऑर्डर तैयार है।", "hi"),
+        ("Indian English", "Your order is ready.", "en"),
+        ("mixed-script Hinglish", "Please पहले check करें।", "hi"),
+    ):
+        try:
+            normalized, phones = phonemes(text, language)
+            if not normalized.strip() or not any(char.isalpha() for char in phones):
+                raise ValueError("empty pronunciation")
+        except Exception as error:
+            raise RuntimeError(f"Flash pronunciation check failed for {label}") from error
+
+
 def main():
     if len(sys.argv) == 3 and sys.argv[1] == "--check-assets":
         try:
@@ -110,12 +126,16 @@ def main():
             model = runner.Mithi(str(root), device="cpu")
             if runner.SR != 24000 or not PRESETS.issubset(model.voices) or not PRESETS.issubset(model.packs):
                 raise ValueError("Flash sample rate or candidate roster mismatch")
+            if check_runtime:
+                from mithi_tts.frontend import phonemes
+
+                check_preview_frontend(phonemes)
     except Exception:
         traceback.print_exc(file=sys.stderr)
         return 3
 
     if check_runtime:
-        print(f"Flash loaded on CPU at pinned revision {revision}: four candidate presets, 24 kHz. No WAV was generated.")
+        print(f"Flash loaded on CPU at pinned revision {revision}: four candidate presets, 24 kHz. Pronunciation checks passed for Hindi, Indian English and mixed-script Hinglish. No WAV was generated.")
         return 0
 
     print('{"ready":true}', flush=True)

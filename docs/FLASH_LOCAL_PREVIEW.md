@@ -92,7 +92,7 @@ On PowerShell, use `py -3.12 runtime/mithi_flash_worker.py --check-assets .\.fla
 
 ### If assets pass but the preview still won't start
 
-Use the **same Python executable as the Rust server**. This checks the pinned assets again, imports the Python dependencies and loads the real CPU model with all four candidate presets. It exits without starting the server, reading requests or generating a WAV.
+Use the **same Python executable as the Rust server**. This checks the pinned assets again, loads the real CPU model with all four candidate presets, and tries pronunciation on one fixed Hindi, Indian English and mixed-script Hinglish line. That last step also exercises dependencies the model first loads when it needs to pronounce a word. It exits without starting the server, reading requests or generating a WAV.
 
 Ubuntu, after setting the environment variables above:
 
@@ -106,7 +106,7 @@ PowerShell:
 & $env:SWARAI_PYTHON runtime/mithi_flash_worker.py --check-runtime $env:SWARAI_FLASH_PREVIEW_DIR
 ```
 
-If it fails, the terminal shows the startup error. If it passes, use the Studio or the smoke test to verify actual audio generation. This is a startup check, not a voice-quality or hardware benchmark.
+If it fails, the terminal shows the startup error. If it passes, use the Studio or the smoke test to verify actual audio generation. The pronunciation check only verifies that each line produces pronunciation data without an error. It is not a voice-quality test, full synthesis check, or hardware benchmark.
 
 ## First voice check
 

@@ -66,3 +66,30 @@ class FlashAssetTest(unittest.TestCase):
         self.assertIn("missing Flash assets", result.stderr)
         self.assertNotIn("ModuleNotFoundError", result.stderr)
         self.assertFalse(result.stdout)
+
+    def test_frontend_check_uses_hindi_english_and_mixed_script(self):
+        calls = []
+
+        def phonemes(text, lang):
+            calls.append((text, lang))
+            return text, "ɦa"
+
+        worker.check_preview_frontend(phonemes)
+        self.assertEqual([lang for _, lang in calls], ["hi", "en", "hi"])
+        self.assertIn("ऑर्डर", calls[0][0])
+        self.assertNotIn("पहले", calls[1][0])
+        self.assertIn("पहले", calls[2][0])
+        self.assertIn("check", calls[2][0])
+
+    def test_frontend_check_names_empty_or_failed_pronunciation(self):
+        for result in (" .?!", OSError("fixture pronunciation library failure")):
+            def phonemes(text, lang):
+                if lang == "en":
+                    if isinstance(result, OSError):
+                        raise result
+                    return text, result
+                return text, "ɦa"
+
+            with self.subTest(result=result):
+                with self.assertRaisesRegex(RuntimeError, "check failed for Indian English"):
+                    worker.check_preview_frontend(phonemes)
