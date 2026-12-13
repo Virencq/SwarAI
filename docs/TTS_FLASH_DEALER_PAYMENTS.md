@@ -16,3 +16,14 @@ Four voices read each of four short call scripts in Roman and mixed script. The 
 - For listening, ask **Is delivery included?** and **When should the buyer pay the advance?** Keep expected answers hidden and rate meaning separately from how natural the voice sounds. Include the mixed Nakul quote exclusion first if convenient.
 
 The pinned Python worker rendered all **32** complete 24 kHz WAVs using Hindi routing, seed 101 and two CPU threads, followed by 8 kHz G.711 μ-law with a 300–3,400 Hz filter. Both local recognizers decoded the same verified phone WAV hashes. Roman input was sent only to the diagnostic worker; Studio's Roman-only guard remains unchanged. [Exact scripts, hashes and transcripts](evidence/tts_flash_dealer_payments.json). No runtime changes, human ratings, factory i5 results or new milestone credit.
+
+## Follow-up: say the delivery charge is separate
+
+Compared two manual scripts with four voices through the actual Rust preview endpoint, then decoded the eight new phone WAVs and the two byte-identical Nakul quote controls from above. The test distinguishes the **business obligation**, not merely whether a “not” token appears.
+
+- **Separate:** “इस quotation का delivery charge अलग से देना होगा।”
+- **Already included:** “इस quotation में delivery charge पहले से शामिल है।”
+
+Swift read both cues on all four voices. Whisper Tiny recovered a recognizable phrase for both sides on **Ahana and Vaidehi**: “alakse denahoga” vs “Pehle Si Shamil” or a close rendering. It recovered the separate cue on Anirban but garbled “already included.” On Nakul it returned a repeated unrelated character for the separate take and a garbled included cue. It reproduced the earlier drop of negation on the exact Nakul control. Using positive wording avoids relying on one negation sound but does not make the pairing reliable on every voice. The repeated characters are a decoder output, not evidence that those sounds were spoken.
+
+For native listening, compare the separate vs included phrasing on Ahana first, with a hidden script; keep Nakul as a separate check, not a default replacement. These are illustrative alternatives and can change the commercial obligation if used out of context. Do not automatically substitute one sentence for another. [Exact data and hashes](evidence/tts_flash_charge_contrast.json). No change to Studio behavior, voice selection or milestone status.
