@@ -43,3 +43,16 @@ python3 tools/score_flash_codes.py docs/evidence/tts_flash_reference_codes.json
 ```
 
 No suggestion here auto-edits inputs or adds a production code-reading path. Roman Hinglish and factory hardware acceptance remain separate open requirements.
+
+## Hindi versus English digits in the same Hinglish script
+
+A focused follow-up compared the same `पी, जैसे Papa` prefix and the three digits for P806 and P860, with either Hindi or English number words. Vaidehi and Anirban produced eight real WAVs through the pinned Flash preview and Rust API. All clips were converted to 8 kHz G.711 μ-law with the same 300–3,400 Hz filter. Both offline decoders transcribed the same bytes in Hindi mode. The decoders here are Swift and Whisper Tiny, not the earlier Swift/Shruti pair, so this is not a direct rerun of the prior score.
+
+| Digit wording | Swift exact | Whisper Tiny exact | Both exact |
+| --- | ---: | ---: | ---: |
+| Hindi (`आठ, शून्य, छह` / `आठ, छह, शून्य`) | 4/4 | 0/4 | 0/4 |
+| English (`eight, zero, six` / `eight, six, zero`) | 3/4 | 1/4 | 1/4 |
+
+Strict scoring requires the exact P prefix and all three cardinal digits in order; an extra letter, ordinal-style reading or the cue word alone is not proof. On English-digit P806, Swift dropped the leading eight for Anirban; Whisper Tiny retained fragments but did not produce an unambiguous full code for either voice. Only English-digit P860 on Anirban passed both.
+
+Keep the English-digit wording as a native listening comparison, not an automatic rewrite. This small two-voice diagnostic does not select a model or establish quality. [Prompts, hashes, transcripts and exact-score decisions](evidence/tts_flash_p_code_digit_language.json).
