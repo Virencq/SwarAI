@@ -617,7 +617,11 @@ fn flash_preview_inputs(text: &str, options: &SynthesisOptions) -> Result<(&'sta
     if options.style != SpeechStyle::default() {
         return Err(SwarError::UnsupportedCapability("Flash preview accepts neutral defaults only".into()));
     }
-    let has_devanagari = text.chars().any(|c| matches!(c, '\u{0904}'..='\u{0939}'));
+    // U+0958..U+095F are consonants with a precomposed nukta. A name
+    // such as ख़ाँ should route like its canonically equivalent ख़ाँ.
+    let has_devanagari = text.chars().any(|c| {
+        matches!(c, '\u{0904}'..='\u{0939}' | '\u{0958}'..='\u{095F}')
+    });
     let has_latin = text.chars().any(|c| c.is_ascii_alphabetic());
     let language = match options.language {
         LanguageMode::HindiIn if has_devanagari => "hi",
@@ -652,6 +656,23 @@ mod flash_preview_tests {
                 assert_eq!(flash_preview_inputs(text, &opts).unwrap(), (expected, preset));
             }
         }
+    }
+
+    #[test]
+    fn accepts_precomposed_devanagari_letters_without_accepting_digits_as_script() {
+        let mut opts = SynthesisOptions {
+            voice: VoiceId::F1FemaleNatural,
+            language: LanguageMode::HinglishIn,
+            style: SpeechStyle::default(),
+        };
+        for text in ["Please call ख़ाँ before dispatch.", "Please call ख़ाँ before dispatch."] {
+            assert_eq!(flash_preview_inputs(text, &opts).unwrap(), ("hi", "ahana"));
+        }
+        assert!(flash_preview_inputs("Call: १२३", &opts).is_err());
+        opts.language = LanguageMode::EnglishIn;
+        assert!(flash_preview_inputs("Please call ख़ाँ before dispatch.", &opts).is_err());
+        opts.language = LanguageMode::HindiIn;
+        assert_eq!(flash_preview_inputs("ख़ाँ", &opts).unwrap(), ("hi", "ahana"));
     }
 
     #[test]

@@ -114,7 +114,7 @@ const examples = {
 function flashInputProblem(text, language, tooLong) {
   if (tooLong) return 'Shorten the script to 300 characters or fewer.';
   if (!text.trim()) return '';
-  const hasHindi = /[\u0904-\u0939]/.test(text), hasLatin = /[A-Za-z]/.test(text);
+  const hasHindi = /[\u0904-\u0939\u0958-\u095F]/.test(text), hasLatin = /[A-Za-z]/.test(text);
   if (language === 'hindi_in') return hasHindi ? '' : 'Use Devanagari for Hindi, or select a different language.';
   if (language === 'english_in') return hasLatin && !hasHindi ? '' : 'Use Latin letters for Indian English, or select a different language.';
   if (language === 'hinglish_in') return hasHindi && hasLatin ? '' : 'Use both scripts for Hinglish. Select Try Hinglish for an example.';

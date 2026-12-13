@@ -130,10 +130,17 @@ with sync_playwright() as pw:
   expect(generate).to_be_disabled()
   expect(hint).to_contain_text('Shorten the script to 300 characters or fewer.')
   assert len(preview_sends)==1 and not errors,errors
-  editor.fill('Please dispatch से पहले battery backup check कर लीजिए।')
+  name_sample='Please call ख़ाँ before dispatch.'
+  editor.fill(name_sample)
+  expect(generate).to_be_disabled()
   page.select_option('#ttsLang','hinglish_in')
+  expect(generate).to_be_enabled()
+  editor.fill('Call: १२३')
+  expect(generate).to_be_disabled()
+  editor.fill(name_sample)
   generate.click()
   expect(page.get_by_role('link',name='Download WAV')).to_be_visible()
+  assert preview_sends[-1]['text']==name_sample
   page.get_by_role('radio',name='Ahana Female · Candidate',exact=True).check()
   expect(page.get_by_role('link',name='Download WAV')).to_be_hidden()
   generate.click()
