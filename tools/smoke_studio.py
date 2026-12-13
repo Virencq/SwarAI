@@ -27,6 +27,8 @@ with sync_playwright() as pw:
   errors=[]; page.on('pageerror',lambda err:errors.append(str(err)))
   sends=[]; state={'ready':False,'flash':False,'response':'valid'}; received=[]
   def health(r):
+   if state.get('offline'):
+    r.fulfill(status=503, json={'status':'not-ready'}); return
    r.fulfill(json={'status':'ok','version':'0.1.0','tts_configured':True,'tts_product_ready':state['ready'],'tts_flash_preview_configured':state['flash'],'stt_configured':False})
   def speech(r):
    sends.append(r.request.post_data_json)
@@ -139,5 +141,31 @@ with sync_playwright() as pw:
   expect(editor).to_have_value('Please quotation भेज दीजिए।')
   expect(generate).to_be_enabled()
   assert len(preview_sends)==4 and not errors,errors
+  state.update(response='valid',offline=True)
+  page.get_by_text('Engine information',exact=True).click()
+  restart=page.get_by_role('button',name='Check engine again')
+  draft='Please quotation भेज दीजिए।'
+  restart.click()
+  expect(page.get_by_text('API unavailable',exact=True)).to_be_visible()
+  expect(editor).to_have_value(draft)
+  expect(generate).to_be_disabled()
+  state.update(offline=False,flash=False)
+  restart.click()
+  expect(page.get_by_text('API online',exact=True)).to_be_visible()
+  expect(page.get_by_role('radio',name='Female Natural Warm · Conversational')).to_be_visible()
+  expect(generate).to_be_disabled()
+  expect(editor).to_have_value(draft)
+  state['flash']=True
+  restart.click()
+  expect(page.get_by_text('Local Flash preview',exact=False)).to_be_visible()
+  expect(editor).to_have_value(draft)
+  generate.click()
+  expect(page.get_by_role('link',name='Download WAV')).to_be_visible()
+  state.update(flash=False,ready=True)
+  restart.click()
+  expect(page.get_by_text('Four-voice engine configured.')).to_be_visible()
+  expect(page.get_by_role('link',name='Download WAV')).to_be_hidden()
+  expect(editor).to_have_value(draft)
+  assert not errors,errors
   print(width,'px: Flash script guidance, production separation, WAV/playback and STT upload passed')
   page.close()

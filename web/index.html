@@ -92,13 +92,18 @@ footer{padding:0 0 30px;color:var(--muted);font-size:12px}
 <div class="actions"><button class="primary" id="transcribe" type="button">Transcribe audio</button></div><audio id="sttPlayer" controls hidden></audio><div id="sttResult" class="result" role="status"></div>
 <p class="hint">16-bit PCM WAV · Mono or stereo · 8–48 kHz · Up to 25 MiB or 10 minutes</p>
 </section>
-<details><summary>Engine information</summary><div id="details" class="result">Loading status…</div></details>
+<details><summary>Engine information</summary><div id="details" class="result">Loading status…</div><button type="button" class="secondary" id="checkEngine">Check engine again</button></details>
 <footer>Text and audio are sent only to the SwarAI server serving this page.</footer>
 </main>
 <script>
 const $ = id => document.getElementById(id);
-let playerObjectUrl, outputRequestKey, ready = false, flashPreview = false, generating = false;
+let playerObjectUrl, outputRequestKey, ready = false, flashPreview = false, generating = false, checkingEngine = false;
 const flashNames = {f1_female_natural:'Ahana', f2_female_professional:'Vaidehi', m1_male_natural:'Anirban', m2_male_professional:'Nakul'};
+const voiceLabels = Array.from(document.querySelectorAll('input[name=ttsVoice]'), radio => {
+  const label = radio.labels[0].children[1];
+  const heading = label.firstChild, detail = label.querySelector('small');
+  return {radio, heading, detail, name: heading.textContent, description: detail.textContent};
+});
 const flashHinglish = 'Please dispatch से पहले battery backup check कर लीजिए।';
 const examples = {
   hindi_in: 'नमस्ते। आपका ऑर्डर तैयार है। कृपया कल आने से पहले हमें फ़ोन करें।',
@@ -123,7 +128,8 @@ function count() {
   hint.textContent = problem; hint.hidden = !problem;
   if (problem) field.setAttribute('aria-invalid', 'true');
   else field.removeAttribute('aria-invalid');
-  $('speak').disabled = !(ready || flashPreview) || generating || n > limit || !text.trim() || !!problem;
+  $('checkEngine').disabled = checkingEngine || generating;
+  $('speak').disabled = !(ready || flashPreview) || generating || checkingEngine || n > limit || !text.trim() || !!problem;
 }
 function currentSpeechRequest() {
   return {text:$('ttsText').value.trim(), language:$('ttsLang').value, voice:document.querySelector('input[name=ttsVoice]:checked').value};
@@ -167,23 +173,37 @@ for (const [button, other, panel, hidden] of [['openTts','openStt','tts','stt'],
 $('previewPace').addEventListener('change', () => {
   $('player').playbackRate = Number($('previewPace').value);
 });
+function showVoiceLabels() {
+  $('ttsLang').querySelector('[value=auto]').disabled = flashPreview;
+  if (flashPreview && $('ttsLang').value === 'auto') $('ttsLang').value = 'hindi_in';
+  for (const { radio, heading, detail, name, description } of voiceLabels) {
+    heading.textContent = flashPreview ? flashNames[radio.value] : name;
+    detail.textContent = flashPreview ? (radio.value.startsWith('f') ? 'Female · Candidate' : 'Male · Candidate') : description;
+  }
+}
+function clearChangedEngineOutput() {
+  if (!outputRequestKey) return;
+  clearSpeechOutput();
+  $('ttsResult').dataset.error = 'false';
+  $('ttsResult').textContent = 'The engine changed. Generate audio again for the current engine.';
+}
 async function refreshHealth() {
+  if (checkingEngine || generating) return;
+  checkingEngine = true;
+  count();
+  $('health').textContent = 'Checking server…';
+  const oldReady = ready, oldFlash = flashPreview;
+  const check = new AbortController();
+  const timeout = setTimeout(() => check.abort(), 5000);
   try {
-    const res = await fetch('/health', {cache:'no-store'});
+    const res = await fetch('/health', {cache:'no-store', signal:check.signal});
     if (!res.ok) throw Error('HTTP ' + res.status);
     const h = await res.json();
     if (h.status !== 'ok') throw Error('Unexpected engine status');
     ready = h.tts_product_ready === true;
     flashPreview = !ready && h.tts_flash_preview_configured === true;
-    $('ttsLang').querySelector('[value=auto]').disabled = flashPreview;
-    if (flashPreview) {
-      if ($('ttsLang').value === 'auto') $('ttsLang').value = 'hindi_in';
-      for (const radio of document.querySelectorAll('input[name=ttsVoice]')) {
-        const label = radio.labels[0].children[1];
-        label.firstChild.textContent = flashNames[radio.value];
-        label.querySelector('small').textContent = radio.value.startsWith('f') ? 'Female · Candidate' : 'Male · Candidate';
-      }
-    }
+    if (oldReady !== ready || oldFlash !== flashPreview) clearChangedEngineOutput();
+    showVoiceLabels();
     $('dot').className = 'dot ok'; $('health').textContent = 'API online';
     $('ttsAvailability').textContent = flashPreview
       ? 'Local Flash preview · Not for production. Choose a language; use both Devanagari and Latin for Hinglish.'
@@ -191,11 +211,13 @@ async function refreshHealth() {
     $('sttAvailability').textContent = h.stt_configured ? 'Transcription engine configured.' : 'Transcription engine not configured.';
     $('details').textContent = 'Version: ' + (h.version || 'Unknown') + '\nTTS configured: ' + (h.tts_configured ? 'Yes' : 'No') + '\nFour-voice engine configured: ' + (ready ? 'Yes' : 'No') + '\nFlash preview configured: ' + (flashPreview ? 'Yes' : 'No') + '\nSTT configured: ' + (h.stt_configured ? 'Yes' : 'No');
   } catch (e) {
-    ready = false; flashPreview = false; $('dot').className = 'dot'; $('health').textContent = 'API unavailable';
+    ready = false; flashPreview = false;
+    clearChangedEngineOutput(); showVoiceLabels();
+    $('dot').className = 'dot'; $('health').textContent = 'API unavailable';
     $('ttsAvailability').textContent = 'Cannot reach the local speech engine.';
     $('sttAvailability').textContent = 'Cannot reach the local transcription engine.';
-    $('details').textContent = 'Could not reach /health. ' + e.message;
-  } finally { count(); }
+    $('details').textContent = check.signal.aborted ? 'The status check timed out. Try again.' : 'Could not reach /health. ' + e.message;
+  } finally { clearTimeout(timeout); checkingEngine = false; count(); }
 }
 $('speak').addEventListener('click', async () => {
   if ($('speak').disabled) return;
@@ -243,6 +265,7 @@ $('recordStop').addEventListener('click',()=>{if(mediaRecorder&&mediaRecorder.st
 $('transcribe').addEventListener('click',async()=>{const b=$('transcribe'),out=$('sttResult'),file=recordedWav||$('audioFile').files[0];if(!file){out.textContent='Choose a WAV file or record from the microphone first.';return}if(file.size>25*1024*1024){out.textContent='File exceeds the 25 MiB limit.';return}b.disabled=true;out.textContent='Transcribing…';try{if(sttAudioUrl){URL.revokeObjectURL(sttAudioUrl);sttAudioUrl=null}sttPlaybackEnd=null;const sttPlayer=$('sttPlayer');sttPlayer.pause();sttPlayer.removeAttribute('src');sttPlayer.hidden=true;sttAudioUrl=URL.createObjectURL(file);sttPlayer.src=sttAudioUrl;sttPlayer.hidden=false;sttPlayer.ontimeupdate=()=>{if(sttPlaybackEnd!==null&&sttPlayer.currentTime>=sttPlaybackEnd){sttPlayer.pause();sttPlaybackEnd=null}};const headers={'Content-Type':'audio/wav','X-SwarAI-Language':$('sttLang').value};const hint=$('prompt').value.trim();if(hint)headers['X-SwarAI-Prompt']=hint;const r=await fetch('/v1/audio/transcriptions',{method:'POST',headers,body:file});const responseType=(r.headers.get('content-type')||'').toLowerCase();if(!responseType.includes('application/json'))throw Error('Server returned a non-JSON transcription response (HTTP '+r.status+').');const data=await r.json().catch(()=>({message:'Invalid server response'}));if(!r.ok)throw Error(data.message||data.error||r.statusText);renderTranscription(data)}catch(e){out.textContent='STT error: '+e.message}finally{b.disabled=false}});
 function renderTranscription(data){const out=$('sttResult');out.textContent='';const summary=document.createElement('div');summary.textContent=data.text||'No speech recognized.';out.appendChild(summary);const metadata=[];if(data.language)metadata.push('Language: '+data.language);if(data.model)metadata.push('Model: '+data.model);if(Number.isFinite(data.duration_ms))metadata.push('Duration: '+(data.duration_ms/1000).toFixed(2)+' s');if(metadata.length){const meta=document.createElement('div');meta.className='hint';meta.textContent=metadata.join(' · ');out.appendChild(meta)}if(Array.isArray(data.segments)&&data.segments.length){const heading=document.createElement('div');heading.style.marginTop='12px';heading.style.fontWeight='700';heading.textContent='Recognized segments';out.appendChild(heading);for(const segment of data.segments){const row=document.createElement('div');row.style.borderTop='1px solid var(--line)';row.style.padding='8px 0';const time=document.createElement('span');time.className='hint';const start=Number(segment.start_ms),finish=Number(segment.end_ms);time.textContent=(Number.isFinite(start)?(start/1000).toFixed(2):'—')+'–'+(Number.isFinite(finish)?(finish/1000).toFixed(2):'—')+' s';const content=document.createElement('div');content.textContent=segment.text||'';row.append(time,content);if(sttAudioUrl&&Number.isFinite(start)&&Number.isFinite(finish)&&finish>start){const play=document.createElement('button');play.type='button';play.className='secondary';play.textContent='Play segment';play.addEventListener('click',async()=>{const player=$('sttPlayer');try{sttPlaybackEnd=finish/1000;player.currentTime=Math.max(0,start/1000);await player.play()}catch(e){sttPlaybackEnd=null;out.appendChild(document.createTextNode(' Audio playback error: '+e.message))}});row.appendChild(play)}const details=[];if(segment.language)details.push(segment.language);if(Number.isFinite(segment.confidence))details.push('Confidence '+Math.round(segment.confidence*100)+'%');if(details.length){const detail=document.createElement('div');detail.className='hint';detail.textContent=details.join(' · ');row.appendChild(detail)}out.appendChild(row)}}}
 
+$('checkEngine').addEventListener('click', refreshHealth);
 refreshHealth();
 </script>
 </body>
