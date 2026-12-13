@@ -85,6 +85,8 @@ impl Worker {
         let mut child = Command::new(python)
             // The Rust JSONL protocol is UTF-8 even when the parent uses a legacy code page.
             .env("PYTHONIOENCODING", "utf-8")
+            // WAV output paths travel through JSON too; use UTF-8 for file paths.
+            .env("PYTHONUTF8", "1")
             .arg(script)
             .arg(model_dir)
             .arg(threads.to_string())
@@ -787,6 +789,46 @@ for line in sys.stdin:
         assert_eq!(first, second);
         assert_eq!(std::fs::read_to_string(root.join("started")).unwrap().lines().count(), 2);
         drop(engine);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn writes_audio_in_a_unicode_directory_from_the_worker() {
+        let python = std::env::var_os("SWARAI_TEST_PYTHON")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from(if cfg!(windows) { "python" } else { "python3" }));
+        if !Command::new(&python).arg("--version").output().is_ok_and(|out| out.status.success()) {
+            eprintln!("Skipping the subprocess test; set SWARAI_TEST_PYTHON to Python 3");
+            return;
+        }
+        let root = manifest_test_dir();
+        let dest = root.join("आवाज़ परीक्षण");
+        std::fs::create_dir(&dest).unwrap();
+        let output = dest.join("test.wav");
+        std::fs::write(root.join("run.py"), "# fixture").unwrap();
+        let script = root.join("worker.py");
+        std::fs::write(&script, r#"
+import json
+from pathlib import Path
+import sys
+import wave
+assert sys.flags.utf8_mode, "worker must enable UTF-8 independently of its parent"
+print('{"ready":true}', flush=True)
+for line in sys.stdin:
+    data = json.loads(line)
+    assert data["text"] == "\u0928\u092e\u0938\u094d\u0924\u0947"
+    with wave.open(str(Path(data["output_path"])), "wb") as audio:
+        audio.setparams((1, 2, 24000, 0, "NONE", "not compressed"))
+        audio.writeframes(b"\x01\x00" * 240)
+    print('{"ok":true}', flush=True)
+"#).unwrap();
+        let mut worker = Worker::start(&python, &script, &root, 1, 5).unwrap();
+        worker.synthesize(&WorkerRequest {
+            text: "नमस्ते", language: "hi", voice: "ahana",
+            output_path: output.to_str().unwrap().to_owned(),
+        }).unwrap();
+        assert!(std::fs::read(output).unwrap().starts_with(b"RIFF"));
+        drop(worker);
         std::fs::remove_dir_all(root).unwrap();
     }
 

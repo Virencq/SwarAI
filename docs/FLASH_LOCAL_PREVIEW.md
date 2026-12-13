@@ -28,7 +28,7 @@ cargo run --release --locked -p swarai-api
 
 Keep the server on loopback; it refuses external binds with Flash enabled. Do not expose it through a proxy. The legacy Mithi Tiny engine and Flash preview are mutually exclusive. If you already have the exact files and a compatible Python environment, use their paths instead of downloading again.
 
-The Rust server uses UTF-8 for its Python worker pipes, regardless of the parent shell’s Python I/O encoding. This prevents Hindi and mixed-script requests from failing or being misread on legacy code pages. The preview remains unverified on Windows itself.
+The Rust server starts its Python speech worker in UTF-8 mode for both the request pipes and file paths. This keeps Hindi text and WAV paths with Devanagari or spaces working even when the parent shell uses a legacy encoding. Verified with real Flash synthesis on Linux under an ASCII locale; native Windows synthesis is still unverified.
 
 ### Match the reference Linux environment (optional)
 
