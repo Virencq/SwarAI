@@ -97,7 +97,7 @@ footer{padding:0 0 30px;color:var(--muted);font-size:12px}
 </main>
 <script>
 const $ = id => document.getElementById(id);
-let playerObjectUrl, outputRequestKey, ready = false, flashPreview = false, generating = false, checkingEngine = false;
+let playerObjectUrl, outputRequestKey, apiOnline = false, ready = false, flashPreview = false, generating = false, checkingEngine = false;
 const flashNames = {f1_female_natural:'Ahana', f2_female_professional:'Vaidehi', m1_male_natural:'Anirban', m2_male_professional:'Nakul'};
 const voiceLabels = Array.from(document.querySelectorAll('input[name=ttsVoice]'), radio => {
   const label = radio.labels[0].children[1];
@@ -129,7 +129,7 @@ function count() {
   if (problem) field.setAttribute('aria-invalid', 'true');
   else field.removeAttribute('aria-invalid');
   $('checkEngine').disabled = checkingEngine || generating;
-  $('speak').disabled = !(ready || flashPreview) || generating || checkingEngine || n > limit || !text.trim() || !!problem;
+  $('speak').disabled = !apiOnline || !(ready || flashPreview) || generating || checkingEngine || n > limit || !text.trim() || !!problem;
 }
 function currentSpeechRequest() {
   return {text:$('ttsText').value.trim(), language:$('ttsLang').value, voice:document.querySelector('input[name=ttsVoice]:checked').value};
@@ -201,6 +201,7 @@ async function refreshHealth() {
     if (!res.ok) throw Error('HTTP ' + res.status);
     const h = await res.json();
     if (h.status !== 'ok') throw Error('Unexpected engine status');
+    apiOnline = true;
     ready = h.tts_product_ready === true;
     flashPreview = !ready && h.tts_flash_preview_configured === true;
     if (oldReady !== ready || oldFlash !== flashPreview) clearChangedEngineOutput();
@@ -212,10 +213,12 @@ async function refreshHealth() {
     $('sttAvailability').textContent = h.stt_configured ? 'Transcription engine configured.' : 'Transcription engine not configured.';
     $('details').textContent = 'Version: ' + (h.version || 'Unknown') + '\nTTS configured: ' + (h.tts_configured ? 'Yes' : 'No') + '\nFour-voice engine configured: ' + (ready ? 'Yes' : 'No') + '\nFlash preview configured: ' + (flashPreview ? 'Yes' : 'No') + '\nSTT configured: ' + (h.stt_configured ? 'Yes' : 'No');
   } catch (e) {
-    ready = false; flashPreview = false;
-    clearChangedEngineOutput(); showVoiceLabels();
+    // A failed check says nothing about the engine that produced the current local WAV.
+    apiOnline = false;
     $('dot').className = 'dot'; $('health').textContent = 'API unavailable';
-    $('ttsAvailability').textContent = 'Cannot reach the local speech engine.';
+    $('ttsAvailability').textContent = flashPreview
+      ? 'Local Flash preview · Not for production. Server unavailable. Check the engine before generating again.'
+      : 'Cannot reach the local speech engine.';
     $('sttAvailability').textContent = 'Cannot reach the local transcription engine.';
     $('details').textContent = check.signal.aborted ? 'The status check timed out. Try again.' : 'Could not reach /health. ' + e.message;
   } finally { clearTimeout(timeout); checkingEngine = false; count(); }

@@ -171,7 +171,12 @@ with sync_playwright() as pw:
   expect(editor).to_have_value('Please quotation भेज दीजिए।')
   expect(generate).to_be_enabled()
   assert len(preview_sends)==4 and not errors,errors
-  state.update(response='valid',offline=True)
+  state.update(response='valid')
+  generate.click()
+  take=page.get_by_role('link',name='Download WAV')
+  expect(take).to_be_visible()
+  original=take.get_attribute('href')
+  state['offline']=True
   page.get_by_text('Engine information',exact=True).click()
   restart=page.get_by_role('button',name='Check engine again')
   draft='Please quotation भेज दीजिए।'
@@ -179,8 +184,23 @@ with sync_playwright() as pw:
   expect(page.get_by_text('API unavailable',exact=True)).to_be_visible()
   expect(editor).to_have_value(draft)
   expect(generate).to_be_disabled()
-  state.update(offline=False,flash=False)
+  expect(take).to_be_visible()
+  expect(take).to_have_attribute('href',original)
+  with page.expect_download() as offline_download:
+   take.click()
+  assert offline_download.value.path().read_bytes()==wav
+  expect(page.get_by_role('radio',name='Ahana Female · Candidate',exact=True)).to_be_visible()
+  state['offline']=False
   restart.click()
+  expect(generate).to_be_enabled()
+  expect(take).to_have_attribute('href',original)
+  state.update(offline=True,flash=False)
+  restart.click()
+  expect(page.get_by_text('API unavailable',exact=True)).to_be_visible()
+  expect(take).to_have_attribute('href',original)
+  state['offline']=False
+  restart.click()
+  expect(take).to_be_hidden()
   expect(page.get_by_text('API online',exact=True)).to_be_visible()
   expect(page.get_by_role('radio',name='Female Natural Warm · Conversational')).to_be_visible()
   expect(generate).to_be_disabled()
