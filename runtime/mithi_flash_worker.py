@@ -11,6 +11,7 @@ import traceback
 
 PRESETS = {"ahana", "vaidehi", "anirban", "nakul"}
 MAX_CHARS = 300
+MANIFEST_PATH = Path(__file__).resolve().parents[1] / "tests/fixtures/tts_mithi_flash_assets.json"
 
 
 def manifest_relative_names(root, paths):
@@ -18,21 +19,33 @@ def manifest_relative_names(root, paths):
     return {path.relative_to(root).as_posix() for path in paths}
 
 
-def load_runner(root):
-    manifest_path = Path(__file__).resolve().parents[1] / "tests/fixtures/tts_mithi_flash_assets.json"
+def verify_assets(root, manifest_path=MANIFEST_PATH):
+    """Return the pinned revision and exact verified runner bytes, without importing the model."""
     manifest = json.loads(manifest_path.read_bytes())
     # The runner prefers an alternate "model" subdirectory if one exists.
     # Only the pinned flat layout and checked encoder files are supported.
     if (root / "model").exists():
         raise ValueError("unexpected Flash model subdirectory")
-    names = manifest_relative_names(root, (root / "indic_encoder").iterdir())
-    if names != {name for name, _, _ in manifest["files"] if name.startswith("indic_encoder/")}:
-        raise ValueError("unexpected Flash encoder contents")
+    encoder = root / "indic_encoder"
+    if not encoder.is_dir():
+        raise ValueError("missing Flash asset directory: indic_encoder")
+    names = manifest_relative_names(root, encoder.iterdir())
+    expected_names = {name for name, _, _ in manifest["files"] if name.startswith("indic_encoder/")}
+    missing, extra = expected_names - names, names - expected_names
+    if missing:
+        raise ValueError("missing Flash assets: " + ", ".join(sorted(missing)))
+    if extra:
+        raise ValueError("unexpected files under indic_encoder; use a clean pinned model folder")
     source = None
     for name, size, digest in manifest["files"]:
         path = root / name
-        if path.resolve() != path or path.stat().st_size != size:
-            raise ValueError(f"unexpected Flash asset: {name}")
+        if not path.is_file():
+            raise ValueError(f"missing Flash asset: {name}")
+        if path.resolve() != path:
+            raise ValueError(f"Flash asset must be a local file, not a link: {name}")
+        current_size = path.stat().st_size
+        if current_size != size:
+            raise ValueError(f"Flash asset size mismatch: {name} ({current_size} bytes, expected {size})")
         with path.open("rb") as file:
             if name == "run.py":
                 source = file.read()
@@ -42,9 +55,15 @@ def load_runner(root):
         if actual != digest:
             raise ValueError(f"Flash asset checksum failed: {name}")
 
+    if source is None:
+        raise RuntimeError("Flash runner missing from pinned manifest")
+    return manifest["revision"], len(manifest["files"]), source
+
+
+def load_runner(root, source):
     # Execute the exact verified source bytes, never a cached .pyc.
     spec = importlib.util.spec_from_file_location("pinned_mithi_flash", root / "run.py")
-    if source is None or spec is None:
+    if spec is None:
         raise RuntimeError("Flash runner missing from pinned manifest")
     runner = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = runner
@@ -53,14 +72,24 @@ def load_runner(root):
 
 
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--check-assets":
+        try:
+            root = Path(sys.argv[2]).resolve(strict=True)
+            revision, count, _ = verify_assets(root)
+        except (OSError, ValueError, RuntimeError) as error:
+            print(f"Flash asset check failed: {error}", file=sys.stderr)
+            return 3
+        print(f"Verified {count} Flash files at pinned revision {revision}. No model was started.")
+        return 0
     if len(sys.argv) != 3:
-        print("usage: mithi_flash_worker.py MODEL_DIR THREADS", file=sys.stderr)
+        print("usage: mithi_flash_worker.py MODEL_DIR THREADS or --check-assets MODEL_DIR", file=sys.stderr)
         return 2
     try:
         root = Path(sys.argv[1]).resolve(strict=True)
         threads = int(sys.argv[2])
         if not 1 <= threads <= 4:
             raise ValueError("invalid Flash thread count")
+        _, _, source = verify_assets(root)
         os.environ["HF_HUB_OFFLINE"] = "1"
         os.environ["TRANSFORMERS_OFFLINE"] = "1"
         for key in ("FR3_TN_LONG_DIGITS", "FR3_TN_URL_SPELL", "FR3_TN_STRICT", "CHUNK_MAX_CHARS", "CHUNK_MIN_CHARS"):
@@ -75,7 +104,7 @@ def main():
                 raise RuntimeError("Install en_core_web_sm in SWARAI_PYTHON before starting Flash")
             torch.set_num_threads(threads)
             torch.set_num_interop_threads(1)
-            runner = load_runner(root)
+            runner = load_runner(root, source)
             model = runner.Mithi(str(root), device="cpu")
             if runner.SR != 24000 or not PRESETS.issubset(model.voices) or not PRESETS.issubset(model.packs):
                 raise ValueError("Flash sample rate or candidate roster mismatch")

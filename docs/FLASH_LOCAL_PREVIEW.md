@@ -80,6 +80,16 @@ cargo run --release --locked -p swarai-api
 If a correct pinned pack and environment already exist, reuse their paths. The above uses the [published Windows CPU wheel](https://download.pytorch.org/whl/cpu/torch/) and the same checksum-verified Flash pack as Ubuntu; it does not switch to Tiny or enable production mode.
 
 
+## Check an existing model folder before starting
+
+If setup fails or you want to reuse a model folder, you can verify it without installing Torch, starting inference or contacting a server. Run from the repository root:
+
+```sh
+python3.12 runtime/mithi_flash_worker.py --check-assets ./.flash-assets
+```
+
+On PowerShell, use `py -3.12 runtime/mithi_flash_worker.py --check-assets .\.flash-assets`. Use your actual asset path if it differs. The check names missing files and reports byte-size or SHA-256 mismatches. A passing check confirms only the downloaded model files; it does not verify the Python dependencies or synthesis. The worker rechecks the same files when it starts.
+
 ## First voice check
 
 Open **http://127.0.0.1:8787/** and confirm **Local Flash preview · Not for production**. Click **Try Hinglish**, select Ahana, then **Generate speech**. Note whether the battery check is clearly **before dispatch**. Listen to the same WAV at 1.00× and 1.08×; that setting changes playback only. Try the same line with Vaidehi, Anirban and Nakul if you have time.
