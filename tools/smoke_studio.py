@@ -1,3 +1,4 @@
+import re
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
 from pathlib import Path
@@ -61,7 +62,10 @@ with sync_playwright() as pw:
   page.get_by_role('button',name='Generate speech').click()
   expect(page.get_by_text('Audio ready.')).to_be_visible()
   assert sends[-1]=={'text':'Please dispatch se pehle battery backup check kar lijiye.','language':'hinglish_in','voice':'m2_male_professional'}
+  meta=page.locator('#audioMeta').inner_text()
+  assert re.search(r'WAV ready in \d+\.\d{2} s$',meta),meta
   page.select_option('#previewPace','1.08')
+  expect(page.locator('#audioMeta')).to_have_text(meta)
   assert abs(page.locator('#player').evaluate('(audio) => audio.playbackRate')-1.08)<.0001
   with page.expect_download() as d:page.get_by_role('link',name='Download WAV').click()
   assert d.value.path().read_bytes()==wav
@@ -69,6 +73,7 @@ with sync_playwright() as pw:
   expect(page.get_by_text('Engine busy. Retry shortly.',exact=False)).to_be_visible()
   expect(page.locator('#previousTake')).to_be_visible()
   expect(page.get_by_role('link',name='Download WAV')).to_be_visible()
+  expect(page.locator('#audioMeta')).to_have_text(meta)
   state['response']='invalid';page.get_by_role('button',name='Generate speech').click()
   expect(page.get_by_text('Server returned an invalid WAV file.',exact=False)).to_be_visible()
   old_url=page.locator('#download').get_attribute('href')
@@ -80,7 +85,9 @@ with sync_playwright() as pw:
   expect(page.get_by_text('Audio ready.')).to_be_visible()
   expect(page.locator('#previousTake')).to_be_hidden()
   assert page.locator('#download').get_attribute('href')!=old_url
-  page.locator('#ttsText').fill('🙂'*4001);expect(page.get_by_role('button',name='Generate speech')).to_be_disabled()
+  page.locator('#ttsText').fill('🙂'*4001)
+  expect(page.locator('#audioMeta')).to_be_empty()
+  expect(page.get_by_role('button',name='Generate speech')).to_be_disabled()
   page.get_by_role('button',name='Speech to text',exact=True).click()
   expect(page.get_by_text('Transcription engine not configured.')).to_be_visible()
   page.locator('#audioFile').set_input_files({'name':'sample.wav','mimeType':'audio/wav','buffer':wav})

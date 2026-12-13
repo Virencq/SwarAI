@@ -226,6 +226,7 @@ $('speak').addEventListener('click', async () => {
   $('previousTake').hidden = !outputRequestKey;
   out.dataset.error = 'false'; out.textContent = 'Generating audio on your server…';
   const data = currentSpeechRequest(), requestKey = JSON.stringify(data);
+  const requestedAt = performance.now();
   const inputsUnchanged = () => requestKey === JSON.stringify(currentSpeechRequest());
   try {
     const response = await fetch(flashPreview ? '/v1/audio/speech/flash-preview' : '/v1/audio/speech',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
@@ -248,7 +249,8 @@ $('speak').addEventListener('click', async () => {
     outputRequestKey = requestKey;
     player.src = playerObjectUrl; player.playbackRate = Number($('previewPace').value);
     $('download').href = playerObjectUrl;
-    $('audioMeta').textContent = document.querySelector('input[name=ttsVoice][value="' + data.voice + '"]').labels[0].children[1].firstChild.textContent + ' · ' + Math.round(blob.size / 1024) + ' KB WAV';
+    const elapsedSeconds = ((performance.now() - requestedAt) / 1000).toFixed(2);
+    $('audioMeta').textContent = document.querySelector('input[name=ttsVoice][value="' + data.voice + '"]').labels[0].children[1].firstChild.textContent + ' · ' + Math.round(blob.size / 1024) + ' KB WAV · WAV ready in ' + elapsedSeconds + ' s';
     $('previousTake').hidden = true; $('output').hidden = false;
     out.textContent = 'Audio ready.';
   } catch (e) {
