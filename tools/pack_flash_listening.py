@@ -10,7 +10,7 @@ import random
 import subprocess
 import wave
 
-from smoke_flash_preview import CORPORA, DEFAULT_CORPUS, LINES, VOICES, prompt_for
+from smoke_flash_preview import CORPORA, DEFAULT_CORPUS, LINES, VOICES, prompt_for, wav_seconds
 
 TEMPLATE = """<!doctype html>
 <html lang="en">
@@ -96,11 +96,14 @@ def read_manifest(root):
     for row in report:
         name = row["file"]
         path = root / name
-        if path.stat().st_size > 512 * 1024 or digest(path.read_bytes()) != row["sha256"]:
+        with path.open("rb") as file:
+            wav_bytes = file.read(512 * 1024 + 1)
+        if len(wav_bytes) > 512 * 1024 or digest(wav_bytes) != row["sha256"]:
             raise ValueError(f"Wrong WAV size or digest: {name}")
-        with wave.open(str(path), "rb") as audio:
-            if (audio.getframerate(), audio.getnchannels(), audio.getsampwidth()) != (24000, 1, 2):
-                raise ValueError(f"Expected a 24 kHz mono PCM WAV: {name}")
+        try:
+            wav_seconds(wav_bytes)
+        except ValueError as error:
+            raise ValueError(f"{name} is not suitable for listening: {error}") from error
         hashes[name] = row["sha256"]
     return hashes, corpus
 
