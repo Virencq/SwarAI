@@ -1,0 +1,197 @@
+{
+  "app_snapshot": "6e5c62a07e0528eb6fc2ebb27fe539df19288202",
+  "prior_proof": "4322f805cd665d9cd82b6fc4e888c63470f2d0fc",
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "mode": "local Flash preview only",
+  "cpu_name": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "worker_threads": 2,
+  "runtime": "Linux",
+  "first_complete_wav_s": 12.774,
+  "warm_complete_wav_median_s": 3.89,
+  "offline_listening_pack_generated": true,
+  "native_listener_or_target_machine_verified": false,
+  "wavs": [
+    {
+      "file": "hindi_in-f1_female_natural.wav",
+      "sha256": "35a4d9cdf985e399f9c157cb34df84f4e2f6ce06a483c843e19e3cbab277ad1e",
+      "duration_s": 2.6,
+      "request_s": 12.774,
+      "rtf": 4.913
+    },
+    {
+      "file": "hindi_in-f2_female_professional.wav",
+      "sha256": "d0381f198db93a739b75b075f0db2586603287e535ad41fe9894a37f284f9d5c",
+      "duration_s": 2.6,
+      "request_s": 2.719,
+      "rtf": 1.046
+    },
+    {
+      "file": "hindi_in-m1_male_natural.wav",
+      "sha256": "30ff1db032b8d50b7fb6384ee08da0d61993f81d87b557b02be6ba3904b87f40",
+      "duration_s": 2.5,
+      "request_s": 2.754,
+      "rtf": 1.102
+    },
+    {
+      "file": "hindi_in-m2_male_professional.wav",
+      "sha256": "a63691e423d028f1efa626505f92ade20e95fa7eae28e867dc2291a4723f6741",
+      "duration_s": 2.55,
+      "request_s": 2.94,
+      "rtf": 1.153
+    },
+    {
+      "file": "english_in-f1_female_natural.wav",
+      "sha256": "aa94904b411285d4de4712b4d1c8c923190532ac4e16d001dd608050988755c6",
+      "duration_s": 3.725,
+      "request_s": 4.103,
+      "rtf": 1.101
+    },
+    {
+      "file": "english_in-f2_female_professional.wav",
+      "sha256": "459dbf549982bb25dbe1e5b53181f5e0ca9160bd964bd2889275be133685b742",
+      "duration_s": 3.625,
+      "request_s": 4.182,
+      "rtf": 1.154
+    },
+    {
+      "file": "english_in-m1_male_natural.wav",
+      "sha256": "d4b71482951cf9cbe618395daadff90ca1a09b3d8ae6191befd94a309b9397fe",
+      "duration_s": 3.475,
+      "request_s": 3.89,
+      "rtf": 1.12
+    },
+    {
+      "file": "english_in-m2_male_professional.wav",
+      "sha256": "d6f8785a2d76b1ef31b0881e78b16f29a8e20e132818894e5193b061714dd707",
+      "duration_s": 3.5,
+      "request_s": 4.058,
+      "rtf": 1.159
+    },
+    {
+      "file": "hinglish_in-f1_female_natural.wav",
+      "sha256": "732ea544e9c2de326163b403105e7f31e488de488392ad84cc888e4a3baaac46",
+      "duration_s": 3.15,
+      "request_s": 4.113,
+      "rtf": 1.306
+    },
+    {
+      "file": "hinglish_in-f2_female_professional.wav",
+      "sha256": "d4fec77d856295f0a9dee3d689618c53ec00e3c8701c3d0a92421207ecb859ed",
+      "duration_s": 3.05,
+      "request_s": 3.968,
+      "rtf": 1.301
+    },
+    {
+      "file": "hinglish_in-m1_male_natural.wav",
+      "sha256": "3c39a916853eb96d9c6ca4fadc7e6a12a901461bfcf6c9628f5d403638e7a5e7",
+      "duration_s": 2.9,
+      "request_s": 3.458,
+      "rtf": 1.192
+    },
+    {
+      "file": "hinglish_in-m2_male_professional.wav",
+      "sha256": "d15201da27d4aceb324ba568da4c3d846f5c5647cb230f9c28cdc4088e575c8a",
+      "duration_s": 2.95,
+      "request_s": 3.559,
+      "rtf": 1.207
+    }
+  ],
+  "comparisons": [
+    {
+      "file": "hindi_in-f1_female_natural.wav",
+      "prior_sha256": "48d9958e2a30e950f40c52d0371c21705f944e5e48b836140d5ccaf70faf1642",
+      "same_format_and_frame_count": true,
+      "max_abs_pcm16_delta": 1,
+      "different_samples": 58,
+      "rms_pcm16_delta": 0.03049
+    },
+    {
+      "file": "hindi_in-f2_female_professional.wav",
+      "prior_sha256": "58741700febb92194a8df58db98df4db62e7ffb62e9da2b78e8e8c26d315de88",
+      "same_format_and_frame_count": true,
+      "max_abs_pcm16_delta": 1,
+      "different_samples": 69,
+      "rms_pcm16_delta": 0.03325
+    },
+    {
+      "file": "hindi_in-m1_male_natural.wav",
+      "prior_sha256": "9a9848e7a82e54da3b12abc2535b21836d1a4800f04e816e525f6dc3273aa353",
+      "same_format_and_frame_count": true,
+      "max_abs_pcm16_delta": 1,
+      "different_samples": 62,
+      "rms_pcm16_delta": 0.03215
+    },
+    {
+      "file": "hindi_in-m2_male_professional.wav",
+      "prior_sha256": "ebeed839b1fe89447932b1d5d5ddab2cc6f5df92675cc05302fc644dd44e2f83",
+      "same_format_and_frame_count": true,
+      "max_abs_pcm16_delta": 2,
+      "different_samples": 4505,
+      "rms_pcm16_delta": 0.27213
+    },
+    {
+      "file": "english_in-f1_female_natural.wav",
+      "prior_sha256": "d3ab0f3aef0cd802dc906268f2b81be5c651f1fe11697a7cf33aa504453ea891",
+      "same_format_and_frame_count": true,
+      "max_abs_pcm16_delta": 2,
+      "different_samples": 2886,
+      "rms_pcm16_delta": 0.17986
+    },
+    {
+      "file": "english_in-f2_female_professional.wav",
+      "prior_sha256": "857dcfa34cc5e66173f9cd461ff0d55344260cdcba560dd98098e025df97e512",
+      "same_format_and_frame_count": true,
+      "max_abs_pcm16_delta": 1,
+      "different_samples": 80,
+      "rms_pcm16_delta": 0.03032
+    },
+    {
+      "file": "english_in-m1_male_natural.wav",
+      "prior_sha256": "52b7b807406f77feb4477a8423fd32a7b61bd86214fa5df520f31745d88bcb40",
+      "same_format_and_frame_count": true,
+      "max_abs_pcm16_delta": 2,
+      "different_samples": 3738,
+      "rms_pcm16_delta": 0.21205
+    },
+    {
+      "file": "english_in-m2_male_professional.wav",
+      "prior_sha256": "20ffefd9c53f717dd978c1f9ff2b028870ee41b5ae5766840bcdff2f64ccf2d6",
+      "same_format_and_frame_count": true,
+      "max_abs_pcm16_delta": 1,
+      "different_samples": 73,
+      "rms_pcm16_delta": 0.02948
+    },
+    {
+      "file": "hinglish_in-f1_female_natural.wav",
+      "prior_sha256": "c0cf74c8918501f812ffb5dfa59cf7ffad3403ba179203d4cb5ca4ea8db7c777",
+      "same_format_and_frame_count": true,
+      "max_abs_pcm16_delta": 1,
+      "different_samples": 2830,
+      "rms_pcm16_delta": 0.19348
+    },
+    {
+      "file": "hinglish_in-f2_female_professional.wav",
+      "prior_sha256": "f0f7af1742f18d57d0f8fe6cbc0b8bac9e094373a541af771d98c541314a9c26",
+      "same_format_and_frame_count": true,
+      "max_abs_pcm16_delta": 4,
+      "different_samples": 7372,
+      "rms_pcm16_delta": 0.36088
+    },
+    {
+      "file": "hinglish_in-m1_male_natural.wav",
+      "prior_sha256": "27d7a76dc892cece61fd1aadb1894e2019a02bf8e95edece64b2dbd168fc69a8",
+      "same_format_and_frame_count": true,
+      "max_abs_pcm16_delta": 1,
+      "different_samples": 73,
+      "rms_pcm16_delta": 0.03239
+    },
+    {
+      "file": "hinglish_in-m2_male_professional.wav",
+      "prior_sha256": "9a3864f87befa1506a58f100d8947c9b6aafc23efd44448805098bb20f9fdbfa",
+      "same_format_and_frame_count": true,
+      "max_abs_pcm16_delta": 1,
+      "different_samples": 76,
+      "rms_pcm16_delta": 0.03276
+    }
+  ]
+}

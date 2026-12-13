@@ -1,0 +1,38 @@
+# SwarAI local test card
+
+**Status: Milestone 1 is open (0 of 7 passed).** This is a browser-only preview powered by the Rust API and the pinned local Flash worker. It is not a production voice selection, telephone service or deployment.
+
+## Start
+
+Use branch `feat/voice-id-api-boundary` and follow [the Flash setup for Ubuntu or Windows](FLASH_LOCAL_PREVIEW.md). With its model path and Python 3.12 environment configured:
+
+```sh
+cargo run --release --locked -p swarai-api
+```
+
+Open <http://127.0.0.1:8787/>. It must say **Local Flash preview · Not for production**. Keep the endpoint on loopback. If model loading fails, run the [asset check](FLASH_LOCAL_PREVIEW.md#check-an-existing-model-folder-before-starting); a successful asset check is not proof that the Python dependencies or model runtime work.
+
+## First test: voice pace versus waiting
+
+1. Select **Try Hinglish**, then Ahana. Generate once, and write down **WAV ready in … s**. Repeat the same request once and write down that time too. The first request includes model load; the repeat is warm. This is time to download a complete WAV, not live-call latency.
+2. Play the same WAV at **1.00×** and **1.08×**. Pick the easier pace to understand. Playback speed does not change the generated WAV.
+3. Without looking at the text, ask another listener whether the battery check happens **before or after dispatch**. Note any unclear words rather than guessing.
+4. Try Vaidehi, Anirban and Nakul on the same line to compare voice distinction. For a follow-up without repeated prompts, use the [different-line listening pack](FLASH_LOCAL_PREVIEW.md#different-line-meaning-check).
+
+If reporting results, the useful details are: machine and OS, first and repeat wait, chosen pace, and the exact word, amount, code or instruction the listener could not distinguish. Do not share internal customer scripts or audio.
+
+## What the build does and does not prove
+
+| Status | Evidence and limit |
+| --- | --- |
+| Runs locally | Four **candidate** voices: Ahana and Vaidehi (female), Anirban and Nakul (male). The development build generated WAVs for Hindi (Devanagari), Indian English (Latin) and mixed-script Hinglish. |
+| Not accepted | Roman-only Hinglish is not supported. Critical [amounts, order and identifiers](TTS_FLASH_FOUR_VOICE_PHONE_HOLDOUT.md) and [delivery charges](TTS_FLASH_DEALER_PAYMENTS.md) require native listening. Automatic decoders disagree on some clips; their results are not human ratings. |
+| Not verified on the target | No production speed, memory or concurrent-call claim on the Intel i5-7500U/12 GB machine. Windows setup steps are documented, not verified by a native synthesis run. |
+| Not cleared for release | Preset-specific commercial voice provenance and distribution conditions remain open; see the [asset review](TTS_FLASH_ASSET_REVIEW.md). Do not use the preview for real calls or redistribute bundled weights. |
+| Later gates | STT/microphone, CPU/RAM and latency targets, emotion, real-time streaming, Agent Platform and production deployment have no release sign-off. Existing controls are not proof that those workflows work. |
+
+Use [issue #3](https://github.com/Virencq/SwarAI/issues/3) for the full gate list and current evidence.
+
+### Latest development replay
+
+All 12 comparison WAVs were generated from a fresh server. The hashes differed from a previous development run, but the audio format and frame counts matched and the largest difference was 4 counts on the 16-bit PCM scale. Use hashes to check files from the same pack, not as a cross-machine acceptance test. The offline listening pack was generated, not rated by a human. On this development Xeon session, the first complete WAV took 12.774 s and the next 11 had a 3.890 s median. These numbers are not an i5 benchmark or a release threshold. [Replay evidence](evidence/flash_local_acceptance_card_smoke.json).
