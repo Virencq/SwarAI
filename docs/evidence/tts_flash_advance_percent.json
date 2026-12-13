@@ -1,0 +1,220 @@
+{
+  "clips": [
+    {
+      "name": "symbol-15-f1_female_natural",
+      "mode": "symbol",
+      "expected_percent": 15,
+      "voice": "f1_female_natural",
+      "language": "hinglish_in",
+      "script": "Demo order पर 15% advance देना है। बाकी payment dispatch से पहले देना है।",
+      "duration_s": 5.7,
+      "full_sha256": "05bf4727d86a85d96085fb464a9853b9fc4ca2323f16ea60ce9b230678020b58",
+      "phone_sha256": "356d6529b1bb225f7e71bdef980294c6120b49756299a1366e7413c5de2f5f01",
+      "swift": "Demo order par pandrah pratishat advance dena hai. Baaki payment dispatch se pahle dena hai.",
+      "whisper_tiny": "Demo order per Pandra Pratishet Advanced Dena hai, Baki Pimin Dispatch Se Pehle Dena hai.",
+      "number_and_percent": {
+        "swift": true,
+        "whisper_tiny": true
+      }
+    },
+    {
+      "name": "symbol-15-m2_male_professional",
+      "mode": "symbol",
+      "expected_percent": 15,
+      "voice": "m2_male_professional",
+      "language": "hinglish_in",
+      "script": "Demo order पर 15% advance देना है। बाकी payment dispatch से पहले देना है।",
+      "duration_s": 5.325,
+      "full_sha256": "2ac25537f40cd688e558750e6dd0dfd4caba5bac30dedead79d35814f8cf06d9",
+      "phone_sha256": "44e1c5d43b10c3afb51c882f5c8a6133c893c4e5bce827251fe58cb501609f5d",
+      "swift": "Demo order par pandrah pratishat advance dena hai. Baaki payment despatch se pahle dena hai.",
+      "whisper_tiny": "Demo order per 15% advance de na hai, baki payment dispatchse pehle de na hai.",
+      "number_and_percent": {
+        "swift": true,
+        "whisper_tiny": true
+      }
+    },
+    {
+      "name": "words-15-f1_female_natural",
+      "mode": "words",
+      "expected_percent": 15,
+      "voice": "f1_female_natural",
+      "language": "hinglish_in",
+      "script": "Demo order पर पंद्रह प्रतिशत advance देना है। बाकी payment dispatch से पहले देना है।",
+      "duration_s": 5.7,
+      "full_sha256": "05bf4727d86a85d96085fb464a9853b9fc4ca2323f16ea60ce9b230678020b58",
+      "phone_sha256": "356d6529b1bb225f7e71bdef980294c6120b49756299a1366e7413c5de2f5f01",
+      "swift": "Demo order par pandrah pratishat advance dena hai. Baaki payment dispatch se pahle dena hai.",
+      "whisper_tiny": "Demo order per Pandra Pratishet Advanced Dena hai, Baki Pimin Dispatch Se Pehle Dena hai.",
+      "number_and_percent": {
+        "swift": true,
+        "whisper_tiny": true
+      }
+    },
+    {
+      "name": "words-15-m2_male_professional",
+      "mode": "words",
+      "expected_percent": 15,
+      "voice": "m2_male_professional",
+      "language": "hinglish_in",
+      "script": "Demo order पर पंद्रह प्रतिशत advance देना है। बाकी payment dispatch से पहले देना है।",
+      "duration_s": 5.325,
+      "full_sha256": "2ac25537f40cd688e558750e6dd0dfd4caba5bac30dedead79d35814f8cf06d9",
+      "phone_sha256": "44e1c5d43b10c3afb51c882f5c8a6133c893c4e5bce827251fe58cb501609f5d",
+      "swift": "Demo order par pandrah pratishat advance dena hai. Baaki payment despatch se pahle dena hai.",
+      "whisper_tiny": "Demo order per 15% advance de na hai, baki payment dispatchse pehle de na hai.",
+      "number_and_percent": {
+        "swift": true,
+        "whisper_tiny": true
+      }
+    },
+    {
+      "name": "symbol-50-f1_female_natural",
+      "mode": "symbol",
+      "expected_percent": 50,
+      "voice": "f1_female_natural",
+      "language": "hinglish_in",
+      "script": "Demo order पर 50% advance देना है। बाकी payment dispatch से पहले देना है।",
+      "duration_s": 5.6,
+      "full_sha256": "85d25d0ac1ec4a51dc5c5e0b4d542483e98081c86e6595c97bfe48f42a34147e",
+      "phone_sha256": "01501d858c1cedd4c1cbf1e1bd1fd219c2e1c7e22308d76dad3bb80de2ba2327",
+      "swift": "Demo order par pachaas pratishat advance dena hai. Baaki payment dispatch se pahle dena hai.",
+      "whisper_tiny": "Demo order per 5-4 Pratishet advanced ina hai, baki pimin dispatchse pehle deena hai.",
+      "number_and_percent": {
+        "swift": true,
+        "whisper_tiny": false
+      }
+    },
+    {
+      "name": "symbol-50-m2_male_professional",
+      "mode": "symbol",
+      "expected_percent": 50,
+      "voice": "m2_male_professional",
+      "language": "hinglish_in",
+      "script": "Demo order पर 50% advance देना है। बाकी payment dispatch से पहले देना है।",
+      "duration_s": 5.225,
+      "full_sha256": "9d59911c56131d0b11a4d1c7eb03be5a646c0ab1bc3accafb516571985f5a8a1",
+      "phone_sha256": "57584450cc7236d3fe2b347cd35ab6d4de5157c2c3a2a0e77ff33a7a433eff96",
+      "swift": "Demo order par pachaas pratishat advance dena hai. Baaki payment despatch se pahle dena hai.",
+      "whisper_tiny": "Demo order per 5-5th Prathisha th advance de na hai, baki payment dispatchse pehle de na hai.",
+      "number_and_percent": {
+        "swift": true,
+        "whisper_tiny": false
+      }
+    },
+    {
+      "name": "words-50-f1_female_natural",
+      "mode": "words",
+      "expected_percent": 50,
+      "voice": "f1_female_natural",
+      "language": "hinglish_in",
+      "script": "Demo order पर पचास प्रतिशत advance देना है। बाकी payment dispatch से पहले देना है।",
+      "duration_s": 5.6,
+      "full_sha256": "85d25d0ac1ec4a51dc5c5e0b4d542483e98081c86e6595c97bfe48f42a34147e",
+      "phone_sha256": "01501d858c1cedd4c1cbf1e1bd1fd219c2e1c7e22308d76dad3bb80de2ba2327",
+      "swift": "Demo order par pachaas pratishat advance dena hai. Baaki payment dispatch se pahle dena hai.",
+      "whisper_tiny": "Demo order per 5-4 Pratishet advanced ina hai, baki pimin dispatchse pehle deena hai.",
+      "number_and_percent": {
+        "swift": true,
+        "whisper_tiny": false
+      }
+    },
+    {
+      "name": "words-50-m2_male_professional",
+      "mode": "words",
+      "expected_percent": 50,
+      "voice": "m2_male_professional",
+      "language": "hinglish_in",
+      "script": "Demo order पर पचास प्रतिशत advance देना है। बाकी payment dispatch से पहले देना है।",
+      "duration_s": 5.225,
+      "full_sha256": "9d59911c56131d0b11a4d1c7eb03be5a646c0ab1bc3accafb516571985f5a8a1",
+      "phone_sha256": "57584450cc7236d3fe2b347cd35ab6d4de5157c2c3a2a0e77ff33a7a433eff96",
+      "swift": "Demo order par pachaas pratishat advance dena hai. Baaki payment despatch se pahle dena hai.",
+      "whisper_tiny": "Demo order per 5-5th Prathisha th advance de na hai, baki payment dispatchse pehle de na hai.",
+      "number_and_percent": {
+        "swift": true,
+        "whisper_tiny": false
+      }
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "design": {
+    "endpoint": "POST /v1/audio/speech/flash-preview",
+    "tts_api_base_commit": "484efb95c7a308453114cf3c536cd66dc14f290d",
+    "telephone_conversion": "FFmpeg resample to mono 8000 Hz, PCM G.711 mu-law; no additional bandpass",
+    "judging": "Manual scoring of automated readback only, requiring correct number and explicit percent. Accept obvious phonetic transliterations such as Pandra Pratishet. Do not infer missing or ambiguous numbers.",
+    "limitation": "Two voices, one sentence frame, one development Linux CPU; no human or target performance sign-off. The 8 WAVs form 4 distinct clips, not 8 independent readings."
+  },
+  "frontend": {
+    "15": {
+      "normalized_symbol": "Demo order पर पंद्रह प्रतिशत advance देना है। बाकी payment dispatch से पहले देना है।",
+      "normalized_words": "Demo order पर पंद्रह प्रतिशत advance देना है। बाकी payment dispatch से पहले देना है।",
+      "identical_phonemes": true
+    },
+    "50": {
+      "normalized_symbol": "Demo order पर पचास प्रतिशत advance देना है। बाकी payment dispatch से पहले देना है।",
+      "normalized_words": "Demo order पर पचास प्रतिशत advance देना है। बाकी payment dispatch से पहले देना है।",
+      "identical_phonemes": true
+    }
+  },
+  "identical_full_and_phone_waveforms": [
+    [
+      "symbol-15-f1_female_natural",
+      "words-15-f1_female_natural"
+    ],
+    [
+      "symbol-15-m2_male_professional",
+      "words-15-m2_male_professional"
+    ],
+    [
+      "symbol-50-f1_female_natural",
+      "words-50-f1_female_natural"
+    ],
+    [
+      "symbol-50-m2_male_professional",
+      "words-50-m2_male_professional"
+    ]
+  ],
+  "distinct_clips_score": {
+    "count": 4,
+    "swift": 4,
+    "whisper_tiny": 2,
+    "both": 2
+  }
+}
