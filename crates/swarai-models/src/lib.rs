@@ -921,6 +921,13 @@ for line in sys.stdin:
 /// Validate generated TTS output structurally before returning it to an API caller.
 /// Keep the same bounded PCM contract used at the STT ingress boundary.
 fn validate_tts_wav(audio: &[u8]) -> Result<(), ModelError> {
+    // Studio downloads one complete RIFF container. Do not pass through
+    // bytes that are outside it even if the PCM inside is valid.
+    let declared_size = audio.get(4..8).ok_or(ModelError::MissingOutput)?;
+    let riff_len = u64::from(u32::from_le_bytes(declared_size.try_into().unwrap())) + 8;
+    if riff_len != audio.len() as u64 {
+        return Err(ModelError::MissingOutput);
+    }
     swarai_core::validate_pcm_wav(audio, 25 * 1024 * 1024, 10 * 60 * 1000)
         .map(|_| ())
         .map_err(|_| ModelError::MissingOutput)
@@ -950,6 +957,14 @@ mod tts_output_validation_tests {
         bytes.extend_from_slice(&data_len.to_le_bytes());
         bytes.resize(44 + data_len as usize, 0);
         bytes
+    }
+
+    #[test]
+    fn generated_wav_rejects_bytes_after_the_riff_container() {
+        let mut audio = pcm_wav();
+        // The declared PCM is well formed, but these bytes cannot be part of it.
+        audio.extend_from_slice(b"unexpected tail");
+        assert!(matches!(validate_tts_wav(&audio), Err(ModelError::MissingOutput)));
     }
 
     #[test]
