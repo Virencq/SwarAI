@@ -80,3 +80,10 @@ In Hindi, Whisper Tiny read the fifteen-pad order as a price and rendered fifty 
 Keeping the Hindi 15/50 pad contrast and the same voices, compared “पैड की कुल संख्या … है।” with “कुल … पैड भेजिए।” through the release Rust API and the same two pinned phone-band recognizers. The original order wording had 0/4 joint matches for quantity plus item. The explicit count wording also had **0/4** jointly (Swift 4/4); the short send request had **1/4** jointly (Swift 3/4). Only Anirban at fifty retained both a clear quantity and pads in both readbacks. Swift read the fifty-pad Ahana request as “pair” instead of “pad”.
 
 The request changes from stating the order quantity to instructing someone to send it, so it is **not** an interchangeable rewrite. Score only matches for count plus item, not the action or politeness. These results do not support a default rewrite or a broader voice decision. [Eight exact scripts, hashes, transcripts and strict scoring](evidence/tts_flash_quantity_hindi_wording.json). No native listening, runtime changes or gate credit.
+
+
+## Mixed-script follow-up: two lakh forty-five thousand
+
+Ahana and Nakul read the same fictional Hinglish quote with `₹2,45,000` and with `दो लाख पैंतालीस हज़ार रुपये`, keeping the same separate-GST sentence. The pinned Flash frontend normalized both to the same visible text, but kept different Hindi phonemes for the `ज`/nukta `ज़` in the amount. The four full-band and telephone WAVs were distinct.
+
+Swift recovered both the exact amount and separately added GST in all four 8 kHz G.711 takes. Whisper Tiny preserved “2 lakh” but garbled the remainder or tax wording, so none passed the strict combined check. This is not proof that the voice spoke the amount incorrectly. Ask a blind listener for the exact rupee amount and whether GST is already included. The [four-take evidence](evidence/tts_flash_lakh_mixed_script.json) records the exact prompts and raw readbacks. No automatic rewrite, voice decision or milestone change.

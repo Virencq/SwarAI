@@ -1,0 +1,120 @@
+{
+  "clips": [
+    {
+      "name": "numeric-f1_female_natural",
+      "mode": "numeric",
+      "expected_rupees": 245000,
+      "voice": "f1_female_natural",
+      "language": "hinglish_in",
+      "script": "इस quotation का total ₹2,45,000 है। GST अलग से जोड़ा जाएगा।",
+      "duration_s": 5.775,
+      "full_sha256": "a5031f998cbdc3af98b1d52457012248db2b20235ebd7144ba52eee0e6455ac3",
+      "phone_sha256": "3db4219d3432ad1cdce2c300fa8be630502da481499df5655ad0fed1f1831c80",
+      "swift": "Is quotation ka total do laakh paintaalis hazaar rupe hai. GST alag se joda jaega.",
+      "whisper_tiny": "This quotation of total 2 lakh pentali sazar upe, GST Alexi Jorajaya."
+    },
+    {
+      "name": "numeric-m2_male_professional",
+      "mode": "numeric",
+      "expected_rupees": 245000,
+      "voice": "m2_male_professional",
+      "language": "hinglish_in",
+      "script": "इस quotation का total ₹2,45,000 है। GST अलग से जोड़ा जाएगा।",
+      "duration_s": 5.525,
+      "full_sha256": "71bf8b11257e2e6905a12c047f50986d2ae89a3f26bc3fca715fa905582df401",
+      "phone_sha256": "a08db6709a44b8d4b742735ae97329226c53edb33266294387deba6ead80a0cc",
+      "swift": "Is quotation ka total do laakh paintaalis hazaar rupe hai. GST alag se joda jaega.",
+      "whisper_tiny": "This quotation total 2 lakh petali saza rupee, GST alak se joda jaya ga."
+    },
+    {
+      "name": "words-f1_female_natural",
+      "mode": "words",
+      "expected_rupees": 245000,
+      "voice": "f1_female_natural",
+      "language": "hinglish_in",
+      "script": "इस quotation का total दो लाख पैंतालीस हज़ार रुपये है। GST अलग से जोड़ा जाएगा।",
+      "duration_s": 5.825,
+      "full_sha256": "d646c3b7d1bb7b20dd7f4d5aafd2429b14c2496494a633ae98910f8be82b9615",
+      "phone_sha256": "3279b49f46c48cfb52db1b41d9ee7d3e118eebdb0bae4dfdee003498af4f8a12",
+      "swift": "Is quotation ka total do laakh paintaalis hazaar rupe hai. GST alag se joda jaega.",
+      "whisper_tiny": "This quotation of total 2 lakh Pethali Saza Rupee, GST Alexi Jorajaya."
+    },
+    {
+      "name": "words-m2_male_professional",
+      "mode": "words",
+      "expected_rupees": 245000,
+      "voice": "m2_male_professional",
+      "language": "hinglish_in",
+      "script": "इस quotation का total दो लाख पैंतालीस हज़ार रुपये है। GST अलग से जोड़ा जाएगा।",
+      "duration_s": 5.5,
+      "full_sha256": "0b8179838d62e27f01a51ff498d58e9fd14b91a3bbbc5f10c94d6eb1e768ec7a",
+      "phone_sha256": "294a5dcd13cf3061b1e16b44e2e88ae2b257074a92280fac4c30ac95c805d103",
+      "swift": "Is quotation ka total do laakh paintaalis hazaar rupe hai. GST alag se joda jaega.",
+      "whisper_tiny": "This quotation of total 2 lakh petali saza rupee, GST Allak se jora jai ga."
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "test": {
+    "base_commit": "98f8345fb6e0daf2d369274197b2d86fc9a52078",
+    "endpoint": "Rust loopback Flash preview, development Linux x86_64",
+    "phone_conversion": "8 kHz mono G.711 mu-law using FFmpeg, no extra bandpass",
+    "score": "Exact 245000 rupees plus explicit GST added separately in the same single readback. Uncertain transliterations are not credited.",
+    "limitation": "Two candidates, one amount, one mixed-script sentence pair. Automated readbacks are not listening acceptance, and the earlier English quotation is not a controlled comparison."
+  },
+  "frontend": [
+    {
+      "variant": "numeric",
+      "text": "इस quotation का total ₹2,45,000 है। GST अलग से जोड़ा जाएगा।",
+      "normalized": "इस quotation का total दो लाख पैंतालीस हजार रुपये है। GST अलग से जोडा जाएगा।",
+      "phonemes": "ˈɪs kwˌOtˈAʃən kaː tˈOTᵊl dˈoː lˈaːkʰ pˌɛ̃taːlˈiːs həɟˈaːɾ ɾˈʊpjˌeː hɛː. ʤˌiˌɛstˈi ˈʌləɡ seː ɟˈoːɽaː ɟaːˈeːɡaː."
+    },
+    {
+      "variant": "words",
+      "text": "इस quotation का total दो लाख पैंतालीस हज़ार रुपये है। GST अलग से जोड़ा जाएगा।",
+      "normalized": "इस quotation का total दो लाख पैंतालीस हजार रुपये है। GST अलग से जोडा जाएगा।",
+      "phonemes": "ˈɪs kwˌOtˈAʃən kaː tˈOTᵊl dˈoː lˈaːkʰ pˌɛ̃taːlˈiːs həzˈaːɾ ɾˈʊpjˌeː hɛː. ʤˌiˌɛstˈi ˈʌləɡ seː ɟˈoːɽaː ɟaːˈeːɡaː."
+    }
+  ],
+  "score": {
+    "swift": 4,
+    "whisper_tiny": 0,
+    "both": 0,
+    "clips": 4
+  }
+}
