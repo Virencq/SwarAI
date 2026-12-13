@@ -1,0 +1,483 @@
+{
+  "date": "2026-12-13",
+  "cpu": "AMD EPYC 9V74 development VM",
+  "affinity_logical_cpus": [
+    1,
+    2
+  ],
+  "measurement": "Release Rust API plus pinned Flash worker. One complete loopback HTTP request at a time. The first request includes worker startup.",
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "corpus": "delivery-v2",
+  "same_thread_repeat_exact_matches_each": 12,
+  "cross_thread_exact_matches": 9,
+  "cross_thread_pcm_differences": [
+    {
+      "file": "hindi_in-f2_female_professional.wav",
+      "samples": 75600,
+      "samples_differing": 39,
+      "max_delta_pcm16_units": 1
+    },
+    {
+      "file": "hindi_in-m1_male_natural.wav",
+      "samples": 63600,
+      "samples_differing": 48,
+      "max_delta_pcm16_units": 1
+    },
+    {
+      "file": "hinglish_in-m1_male_natural.wav",
+      "samples": 73200,
+      "samples_differing": 54,
+      "max_delta_pcm16_units": 1
+    }
+  ],
+  "trials": [
+    {
+      "trial": 1,
+      "worker_threads": 2,
+      "first_request_s": 7.994,
+      "warm_median_s": 2.455,
+      "process_counters": {
+        "scope": "Linux process lifetime peak resident memory; not combined peak memory",
+        "api_peak_rss_kib": 3732,
+        "worker_peak_rss_kib": 1189556,
+        "api_suite_cpu_s": 0.01,
+        "worker_since_start_cpu_s": 63.39,
+        "worker_after_first_wav_cpu_s": 54.6
+      },
+      "samples": [
+        {
+          "file": "hindi_in-f1_female_natural.wav",
+          "sha256": "dd0b030aedbeff61385970860bfe02f58d879c8cb7695bc819590ccb155b0efa",
+          "duration_s": 2.275,
+          "request_s": 7.994,
+          "rtf": 3.514,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hindi_in-f2_female_professional.wav",
+          "sha256": "4bcf2268602d2158d82260d9bcc63dcb8310f4f48c2f7368c2543699c7a0e5f1",
+          "duration_s": 3.15,
+          "request_s": 2.455,
+          "rtf": 0.779,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hindi_in-m1_male_natural.wav",
+          "sha256": "5b86516b84df100e09fddcb3d2916dc457c4f5b963897c13afcedabb76b8468b",
+          "duration_s": 2.65,
+          "request_s": 2.37,
+          "rtf": 0.894,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hindi_in-m2_male_professional.wav",
+          "sha256": "20bbaf24a4b077e7cb88debbaa92d95b45142e2d569a673788e6136ffeac5fc5",
+          "duration_s": 2.825,
+          "request_s": 2.715,
+          "rtf": 0.961,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "english_in-f1_female_natural.wav",
+          "sha256": "bb3e8a2408942e20a0943bd2a791aff02689e5299c5f898e6e508c73e4f37a64",
+          "duration_s": 3.25,
+          "request_s": 2.305,
+          "rtf": 0.709,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "english_in-f2_female_professional.wav",
+          "sha256": "799d60e9dcf7514f12c500298bb0a0c61adf24414a319e28d8b46ee3d7700857",
+          "duration_s": 3.175,
+          "request_s": 2.181,
+          "rtf": 0.687,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "english_in-m1_male_natural.wav",
+          "sha256": "f8ed4838163197a99f8837c2706f100ba3bdda7a8121d0c431b3cb3b83814d46",
+          "duration_s": 3.8,
+          "request_s": 2.812,
+          "rtf": 0.74,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "english_in-m2_male_professional.wav",
+          "sha256": "d64375cfef25f02958a7bae06255f964514db5180de773bbdc866cadaff1b699",
+          "duration_s": 4.0,
+          "request_s": 2.827,
+          "rtf": 0.707,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hinglish_in-f1_female_natural.wav",
+          "sha256": "e5428049d30e4d9ad4dd43e2b9592ff075b827397ae1cd7a2559f55b56a65111",
+          "duration_s": 3.125,
+          "request_s": 2.234,
+          "rtf": 0.715,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hinglish_in-f2_female_professional.wav",
+          "sha256": "961f9c5c80184f372a79a57161214603350872de43d56f35aa8a9062ae4530d5",
+          "duration_s": 3.5,
+          "request_s": 2.487,
+          "rtf": 0.71,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hinglish_in-m1_male_natural.wav",
+          "sha256": "e1e072bed716e2860ed6d55d6bc87cba4cffb336926dc3edac90ee343051e949",
+          "duration_s": 3.05,
+          "request_s": 2.344,
+          "rtf": 0.769,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hinglish_in-m2_male_professional.wav",
+          "sha256": "356271fb009c36de46269e79e99c257f11ec82c85be6c5a413a3cb1fddcbe95b",
+          "duration_s": 3.775,
+          "request_s": 2.783,
+          "rtf": 0.737,
+          "corpus": "delivery-v2"
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "worker_threads": 4,
+      "first_request_s": 7.752,
+      "warm_median_s": 2.634,
+      "process_counters": {
+        "scope": "Linux process lifetime peak resident memory; not combined peak memory",
+        "api_peak_rss_kib": 3856,
+        "worker_peak_rss_kib": 1204056,
+        "api_suite_cpu_s": 0.0,
+        "worker_since_start_cpu_s": 57.38,
+        "worker_after_first_wav_cpu_s": 48.38
+      },
+      "samples": [
+        {
+          "file": "hindi_in-f1_female_natural.wav",
+          "sha256": "dd0b030aedbeff61385970860bfe02f58d879c8cb7695bc819590ccb155b0efa",
+          "duration_s": 2.275,
+          "request_s": 7.752,
+          "rtf": 3.407,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hindi_in-f2_female_professional.wav",
+          "sha256": "207cd2bba3935e5b2eaa8d157441b4934b4d8f01d45b1f428263d7cac5431af3",
+          "duration_s": 3.15,
+          "request_s": 2.951,
+          "rtf": 0.937,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hindi_in-m1_male_natural.wav",
+          "sha256": "07461548c64d8cc336257a75718c99a28f0a7530c4a3d03d709503c867feca0d",
+          "duration_s": 2.65,
+          "request_s": 2.311,
+          "rtf": 0.872,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hindi_in-m2_male_professional.wav",
+          "sha256": "20bbaf24a4b077e7cb88debbaa92d95b45142e2d569a673788e6136ffeac5fc5",
+          "duration_s": 2.825,
+          "request_s": 2.543,
+          "rtf": 0.9,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "english_in-f1_female_natural.wav",
+          "sha256": "bb3e8a2408942e20a0943bd2a791aff02689e5299c5f898e6e508c73e4f37a64",
+          "duration_s": 3.25,
+          "request_s": 2.414,
+          "rtf": 0.743,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "english_in-f2_female_professional.wav",
+          "sha256": "799d60e9dcf7514f12c500298bb0a0c61adf24414a319e28d8b46ee3d7700857",
+          "duration_s": 3.175,
+          "request_s": 2.404,
+          "rtf": 0.757,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "english_in-m1_male_natural.wav",
+          "sha256": "f8ed4838163197a99f8837c2706f100ba3bdda7a8121d0c431b3cb3b83814d46",
+          "duration_s": 3.8,
+          "request_s": 2.807,
+          "rtf": 0.739,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "english_in-m2_male_professional.wav",
+          "sha256": "d64375cfef25f02958a7bae06255f964514db5180de773bbdc866cadaff1b699",
+          "duration_s": 4.0,
+          "request_s": 3.553,
+          "rtf": 0.888,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hinglish_in-f1_female_natural.wav",
+          "sha256": "e5428049d30e4d9ad4dd43e2b9592ff075b827397ae1cd7a2559f55b56a65111",
+          "duration_s": 3.125,
+          "request_s": 2.634,
+          "rtf": 0.843,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hinglish_in-f2_female_professional.wav",
+          "sha256": "961f9c5c80184f372a79a57161214603350872de43d56f35aa8a9062ae4530d5",
+          "duration_s": 3.5,
+          "request_s": 2.897,
+          "rtf": 0.828,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hinglish_in-m1_male_natural.wav",
+          "sha256": "03b147dadd953f015f6f546364d434d14fbe457eb7f86d4d2932bbb5a26841f0",
+          "duration_s": 3.05,
+          "request_s": 2.365,
+          "rtf": 0.775,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hinglish_in-m2_male_professional.wav",
+          "sha256": "356271fb009c36de46269e79e99c257f11ec82c85be6c5a413a3cb1fddcbe95b",
+          "duration_s": 3.775,
+          "request_s": 3.685,
+          "rtf": 0.976,
+          "corpus": "delivery-v2"
+        }
+      ]
+    },
+    {
+      "trial": 3,
+      "worker_threads": 4,
+      "first_request_s": 7.845,
+      "warm_median_s": 2.714,
+      "process_counters": {
+        "scope": "Linux process lifetime peak resident memory; not combined peak memory",
+        "api_peak_rss_kib": 3696,
+        "worker_peak_rss_kib": 1203720,
+        "api_suite_cpu_s": 0.0,
+        "worker_since_start_cpu_s": 57.98,
+        "worker_after_first_wav_cpu_s": 48.94
+      },
+      "samples": [
+        {
+          "file": "hindi_in-f1_female_natural.wav",
+          "sha256": "dd0b030aedbeff61385970860bfe02f58d879c8cb7695bc819590ccb155b0efa",
+          "duration_s": 2.275,
+          "request_s": 7.845,
+          "rtf": 3.448,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hindi_in-f2_female_professional.wav",
+          "sha256": "207cd2bba3935e5b2eaa8d157441b4934b4d8f01d45b1f428263d7cac5431af3",
+          "duration_s": 3.15,
+          "request_s": 2.666,
+          "rtf": 0.846,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hindi_in-m1_male_natural.wav",
+          "sha256": "07461548c64d8cc336257a75718c99a28f0a7530c4a3d03d709503c867feca0d",
+          "duration_s": 2.65,
+          "request_s": 2.317,
+          "rtf": 0.874,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hindi_in-m2_male_professional.wav",
+          "sha256": "20bbaf24a4b077e7cb88debbaa92d95b45142e2d569a673788e6136ffeac5fc5",
+          "duration_s": 2.825,
+          "request_s": 2.517,
+          "rtf": 0.891,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "english_in-f1_female_natural.wav",
+          "sha256": "bb3e8a2408942e20a0943bd2a791aff02689e5299c5f898e6e508c73e4f37a64",
+          "duration_s": 3.25,
+          "request_s": 2.995,
+          "rtf": 0.921,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "english_in-f2_female_professional.wav",
+          "sha256": "799d60e9dcf7514f12c500298bb0a0c61adf24414a319e28d8b46ee3d7700857",
+          "duration_s": 3.175,
+          "request_s": 2.426,
+          "rtf": 0.764,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "english_in-m1_male_natural.wav",
+          "sha256": "f8ed4838163197a99f8837c2706f100ba3bdda7a8121d0c431b3cb3b83814d46",
+          "duration_s": 3.8,
+          "request_s": 3.114,
+          "rtf": 0.819,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "english_in-m2_male_professional.wav",
+          "sha256": "d64375cfef25f02958a7bae06255f964514db5180de773bbdc866cadaff1b699",
+          "duration_s": 4.0,
+          "request_s": 3.738,
+          "rtf": 0.934,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hinglish_in-f1_female_natural.wav",
+          "sha256": "e5428049d30e4d9ad4dd43e2b9592ff075b827397ae1cd7a2559f55b56a65111",
+          "duration_s": 3.125,
+          "request_s": 2.714,
+          "rtf": 0.869,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hinglish_in-f2_female_professional.wav",
+          "sha256": "961f9c5c80184f372a79a57161214603350872de43d56f35aa8a9062ae4530d5",
+          "duration_s": 3.5,
+          "request_s": 2.974,
+          "rtf": 0.85,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hinglish_in-m1_male_natural.wav",
+          "sha256": "03b147dadd953f015f6f546364d434d14fbe457eb7f86d4d2932bbb5a26841f0",
+          "duration_s": 3.05,
+          "request_s": 2.424,
+          "rtf": 0.795,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hinglish_in-m2_male_professional.wav",
+          "sha256": "356271fb009c36de46269e79e99c257f11ec82c85be6c5a413a3cb1fddcbe95b",
+          "duration_s": 3.775,
+          "request_s": 3.585,
+          "rtf": 0.95,
+          "corpus": "delivery-v2"
+        }
+      ]
+    },
+    {
+      "trial": 4,
+      "worker_threads": 2,
+      "first_request_s": 7.659,
+      "warm_median_s": 2.385,
+      "process_counters": {
+        "scope": "Linux process lifetime peak resident memory; not combined peak memory",
+        "api_peak_rss_kib": 3788,
+        "worker_peak_rss_kib": 1201560,
+        "api_suite_cpu_s": 0.01,
+        "worker_since_start_cpu_s": 65.67,
+        "worker_after_first_wav_cpu_s": 55.56
+      },
+      "samples": [
+        {
+          "file": "hindi_in-f1_female_natural.wav",
+          "sha256": "dd0b030aedbeff61385970860bfe02f58d879c8cb7695bc819590ccb155b0efa",
+          "duration_s": 2.275,
+          "request_s": 7.659,
+          "rtf": 3.366,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hindi_in-f2_female_professional.wav",
+          "sha256": "4bcf2268602d2158d82260d9bcc63dcb8310f4f48c2f7368c2543699c7a0e5f1",
+          "duration_s": 3.15,
+          "request_s": 2.284,
+          "rtf": 0.725,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hindi_in-m1_male_natural.wav",
+          "sha256": "5b86516b84df100e09fddcb3d2916dc457c4f5b963897c13afcedabb76b8468b",
+          "duration_s": 2.65,
+          "request_s": 1.929,
+          "rtf": 0.728,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hindi_in-m2_male_professional.wav",
+          "sha256": "20bbaf24a4b077e7cb88debbaa92d95b45142e2d569a673788e6136ffeac5fc5",
+          "duration_s": 2.825,
+          "request_s": 2.385,
+          "rtf": 0.844,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "english_in-f1_female_natural.wav",
+          "sha256": "bb3e8a2408942e20a0943bd2a791aff02689e5299c5f898e6e508c73e4f37a64",
+          "duration_s": 3.25,
+          "request_s": 2.232,
+          "rtf": 0.687,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "english_in-f2_female_professional.wav",
+          "sha256": "799d60e9dcf7514f12c500298bb0a0c61adf24414a319e28d8b46ee3d7700857",
+          "duration_s": 3.175,
+          "request_s": 2.544,
+          "rtf": 0.801,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "english_in-m1_male_natural.wav",
+          "sha256": "f8ed4838163197a99f8837c2706f100ba3bdda7a8121d0c431b3cb3b83814d46",
+          "duration_s": 3.8,
+          "request_s": 3.17,
+          "rtf": 0.834,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "english_in-m2_male_professional.wav",
+          "sha256": "d64375cfef25f02958a7bae06255f964514db5180de773bbdc866cadaff1b699",
+          "duration_s": 4.0,
+          "request_s": 3.303,
+          "rtf": 0.826,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hinglish_in-f1_female_natural.wav",
+          "sha256": "e5428049d30e4d9ad4dd43e2b9592ff075b827397ae1cd7a2559f55b56a65111",
+          "duration_s": 3.125,
+          "request_s": 2.384,
+          "rtf": 0.763,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hinglish_in-f2_female_professional.wav",
+          "sha256": "961f9c5c80184f372a79a57161214603350872de43d56f35aa8a9062ae4530d5",
+          "duration_s": 3.5,
+          "request_s": 2.829,
+          "rtf": 0.808,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hinglish_in-m1_male_natural.wav",
+          "sha256": "e1e072bed716e2860ed6d55d6bc87cba4cffb336926dc3edac90ee343051e949",
+          "duration_s": 3.05,
+          "request_s": 2.128,
+          "rtf": 0.698,
+          "corpus": "delivery-v2"
+        },
+        {
+          "file": "hinglish_in-m2_male_professional.wav",
+          "sha256": "356271fb009c36de46269e79e99c257f11ec82c85be6c5a413a3cb1fddcbe95b",
+          "duration_s": 3.775,
+          "request_s": 2.831,
+          "rtf": 0.75,
+          "corpus": "delivery-v2"
+        }
+      ]
+    }
+  ]
+}
