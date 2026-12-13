@@ -19,6 +19,8 @@ Open <http://127.0.0.1:8787/>. It must say **Local Flash preview · Not for prod
 3. Without looking at the text, ask another listener whether the battery check happens **before or after dispatch**. Note any unclear words rather than guessing.
 4. Try Vaidehi, Anirban and Nakul on the same line to compare voice distinction. For a follow-up without repeated prompts, use the [different-line listening pack](FLASH_LOCAL_PREVIEW.md#different-line-meaning-check).
 
+For a repeatable wait measurement instead of writing down browser times, use the [optional same-request timing check](FLASH_LOCAL_PREVIEW.md#compare-startup-and-the-same-request-again) after restarting the API. It uses one fixed Hindi line and keeps the original listening pack intact.
+
 If reporting results, the useful details are: exact CPU model and OS, first and repeat wait, chosen pace, and the exact word, amount, code or instruction the listener could not distinguish. Run the test on the factory host itself, not on a separate Windows desktop, if you want the factory timing. Do not share internal customer scripts or audio.
 
 To report just the CPU name, run `grep -m1 '^model name' /proc/cpuinfo` on Ubuntu, or `(Get-CimInstance Win32_Processor).Name` in PowerShell. Intel's [Core i5-7500 desktop](https://www.intel.com/content/www/us/en/products/sku/97123/intel-core-i57500-processor-6m-cache-up-to-3-80-ghz/specifications.html) and [Core i7-7500U mobile](https://www.intel.com/content/www/us/en/products/sku/95451/intel-core-i77500u-processor-4m-cache-up-to-3-50-ghz/specifications.html) are different CPUs; the name keeps their timing results separate. This does not assume which processor the factory host uses.

@@ -130,6 +130,16 @@ On Windows, use `py -3.12 tools/smoke_flash_preview.py --out ./flash-local-revie
 
 This makes 12 local synthesis requests (all four voices in each language), checks WAV format and verifies that the preview does not enable the production endpoint. The folder contains WAVs and timing/SHA-256 in `report.json`. That file is written only after all 12 complete WAVs, the preview-only health flags and the negative endpoint checks pass. If the tool fails, use a fresh output folder for the retry. Restart the server and run the smoke test before generating anything in Studio to measure cold load. The tool separates the first observed request from the median of the next 11. These times are for complete WAV downloads, not first playable audio or call latency. Waveform differences do not prove the voices sound distinct; a good sample does not certify all pronunciations. If you can share just the report and which voices or phrases sounded wrong, that is enough for the next pass. STT and microphone status are unchanged.
 
+### Compare startup and the same request again
+
+After restarting the API, run this **before clicking Generate in Studio**:
+
+```sh
+python3 tools/smoke_flash_preview.py --repeat-first --out ./flash-timing-review
+```
+
+On Windows substitute `py -3.12` for `python3`. With the standard corpus this times Ahana reading the same Hindi line twice, back to back. The two complete-download times are in `repeat-first.json`. It still saves the same 12 listening WAVs and compatible `report.json`; the extra download is validated but not added to the listening pack. The second time is useful for comparing a loaded worker with the first request. It does not measure playback speed, streaming or phone latency. This only measures startup if nobody else has generated audio since the restart.
+
 ## Blind listening pass
 
 Once the smoke test has produced `./flash-local-review/report.json` and its WAVs, build a scorecard with FFmpeg installed:

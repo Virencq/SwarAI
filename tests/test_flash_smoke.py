@@ -27,7 +27,7 @@ def make_wav(byte):
 
 
 @contextmanager
-def fixture_server(fault=None):
+def fixture_server(fault=None, received=None):
     class Handler(BaseHTTPRequestHandler):
         number = 0
 
@@ -65,6 +65,8 @@ def fixture_server(fault=None):
                 return self.send(400, "application/json")
             if data["language"] == "hinglish_in" and data["text"].isascii():
                 return self.send(400, "application/json")
+            if received is not None:
+                received.append(data)
             type(self).number += 1
             n = type(self).number
             audio = make_wav(1 if fault == "identical" else n)
@@ -111,6 +113,41 @@ class FlashSmokeTest(unittest.TestCase):
 
     def test_valid_matrix_under_optimized_python_without_proxy(self):
         self.run_case()
+
+    def test_immediate_repeat_preserves_the_listening_pack(self):
+        from tempfile import TemporaryDirectory
+        received = []
+        with TemporaryDirectory() as temp, fixture_server(received=received) as port:
+            out = Path(temp) / "evidence"
+            run = subprocess.run(
+                [sys.executable, "-O", str(CLI), "--port", str(port), "--out", str(out), "--repeat-first"],
+                text=True, capture_output=True, timeout=10,
+            )
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertEqual(len(received), 13)
+            self.assertEqual(received[0], received[1])
+            self.assertNotEqual(received[1], received[2])
+            first = json.loads((out / "report.json").read_bytes())[0]
+            pair = json.loads((out / "repeat-first.json").read_bytes())
+            self.assertEqual(pair["sample"], first["file"])
+            self.assertEqual(pair["first_complete_wav_s"], first["request_s"])
+            self.assertEqual(pair["first_sha256"], first["sha256"])
+            self.assertNotEqual(pair["repeat_sha256"], pair["first_sha256"])
+            self.assertEqual(len(list(out.glob("*.wav"))), 12)
+            self.assertIn("Immediate repeat of the same voice, language and text", run.stdout)
+
+    def test_truncated_repeat_cannot_produce_a_timing_pair_or_pass(self):
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as temp, fixture_server("truncated") as port:
+            out = Path(temp) / "evidence"
+            run = subprocess.run(
+                [sys.executable, "-O", str(CLI), "--port", str(port), "--out", str(out), "--repeat-first"],
+                text=True, capture_output=True, timeout=10,
+            )
+            self.assertNotEqual(run.returncode, 0)
+            self.assertIn("Immediate repeat", run.stderr)
+            self.assertFalse((out / "repeat-first.json").exists())
+            self.assertFalse((out / "report.json").exists())
 
     def test_bad_pcm_is_rejected_without_success_manifest(self):
         self.assertIn("RIFF length", self.run_case("truncated"))

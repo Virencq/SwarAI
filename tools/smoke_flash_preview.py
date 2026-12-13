@@ -189,7 +189,21 @@ def linux_footprint(api_pid, api_before, worker_pid, worker_first):
     }
 
 
-def run(base, out, corpus=DEFAULT_CORPUS, api_pid=None):
+def validated_preview_wav(base, endpoint, payload, name):
+    started = time.monotonic()
+    status, content_type, wav = request(base, endpoint, payload)
+    elapsed = time.monotonic() - started
+    expect_status(status, 200, name)
+    if content_type != "audio/wav":
+        raise ValueError(f"{name}: expected audio/wav, received {content_type}")
+    try:
+        seconds = wav_seconds(wav)
+    except ValueError as error:
+        raise ValueError(f"{name}: {error}") from error
+    return wav, seconds, elapsed
+
+
+def run(base, out, corpus=DEFAULT_CORPUS, api_pid=None, repeat_first=False):
     if api_pid is not None:
         if (Path("/proc") / str(api_pid) / "comm").read_text().strip() != "swarai-api":
             raise ValueError("Provide the PID of swarai-api, not Cargo or the smoke script")
@@ -218,21 +232,14 @@ def run(base, out, corpus=DEFAULT_CORPUS, api_pid=None):
 
     out.mkdir(parents=True, exist_ok=False)
     samples = []
+    timing_pair = None
     for language in LINES:
         digests = set()
         for voice in VOICES:
             text = prompt_for(language, voice, corpus)
-            started = time.monotonic()
-            status, content_type, wav = request(base, preview, {"text": text, "voice": voice, "language": language})
-            elapsed = time.monotonic() - started
+            payload = {"text": text, "voice": voice, "language": language}
             name = f"{language}-{voice}.wav"
-            expect_status(status, 200, name)
-            if content_type != "audio/wav":
-                raise ValueError(f"{name}: expected audio/wav, received {content_type}")
-            try:
-                seconds = wav_seconds(wav)
-            except ValueError as error:
-                raise ValueError(f"{name}: {error}") from error
+            wav, seconds, elapsed = validated_preview_wav(base, preview, payload, name)
             if api_pid is not None and not samples:
                 worker_pid = flash_worker(api_pid)
                 worker_first = proc_snapshot(worker_pid)
@@ -243,6 +250,20 @@ def run(base, out, corpus=DEFAULT_CORPUS, api_pid=None):
                       "request_s": round(elapsed, 3), "rtf": round(elapsed / seconds, 3)}
             if corpus != DEFAULT_CORPUS:
                 record["corpus"] = corpus
+            if repeat_first and not samples:
+                second_wav, second_seconds, second_elapsed = validated_preview_wav(
+                    base, preview, payload, "Immediate repeat of " + name,
+                )
+                timing_pair = {
+                    "corpus": corpus,
+                    "sample": name,
+                    "first_complete_wav_s": round(elapsed, 3),
+                    "repeat_complete_wav_s": round(second_elapsed, 3),
+                    "first_audio_duration_s": round(seconds, 3),
+                    "repeat_audio_duration_s": round(second_seconds, 3),
+                    "first_sha256": digest,
+                    "repeat_sha256": hashlib.sha256(second_wav).hexdigest(),
+                }
             samples.append(record)
             print(record, flush=True)
         # Different waveforms do not prove perceptually distinct voices.
@@ -252,11 +273,16 @@ def run(base, out, corpus=DEFAULT_CORPUS, api_pid=None):
         footprint = linux_footprint(api_pid, api_before, worker_pid, worker_first)
         (out / "linux-footprint.json").write_text(json.dumps(footprint, indent=2) + "\n", encoding="utf-8")
         print(f"Process counters: {out / 'linux-footprint.json'}")
+    if timing_pair is not None:
+        (out / "repeat-first.json").write_text(json.dumps(timing_pair, indent=2) + "\n", encoding="utf-8")
+        print(f"Immediate repeat of the same voice, language and text: {timing_pair['repeat_complete_wav_s']:.3f} s "
+              f"(first observed: {timing_pair['first_complete_wav_s']:.3f} s).")
     # Keep the pack builder's schema stable. The manifest is a success marker
     # and must not exist if any response fails validation.
     (out / "report.json").write_text(json.dumps(samples, indent=2) + "\n", encoding="utf-8")
+    label = "Other 11 samples median" if timing_pair is not None else "Next 11 median"
     print(f"First successful request observed: {samples[0]['request_s']:.3f} s. "
-          f"Next 11 median: {statistics.median(row['request_s'] for row in samples[1:]):.3f} s.")
+          f"{label}: {statistics.median(row['request_s'] for row in samples[1:]):.3f} s.")
     print("Timings are for complete WAVs, not first audio. Restart the server before testing a cold load.")
 
 
@@ -266,6 +292,8 @@ def main():
     parser.add_argument("--out", type=Path, required=True, help="New output directory")
     parser.add_argument("--corpus", choices=CORPORA, default=DEFAULT_CORPUS,
                         help="Choose comparison prompts or a different-line corpus")
+    parser.add_argument("--repeat-first", action="store_true",
+                        help="Also time an immediate repeat of the first identical voice, language and text")
     parser.add_argument("--linux-api-pid", type=int,
                         help="Also record local Rust/Flash process counters on Linux")
     args = parser.parse_args()
@@ -274,7 +302,7 @@ def main():
     if args.linux_api_pid is not None and (not sys.platform.startswith("linux") or args.linux_api_pid < 1):
         parser.error("--linux-api-pid requires Linux and a positive swarai-api PID")
     try:
-        run(f"http://127.0.0.1:{args.port}", args.out, args.corpus, args.linux_api_pid)
+        run(f"http://127.0.0.1:{args.port}", args.out, args.corpus, args.linux_api_pid, args.repeat_first)
     except (OSError, ValueError, KeyError, IndexError) as error:
         parser.exit(1, f"Flash smoke test failed: {error}\n")
 
