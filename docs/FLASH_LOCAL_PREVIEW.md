@@ -90,6 +90,24 @@ python3.12 runtime/mithi_flash_worker.py --check-assets ./.flash-assets
 
 On PowerShell, use `py -3.12 runtime/mithi_flash_worker.py --check-assets .\.flash-assets`. Use your actual asset path if it differs. The check names missing files and reports byte-size or SHA-256 mismatches. A passing check confirms only the downloaded model files; it does not verify the Python dependencies or synthesis. The worker rechecks the same files when it starts.
 
+### If assets pass but the preview still won't start
+
+Use the **same Python executable as the Rust server**. This checks the pinned assets again, imports the Python dependencies and loads the real CPU model with all four candidate presets. It exits without starting the server, reading requests or generating a WAV.
+
+Ubuntu, after setting the environment variables above:
+
+```sh
+"$SWARAI_PYTHON" runtime/mithi_flash_worker.py --check-runtime "$SWARAI_FLASH_PREVIEW_DIR"
+```
+
+PowerShell:
+
+```powershell
+& $env:SWARAI_PYTHON runtime/mithi_flash_worker.py --check-runtime $env:SWARAI_FLASH_PREVIEW_DIR
+```
+
+If it fails, the terminal shows the startup error. If it passes, use the Studio or the smoke test to verify actual audio generation. This is a startup check, not a voice-quality or hardware benchmark.
+
 ## First voice check
 
 Open **http://127.0.0.1:8787/** and confirm **Local Flash preview · Not for production**. Click **Try Hinglish**, select Ahana, then **Generate speech**. Note whether the battery check is clearly **before dispatch**. Listen to the same WAV at 1.00× and 1.08×; that setting changes playback only. Try the same line with Vaidehi, Anirban and Nakul if you have time.

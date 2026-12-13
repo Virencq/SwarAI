@@ -55,3 +55,14 @@ class FlashAssetTest(unittest.TestCase):
         self.assertEqual(command.returncode, 3)
         self.assertIn("missing Flash assets", command.stderr)
         self.assertFalse(command.stdout)
+
+
+    def test_runtime_command_rejects_invalid_assets_before_loading_dependencies(self):
+        result = subprocess.run(
+            [sys.executable, "-S", str(WORKER), "--check-runtime", str(self.root)],
+            input="", capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(result.returncode, 3)
+        self.assertIn("missing Flash assets", result.stderr)
+        self.assertNotIn("ModuleNotFoundError", result.stderr)
+        self.assertFalse(result.stdout)

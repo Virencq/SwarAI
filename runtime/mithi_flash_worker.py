@@ -82,14 +82,16 @@ def main():
         print(f"Verified {count} Flash files at pinned revision {revision}. No model was started.")
         return 0
     if len(sys.argv) != 3:
-        print("usage: mithi_flash_worker.py MODEL_DIR THREADS or --check-assets MODEL_DIR", file=sys.stderr)
+        print("usage: mithi_flash_worker.py MODEL_DIR THREADS or --check-assets MODEL_DIR or --check-runtime MODEL_DIR",
+              file=sys.stderr)
         return 2
+    check_runtime = sys.argv[1] == "--check-runtime"
     try:
-        root = Path(sys.argv[1]).resolve(strict=True)
-        threads = int(sys.argv[2])
+        root = Path(sys.argv[2] if check_runtime else sys.argv[1]).resolve(strict=True)
+        threads = 2 if check_runtime else int(sys.argv[2])
         if not 1 <= threads <= 4:
             raise ValueError("invalid Flash thread count")
-        _, _, source = verify_assets(root)
+        revision, _, source = verify_assets(root)
         os.environ["HF_HUB_OFFLINE"] = "1"
         os.environ["TRANSFORMERS_OFFLINE"] = "1"
         for key in ("FR3_TN_LONG_DIGITS", "FR3_TN_URL_SPELL", "FR3_TN_STRICT", "CHUNK_MAX_CHARS", "CHUNK_MIN_CHARS"):
@@ -111,6 +113,10 @@ def main():
     except Exception:
         traceback.print_exc(file=sys.stderr)
         return 3
+
+    if check_runtime:
+        print(f"Flash loaded on CPU at pinned revision {revision}: four candidate presets, 24 kHz. No WAV was generated.")
+        return 0
 
     print('{"ready":true}', flush=True)
     for line in sys.stdin:

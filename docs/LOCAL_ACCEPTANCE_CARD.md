@@ -10,7 +10,7 @@ Use branch `feat/voice-id-api-boundary` and follow [the Flash setup for Ubuntu o
 cargo run --release --locked -p swarai-api
 ```
 
-Open <http://127.0.0.1:8787/>. It must say **Local Flash preview · Not for production**. Keep the endpoint on loopback. If model loading fails, run the [asset check](FLASH_LOCAL_PREVIEW.md#check-an-existing-model-folder-before-starting); a successful asset check is not proof that the Python dependencies or model runtime work.
+Open <http://127.0.0.1:8787/>. It must say **Local Flash preview · Not for production**. Keep the endpoint on loopback. If model loading fails, run the [asset check](FLASH_LOCAL_PREVIEW.md#check-an-existing-model-folder-before-starting); if it passes, run the [runtime check](FLASH_LOCAL_PREVIEW.md#if-assets-pass-but-the-preview-still-wont-start) with the same Python executable as the server.
 
 ## First test: voice pace versus waiting
 
