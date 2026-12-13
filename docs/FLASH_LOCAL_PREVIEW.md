@@ -132,6 +132,21 @@ python3 tools/pack_flash_listening.py --smoke ./flash-delivery-wavs --out ./flas
 
 Open or forward only `flash-delivery-review/listen.html`. On Windows, substitute `py -3.12` for `python3`. Pair results with the key from **this** pack, not the comparison or meaning-v1 key. It contains one different line per voice per mode; note the actual instruction before moving on. No score is generated automatically, and these short prompts do not verify Roman Hinglish, production voice rights or real-call performance. [Development evidence](evidence/tts_flash_delivery_v2.json) records 12 real WAVs, offline Chromium playback and successful pairing of fixture results, not human ratings.
 
+## Measure process usage on Ubuntu
+
+For a single test run on the target machine, stop the foreground preview above. With the same environment variables and compiled release binary, start a clean server and capture its PID. Run this before opening Studio or making other requests:
+
+```sh
+./target/release/swarai-api > ./flash-api.log 2>&1 &
+api_pid=$!
+# Wait until /health responds; then run with a new output folder.
+curl --fail http://127.0.0.1:8787/health
+python3 tools/smoke_flash_preview.py --linux-api-pid "$api_pid" --out ./flash-target-check
+kill "$api_pid"
+```
+
+If the health request is early, retry it before starting the smoke test. Use the PID of the **same** server on the tested port, not the shell or another instance. If you set a different loopback port, pass it with `--port`. The 12 WAVs and timing report are unchanged. The optional `linux-footprint.json` adds the Rust API's and Python worker's separate peak resident memory and cumulative CPU seconds. Peaks are per-process lifetime, not simultaneous or combined RAM. CPU seconds are time spent on CPU, not elapsed download time. Worker CPU is reported since its start and after the first WAV. A restarted worker invalidates the report. No hostname, command line or environment is included. Share the reports with the CPU model, installed RAM and any thread-count override. On Windows, use the ordinary timing command; this optional check requires Linux `/proc`.
+
 On Ubuntu, the [worker thread-count comparison](TTS_FLASH_THREADS_DEV_CPU.md) can measure local CPU and worker memory separately from the browser. The published development CPU results are not factory measurements and do not change the default.
 
 To disable the preview, stop SwarAI and restart it without `SWARAI_FLASH_PREVIEW_DIR`. No deployment, authentication or desktop installation is required.

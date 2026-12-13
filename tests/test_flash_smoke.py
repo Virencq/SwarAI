@@ -3,6 +3,7 @@
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
+from importlib.util import module_from_spec, spec_from_file_location
 import json
 import os
 import shutil
@@ -115,6 +116,45 @@ class FlashSmokeTest(unittest.TestCase):
         self.assertIn("RIFF length", self.run_case("truncated"))
         self.assertIn("complete non-silent PCM", self.run_case("invalid-data-size"))
         self.assertIn("identical WAVs", self.run_case("identical"))
+
+    def test_linux_counters_find_direct_child_and_read_proc_stat_fields(self):
+        from tempfile import TemporaryDirectory
+
+        spec = spec_from_file_location("smoke_flash_preview", CLI)
+        smoke = module_from_spec(spec)
+        spec.loader.exec_module(smoke)
+        with TemporaryDirectory() as temp:
+            proc = Path(temp)
+            for pid, parent, script in ((102, 100, b"runtime/mithi_flash_worker.py"),
+                                        (103, 100, b"other.py"),
+                                        (104, 101, b"runtime/mithi_flash_worker.py")):
+                child = proc / str(pid)
+                child.mkdir()
+                (child / "cmdline").write_bytes(b"python\0" + script + b"\0model\0")
+                stat = ["0"] * 20
+                stat[0], stat[1], stat[11], stat[12], stat[19] = "S", str(parent), "24", "6", "890"
+                (child / "stat").write_text(f"{pid} (weird) child) " + " ".join(stat))
+            folder = proc / "102"
+            (folder / "status").write_text("Name: python\nVmHWM: 1234 kB\n")
+            self.assertIsNone(smoke.flash_worker(999, proc, allow_idle=True))
+            self.assertEqual(smoke.flash_worker(100, proc), 102)
+            self.assertEqual(smoke.proc_snapshot(102, proc), {
+                "started_ticks": 890, "cpu_ticks": 30, "peak_rss_kib": 1234,
+            })
+            (proc / "103/cmdline").write_bytes(b"python\0/tmp/mithi_flash_worker.py\0")
+            with self.assertRaisesRegex(ValueError, "Expected one Flash worker"):
+                smoke.flash_worker(100, proc)
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "optional Linux counters")
+    def test_invalid_process_fails_without_success_manifest(self):
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as temp:
+            out = Path(temp) / "result"
+            run = subprocess.run([sys.executable, str(CLI), "--linux-api-pid", str(os.getpid()),
+                                  "--out", str(out)], capture_output=True, text=True, timeout=10)
+            self.assertNotEqual(run.returncode, 0)
+            self.assertIn("Provide the PID of swarai-api", run.stderr)
+            self.assertFalse(out.exists())
 
     def test_wrong_health_or_redirect_is_rejected(self):
         self.assertIn("preview-only TTS", self.run_case("product-ready"))

@@ -6,6 +6,7 @@ import io
 import json
 from pathlib import Path
 import statistics
+import sys
 import time
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
@@ -130,7 +131,71 @@ def expect_status(actual, expected, operation):
         raise ValueError(f"{operation}: expected HTTP {expected}, received {actual}")
 
 
-def run(base, out, corpus=DEFAULT_CORPUS):
+def proc_stat(folder):
+    return (folder / "stat").read_text().rsplit(")", 1)[1].split()
+
+
+def proc_snapshot(pid, proc=Path("/proc")):
+    folder = proc / str(pid)
+    status = dict(line.split(":", 1) for line in (folder / "status").read_text().splitlines() if ":" in line)
+    stat = proc_stat(folder)
+    peak, unit = status["VmHWM"].split()
+    if unit != "kB":
+        raise ValueError("Unexpected Linux peak memory unit")
+    # After comm, field 3 is index 0. Fields 14 and 15 are user/system ticks.
+    return {"started_ticks": int(stat[19]), "cpu_ticks": int(stat[11]) + int(stat[12]),
+            "peak_rss_kib": int(peak)}
+
+
+def flash_worker(api_pid, proc=Path("/proc"), allow_idle=False):
+    matches = []
+    # /proc/<tid>/children is not present on all kernels. Read the parent
+    # PID field instead; inspect argv only for direct children of the API.
+    for folder in proc.iterdir():
+        if not folder.name.isdecimal():
+            continue
+        try:
+            if int(proc_stat(folder)[1]) != api_pid:
+                continue
+            args = (folder / "cmdline").read_bytes().split(b"\0")
+        except (FileNotFoundError, PermissionError, ProcessLookupError):
+            continue  # Unrelated process exited or is not accessible.
+        if any(arg.endswith(b"/mithi_flash_worker.py") for arg in args):
+            matches.append(int(folder.name))
+    if not matches and allow_idle:
+        return None
+    if len(matches) != 1:
+        raise ValueError("Expected one Flash worker under the supplied swarai-api PID")
+    return matches[0]
+
+
+def linux_footprint(api_pid, api_before, worker_pid, worker_first):
+    import os
+    if flash_worker(api_pid) != worker_pid:
+        raise ValueError("Flash worker changed during the run")
+    api_after = proc_snapshot(api_pid)
+    worker_after = proc_snapshot(worker_pid)
+    if (api_after["started_ticks"] != api_before["started_ticks"] or
+            worker_after["started_ticks"] != worker_first["started_ticks"]):
+        raise ValueError("API or Flash worker restarted during the run")
+    hz = os.sysconf("SC_CLK_TCK")
+    return {
+        "scope": "Linux process lifetime peak resident memory; not combined peak memory",
+        "api_peak_rss_kib": api_after["peak_rss_kib"],
+        "worker_peak_rss_kib": worker_after["peak_rss_kib"],
+        "api_suite_cpu_s": round((api_after["cpu_ticks"] - api_before["cpu_ticks"]) / hz, 3),
+        "worker_since_start_cpu_s": round(worker_after["cpu_ticks"] / hz, 3),
+        "worker_after_first_wav_cpu_s": round((worker_after["cpu_ticks"] - worker_first["cpu_ticks"]) / hz, 3),
+    }
+
+
+def run(base, out, corpus=DEFAULT_CORPUS, api_pid=None):
+    if api_pid is not None:
+        if (Path("/proc") / str(api_pid) / "comm").read_text().strip() != "swarai-api":
+            raise ValueError("Provide the PID of swarai-api, not Cargo or the smoke script")
+        api_before = proc_snapshot(api_pid)
+        if flash_worker(api_pid, allow_idle=True) is not None:
+            raise ValueError("Restart swarai-api before measuring a cold preview run")
     product = "/v1/audio/speech"
     preview = f"{product}/flash-preview"
     status, content_type, data = request(base, "/health")
@@ -168,6 +233,9 @@ def run(base, out, corpus=DEFAULT_CORPUS):
                 seconds = wav_seconds(wav)
             except ValueError as error:
                 raise ValueError(f"{name}: {error}") from error
+            if api_pid is not None and not samples:
+                worker_pid = flash_worker(api_pid)
+                worker_first = proc_snapshot(worker_pid)
             digest = hashlib.sha256(wav).hexdigest()
             digests.add(digest)
             (out / name).write_bytes(wav)
@@ -180,6 +248,10 @@ def run(base, out, corpus=DEFAULT_CORPUS):
         # Different waveforms do not prove perceptually distinct voices.
         if len(digests) != len(VOICES):
             raise ValueError(f"{language}: at least two voices returned identical WAVs")
+    if api_pid is not None:
+        footprint = linux_footprint(api_pid, api_before, worker_pid, worker_first)
+        (out / "linux-footprint.json").write_text(json.dumps(footprint, indent=2) + "\n", encoding="utf-8")
+        print(f"Process counters: {out / 'linux-footprint.json'}")
     # Keep the pack builder's schema stable. The manifest is a success marker
     # and must not exist if any response fails validation.
     (out / "report.json").write_text(json.dumps(samples, indent=2) + "\n", encoding="utf-8")
@@ -193,13 +265,17 @@ def main():
     parser.add_argument("--port", type=int, default=8787, help="Local server port")
     parser.add_argument("--out", type=Path, required=True, help="New output directory")
     parser.add_argument("--corpus", choices=CORPORA, default=DEFAULT_CORPUS,
-                        help="Use different prompts in each set with meaning-v1")
+                        help="Choose comparison prompts or a different-line corpus")
+    parser.add_argument("--linux-api-pid", type=int,
+                        help="Also record local Rust/Flash process counters on Linux")
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("--port must be between 1 and 65535")
+    if args.linux_api_pid is not None and (not sys.platform.startswith("linux") or args.linux_api_pid < 1):
+        parser.error("--linux-api-pid requires Linux and a positive swarai-api PID")
     try:
-        run(f"http://127.0.0.1:{args.port}", args.out, args.corpus)
-    except (OSError, ValueError) as error:
+        run(f"http://127.0.0.1:{args.port}", args.out, args.corpus, args.linux_api_pid)
+    except (OSError, ValueError, KeyError, IndexError) as error:
         parser.exit(1, f"Flash smoke test failed: {error}\n")
 
 
