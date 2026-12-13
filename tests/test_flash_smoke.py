@@ -241,12 +241,14 @@ class FlashSmokeTest(unittest.TestCase):
     def test_invalid_process_fails_without_success_manifest(self):
         from tempfile import TemporaryDirectory
         with TemporaryDirectory() as temp:
-            out = Path(temp) / "result"
-            run = subprocess.run([sys.executable, str(CLI), "--linux-api-pid", str(os.getpid()),
-                                  "--out", str(out)], capture_output=True, text=True, timeout=10)
-            self.assertNotEqual(run.returncode, 0)
-            self.assertIn("Provide the PID of swarai-api", run.stderr)
-            self.assertFalse(out.exists())
+            for options in ([], ["--timing-only"]):
+                with self.subTest(options=options):
+                    out = Path(temp) / "result"
+                    run = subprocess.run([sys.executable, str(CLI), "--linux-api-pid", str(os.getpid()),
+                                          "--out", str(out), *options], capture_output=True, text=True, timeout=10)
+                    self.assertNotEqual(run.returncode, 0)
+                    self.assertIn("Provide the PID of swarai-api", run.stderr)
+                    self.assertFalse(out.exists())
 
     def test_wrong_health_or_redirect_is_rejected(self):
         self.assertIn("preview-only TTS", self.run_case("product-ready"))

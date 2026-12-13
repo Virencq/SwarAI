@@ -252,6 +252,12 @@ def write_timing_pair(out, pair):
           f"(first observed: {pair['first_complete_wav_s']:.3f} s).")
 
 
+def write_linux_footprint(out, api_pid, api_before, worker_pid, worker_first):
+    footprint = linux_footprint(api_pid, api_before, worker_pid, worker_first)
+    (out / "linux-footprint.json").write_text(json.dumps(footprint, indent=2) + "\n", encoding="utf-8")
+    print(f"Process counters: {out / 'linux-footprint.json'}")
+
+
 def run(base, out, corpus=DEFAULT_CORPUS, api_pid=None, repeat_first=False, timing_only=False):
     if api_pid is not None:
         if (Path("/proc") / str(api_pid) / "comm").read_text().strip() != "swarai-api":
@@ -286,7 +292,13 @@ def run(base, out, corpus=DEFAULT_CORPUS, api_pid=None, repeat_first=False, timi
         payload = {"text": prompt_for("hindi_in", voice, corpus),
                    "voice": voice, "language": "hindi_in"}
         first = validated_preview_wav(base, preview, payload, name)
-        write_timing_pair(out, repeat_timing(base, preview, payload, name, corpus, first))
+        if api_pid is not None:
+            worker_pid = flash_worker(api_pid)
+            worker_first = proc_snapshot(worker_pid)
+        pair = repeat_timing(base, preview, payload, name, corpus, first)
+        if api_pid is not None:
+            write_linux_footprint(out, api_pid, api_before, worker_pid, worker_first)
+        write_timing_pair(out, pair)
         print("Complete WAV timings only; not first audio. No listening pack was generated.")
         return
     samples = []
@@ -316,9 +328,7 @@ def run(base, out, corpus=DEFAULT_CORPUS, api_pid=None, repeat_first=False, timi
         if len(digests) != len(VOICES):
             raise ValueError(f"{language}: at least two voices returned identical WAVs")
     if api_pid is not None:
-        footprint = linux_footprint(api_pid, api_before, worker_pid, worker_first)
-        (out / "linux-footprint.json").write_text(json.dumps(footprint, indent=2) + "\n", encoding="utf-8")
-        print(f"Process counters: {out / 'linux-footprint.json'}")
+        write_linux_footprint(out, api_pid, api_before, worker_pid, worker_first)
     if timing_pair is not None:
         write_timing_pair(out, timing_pair)
     # Keep the pack builder's schema stable. The manifest is a success marker
@@ -348,8 +358,6 @@ def main():
         parser.error("--port must be between 1 and 65535")
     if args.linux_api_pid is not None and (not sys.platform.startswith("linux") or args.linux_api_pid < 1):
         parser.error("--linux-api-pid requires Linux and a positive swarai-api PID")
-    if args.timing_only and args.linux_api_pid is not None:
-        parser.error("--timing-only does not collect process counters; use --repeat-first")
     try:
         run(f"http://127.0.0.1:{args.port}", args.out, args.corpus, args.linux_api_pid, args.repeat_first, args.timing_only)
     except (OSError, ValueError, KeyError, IndexError) as error:

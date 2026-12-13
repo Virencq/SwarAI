@@ -138,6 +138,8 @@ After restarting the API, run this **before clicking Generate in Studio**:
 python3 tools/smoke_flash_preview.py --timing-only --out ./flash-timing-review
 ```
 
+On Ubuntu, add `--linux-api-pid "$api_pid"` if you started the binary as shown in [the Linux resource check](#measure-process-usage-on-ubuntu). This rejects a warm Flash worker and writes `linux-footprint.json` for those same two requests, without generating or writing a listening pack. The RAM figures are each process's lifetime peak, not a combined peak.
+
 On Windows substitute `py -3.12` for `python3`. With the standard corpus this times Ahana reading the same Hindi line twice, back to back. The two complete-download times and the test machine's CPU model (when available), OS and architecture are in `repeat-first.json`. The script does not record your hostname or username. This saves just the timing result, with no WAVs or listening manifest. Use `--repeat-first` instead if you want the full 12-WAV listening matrix and timing in one run. The second time is useful for comparing a loaded worker with the first request. It does not measure playback speed, streaming or phone latency. This only measures startup if nobody else has generated audio since the restart.
 
 ## Blind listening pass
