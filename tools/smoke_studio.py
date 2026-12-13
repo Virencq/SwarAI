@@ -129,6 +129,12 @@ with sync_playwright() as pw:
   editor.fill('🙂'*301)
   expect(generate).to_be_disabled()
   expect(hint).to_contain_text('Shorten the script to 300 characters or fewer.')
+  editor.fill('\n' + 'a' * 300 + '   \n')
+  expect(page.locator('#count')).to_have_text('300 / 300 characters')
+  expect(generate).to_be_enabled()
+  editor.fill('\n' + 'a' * 301 + '   \n')
+  expect(page.locator('#count')).to_have_text('301 / 300 characters')
+  expect(generate).to_be_disabled()
   assert len(preview_sends)==1 and not errors,errors
   name_sample='Please call ख़ाँ before dispatch.'
   editor.fill(name_sample)
