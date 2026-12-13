@@ -203,7 +203,30 @@ def validated_preview_wav(base, endpoint, payload, name):
     return wav, seconds, elapsed
 
 
-def run(base, out, corpus=DEFAULT_CORPUS, api_pid=None, repeat_first=False):
+def repeat_timing(base, preview, payload, name, corpus, first):
+    wav, seconds, elapsed = first
+    second_wav, second_seconds, second_elapsed = validated_preview_wav(
+        base, preview, payload, "Immediate repeat of " + name,
+    )
+    return {
+        "corpus": corpus,
+        "sample": name,
+        "first_complete_wav_s": round(elapsed, 3),
+        "repeat_complete_wav_s": round(second_elapsed, 3),
+        "first_audio_duration_s": round(seconds, 3),
+        "repeat_audio_duration_s": round(second_seconds, 3),
+        "first_sha256": hashlib.sha256(wav).hexdigest(),
+        "repeat_sha256": hashlib.sha256(second_wav).hexdigest(),
+    }
+
+
+def write_timing_pair(out, pair):
+    (out / "repeat-first.json").write_text(json.dumps(pair, indent=2) + "\n", encoding="utf-8")
+    print(f"Immediate repeat of the same voice, language and text: {pair['repeat_complete_wav_s']:.3f} s "
+          f"(first observed: {pair['first_complete_wav_s']:.3f} s).")
+
+
+def run(base, out, corpus=DEFAULT_CORPUS, api_pid=None, repeat_first=False, timing_only=False):
     if api_pid is not None:
         if (Path("/proc") / str(api_pid) / "comm").read_text().strip() != "swarai-api":
             raise ValueError("Provide the PID of swarai-api, not Cargo or the smoke script")
@@ -231,6 +254,15 @@ def run(base, out, corpus=DEFAULT_CORPUS, api_pid=None, repeat_first=False):
         expect_status(request(base, preview, {**payload, **override})[0], expected, label)
 
     out.mkdir(parents=True, exist_ok=False)
+    if timing_only:
+        voice = VOICES[0]
+        name = f"hindi_in-{voice}.wav"
+        payload = {"text": prompt_for("hindi_in", voice, corpus),
+                   "voice": voice, "language": "hindi_in"}
+        first = validated_preview_wav(base, preview, payload, name)
+        write_timing_pair(out, repeat_timing(base, preview, payload, name, corpus, first))
+        print("Complete WAV timings only; not first audio. No listening pack was generated.")
+        return
     samples = []
     timing_pair = None
     for language in LINES:
@@ -251,19 +283,7 @@ def run(base, out, corpus=DEFAULT_CORPUS, api_pid=None, repeat_first=False):
             if corpus != DEFAULT_CORPUS:
                 record["corpus"] = corpus
             if repeat_first and not samples:
-                second_wav, second_seconds, second_elapsed = validated_preview_wav(
-                    base, preview, payload, "Immediate repeat of " + name,
-                )
-                timing_pair = {
-                    "corpus": corpus,
-                    "sample": name,
-                    "first_complete_wav_s": round(elapsed, 3),
-                    "repeat_complete_wav_s": round(second_elapsed, 3),
-                    "first_audio_duration_s": round(seconds, 3),
-                    "repeat_audio_duration_s": round(second_seconds, 3),
-                    "first_sha256": digest,
-                    "repeat_sha256": hashlib.sha256(second_wav).hexdigest(),
-                }
+                timing_pair = repeat_timing(base, preview, payload, name, corpus, (wav, seconds, elapsed))
             samples.append(record)
             print(record, flush=True)
         # Different waveforms do not prove perceptually distinct voices.
@@ -274,9 +294,7 @@ def run(base, out, corpus=DEFAULT_CORPUS, api_pid=None, repeat_first=False):
         (out / "linux-footprint.json").write_text(json.dumps(footprint, indent=2) + "\n", encoding="utf-8")
         print(f"Process counters: {out / 'linux-footprint.json'}")
     if timing_pair is not None:
-        (out / "repeat-first.json").write_text(json.dumps(timing_pair, indent=2) + "\n", encoding="utf-8")
-        print(f"Immediate repeat of the same voice, language and text: {timing_pair['repeat_complete_wav_s']:.3f} s "
-              f"(first observed: {timing_pair['first_complete_wav_s']:.3f} s).")
+        write_timing_pair(out, timing_pair)
     # Keep the pack builder's schema stable. The manifest is a success marker
     # and must not exist if any response fails validation.
     (out / "report.json").write_text(json.dumps(samples, indent=2) + "\n", encoding="utf-8")
@@ -292,8 +310,11 @@ def main():
     parser.add_argument("--out", type=Path, required=True, help="New output directory")
     parser.add_argument("--corpus", choices=CORPORA, default=DEFAULT_CORPUS,
                         help="Choose comparison prompts or a different-line corpus")
-    parser.add_argument("--repeat-first", action="store_true",
+    timing = parser.add_mutually_exclusive_group()
+    timing.add_argument("--repeat-first", action="store_true",
                         help="Also time an immediate repeat of the first identical voice, language and text")
+    timing.add_argument("--timing-only", action="store_true",
+                        help="Validate and time only two identical downloads; do not save listening WAVs")
     parser.add_argument("--linux-api-pid", type=int,
                         help="Also record local Rust/Flash process counters on Linux")
     args = parser.parse_args()
@@ -301,8 +322,10 @@ def main():
         parser.error("--port must be between 1 and 65535")
     if args.linux_api_pid is not None and (not sys.platform.startswith("linux") or args.linux_api_pid < 1):
         parser.error("--linux-api-pid requires Linux and a positive swarai-api PID")
+    if args.timing_only and args.linux_api_pid is not None:
+        parser.error("--timing-only does not collect process counters; use --repeat-first")
     try:
-        run(f"http://127.0.0.1:{args.port}", args.out, args.corpus, args.linux_api_pid, args.repeat_first)
+        run(f"http://127.0.0.1:{args.port}", args.out, args.corpus, args.linux_api_pid, args.repeat_first, args.timing_only)
     except (OSError, ValueError, KeyError, IndexError) as error:
         parser.exit(1, f"Flash smoke test failed: {error}\n")
 

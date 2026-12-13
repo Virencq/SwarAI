@@ -19,7 +19,7 @@ Open <http://127.0.0.1:8787/>. It must say **Local Flash preview · Not for prod
 3. Without looking at the text, ask another listener whether the battery check happens **before or after dispatch**. Note any unclear words rather than guessing.
 4. Try Vaidehi, Anirban and Nakul on the same line to compare voice distinction. For a follow-up without repeated prompts, use the [different-line listening pack](FLASH_LOCAL_PREVIEW.md#different-line-meaning-check).
 
-For a repeatable wait measurement instead of writing down browser times, use the [optional same-request timing check](FLASH_LOCAL_PREVIEW.md#compare-startup-and-the-same-request-again) after restarting the API. It uses one fixed Hindi line and keeps the original listening pack intact.
+For a repeatable wait measurement instead of writing down browser times, use the [optional same-request timing check](FLASH_LOCAL_PREVIEW.md#compare-startup-and-the-same-request-again) after restarting the API. It uses two requests for the same Hindi line and does not generate a listening pack.
 
 If reporting results, the useful details are: exact CPU model and OS, first and repeat wait, chosen pace, and the exact word, amount, code or instruction the listener could not distinguish. Run the test on the factory host itself, not on a separate Windows desktop, if you want the factory timing. Do not share internal customer scripts or audio.
 

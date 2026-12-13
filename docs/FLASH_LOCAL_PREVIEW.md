@@ -135,10 +135,10 @@ This makes 12 local synthesis requests (all four voices in each language), check
 After restarting the API, run this **before clicking Generate in Studio**:
 
 ```sh
-python3 tools/smoke_flash_preview.py --repeat-first --out ./flash-timing-review
+python3 tools/smoke_flash_preview.py --timing-only --out ./flash-timing-review
 ```
 
-On Windows substitute `py -3.12` for `python3`. With the standard corpus this times Ahana reading the same Hindi line twice, back to back. The two complete-download times are in `repeat-first.json`. It still saves the same 12 listening WAVs and compatible `report.json`; the extra download is validated but not added to the listening pack. The second time is useful for comparing a loaded worker with the first request. It does not measure playback speed, streaming or phone latency. This only measures startup if nobody else has generated audio since the restart.
+On Windows substitute `py -3.12` for `python3`. With the standard corpus this times Ahana reading the same Hindi line twice, back to back. The two complete-download times are in `repeat-first.json`. This saves just the timing result, with no WAVs or listening manifest. Use `--repeat-first` instead if you want the full 12-WAV listening matrix and timing in one run. The second time is useful for comparing a loaded worker with the first request. It does not measure playback speed, streaming or phone latency. This only measures startup if nobody else has generated audio since the restart.
 
 ## Blind listening pass
 

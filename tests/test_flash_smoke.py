@@ -136,6 +136,30 @@ class FlashSmokeTest(unittest.TestCase):
             self.assertEqual(len(list(out.glob("*.wav"))), 12)
             self.assertIn("Immediate repeat of the same voice, language and text", run.stdout)
 
+    def test_timing_only_checks_two_identical_requests_without_a_listening_pack(self):
+        from tempfile import TemporaryDirectory
+        for fault in (None, "truncated"):
+            received = []
+            with self.subTest(fault=fault), TemporaryDirectory() as temp, fixture_server(fault, received) as port:
+                out = Path(temp) / "evidence"
+                run = subprocess.run(
+                    [sys.executable, "-O", str(CLI), "--port", str(port), "--out", str(out), "--timing-only"],
+                    text=True, capture_output=True, timeout=10,
+                )
+                self.assertEqual(len(received), 2)
+                self.assertEqual(received[0], received[1])
+                self.assertEqual(received[0]["language"], "hindi_in")
+                self.assertEqual(list(out.glob("*.wav")), [])
+                self.assertFalse((out / "report.json").exists())
+                pair = out / "repeat-first.json"
+                if fault:
+                    self.assertNotEqual(run.returncode, 0)
+                    self.assertFalse(pair.exists())
+                else:
+                    self.assertEqual(run.returncode, 0, run.stderr)
+                    self.assertEqual(json.loads(pair.read_bytes())["corpus"], "comparison")
+                    self.assertIn("No listening pack", run.stdout)
+
     def test_truncated_repeat_cannot_produce_a_timing_pair_or_pass(self):
         from tempfile import TemporaryDirectory
         with TemporaryDirectory() as temp, fixture_server("truncated") as port:
