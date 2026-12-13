@@ -1,0 +1,232 @@
+{
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "weights_loaded": false,
+  "dependencies": {
+    "misaki": "0.9.4",
+    "phonemizer-fork": "3.3.2",
+    "espeakng-loader": "0.2.4",
+    "en-core-web-sm": "3.8.0"
+  },
+  "cases": [
+    {
+      "case": "payment-before-roman",
+      "input": "Packing se pehle advance jama kijiye.",
+      "mode": "hi",
+      "normalized": "Packing se pehle advance jama kijiye.",
+      "calls": [
+        {
+          "g2p": "en",
+          "run": "Packing se pehle advance jama kijiye",
+          "phonemes_before_filter": "pˈækɪŋ sˈi pˈAᵊl ədvˈæns ʤˈɑmə kˈɪʤɪˌI"
+        }
+      ],
+      "phonemes": "pˈækɪŋ sˈi pˈAᵊl ədvˈæns ʤˈɑmə kˈɪʤɪˌI.",
+      "word_count": 6,
+      "phoneme_groups": 6,
+      "passes_word_group_alignment": true
+    },
+    {
+      "case": "payment-before-mixed",
+      "input": "Packing से पहले advance जमा कीजिए।",
+      "mode": "hi",
+      "normalized": "Packing से पहले advance जमा कीजिए।",
+      "calls": [
+        {
+          "g2p": "en",
+          "run": "Packing",
+          "phonemes_before_filter": "pˈækɪŋ"
+        },
+        {
+          "g2p": "hi",
+          "run": "से पहले",
+          "phonemes_before_filter": "seː pˈʌhəlˌeː"
+        },
+        {
+          "g2p": "en",
+          "run": "advance",
+          "phonemes_before_filter": "ədvˈæns"
+        },
+        {
+          "g2p": "hi",
+          "run": "जमा कीजिए",
+          "phonemes_before_filter": "ɟˈʌmaː kˈiːɟɪˌeː"
+        }
+      ],
+      "phonemes": "pˈækɪŋ seː pˈʌhəlˌeː ədvˈæns ɟˈʌmaː kˈiːɟɪˌeː.",
+      "word_count": 6,
+      "phoneme_groups": 6,
+      "passes_word_group_alignment": true
+    },
+    {
+      "case": "payment-after-roman",
+      "input": "Packing ke baad advance jama kijiye.",
+      "mode": "hi",
+      "normalized": "Packing ke baad advance jama kijiye.",
+      "calls": [
+        {
+          "g2p": "en",
+          "run": "Packing ke baad advance jama kijiye",
+          "phonemes_before_filter": "pˈækɪŋ kˈi bˈɑd ədvˈæns ʤˈɑmə kˈɪʤɪˌI"
+        }
+      ],
+      "phonemes": "pˈækɪŋ kˈi bˈɑd ədvˈæns ʤˈɑmə kˈɪʤɪˌI.",
+      "word_count": 6,
+      "phoneme_groups": 6,
+      "passes_word_group_alignment": true
+    },
+    {
+      "case": "payment-after-mixed",
+      "input": "Packing के बाद advance जमा कीजिए।",
+      "mode": "hi",
+      "normalized": "Packing के बाद advance जमा कीजिए।",
+      "calls": [
+        {
+          "g2p": "en",
+          "run": "Packing",
+          "phonemes_before_filter": "pˈækɪŋ"
+        },
+        {
+          "g2p": "hi",
+          "run": "के बाद",
+          "phonemes_before_filter": "keː bˈaːd"
+        },
+        {
+          "g2p": "en",
+          "run": "advance",
+          "phonemes_before_filter": "ədvˈæns"
+        },
+        {
+          "g2p": "hi",
+          "run": "जमा कीजिए",
+          "phonemes_before_filter": "ɟˈʌmaː kˈiːɟɪˌeː"
+        }
+      ],
+      "phonemes": "pˈækɪŋ keː bˈaːd ədvˈæns ɟˈʌmaː kˈiːɟɪˌeː.",
+      "word_count": 6,
+      "phoneme_groups": 6,
+      "passes_word_group_alignment": true
+    },
+    {
+      "case": "quote-exclusion-roman",
+      "input": "Quotation mein delivery charge shamil nahin hai.",
+      "mode": "hi",
+      "normalized": "Quotation mein delivery charge shamil nahin hai.",
+      "calls": [
+        {
+          "g2p": "en",
+          "run": "Quotation mein delivery charge shamil nahin hai",
+          "phonemes_before_filter": "kwˌOtˈAʃən mˈAn dəlˈɪvəɹi ʧˈɑɹʤ ʃˈæmɪl nˈæhɪn hˈI"
+        }
+      ],
+      "phonemes": "kwˌOtˈAʃən mˈAn dəlˈɪvəɹi ʧˈɑɹʤ ʃˈæmɪl nˈæhɪn hˈI.",
+      "word_count": 7,
+      "phoneme_groups": 7,
+      "passes_word_group_alignment": true
+    },
+    {
+      "case": "quote-exclusion-mixed",
+      "input": "Quotation में delivery charge शामिल नहीं है।",
+      "mode": "hi",
+      "normalized": "Quotation में delivery charge शामिल नहीं है।",
+      "calls": [
+        {
+          "g2p": "en",
+          "run": "Quotation",
+          "phonemes_before_filter": "kwˌOtˈAʃən"
+        },
+        {
+          "g2p": "hi",
+          "run": "में",
+          "phonemes_before_filter": "mˈẽː"
+        },
+        {
+          "g2p": "en",
+          "run": "delivery charge",
+          "phonemes_before_filter": "dəlˈɪvəɹi ʧˈɑɹʤ"
+        },
+        {
+          "g2p": "hi",
+          "run": "शामिल नहीं है",
+          "phonemes_before_filter": "ʃˈaːmɪl nˈʌhĩ hɛː"
+        }
+      ],
+      "phonemes": "kwˌOtˈAʃən mˈẽː dəlˈɪvəɹi ʧˈɑɹʤ ʃˈaːmɪl nˈʌhĩ hɛː.",
+      "word_count": 7,
+      "phoneme_groups": 7,
+      "passes_word_group_alignment": true
+    },
+    {
+      "case": "manual-ambiguous-roman",
+      "input": "Main power on mat kijiye.",
+      "mode": "hi",
+      "normalized": "Main power on mat kijiye.",
+      "calls": [
+        {
+          "g2p": "en",
+          "run": "Main power on mat kijiye",
+          "phonemes_before_filter": "mˈAn pˈWəɹ ˌɔn mˈæt kˈɪʤɪˌI"
+        }
+      ],
+      "phonemes": "mˈAn pˈWəɹ ˌɔn mˈæt kˈɪʤɪˌI.",
+      "word_count": 5,
+      "phoneme_groups": 5,
+      "passes_word_group_alignment": true
+    },
+    {
+      "case": "manual-ambiguous-mixed",
+      "input": "Main power on मत कीजिए।",
+      "mode": "hi",
+      "normalized": "Main power on मत कीजिए।",
+      "calls": [
+        {
+          "g2p": "en",
+          "run": "Main power on",
+          "phonemes_before_filter": "mˈAn pˈWəɹ ˌɔn"
+        },
+        {
+          "g2p": "hi",
+          "run": "मत कीजिए",
+          "phonemes_before_filter": "mˈʌt kˈiːɟɪˌeː"
+        }
+      ],
+      "phonemes": "mˈAn pˈWəɹ ˌɔn mˈʌt kˈiːɟɪˌeː.",
+      "word_count": 5,
+      "phoneme_groups": 5,
+      "passes_word_group_alignment": true
+    },
+    {
+      "case": "pure-hindi",
+      "input": "पैकिंग के बाद अग्रिम राशि जमा कीजिए।",
+      "mode": "hi",
+      "normalized": "पैकिंग के बाद अग्रिम राशि जमा कीजिए।",
+      "calls": [
+        {
+          "g2p": "hi",
+          "run": "पैकिंग के बाद अग्रिम राशि जमा कीजिए",
+          "phonemes_before_filter": "pɛːkˈĩɡ keː bˈaːd ˈʌɡɾɪm ɾˈaːʃɪ ɟˈʌmaː kˈiːɟɪˌeː"
+        }
+      ],
+      "phonemes": "pɛːkˈĩɡ keː bˈaːd ˈʌɡɾɪm ɾˈaːʃɪ ɟˈʌmaː kˈiːɟɪˌeː.",
+      "word_count": 7,
+      "phoneme_groups": 7,
+      "passes_word_group_alignment": true
+    },
+    {
+      "case": "pure-english",
+      "input": "Pay the advance after packing.",
+      "mode": "en",
+      "normalized": "Pay the advance after packing.",
+      "calls": [
+        {
+          "g2p": "en",
+          "run": "Pay the advance after packing",
+          "phonemes_before_filter": "pˈA ði ədvˈæns ˈæftəɹ pˈækɪŋ"
+        }
+      ],
+      "phonemes": "pˈA ði ədvˈæns ˈæftəɹ pˈækɪŋ.",
+      "word_count": 5,
+      "phoneme_groups": 5,
+      "passes_word_group_alignment": true
+    }
+  ]
+}
