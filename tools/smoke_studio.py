@@ -85,6 +85,16 @@ with sync_playwright() as pw:
   expect(page.get_by_text('Audio ready.')).to_be_visible()
   expect(page.locator('#previousTake')).to_be_hidden()
   assert page.locator('#download').get_attribute('href')!=old_url
+  page.wait_for_function("document.getElementById('player').readyState >= 1")
+  player=page.locator('#player')
+  assert abs(player.evaluate('(audio) => audio.playbackRate')-1.08)<.0001
+  fresh_url=page.locator('#download').get_attribute('href')
+  assert page.evaluate("async () => { const audio = document.getElementById('player'); await audio.play(); document.getElementById('openStt').click(); return audio.paused; }"), 'TTS kept playing while hidden'
+  page.get_by_role('button',name='Text to speech',exact=True).click()
+  assert player.evaluate('(audio) => audio.paused')
+  assert page.locator('#download').get_attribute('href')==fresh_url
+  with page.expect_download() as d:page.get_by_role('link',name='Download WAV').click()
+  assert d.value.path().read_bytes()==wav
   page.locator('#ttsText').fill('🙂'*4001)
   expect(page.locator('#audioMeta')).to_be_empty()
   expect(page.get_by_role('button',name='Generate speech')).to_be_disabled()

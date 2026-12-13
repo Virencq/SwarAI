@@ -166,6 +166,7 @@ for (const button of document.querySelectorAll('[data-example]')) {
 }
 for (const [button, other, panel, hidden] of [['openTts','openStt','tts','stt'], ['openStt','openTts','stt','tts']]) {
   $(button).addEventListener('click', () => {
+    if (hidden === 'tts') $('player').pause();
     $(hidden).hidden = true; $(panel).hidden = false;
     $(button).setAttribute('aria-current', 'page'); $(other).removeAttribute('aria-current');
   });
