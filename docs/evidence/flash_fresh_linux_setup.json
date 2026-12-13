@@ -1,0 +1,114 @@
+{
+  "tested_base_commit": "04f6626f1adf93e7d6518dbdf4e368da06bca265",
+  "setup": "Fresh Python virtual environment; ran both documented Linux x86_64 constraints install commands using the existing package download cache and previously checksum-verified model files. No site packages from the prior environment.",
+  "development_host": "Linux x86_64 Intel Xeon Platinum 8370C, not factory hardware",
+  "python": "3.12.16",
+  "torch": "2.8.0+cpu",
+  "torch_cuda": null,
+  "constraints_sha256": "974167884f310a070fa82da4848976900d29adb45532a99e49a805e51191baef",
+  "installed_packages_matching_constraints": 95,
+  "additional_installer_package": "pip",
+  "pip_check": "passed",
+  "runtime_preflight": "passed in Hindi, Indian English and mixed-script Hinglish",
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "tts_threads": 2,
+  "runtime": "Rust loopback release build, single request at a time, offline model worker",
+  "first_complete_wav_s": 9.481,
+  "next_11_median_complete_wav_s": 2.65,
+  "linux_processes": {
+    "scope": "Linux process lifetime peak resident memory; not combined peak memory",
+    "api_peak_rss_kib": 3776,
+    "worker_peak_rss_kib": 1280096,
+    "api_suite_cpu_s": 0.02,
+    "worker_since_start_cpu_s": 68.69,
+    "worker_after_first_wav_cpu_s": 55.47
+  },
+  "blind_pack": "12 verified phone-band sources, built but not rated",
+  "limitations": "Not a cold network download, Windows check, target-machine benchmark, native listening result, licensing sign-off or production selection.",
+  "samples": [
+    {
+      "file": "hindi_in-f1_female_natural.wav",
+      "sha256": "35a4d9cdf985e399f9c157cb34df84f4e2f6ce06a483c843e19e3cbab277ad1e",
+      "duration_s": 2.6,
+      "request_s": 9.481,
+      "rtf": 3.647
+    },
+    {
+      "file": "hindi_in-f2_female_professional.wav",
+      "sha256": "d0381f198db93a739b75b075f0db2586603287e535ad41fe9894a37f284f9d5c",
+      "duration_s": 2.6,
+      "request_s": 2.146,
+      "rtf": 0.825
+    },
+    {
+      "file": "hindi_in-m1_male_natural.wav",
+      "sha256": "30ff1db032b8d50b7fb6384ee08da0d61993f81d87b557b02be6ba3904b87f40",
+      "duration_s": 2.5,
+      "request_s": 2.139,
+      "rtf": 0.856
+    },
+    {
+      "file": "hindi_in-m2_male_professional.wav",
+      "sha256": "a63691e423d028f1efa626505f92ade20e95fa7eae28e867dc2291a4723f6741",
+      "duration_s": 2.55,
+      "request_s": 2.084,
+      "rtf": 0.817
+    },
+    {
+      "file": "english_in-f1_female_natural.wav",
+      "sha256": "aa94904b411285d4de4712b4d1c8c923190532ac4e16d001dd608050988755c6",
+      "duration_s": 3.725,
+      "request_s": 2.899,
+      "rtf": 0.778
+    },
+    {
+      "file": "english_in-f2_female_professional.wav",
+      "sha256": "459dbf549982bb25dbe1e5b53181f5e0ca9160bd964bd2889275be133685b742",
+      "duration_s": 3.625,
+      "request_s": 2.801,
+      "rtf": 0.773
+    },
+    {
+      "file": "english_in-m1_male_natural.wav",
+      "sha256": "d4b71482951cf9cbe618395daadff90ca1a09b3d8ae6191befd94a309b9397fe",
+      "duration_s": 3.475,
+      "request_s": 2.797,
+      "rtf": 0.805
+    },
+    {
+      "file": "english_in-m2_male_professional.wav",
+      "sha256": "d6f8785a2d76b1ef31b0881e78b16f29a8e20e132818894e5193b061714dd707",
+      "duration_s": 3.5,
+      "request_s": 2.86,
+      "rtf": 0.817
+    },
+    {
+      "file": "hinglish_in-f1_female_natural.wav",
+      "sha256": "732ea544e9c2de326163b403105e7f31e488de488392ad84cc888e4a3baaac46",
+      "duration_s": 3.15,
+      "request_s": 2.739,
+      "rtf": 0.869
+    },
+    {
+      "file": "hinglish_in-f2_female_professional.wav",
+      "sha256": "d4fec77d856295f0a9dee3d689618c53ec00e3c8701c3d0a92421207ecb859ed",
+      "duration_s": 3.05,
+      "request_s": 2.488,
+      "rtf": 0.816
+    },
+    {
+      "file": "hinglish_in-m1_male_natural.wav",
+      "sha256": "3c39a916853eb96d9c6ca4fadc7e6a12a901461bfcf6c9628f5d403638e7a5e7",
+      "duration_s": 2.9,
+      "request_s": 2.65,
+      "rtf": 0.914
+    },
+    {
+      "file": "hinglish_in-m2_male_professional.wav",
+      "sha256": "d15201da27d4aceb324ba568da4c3d846f5c5647cb230f9c28cdc4088e575c8a",
+      "duration_s": 2.95,
+      "request_s": 2.521,
+      "rtf": 0.855
+    }
+  ]
+}

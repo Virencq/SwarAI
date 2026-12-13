@@ -43,6 +43,8 @@ python -m pip check
 
 The reference uses Python 3.12.16 and 95 package versions, including the 2.8.0 CPU Torch build. These are version constraints, not a wheel hash lock, commercial distribution approval, or a different engine. Use the same pinned model files as above. If a CPU-only package cannot be installed, keep that run separate from the reference rather than silently changing versions. To compare versions of an existing local install, run `python tools/inventory_flash_runtime.py --out flash-python-inventory.json` with the test virtual environment active. Run the smoke test afterward to see whether synthesis actually works.
 
+A [fresh Linux virtual-environment replay](evidence/flash_fresh_linux_setup.json) matched all 95 constraints and passed `pip check`, the real runtime check and all 12 Rust preview WAV requests. It reused the package download cache and the checksum-verified model directory. This verifies the pinned install and runtime on the development Linux machine, not a first download, factory timing or Windows synthesis.
+
 ## Setup on Windows x64 (PowerShell)
 
 Use the [64-bit Python 3.12 launcher](https://docs.python.org/3.12/using/windows.html) and a working Rust/MSVC toolchain. Use 3.12 even if a newer Python is your default. These steps don't require changing PowerShell's execution policy or installing a desktop app. The dependency resolver succeeded for Windows x64 and the asset path check covers Windows separators, but native Windows synthesis is not yet verified. Use normal pip installation; a wheels-only policy would exclude dependencies such as docopt.
