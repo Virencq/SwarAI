@@ -1,0 +1,258 @@
+{
+  "route": "/v1/audio/speech/flash-preview",
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "development_source": "719874902e637156bd04fcb47409ef8c6fed4530",
+  "phone_conversion": "mono 8000 Hz; highpass 300 Hz, lowpass 3400 Hz; G.711 mu-law",
+  "frontend": [
+    {
+      "text": "Thickness 2.5 mm है, 25 mm नहीं।",
+      "normalization": "Thickness दो दशमलव पाँच एम एम है, पच्चीस एम एम नहीं।",
+      "route": [
+        {
+          "language": "en",
+          "run": "Thickness",
+          "phonemes": "θˈɪknəs"
+        },
+        {
+          "language": "hi",
+          "run": "दो दशमलव पाँच एम एम है",
+          "phonemes": "dˈoː dˈʌʃəmˌələʋ pˈãnc ˈeːm ˈeːm hɛː"
+        },
+        {
+          "language": "hi",
+          "run": "पच्चीस एम एम नहीं",
+          "phonemes": "pəcːˈiːs ˈeːm ˈeːm nˈʌhĩ"
+        }
+      ]
+    },
+    {
+      "text": "Thickness दो दशमलव पाँच millimetre है, पच्चीस millimetre नहीं।",
+      "normalization": "Thickness दो दशमलव पाँच millimetre है, पच्चीस millimetre नहीं।",
+      "route": [
+        {
+          "language": "en",
+          "run": "Thickness",
+          "phonemes": "θˈɪknəs"
+        },
+        {
+          "language": "hi",
+          "run": "दो दशमलव पाँच",
+          "phonemes": "dˈoː dˈʌʃəmˌələʋ pˈãnc"
+        },
+        {
+          "language": "en",
+          "run": "millimetre",
+          "phonemes": "mˈɪləmˌiTəɹ"
+        },
+        {
+          "language": "hi",
+          "run": "है",
+          "phonemes": "hɛː"
+        },
+        {
+          "language": "hi",
+          "run": "पच्चीस",
+          "phonemes": "pəcːˈiːs"
+        },
+        {
+          "language": "en",
+          "run": "millimetre",
+          "phonemes": "mˈɪləmˌiTəɹ"
+        },
+        {
+          "language": "hi",
+          "run": "नहीं",
+          "phonemes": "nˈʌhĩ"
+        }
+      ]
+    },
+    {
+      "text": "Thickness 2.5 millimetre है, 25 millimetre नहीं।",
+      "normalization": "Thickness दो दशमलव पाँच millimetre है, पच्चीस millimetre नहीं।",
+      "same_normalized_as_spelled": true,
+      "same_phonemes_as_spelled": true
+    }
+  ],
+  "clips": [
+    {
+      "name": "numeric-ahana",
+      "case": "numeric",
+      "text": "Thickness 2.5 mm है, 25 mm नहीं।",
+      "language": "hinglish_in",
+      "voice": "ahana",
+      "duration_s": 4.225,
+      "full_sha256": "ddf1a5fd1344492699ddaee4fd917b170190be0d0ee002fcdfb02d58169b578e",
+      "phone_sha256": "abade64cb3fee8ee05adb5ff78f2e649d66d78ea9ce6c81a8fc3b89c5cd52618",
+      "swift": "Thikness do dashamlav paanch MLM hai, pachchis MLM nahin.",
+      "whisper_tiny": "6-6-2-5 mm, 5 mm, 5 mm, 5 mm"
+    },
+    {
+      "name": "numeric-vaidehi",
+      "case": "numeric",
+      "text": "Thickness 2.5 mm है, 25 mm नहीं।",
+      "language": "hinglish_in",
+      "voice": "vaidehi",
+      "duration_s": 4.1,
+      "full_sha256": "1cbb46623a28570eef75a836f90d007e63bda6429774b9687653a6d0c445b1a8",
+      "phone_sha256": "0670001679e8419e5e5b6515d71f460f2ff513a9337d245fa54235b43c68feed",
+      "swift": "Thikness do dashamlav paanch MLM hai, pachchis MLM nahin.",
+      "whisper_tiny": "Thickness 2-105mm, 5mm, 5mm, 5mm"
+    },
+    {
+      "name": "numeric-anirban",
+      "case": "numeric",
+      "text": "Thickness 2.5 mm है, 25 mm नहीं।",
+      "language": "hinglish_in",
+      "voice": "anirban",
+      "duration_s": 3.825,
+      "full_sha256": "815acef243ac35d2c1c383e9f0f06b666309f2aafbb80c72b0efc4dc3facb204",
+      "phone_sha256": "500f1e59d7768afcddfe2ab68c3bb794b01369dba481537c1e9b0d0fc0b9effc",
+      "swift": "Thikness do dashamlav paanch ma'am hai, pachchis ma'am nahin.",
+      "whisper_tiny": "thickness 2-5 mm, 5 mm, 5 mm"
+    },
+    {
+      "name": "numeric-nakul",
+      "case": "numeric",
+      "text": "Thickness 2.5 mm है, 25 mm नहीं।",
+      "language": "hinglish_in",
+      "voice": "nakul",
+      "duration_s": 3.925,
+      "full_sha256": "354c9c198232abe673d7c24224a185cd6e6f656afd0b0260144c6ce505253ba6",
+      "phone_sha256": "f0174bd219f1838af7f6a20e7600db0d30a04d68e9a626ccfcecccf0cf1bd745",
+      "swift": "Thikness do dashamlav paanch ma'am hai, pachchis ma'am nahin.",
+      "whisper_tiny": "Siknus 2-105MM is 5-10MM"
+    },
+    {
+      "name": "spelled-ahana",
+      "case": "spelled",
+      "text": "Thickness दो दशमलव पाँच millimetre है, पच्चीस millimetre नहीं।",
+      "language": "hinglish_in",
+      "voice": "ahana",
+      "duration_s": 4.45,
+      "full_sha256": "51c706a5df023f3a4c9f8232f76c8483a5d78a02abe8abf93880fd21d98a946e",
+      "phone_sha256": "54a9aac59b46f528973c7b05f21b63cf45c77eed143719041998d2372b24f3e0",
+      "swift": "Thikness do dashamlav paanch milmeter hai, pachchis milmeter nahin.",
+      "whisper_tiny": "5 mm, 5 mm, 5 mm, 5 mm"
+    },
+    {
+      "name": "spelled-vaidehi",
+      "case": "spelled",
+      "text": "Thickness दो दशमलव पाँच millimetre है, पच्चीस millimetre नहीं।",
+      "language": "hinglish_in",
+      "voice": "vaidehi",
+      "duration_s": 4.4,
+      "full_sha256": "95d490a442ee7eff676db0871bbaf018d050339b819da95682ef229fd314f46b",
+      "phone_sha256": "4dfe925a690f757220b1f6eeb8d86a1c30de615d6c7564d8dbfe5e1b32e46119",
+      "swift": "Thik hai, do dashamlav paanch millimeter hai, pachchis millimeter nahin.",
+      "whisper_tiny": "Sekness 2-15 mm, 5 mm, 5 mm nahi"
+    },
+    {
+      "name": "spelled-anirban",
+      "case": "spelled",
+      "text": "Thickness दो दशमलव पाँच millimetre है, पच्चीस millimetre नहीं।",
+      "language": "hinglish_in",
+      "voice": "anirban",
+      "duration_s": 4.2,
+      "full_sha256": "0bb46c94de87b3ecd8aa57ef86cdc7646cde3723b6f7c2e316b1aa6a93bb7e9f",
+      "phone_sha256": "1868ff36ade86534b125c8e80cc3a26df333dc16af697e4fb4b77d045ed9f69a",
+      "swift": "Thikness do dashamlav paanch millimeter hai, pachchis millimeter nahin.",
+      "whisper_tiny": "Siknus 2-5 mm 5 mm 5-5 mm"
+    },
+    {
+      "name": "spelled-nakul",
+      "case": "spelled",
+      "text": "Thickness दो दशमलव पाँच millimetre है, पच्चीस millimetre नहीं।",
+      "language": "hinglish_in",
+      "voice": "nakul",
+      "duration_s": 4.125,
+      "full_sha256": "7339a0e7d5690c37b85ad3df94e9e8a4f12617d35e1ad8dfd85968a0b34575d5",
+      "phone_sha256": "5d2bf8c1c3ca6b44355967bbce845457439001faf4b8340e21d7892577494f32",
+      "swift": "Thickness do dashamlav paanch millimeter hai, pachchis millimeter nahin.",
+      "whisper_tiny": "Hickness 2-105 mm, 5 mm, 5 mm."
+    },
+    {
+      "name": "numeric-unit-ahana",
+      "case": "numeric-unit",
+      "text": "Thickness 2.5 millimetre है, 25 millimetre नहीं।",
+      "language": "hinglish_in",
+      "voice": "ahana",
+      "duration_s": 4.45,
+      "full_sha256": "51c706a5df023f3a4c9f8232f76c8483a5d78a02abe8abf93880fd21d98a946e",
+      "phone_sha256": "54a9aac59b46f528973c7b05f21b63cf45c77eed143719041998d2372b24f3e0",
+      "swift": "Thikness do dashamlav paanch milmeter hai, pachchis milmeter nahin.",
+      "whisper_tiny": "5 mm, 5 mm, 5 mm, 5 mm"
+    },
+    {
+      "name": "numeric-unit-vaidehi",
+      "case": "numeric-unit",
+      "text": "Thickness 2.5 millimetre है, 25 millimetre नहीं।",
+      "language": "hinglish_in",
+      "voice": "vaidehi",
+      "duration_s": 4.4,
+      "full_sha256": "95d490a442ee7eff676db0871bbaf018d050339b819da95682ef229fd314f46b",
+      "phone_sha256": "4dfe925a690f757220b1f6eeb8d86a1c30de615d6c7564d8dbfe5e1b32e46119",
+      "swift": "Thik hai, do dashamlav paanch millimeter hai, pachchis millimeter nahin.",
+      "whisper_tiny": "Sekness 2-15 mm, 5 mm, 5 mm nahi"
+    },
+    {
+      "name": "numeric-unit-anirban",
+      "case": "numeric-unit",
+      "text": "Thickness 2.5 millimetre है, 25 millimetre नहीं।",
+      "language": "hinglish_in",
+      "voice": "anirban",
+      "duration_s": 4.2,
+      "full_sha256": "0bb46c94de87b3ecd8aa57ef86cdc7646cde3723b6f7c2e316b1aa6a93bb7e9f",
+      "phone_sha256": "1868ff36ade86534b125c8e80cc3a26df333dc16af697e4fb4b77d045ed9f69a",
+      "swift": "Thikness do dashamlav paanch millimeter hai, pachchis millimeter nahin.",
+      "whisper_tiny": "Siknus 2-5 mm 5 mm 5-5 mm"
+    },
+    {
+      "name": "numeric-unit-nakul",
+      "case": "numeric-unit",
+      "text": "Thickness 2.5 millimetre है, 25 millimetre नहीं।",
+      "language": "hinglish_in",
+      "voice": "nakul",
+      "duration_s": 4.125,
+      "full_sha256": "7339a0e7d5690c37b85ad3df94e9e8a4f12617d35e1ad8dfd85968a0b34575d5",
+      "phone_sha256": "5d2bf8c1c3ca6b44355967bbce845457439001faf4b8340e21d7892577494f32",
+      "swift": "Thickness do dashamlav paanch millimeter hai, pachchis millimeter nahin.",
+      "whisper_tiny": "Hickness 2-105 mm, 5 mm, 5 mm."
+    }
+  ]
+}
