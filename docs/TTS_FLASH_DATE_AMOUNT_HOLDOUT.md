@@ -74,3 +74,9 @@ The release Rust preview rendered this quantity contrast using the same two cand
 In Hindi, Whisper Tiny read the fifteen-pad order as a price and rendered fifty as “5-4”. Swift retained both counts and the unit in all four Hindi takes. That disagreement is not proof of a pronunciation error or of human intelligibility. Audition both quantities and ask for both the number and its unit without showing the script. Do not infer that an English result transfers to Hindi, other voices or other quantities.
 
 [Exact inputs, hashes and recognizer output](evidence/tts_flash_quantity_15_50.json). Development CPU, two threads, no calls or native listening. No inference setting, model selection or release gate changed.
+
+### Hindi quantity wording follow-up
+
+Keeping the Hindi 15/50 pad contrast and the same voices, compared “पैड की कुल संख्या … है।” with “कुल … पैड भेजिए।” through the release Rust API and the same two pinned phone-band recognizers. The original order wording had 0/4 joint matches for quantity plus item. The explicit count wording also had **0/4** jointly (Swift 4/4); the short send request had **1/4** jointly (Swift 3/4). Only Anirban at fifty retained both a clear quantity and pads in both readbacks. Swift read the fifty-pad Ahana request as “pair” instead of “pad”.
+
+The request changes from stating the order quantity to instructing someone to send it, so it is **not** an interchangeable rewrite. Score only matches for count plus item, not the action or politeness. These results do not support a default rewrite or a broader voice decision. [Eight exact scripts, hashes, transcripts and strict scoring](evidence/tts_flash_quantity_hindi_wording.json). No native listening, runtime changes or gate credit.
