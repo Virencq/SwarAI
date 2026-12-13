@@ -46,3 +46,18 @@ A follow-up removed the quotation amount so only the tax obligation differed. Al
 After ignoring capitalization and punctuation, each output either matched the full sentence or changed the tax obligation. Swift read **excludes** as **includes** on Ahana, Vaidehi and Nakul; Whisper Tiny retained **excludes** on all three. There was full agreement on the explicit-wording pair across all four voices. That pair ran about 0.08–0.25 s longer per clip than its corresponding short wording, an **audio-duration** comparison, not inference latency. No human listening or general correctness claim follows from decoder agreement.
 
 Use the explicit pair as a manual blind-listening candidate. Ask whether GST is already included or will be added; then test the same distinction in a full quotation with an amount. Do not automatically change a tax clause, and do not use these evaluation clips in real calls. [Exact inputs, hashes, durations and transcripts](evidence/tts_flash_gst_polarity.json). No default, runtime, production roster, or milestone changed.
+
+## GST contrast in a full Indian English quotation
+
+Rechecked the isolated result with ₹18,750 in a fictional quotation. Four versions were synthesized with all four candidates through the local Rust preview (two CPU threads, Flash seed 101, no real calls). The four exact scripts and both independent readbacks of the same 8 kHz G.711 audio are in the [16-take evidence](evidence/tts_flash_gst_with_amount.json).
+
+| Expected tax wording | Swift: amount + tax | Whisper Tiny: amount + tax | Both |
+| --- | ---: | ---: | ---: |
+| “and includes GST” | 4/4 | 4/4 | 4/4 |
+| “and excludes GST” | 0/4 | 4/4 | 0/4 |
+| “GST is already in the price” | 4/4 | 3/4 | 3/4 |
+| “GST will be added to the price” | 4/4 | 4/4 | 4/4 |
+
+Swift reversed “excludes” on Ahana, Vaidehi and Nakul and returned the malformed “and exclusive GST” on Anirban; none was counted as an unambiguous instruction. Both decoders kept the intended tax direction in all eight explicit-clause takes. For Ahana's explicit **included** take, Whisper Tiny returned “18700 and 50” rather than a single clear amount, so this was not a joint pass. Swift also heard “court” instead of “quote” consistently on both female presets; the table scores only the amount and tax, not the full sentence.
+
+The explicit **added** wording remains the stronger native-listening candidate in this one quotation. Ask listeners for the exact amount and whether GST is already included or added; do not show the script first. This was not a human listening test, a reason to rewrite commercial terms, or a change in any release gate.
