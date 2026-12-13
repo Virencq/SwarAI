@@ -31,3 +31,18 @@ Both offline recognizers usually rendered “lakh” as “lock” or “log”,
 The frontend also produced identical phonemes for “Say lakh again.” and “Say lock again.” in English mode, independently of any speech recognition. In the mixed-script quote its Devanagari `लाख` kept a different Hindi phoneme sequence; we did not synthesize or certify that alternative here.
 
 Spelling the same amount as “two hundred and forty-five thousand rupees” let both decoders recover ₹2,45,000 on all four presets. Swift changed “excluding” to “including” on Vaidehi’s take, while Whisper Tiny retained “excluding”. Only three presets therefore preserved the amount and the tax clause in both readbacks. That is a candidate for native listening, not an automatic conversion or an acceptance result. The [12-take evidence](evidence/tts_flash_lakh_readback.json) includes the exact inputs, frontend trace, hashes and raw transcripts. No production or runtime defaults changed.
+
+## Isolated Indian English GST contrast
+
+A follow-up removed the quotation amount so only the tax obligation differed. All four Flash voices read these four short sentences through the release Rust preview API in Indian English. Both pinned local recognizers independently decoded the same 8 kHz G.711 phone-band copy of each take.
+
+| Input | Expected | Swift | Whisper Tiny | Both correct |
+| --- | --- | ---: | ---: | ---: |
+| The price includes GST. | Included | 4/4 | 4/4 | 4/4 |
+| The price excludes GST. | Added separately | 1/4 | 4/4 | 1/4 |
+| GST is already in the price. | Included | 4/4 | 4/4 | 4/4 |
+| GST will be added to the price. | Added separately | 4/4 | 4/4 | 4/4 |
+
+After ignoring capitalization and punctuation, each output either matched the full sentence or changed the tax obligation. Swift read **excludes** as **includes** on Ahana, Vaidehi and Nakul; Whisper Tiny retained **excludes** on all three. There was full agreement on the explicit-wording pair across all four voices. That pair ran about 0.08–0.25 s longer per clip than its corresponding short wording, an **audio-duration** comparison, not inference latency. No human listening or general correctness claim follows from decoder agreement.
+
+Use the explicit pair as a manual blind-listening candidate. Ask whether GST is already included or will be added; then test the same distinction in a full quotation with an amount. Do not automatically change a tax clause, and do not use these evaluation clips in real calls. [Exact inputs, hashes, durations and transcripts](evidence/tts_flash_gst_polarity.json). No default, runtime, production roster, or milestone changed.
