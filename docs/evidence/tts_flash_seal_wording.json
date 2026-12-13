@@ -1,0 +1,222 @@
+{
+  "clips": [
+    {
+      "name": "latin_negated-f1_female_natural",
+      "case": "latin_negated",
+      "input": "अगर seal टूटी हो तो box accept मत कीजिए।",
+      "voice": "f1_female_natural",
+      "language": "hinglish_in",
+      "duration_s": 3.125,
+      "request_s": 10.068,
+      "wav_sha256": "580e36f7bda5d05b029407fc7c55bc967bd1d2c6a09614445c9386d77c219d15",
+      "phone_sha256": "f1031e6f36c26b72684d2db6cd908b6693c7633803732b4f8d58c7820b41d88b",
+      "swift": "Agar CL tooti ho to box accept mat kijie.",
+      "whisper_tiny": "Aga CL2T, to box accept matkijje."
+    },
+    {
+      "name": "devanagari_negated-f1_female_natural",
+      "case": "devanagari_negated",
+      "input": "अगर सील टूटी हो तो box accept मत कीजिए।",
+      "voice": "f1_female_natural",
+      "language": "hinglish_in",
+      "duration_s": 3.125,
+      "request_s": 3.127,
+      "wav_sha256": "e5428049d30e4d9ad4dd43e2b9592ff075b827397ae1cd7a2559f55b56a65111",
+      "phone_sha256": "71f8ca1265d8fb2000c03d94f7c2f34662db1ae727b386d16355306897c46cc9",
+      "swift": "Agar seal tooti ho to box accept mat kijie.",
+      "whisper_tiny": "agar seel tuti ho to box accept mat kijhe."
+    },
+    {
+      "name": "only_intact-f1_female_natural",
+      "case": "only_intact",
+      "input": "सिर्फ़ वही box लीजिए जिसकी सील सही सलामत हो।",
+      "voice": "f1_female_natural",
+      "language": "hinglish_in",
+      "duration_s": 3.2,
+      "request_s": 2.953,
+      "wav_sha256": "2a3c571f0e0f65197c8a756aacb1ff0cb66ba29518ce836c2973b8c525e5d242",
+      "phone_sha256": "91794b71b8fa5593fa0bbc9fd26dfcf4df23279cd18fe4005cf9489abc32118e",
+      "swift": "Sirph vahi box lijie jiski c sahi salaamat ho.",
+      "whisper_tiny": "Sirf Vahi Bhox leji, which is the sea sahi salamatho."
+    },
+    {
+      "name": "latin_negated-f2_female_professional",
+      "case": "latin_negated",
+      "input": "अगर seal टूटी हो तो box accept मत कीजिए।",
+      "voice": "f2_female_professional",
+      "language": "hinglish_in",
+      "duration_s": 3.2,
+      "request_s": 2.515,
+      "wav_sha256": "a96c3a3c86fe961da8630bf87d01a7bec1f525f819666dad4f744bc1966f4d36",
+      "phone_sha256": "6e1cec8881e8c43086307a7c40bfa810da937915dc18f5e29f5ecdfba7a87f22",
+      "swift": "Agar CL tooti ho to box accept mat kijie.",
+      "whisper_tiny": "agar CL2T ho to box accept mat ki j."
+    },
+    {
+      "name": "devanagari_negated-f2_female_professional",
+      "case": "devanagari_negated",
+      "input": "अगर सील टूटी हो तो box accept मत कीजिए।",
+      "voice": "f2_female_professional",
+      "language": "hinglish_in",
+      "duration_s": 3.075,
+      "request_s": 2.175,
+      "wav_sha256": "dafe84304a6b18f3bec90c233706d4697b209ff16705a2bbb87edcc00f66b26e",
+      "phone_sha256": "0c152e77389a2b56d20a849221a5ea634f98ca52df02cb5457729202005d97d1",
+      "swift": "Agar c tooti ho to box accept mat kijie.",
+      "whisper_tiny": "If you see 2D, then box accept matki j."
+    },
+    {
+      "name": "only_intact-f2_female_professional",
+      "case": "only_intact",
+      "input": "सिर्फ़ वही box लीजिए जिसकी सील सही सलामत हो।",
+      "voice": "f2_female_professional",
+      "language": "hinglish_in",
+      "duration_s": 3.15,
+      "request_s": 2.702,
+      "wav_sha256": "d3825531e1c4004075696f4875a4095f81e02222951d876a228025b0e3c0f7a5",
+      "phone_sha256": "358a523e9b607a6890195d09e962ae83e4515fbaf40c21d200b07d9f6f601406",
+      "swift": "Sirph vahi box lijie jiski scene sahi salaamat ho.",
+      "whisper_tiny": "Saiz Wahibhox Lijay, which is the same Sahi Salaamato."
+    },
+    {
+      "name": "latin_negated-m1_male_natural",
+      "case": "latin_negated",
+      "input": "अगर seal टूटी हो तो box accept मत कीजिए।",
+      "voice": "m1_male_natural",
+      "language": "hinglish_in",
+      "duration_s": 3.025,
+      "request_s": 2.506,
+      "wav_sha256": "7e403fc9f30c7efc6c72164b79e88295bef07aef62fea127903cbe2ea9ef3810",
+      "phone_sha256": "0ab22f53420e4032bd9e071b35a05ab827a256ec2d21839307c94ad578acafa8",
+      "swift": "Agar CL 2D ho to box accept mat kijie.",
+      "whisper_tiny": "agar CL2D ho, so box accept mat kiree"
+    },
+    {
+      "name": "devanagari_negated-m1_male_natural",
+      "case": "devanagari_negated",
+      "input": "अगर सील टूटी हो तो box accept मत कीजिए।",
+      "voice": "m1_male_natural",
+      "language": "hinglish_in",
+      "duration_s": 3.05,
+      "request_s": 2.611,
+      "wav_sha256": "9cff438d4e068b85331fe7af142247632bf90df3a981f02fd1044812647931a4",
+      "phone_sha256": "cd4286808a20ec12567969ba36475ad8da54a1f2f5605c1d99e02887303c3db8",
+      "swift": "Agar seal 2D ho to box accept mat kijie.",
+      "whisper_tiny": "agar seel 2D ho, so box accept mat ki j."
+    },
+    {
+      "name": "only_intact-m1_male_natural",
+      "case": "only_intact",
+      "input": "सिर्फ़ वही box लीजिए जिसकी सील सही सलामत हो।",
+      "voice": "m1_male_natural",
+      "language": "hinglish_in",
+      "duration_s": 3.2,
+      "request_s": 2.921,
+      "wav_sha256": "8876459db5e621ecb3978c2a7af9a1c9a0653975698993544c68c2daced97055",
+      "phone_sha256": "4391bc016f916b016a5678b68e8ca32d2d8b003347dea2f3c33d8048d6059a49",
+      "swift": "Sirph vahi box lijie jiski seal sahi salaamat ho.",
+      "whisper_tiny": "Sirf Vahi Box Lijay, which is the seal of the seal."
+    },
+    {
+      "name": "latin_negated-m2_male_professional",
+      "case": "latin_negated",
+      "input": "अगर seal टूटी हो तो box accept मत कीजिए।",
+      "voice": "m2_male_professional",
+      "language": "hinglish_in",
+      "duration_s": 3.1,
+      "request_s": 2.496,
+      "wav_sha256": "8e65bf190194d3951d81c7787d485bf266ca2bb1ec6155988f655a4f896971eb",
+      "phone_sha256": "3d0e98c1b7930826f41a9a233c124cd54aff166e217cd28febc157cfc5e48d26",
+      "swift": "Agar CL tooti ho to box accept mat kijie.",
+      "whisper_tiny": "agar seal 2T, so box accept mat ki j."
+    },
+    {
+      "name": "devanagari_negated-m2_male_professional",
+      "case": "devanagari_negated",
+      "input": "अगर सील टूटी हो तो box accept मत कीजिए।",
+      "voice": "m2_male_professional",
+      "language": "hinglish_in",
+      "duration_s": 3.075,
+      "request_s": 2.286,
+      "wav_sha256": "315e0e1e611c1ad28fd5eead8cb7d49617c8439ce1e85bce7b46f7a8861bba60",
+      "phone_sha256": "b5cf193aa121225c04fff1b871b6361fbc17d1002b76cdadaaf83271e7495861",
+      "swift": "Agar seal tooti ho to box accept mat kijie.",
+      "whisper_tiny": "agar seal 2D ho, so box accept mat ki j."
+    },
+    {
+      "name": "only_intact-m2_male_professional",
+      "case": "only_intact",
+      "input": "सिर्फ़ वही box लीजिए जिसकी सील सही सलामत हो।",
+      "voice": "m2_male_professional",
+      "language": "hinglish_in",
+      "duration_s": 3.075,
+      "request_s": 2.445,
+      "wav_sha256": "d7ddccd309d0b4e2a39dde7e7019dd27dfa5378f2caf843284c42d4d2825db1a",
+      "phone_sha256": "ee742b68b934c7619dfcb2daee6ce4ef2738443bb93f11e4a94aff9285eeabc7",
+      "swift": "Sirph vahi box lijie jiski seal sahi salaamat ho.",
+      "whisper_tiny": "Sif vahi box lije, which is the seal sahe salaamat ho."
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "api_source_commit": "4389946ab9b85b460f1e40192a0748a08fe962c6",
+  "host": "AMD EPYC 9V74 development CPU, not factory hardware",
+  "diagnostic_mode": "Each line sent separately through the Rust Flash preview API",
+  "phone_conversion": "8 kHz G.711 mu-law; decoded to 16 kHz mono float before recognizer input",
+  "decode_settings": {
+    "beam_size": 5,
+    "language": "hi",
+    "temperature": 0,
+    "condition_on_previous_text": false,
+    "vad_filter": false
+  },
+  "checked_same_sentence_in_split_run": [
+    {
+      "voice": "f2_female_professional",
+      "same_final_wav_sha256": "a96c3a3c86fe961da8630bf87d01a7bec1f525f819666dad4f744bc1966f4d36",
+      "joined_context_tiny": "Namaste, your equipment workshop is ready for work. We have checked the power cable and spare handle. Kripya, your name and address is written on the cardin. Driver came to sign up for the delivery note. If you are a CL2T, then don't forget to accept the box.",
+      "standalone_tiny": "agar CL2T ho to box accept mat ki j."
+    },
+    {
+      "voice": "m2_male_professional",
+      "same_final_wav_sha256": "8e65bf190194d3951d81c7787d485bf266ca2bb1ec6155988f655a4f896971eb",
+      "joined_context_tiny": "Namaste, your equipment work shop is ready. We have checked the power cable and spare handle. Creepy your name and address carton per saffle. Driver i is going to sign up for the first delivery note. If you are a serial 2D, then don't be a box accept.",
+      "standalone_tiny": "agar seal 2T, so box accept mat ki j."
+    }
+  ]
+}

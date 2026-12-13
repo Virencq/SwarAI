@@ -20,3 +20,5 @@ python tools/probe_flash_sentence_pairs.py --port 8787 --out flash-sentence-revi
 ```
 
 [Evidence JSON](evidence/tts_flash_sentence_pairs.json) includes exact inputs, request and WAV timings, pinned offline recognizers and full transcripts. No audio, model, runtime change, production approval or milestone advance is included.
+
+Follow-up: the [isolated closing-sentence check](TTS_FLASH_SEAL_WORDING.md) regenerated the exact same final WAV for Vaidehi. Tiny preserved the refusal when decoded on its own, so the joined-result reversal is a decoder/context finding, not proof the synthesizer said the opposite. Native listening is still needed.
