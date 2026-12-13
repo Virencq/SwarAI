@@ -19,3 +19,15 @@ python tools/tts_mithi_flash_probe.py --assets /path/to/pinned-flash --phone-hol
 This writes WAVs and a JSON report locally; it does not start GitHub Actions or change model settings in the app. Test one voice at a time before concurrency testing. For native review, hide the script first and record the action, order, amount and code heard, then rate naturalness and voice distinction. Do not advance on automated transcripts only.
 
 [Per-clip hashes, timing and exact readback](evidence/tts_flash_four_voice_phone_holdout.json).
+
+## Leading-zero part-code holdout
+
+On 13 December, the pinned CPU Flash preview generated 12 mixed-script takes for the unseen synthetic code `B017`: four voices each for the compact code, `B zero one seven`, and a separate “Letter B for Bombay. Digits zero, one, seven” line. Every 24 kHz WAV and 8 kHz G.711 phone copy was validated and hashed. Counts below require a clearly identified B and all three ordered digits, including zero.
+
+| Wording | Swift | Whisper Tiny | Both | Generated audio duration |
+| --- | ---: | ---: | ---: | --- |
+| Compact | 0/4 | 2/4 | 0/4 | 3.73–4.03 s |
+| Spoken digits | 3/4 | 4/4 | 3/4 | 2.95–3.38 s |
+| Explicit letter cue and digits | 4/4 | 1/4 | 1/4 | 5.90–6.80 s |
+
+Spoken digits are the best of these three versions to put in front of a native listener first. Swift read Anirban's initial as “bhi”, so do not count that as an exact B. The more verbose third wording was longer and did not strengthen agreement. These are decoder readbacks for one code, not proof of what a person hears and not time-to-synthesize measurements. Do not change default wording or automatically transform part codes on this evidence. [Exact inputs, hashes, decoders and readbacks](evidence/tts_flash_leading_zero_code.json).
