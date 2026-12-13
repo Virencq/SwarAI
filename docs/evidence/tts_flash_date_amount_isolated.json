@@ -1,0 +1,199 @@
+{
+  "clips": [
+    {
+      "name": "joined-f1_female_natural",
+      "case": "joined",
+      "voice": "f1_female_natural",
+      "language": "hinglish_in",
+      "input": "आपका installation बारह जनवरी को है। कुल रकम अठारह हज़ार पाँच सौ रुपये है।",
+      "request_s": 12.519,
+      "duration_s": 5.325,
+      "wav_sha256": "6896125d0c9dd2f13e6ae8d5fb103ff85fa801a4e2f4800728536540e08106e9",
+      "phone_sha256": "8038754fda9e32ba5c992baf5ab0c5f66f3fda60e987db6b140676fcf7c72383",
+      "swift": "Aapka installation baarah janvari ko hai kul rakam athaarah hazaar paanch sau rupe hai.",
+      "whisper_tiny": "Your installation is Bharajan Vari kohe. Kul rakum 8-8-154 rupee."
+    },
+    {
+      "name": "date-f1_female_natural",
+      "case": "date",
+      "voice": "f1_female_natural",
+      "language": "hinglish_in",
+      "input": "आपका installation बारह जनवरी को है।",
+      "request_s": 1.898,
+      "duration_s": 2.55,
+      "wav_sha256": "e8bb57c679da496ad924068333cc4abe80206f39b7500b9b69893a98233e630c",
+      "phone_sha256": "e9f2cb22c204d1014a88ead6ee5cc9365491f877d6e40a3654a7b592e67c44d3",
+      "swift": "Aapka installation baarah janvari ko hai.",
+      "whisper_tiny": "Your installation is Bharajan Varyko."
+    },
+    {
+      "name": "amount-f1_female_natural",
+      "case": "amount",
+      "voice": "f1_female_natural",
+      "language": "hindi_in",
+      "input": "कुल रकम अठारह हज़ार पाँच सौ रुपये है।",
+      "request_s": 2.276,
+      "duration_s": 2.825,
+      "wav_sha256": "408255b4589b1f3ba5f368a74c24b9b2ec81f3b739fb77d9d07fe948b29fd3c0",
+      "phone_sha256": "b8d182a3e37c223991b588d57f62e62de1e1ff680934e74a293dc78d32231177",
+      "swift": "Kul rakam athaarah hazaar paanch sau rupe hai.",
+      "whisper_tiny": "Kul rakam 8-8-8-5 soru pehe."
+    },
+    {
+      "name": "date-f2_female_professional",
+      "case": "date",
+      "voice": "f2_female_professional",
+      "language": "hinglish_in",
+      "input": "आपका installation बारह जनवरी को है।",
+      "request_s": 1.967,
+      "duration_s": 2.475,
+      "wav_sha256": "d434911d4856f652f04b83e5a0029a153a53fd3278d3db334e5116eeb7693698",
+      "phone_sha256": "d99bf35f440377038bf571530a0cb0a4486cc0a53a77dd1a154542b38192393d",
+      "swift": "Aapka installation baarah janvari ko hai.",
+      "whisper_tiny": "your installation, Bharaya Jannvari ko hai."
+    },
+    {
+      "name": "amount-f2_female_professional",
+      "case": "amount",
+      "voice": "f2_female_professional",
+      "language": "hindi_in",
+      "input": "कुल रकम अठारह हज़ार पाँच सौ रुपये है।",
+      "request_s": 2.406,
+      "duration_s": 2.825,
+      "wav_sha256": "a5e1d0255b92d2ee74bbf633200405d7c09408d6bfe1cd93a392e66646a32008",
+      "phone_sha256": "d2b64de970752cf773a55ddb5a3081568dd39255e62d522edae979a847dd1180",
+      "swift": "Kul rakam athaarah hazaar paanch sau rupe hain.",
+      "whisper_tiny": "Kul rakam 8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8"
+    },
+    {
+      "name": "joined-f2_female_professional",
+      "case": "joined",
+      "voice": "f2_female_professional",
+      "language": "hinglish_in",
+      "input": "आपका installation बारह जनवरी को है। कुल रकम अठारह हज़ार पाँच सौ रुपये है।",
+      "request_s": 4.866,
+      "duration_s": 5.275,
+      "wav_sha256": "2d419ae816fccb3707cbae9d4ca9aed4227da54d9d51aaadc7bc97bccb3bdaaf",
+      "phone_sha256": "9d99d3ddf8ed103ee28b7aa99a3510863e55d9b6ec3a5029280ef54857537f32",
+      "swift": "Aapka installation baarah janvari ko hai kul rakam attha hazaar paanch sau rupe hai.",
+      "whisper_tiny": "Your installation barha janvari ko hai. Cool rakam 8-8-8-5 sorupe hai."
+    },
+    {
+      "name": "joined-m1_male_natural",
+      "case": "joined",
+      "voice": "m1_male_natural",
+      "language": "hinglish_in",
+      "input": "आपका installation बारह जनवरी को है। कुल रकम अठारह हज़ार पाँच सौ रुपये है।",
+      "request_s": 4.168,
+      "duration_s": 5.175,
+      "wav_sha256": "fe2bd7f4efb6cd60ba8d5e662675f0296b3b7cfebe35cc75d98657cdd789a3a3",
+      "phone_sha256": "7316a665168cfd507d64f995d5f1007f0a337111a32fe13a7c7d41527561c675",
+      "swift": "Aapka installation baarah janvari ko hai. Kul rakam athaarah hazaar paanch sau rupe hai.",
+      "whisper_tiny": "Your installation barha janvari ko hai, kul rakam 8-8-8-8500 Rs."
+    },
+    {
+      "name": "date-m1_male_natural",
+      "case": "date",
+      "voice": "m1_male_natural",
+      "language": "hinglish_in",
+      "input": "आपका installation बारह जनवरी को है।",
+      "request_s": 1.938,
+      "duration_s": 2.35,
+      "wav_sha256": "66631ba2eaeefde04bb9e09110d7e7c4de22d26d722302550953afb3dd787c4a",
+      "phone_sha256": "d409e595c6ae6656cfa06a152500aebf41988ae6572d04fc2ca37a0a89e7088f",
+      "swift": "Aapka installation baarah janvari ko hai.",
+      "whisper_tiny": "your installation barha janvari ko hai."
+    },
+    {
+      "name": "amount-m1_male_natural",
+      "case": "amount",
+      "voice": "m1_male_natural",
+      "language": "hindi_in",
+      "input": "कुल रकम अठारह हज़ार पाँच सौ रुपये है।",
+      "request_s": 2.05,
+      "duration_s": 2.825,
+      "wav_sha256": "86e9a982f7f99bc05b3639be1563ee886ca0fb2e65e4fbbb91f482c5a9a95d96",
+      "phone_sha256": "e4206cdb0c3a061518761f0c1c87f65509f8712ce983f57f8e8dde4a70209c22",
+      "swift": "Kul rakam athaarah hazaar paanch sau rupe hain.",
+      "whisper_tiny": "Kul rakam 8-8 hazar 500 rupees"
+    },
+    {
+      "name": "date-m2_male_professional",
+      "case": "date",
+      "voice": "m2_male_professional",
+      "language": "hinglish_in",
+      "input": "आपका installation बारह जनवरी को है।",
+      "request_s": 2.127,
+      "duration_s": 2.325,
+      "wav_sha256": "4edbae968e4914ba27d1fdbcd97a56ec8c3820bbc36d877b326ac45df30655cc",
+      "phone_sha256": "864a8ac61f9d4f57f59885708dcda16993783395eaf4b5ff290ad57b845ef8ab",
+      "swift": "Aapka installation baarah janvari ko hai.",
+      "whisper_tiny": "your installation barha janvari ko hai."
+    },
+    {
+      "name": "amount-m2_male_professional",
+      "case": "amount",
+      "voice": "m2_male_professional",
+      "language": "hindi_in",
+      "input": "कुल रकम अठारह हज़ार पाँच सौ रुपये है।",
+      "request_s": 2.033,
+      "duration_s": 2.55,
+      "wav_sha256": "38a01fdf8956632e122a746dab1ae686a0ab5c9e950ab6496278e507ee7ce18c",
+      "phone_sha256": "5b99e9a6a33fbc0cadcfd993d7566a3053952c75e01271caef2e8219708844e9",
+      "swift": "Kul rakam athaarah hazaar paanch sau rupe hai.",
+      "whisper_tiny": "Kool rakum 8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8-8"
+    },
+    {
+      "name": "joined-m2_male_professional",
+      "case": "joined",
+      "voice": "m2_male_professional",
+      "language": "hinglish_in",
+      "input": "आपका installation बारह जनवरी को है। कुल रकम अठारह हज़ार पाँच सौ रुपये है।",
+      "request_s": 4.46,
+      "duration_s": 5.125,
+      "wav_sha256": "21fa97fdefa9572e708555f0cf91458c4b73a481338eb9c54a8007727a658f12",
+      "phone_sha256": "d3a3ceebf8c94ca3240edf46fcf4d39630b8912e36278472b3805325d7b41fb7",
+      "swift": "Aapka installation baarah janvari ko hai, kul rakam athaarah hazaar paanch sau rupe hai.",
+      "whisper_tiny": "Your installation, Bharajan varikohe. Kul rakam 8-8-8-8-8500 Rs."
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "control": "All four joined WAV SHA-256 hashes match the earlier spoken date/amount holdout.",
+  "limitations": "Joined Ahana request was cold; only other three voice timings can compare warm complete WAVs. No human ratings."
+}
