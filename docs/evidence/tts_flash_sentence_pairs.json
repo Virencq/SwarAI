@@ -1,0 +1,378 @@
+{
+  "clips": [
+    {
+      "language": "hindi_in",
+      "voice": "f1_female_natural",
+      "kind": "full",
+      "order": [
+        "full",
+        "split"
+      ],
+      "name": "hindi_in-f1_female_natural-full",
+      "first_wav_s": 32.225,
+      "request_s": 32.226,
+      "duration_s": 17.475,
+      "inputs": [
+        "नमस्ते, आपकी मशीन की जाँच पूरी हो गई है। हमने बिजली का तार बदल दिया है और नया बिल भी तैयार कर दिया है। कृपया डिब्बे के ऊपर अपना नाम और पता साफ अक्षरों में लिखिए। गाड़ी आने पर पहले चालक से उसकी पर्ची माँगिए। डिब्बे की सील खुली हो तो सामान मत लीजिए।"
+      ],
+      "requests": [
+        {
+          "request_s": 32.225,
+          "duration_s": 17.475,
+          "wav_sha256": "72090ca51a21bd45f59a5ba8b1cd6d8b51a7326bea805d42e381766e5f17dc4b"
+        }
+      ],
+      "closing_cue": "सील खुली हो तो सामान मत लीजिए",
+      "wav_sha256": "72090ca51a21bd45f59a5ba8b1cd6d8b51a7326bea805d42e381766e5f17dc4b",
+      "phone_sha256": "48d4208bb9a37cb9a894b12719b76fa8544f98f4497b67f15e872b23443738a2",
+      "swift": "Namaste, aapki machine ki jaanch poori ho gai hai. Hamne bijli ka taar badal diya hai aur naya bill bhi taiyaar kar diya hai. Krpaya dibbe ke oopar apna naam aur pata saaph aksharon mein likhie. Gaadi aane par pahle chaalak se uski parchi maange. dibbe ki seal khuli ho to saamaan mat lijie.",
+      "whisper_tiny": "Namaste, your machine's jaaj puri hogei hai. Hamne bhejli ka tar bhejli hai, and newya bhejli tayar kar diya hai. Kripya debe ke upar appna nam aur pata saaf akshahomilik hai. Gariyani per pehle chalakse oski per chi mangoe. Debe ki sili khuliho, tu saman matli jhe."
+    },
+    {
+      "language": "hindi_in",
+      "voice": "f1_female_natural",
+      "kind": "split",
+      "order": [
+        "full",
+        "split"
+      ],
+      "name": "hindi_in-f1_female_natural-split",
+      "first_wav_s": 2.94,
+      "request_s": 17.057,
+      "duration_s": 17.7,
+      "inputs": [
+        "नमस्ते, आपकी मशीन की जाँच पूरी हो गई है।",
+        "हमने बिजली का तार बदल दिया है और नया बिल भी तैयार कर दिया है।",
+        "कृपया डिब्बे के ऊपर अपना नाम और पता साफ अक्षरों में लिखिए।",
+        "गाड़ी आने पर पहले चालक से उसकी पर्ची माँगिए।",
+        "डिब्बे की सील खुली हो तो सामान मत लीजिए।"
+      ],
+      "requests": [
+        {
+          "request_s": 2.94,
+          "duration_s": 3.05,
+          "wav_sha256": "404096591bbd387fe34ba4a68ddfe992d0665ccf915a1843c0999377d0546ec6"
+        },
+        {
+          "request_s": 4.267,
+          "duration_s": 4.075,
+          "wav_sha256": "3bf2b53a8a4c4e0daee75735a064023dec0103e3c0dec7aefbca973c02fa126e"
+        },
+        {
+          "request_s": 3.749,
+          "duration_s": 4.0,
+          "wav_sha256": "e104110534e0b364089b6c6ffa019d36a955a696c1d9b821fa9fd83c173f8bfb"
+        },
+        {
+          "request_s": 3.122,
+          "duration_s": 3.025,
+          "wav_sha256": "1f2d04b3dc882553bec9e7c6127f662d01bad03c908e58db80e4a39191ff7fd8"
+        },
+        {
+          "request_s": 2.975,
+          "duration_s": 2.95,
+          "wav_sha256": "01e8ed8a689027bb0b43c867ca85113cde72d3875f0c998fe0abd3106748c8f3"
+        }
+      ],
+      "closing_cue": "सील खुली हो तो सामान मत लीजिए",
+      "wav_sha256": "b99d074de91a502d5ff0fd4950d3e4cbcb09f33f276ad1758f599f74be893afa",
+      "phone_sha256": "ad9f7524aa0447a2a23fbdad805f7c1cc4d046b5b4d30543facbe8d772c11e7b",
+      "swift": "Namaste, aapki machine ki jaanch poori ho gai hai. Hamne bijli ka taar badal diya hai aur naya bill bhi taiyaar kar diya hai. Krpaya dibbe ke oopar apna naam aur pata saaph aksharon mein likhie. Gaadi aane par pahle chaalak se uski parchi maange. dibbe ki seal khuli ho to saamaan mat lijie.",
+      "whisper_tiny": "Namaste, your machine's launch is complete. We have changed the size of our business and we have changed the new build. Kripya Debae's upper-upna name and Pata Saa Faksharo. Gadi Anipar Pale Chaalaksev's Perchi Mangi. Debae's seal is complete. So, Saman Matlijje."
+    },
+    {
+      "language": "hinglish_in",
+      "voice": "f2_female_professional",
+      "kind": "split",
+      "order": [
+        "split",
+        "full"
+      ],
+      "name": "hinglish_in-f2_female_professional-split",
+      "first_wav_s": 2.902,
+      "request_s": 16.059,
+      "duration_s": 16.975,
+      "inputs": [
+        "नमस्ते, आपका equipment workshop में तैयार है।",
+        "हमने power cable और spare handle check कर लिया है।",
+        "कृपया अपना नाम और address carton पर साफ लिखिए।",
+        "Driver आए तो sign करने से पहले delivery note माँगिए।",
+        "अगर seal टूटी हो तो box accept मत कीजिए।"
+      ],
+      "requests": [
+        {
+          "request_s": 2.902,
+          "duration_s": 3.1,
+          "wav_sha256": "ece9dc962c98aa4c5d8146c34eed16d59649180db3de1eabe8d04a7a52eee001"
+        },
+        {
+          "request_s": 3.094,
+          "duration_s": 3.275,
+          "wav_sha256": "a3536e0bbf376bd24967c1be7854bbe42da64f044b7c1c49eb3c41f47377c975"
+        },
+        {
+          "request_s": 3.226,
+          "duration_s": 3.375,
+          "wav_sha256": "89ad2e84955db5f6f4a70216f53346b0c68e833a3cc71c4adca1bdaf14bc126d"
+        },
+        {
+          "request_s": 3.618,
+          "duration_s": 3.425,
+          "wav_sha256": "1a43b6cdb19f78438e82e443256b7f50034a765c23d39a55ec5380ca6667669b"
+        },
+        {
+          "request_s": 3.214,
+          "duration_s": 3.2,
+          "wav_sha256": "a96c3a3c86fe961da8630bf87d01a7bec1f525f819666dad4f744bc1966f4d36"
+        }
+      ],
+      "closing_cue": "अगर seal टूटी हो तो box accept मत कीजिए",
+      "wav_sha256": "d083ac70ee2d8dc7062be93fd65d8f768466262b0c2c50ae7239375c832579c6",
+      "phone_sha256": "f8256a1ec836890d9c9ada13a201e74f5687dd1f988782d62825601921ab6308",
+      "swift": "Namaste, aapka equipment workshop mein taiyaar hai. Hamne power cable aur spare handle check kar liya hai. Krpaya apna naam aur address garden par saaph likhie. Driver aae to sign karne se pahle delivery note maange. Agar CL tooti ho to box accept mat kijie.",
+      "whisper_tiny": "Namaste, your equipment workshop is ready for work. We have checked the power cable and spare handle. Kripya, your name and address is written on the cardin. Driver came to sign up for the delivery note. If you are a CL2T, then don't forget to accept the box."
+    },
+    {
+      "language": "hinglish_in",
+      "voice": "f2_female_professional",
+      "kind": "full",
+      "order": [
+        "split",
+        "full"
+      ],
+      "name": "hinglish_in-f2_female_professional-full",
+      "first_wav_s": 27.8,
+      "request_s": 27.801,
+      "duration_s": 16.125,
+      "inputs": [
+        "नमस्ते, आपका equipment workshop में तैयार है। हमने power cable और spare handle check कर लिया है। कृपया अपना नाम और address carton पर साफ लिखिए। Driver आए तो sign करने से पहले delivery note माँगिए। अगर seal टूटी हो तो box accept मत कीजिए।"
+      ],
+      "requests": [
+        {
+          "request_s": 27.8,
+          "duration_s": 16.125,
+          "wav_sha256": "ff16a12bdb38a2a5761908ce8580907cf9eaf69d691b38941909cc54f4669a87"
+        }
+      ],
+      "closing_cue": "अगर seal टूटी हो तो box accept मत कीजिए",
+      "wav_sha256": "ff16a12bdb38a2a5761908ce8580907cf9eaf69d691b38941909cc54f4669a87",
+      "phone_sha256": "5f88e00728e026abe7da391f21facf9db9ecad7440b7bf0db70f0207e446dbc2",
+      "swift": "Namaste, aapka equipment workshop mein taiyaar hai. Hamne power cable aur spare handle check kar liya hai. Krpaya apna naam aur address cartoon par saaph likhie. Driver aae to sign karne se pahle delivery note maange. Agar seal tooti ho to box accept mat kijie.",
+      "whisper_tiny": "Namaste, your aquipment workshop is ready. We have checked the power cable and spare handle. Kripya, your name and address cardin per saflik. Driver I will sign up for you in the first delivery note. If you are a seal 2D, then don't accept box except."
+    },
+    {
+      "language": "english_in",
+      "voice": "m1_male_natural",
+      "kind": "full",
+      "order": [
+        "full",
+        "split"
+      ],
+      "name": "english_in-m1_male_natural-full",
+      "first_wav_s": 24.062,
+      "request_s": 24.064,
+      "duration_s": 15.3,
+      "inputs": [
+        "Good morning. Your equipment is ready to leave the workshop. We replaced the power cable and checked the spare handle. Please write your name and address on the carton. When the driver arrives, ask for the delivery note before signing. Do not accept the box if the seal is broken."
+      ],
+      "requests": [
+        {
+          "request_s": 24.062,
+          "duration_s": 15.3,
+          "wav_sha256": "1d427717a730f7b6a9c1d97d619e565e8370d481b53a46828f69d2930e13a498"
+        }
+      ],
+      "closing_cue": "Do not accept the box if the seal is broken",
+      "wav_sha256": "1d427717a730f7b6a9c1d97d619e565e8370d481b53a46828f69d2930e13a498",
+      "phone_sha256": "df928d9eb69ec38f6e21f67e1aa8516261f8ebe3d6afbe9f72e2c37e150371ea",
+      "swift": ".",
+      "whisper_tiny": "Good morning, your equipment is ready to leave the workshop. We replace the power cable and check the spare handle. Please write your name and address on the carton. When the driver arrives, ask for the delivery note before signing. Do not accept the box if the seal is broken."
+    },
+    {
+      "language": "english_in",
+      "voice": "m1_male_natural",
+      "kind": "split",
+      "order": [
+        "full",
+        "split"
+      ],
+      "name": "english_in-m1_male_natural-split",
+      "first_wav_s": 0.762,
+      "request_s": 13.666,
+      "duration_s": 15.875,
+      "inputs": [
+        "Good morning.",
+        "Your equipment is ready to leave the workshop.",
+        "We replaced the power cable and checked the spare handle.",
+        "Please write your name and address on the carton.",
+        "When the driver arrives, ask for the delivery note before signing.",
+        "Do not accept the box if the seal is broken."
+      ],
+      "requests": [
+        {
+          "request_s": 0.762,
+          "duration_s": 0.725,
+          "wav_sha256": "248c3c99fa16d15f720b2f85ec61d84f593632b5a41dd5b7decf2d42d42cddb8"
+        },
+        {
+          "request_s": 2.114,
+          "duration_s": 2.4,
+          "wav_sha256": "7f5a7f99b9bb166f96289564c3856fb849eb47989d1dc7362cd3d0d1d0859f74"
+        },
+        {
+          "request_s": 2.569,
+          "duration_s": 3.2,
+          "wav_sha256": "4513253eb4c5b77279726692050ff3b2dbd147f53b2710aba3f17ef92aa5a197"
+        },
+        {
+          "request_s": 2.339,
+          "duration_s": 2.35,
+          "wav_sha256": "c06e59a8e58185a430ee7c407d63d8035558acbf4a21fe572db96ec493ae0321"
+        },
+        {
+          "request_s": 3.186,
+          "duration_s": 3.75,
+          "wav_sha256": "246ce2a55eebc25d7abf536bd40258defe149d903156cf744766e3c19ab562fb"
+        },
+        {
+          "request_s": 2.693,
+          "duration_s": 2.7,
+          "wav_sha256": "5d73165c9b1b3c476f3c51cca7774ec8010b04fa27e219f94b9cb2e745c722d0"
+        }
+      ],
+      "closing_cue": "Do not accept the box if the seal is broken",
+      "wav_sha256": "2b31dbb519000fd858a861ddb36c7d228af2224281e5609dda48bdd6ac115dea",
+      "phone_sha256": "19d8205aed6f8a18b4b10635dd0fa2afc80d31c51589fb2b86bcf57f6190f12f",
+      "swift": "Good morning, your equipment is ready to leave the workshop. We replace the power cable and check the spare handle. Please write your name and address on the carten. When the driver arrives, ask for the delivery note before signing. Do not accept the box if the sale is broken.",
+      "whisper_tiny": "Good morning, your equipment is ready to leave the workshop. We replace the power cable and check the spare handle. Please write your name and address on the carton. When the driver arrives, ask for the delivery note before signing. Do not accept the box if the seal is broken."
+    },
+    {
+      "language": "hinglish_in",
+      "voice": "m2_male_professional",
+      "kind": "split",
+      "order": [
+        "split",
+        "full"
+      ],
+      "name": "hinglish_in-m2_male_professional-split",
+      "first_wav_s": 3.117,
+      "request_s": 16.008,
+      "duration_s": 16.225,
+      "inputs": [
+        "नमस्ते, आपका equipment workshop में तैयार है।",
+        "हमने power cable और spare handle check कर लिया है।",
+        "कृपया अपना नाम और address carton पर साफ लिखिए।",
+        "Driver आए तो sign करने से पहले delivery note माँगिए।",
+        "अगर seal टूटी हो तो box accept मत कीजिए।"
+      ],
+      "requests": [
+        {
+          "request_s": 3.117,
+          "duration_s": 3.05,
+          "wav_sha256": "3488365adf21621a9098d6b52b1bd3c6b3672925ca770cd87896de97d7d1c408"
+        },
+        {
+          "request_s": 3.071,
+          "duration_s": 3.125,
+          "wav_sha256": "eafdeb7930d40866b2ed55740cd83d5aeb45c09708bfdc8bebb3a3e13b8205de"
+        },
+        {
+          "request_s": 3.278,
+          "duration_s": 3.0,
+          "wav_sha256": "dfd10df19943562951a3c69ae64084386ccb7775cdd7a5bc3d61125ddf1c3116"
+        },
+        {
+          "request_s": 3.575,
+          "duration_s": 3.35,
+          "wav_sha256": "94365af59db0f27d2e42b305f91f3419b3975d9c1de97851fe87c58043743bb3"
+        },
+        {
+          "request_s": 2.965,
+          "duration_s": 3.1,
+          "wav_sha256": "8e65bf190194d3951d81c7787d485bf266ca2bb1ec6155988f655a4f896971eb"
+        }
+      ],
+      "closing_cue": "अगर seal टूटी हो तो box accept मत कीजिए",
+      "wav_sha256": "5a6e6134f590e1e97dc2411a6cdbc6222f66d082f5c2496bfe88a896e3885fd4",
+      "phone_sha256": "38529f29515f682df4c3bd79559168a784f1ccf37332221cdf5b10a54f81c8ee",
+      "swift": "Namaste, aapka equipment workshop mein taiyaar hai. Hamne power cable aur spare handle check kar liya hai. Krpaya apna naam aur address carten par saaph likhie. Driver aae to sign karne se pahle delivery note maange. Agar CL tooti ho to box accept mat kijie.",
+      "whisper_tiny": "Namaste, your equipment work shop is ready. We have checked the power cable and spare handle. Creepy your name and address carton per saffle. Driver i is going to sign up for the first delivery note. If you are a serial 2D, then don't be a box accept."
+    },
+    {
+      "language": "hinglish_in",
+      "voice": "m2_male_professional",
+      "kind": "full",
+      "order": [
+        "split",
+        "full"
+      ],
+      "name": "hinglish_in-m2_male_professional-full",
+      "first_wav_s": 29.152,
+      "request_s": 29.153,
+      "duration_s": 15.225,
+      "inputs": [
+        "नमस्ते, आपका equipment workshop में तैयार है। हमने power cable और spare handle check कर लिया है। कृपया अपना नाम और address carton पर साफ लिखिए। Driver आए तो sign करने से पहले delivery note माँगिए। अगर seal टूटी हो तो box accept मत कीजिए।"
+      ],
+      "requests": [
+        {
+          "request_s": 29.152,
+          "duration_s": 15.225,
+          "wav_sha256": "60fcba7e79cc9a834da863422541bb65a276c1ef86eea14f69f418e32fb64ae7"
+        }
+      ],
+      "closing_cue": "अगर seal टूटी हो तो box accept मत कीजिए",
+      "wav_sha256": "60fcba7e79cc9a834da863422541bb65a276c1ef86eea14f69f418e32fb64ae7",
+      "phone_sha256": "a5bd93d406b2b838198ce7aa712b7b978327b51462c2aeaf714a624087d368a2",
+      "swift": "Namaste, aapka equipment workshop mein taiyaar hai. Hamne power cable aur spare handle check kar liya hai. Krpaya apna naam aur address carten par saaph likhie. Driver aae to sign karne se pahle delivery note maange. Agar CL tooti ho to box accept mat kijie.",
+      "whisper_tiny": "Namaste, your equipment work shop is ready. We have checked the power cable and spare handle. Kripya, your name and address is written on the carton. Driver is to sign up for the delivery note. If you are a CL2D, don't accept box accept."
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "api_source_commit": "34e9c7bd24f474b92999abc315047b13a4df7d93",
+  "host": "AMD EPYC 9V74 cloud development CPU; not factory target",
+  "join_gap_ms": 150,
+  "warmup": "One short request per language before timing; excluded from data",
+  "decode_settings": {
+    "beam_size": 5,
+    "temperature": 0,
+    "condition_on_previous_text": false,
+    "vad_filter": false,
+    "language": "en for English; hi for Hindi and mixed-script Hinglish"
+  }
+}
