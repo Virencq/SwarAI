@@ -68,7 +68,7 @@ footer{padding:0 0 30px;color:var(--muted);font-size:12px}
 <p class="result hint" id="ttsResult" role="status"></p>
 <div id="output" class="panel output" hidden>
 <div class="workhead"><h3>Generated audio</h3><a id="download" class="download" download="swarai-speech.wav">Download WAV</a></div>
-<p id="audioMeta" class="hint"></p><audio id="player" controls preload="metadata"></audio>
+<p class="hint"><span id="previousTake" hidden>Previous take · </span><span id="audioMeta"></span></p><audio id="player" controls preload="metadata"></audio>
 <div class="pace"><label for="previewPace">Playback speed</label><select id="previewPace"><option value="0.9">0.90×</option><option value="1" selected>1.00×</option><option value="1.08">1.08×</option><option value="1.15">1.15×</option></select><p>Preview only. The WAV downloads at its original speed.</p></div>
 </div></div>
 <aside class="panel" aria-label="Voice settings">
@@ -134,7 +134,7 @@ function clearSpeechOutput() {
   player.pause(); player.removeAttribute('src'); player.load();
   if (playerObjectUrl) URL.revokeObjectURL(playerObjectUrl);
   playerObjectUrl = undefined; outputRequestKey = undefined;
-  $('download').removeAttribute('href'); $('audioMeta').textContent = '';
+  $('download').removeAttribute('href'); $('audioMeta').textContent = ''; $('previousTake').hidden = true;
   $('output').hidden = true;
 }
 function speechInputsChanged() {
@@ -201,6 +201,7 @@ $('speak').addEventListener('click', async () => {
   if ($('speak').disabled) return;
   const out = $('ttsResult');
   generating = true; count(); $('speak').textContent = 'Generating…';
+  $('previousTake').hidden = !outputRequestKey;
   out.dataset.error = 'false'; out.textContent = 'Generating audio on your server…';
   const data = currentSpeechRequest(), requestKey = JSON.stringify(data);
   const inputsUnchanged = () => requestKey === JSON.stringify(currentSpeechRequest());
@@ -214,8 +215,10 @@ $('speak').addEventListener('click', async () => {
     if (!['audio/wav','audio/x-wav'].includes(mime)) throw Error('Server did not return WAV audio.');
     const blob = await response.blob();
     if (blob.size <= 44) throw Error('Server returned an empty WAV file.');
-    const mark = new TextDecoder().decode(await blob.slice(0,12).arrayBuffer());
+    const prefix = await blob.slice(0, 12).arrayBuffer();
+    const mark = new TextDecoder().decode(prefix);
     if (mark.slice(0,4) !== 'RIFF' || mark.slice(8,12) !== 'WAVE') throw Error('Server returned an invalid WAV file.');
+    if (new DataView(prefix).getUint32(4, true) + 8 !== blob.size) throw Error('Server returned an incomplete WAV file.');
     if (!inputsUnchanged()) { out.textContent = staleSpeechMessage; return; }
     const player = $('player'); player.pause();
     if (playerObjectUrl) URL.revokeObjectURL(playerObjectUrl);
@@ -224,12 +227,12 @@ $('speak').addEventListener('click', async () => {
     player.src = playerObjectUrl; player.playbackRate = Number($('previewPace').value);
     $('download').href = playerObjectUrl;
     $('audioMeta').textContent = document.querySelector('input[name=ttsVoice][value="' + data.voice + '"]').labels[0].children[1].firstChild.textContent + ' · ' + Math.round(blob.size / 1024) + ' KB WAV';
-    $('output').hidden = false;
+    $('previousTake').hidden = true; $('output').hidden = false;
     out.textContent = 'Audio ready.';
   } catch (e) {
     const unchanged = inputsUnchanged();
     out.dataset.error = unchanged ? 'true' : 'false';
-    out.textContent = unchanged ? e.message : staleSpeechMessage;
+    out.textContent = unchanged ? e.message + (outputRequestKey ? ' Showing the last successful take.' : '') : staleSpeechMessage;
   }
   finally { generating = false; $('speak').textContent = 'Generate speech'; count(); }
 });

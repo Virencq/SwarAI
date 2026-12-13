@@ -73,7 +73,7 @@ Open **http://127.0.0.1:8787/**. In the Text to speech panel, check for **Local 
 
 If Studio says **Could not start the Flash preview** (HTTP 503, `flash_preview_startup_failed`), the API is reachable but the preview worker did not signal readiness. Check that `SWARAI_PYTHON` points to the Python 3.12 environment above, that its pinned dependencies are installed, and that the model folders are intact. The server terminal contains the detailed cause; it is not echoed in the browser. Restart the server if you change its environment variables. A failure after worker startup still reports a synthesis error (HTTP 502).
 
-If Studio reports a local synthesis error, that request does not create a new WAV download. An incomplete or invalid worker response retires that worker; retrying starts a fresh one without restarting the browser or Rust server. If the error repeats, check the server log and the pinned Python/model setup rather than repeatedly retrying.
+If Studio reports a local synthesis error, that request does not create a new WAV download. A retained WAV for the same unchanged inputs is labelled **Previous take**; changing the script, language or voice removes it. An incomplete or invalid worker response retires that worker; retrying starts a fresh one without restarting the browser or Rust server. If the error repeats, check the server log and the pinned Python/model setup rather than repeatedly retrying.
 
 ## Repeatable evidence
 

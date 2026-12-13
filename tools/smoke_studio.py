@@ -32,6 +32,7 @@ with sync_playwright() as pw:
    sends.append(r.request.post_data_json)
    if state['response']=='bad':r.fulfill(status=429,json={'message':'Engine busy. Retry shortly.'})
    elif state['response']=='invalid':r.fulfill(body=b'X'*60,content_type='audio/wav')
+   elif state['response']=='truncated':r.fulfill(body=wav[:-10],content_type='audio/wav')
    else:r.fulfill(body=wav,content_type='audio/wav')
   preview_sends=[]
   def preview(r):
@@ -63,10 +64,20 @@ with sync_playwright() as pw:
   with page.expect_download() as d:page.get_by_role('link',name='Download WAV').click()
   assert d.value.path().read_bytes()==wav
   state['response']='bad';page.get_by_role('button',name='Generate speech').click()
-  expect(page.get_by_text('Engine busy. Retry shortly.')).to_be_visible()
+  expect(page.get_by_text('Engine busy. Retry shortly.',exact=False)).to_be_visible()
+  expect(page.locator('#previousTake')).to_be_visible()
   expect(page.get_by_role('link',name='Download WAV')).to_be_visible()
   state['response']='invalid';page.get_by_role('button',name='Generate speech').click()
-  expect(page.get_by_text('Server returned an invalid WAV file.')).to_be_visible()
+  expect(page.get_by_text('Server returned an invalid WAV file.',exact=False)).to_be_visible()
+  old_url=page.locator('#download').get_attribute('href')
+  state['response']='truncated';page.get_by_role('button',name='Generate speech').click()
+  expect(page.get_by_text('Server returned an incomplete WAV file.',exact=False)).to_be_visible()
+  assert page.locator('#download').get_attribute('href')==old_url
+  expect(page.locator('#previousTake')).to_be_visible()
+  state['response']='valid';page.get_by_role('button',name='Generate speech').click()
+  expect(page.get_by_text('Audio ready.')).to_be_visible()
+  expect(page.locator('#previousTake')).to_be_hidden()
+  assert page.locator('#download').get_attribute('href')!=old_url
   page.locator('#ttsText').fill('🙂'*4001);expect(page.get_by_role('button',name='Generate speech')).to_be_disabled()
   page.get_by_role('button',name='Speech to text',exact=True).click()
   expect(page.get_by_text('Transcription engine not configured.')).to_be_visible()
