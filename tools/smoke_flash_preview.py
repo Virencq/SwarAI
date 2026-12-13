@@ -5,6 +5,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import platform
 import statistics
 import sys
 import time
@@ -203,6 +204,30 @@ def validated_preview_wav(base, endpoint, payload, name):
     return wav, seconds, elapsed
 
 
+def timing_host(system=None, cpuinfo=Path("/proc/cpuinfo")):
+    # Keep only hardware/OS fields needed to compare local test runs.
+    system = system or platform.system()
+    model = None
+    try:
+        if system == "Linux":
+            with cpuinfo.open(encoding="utf-8", errors="replace") as file:
+                for line in file:
+                    field, _, value = line.partition(":")
+                    if field.strip() == "model name" and value.strip():
+                        model = value
+                        break
+        elif system == "Windows":
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
+                                r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as key:
+                model, _ = winreg.QueryValueEx(key, "ProcessorNameString")
+    except OSError:
+        pass
+    name = " ".join(model.split())[:160] if isinstance(model, str) else ""
+    return {"cpu_model": name or None, "os": system, "os_release": platform.release(),
+            "architecture": platform.machine()}
+
+
 def repeat_timing(base, preview, payload, name, corpus, first):
     wav, seconds, elapsed = first
     second_wav, second_seconds, second_elapsed = validated_preview_wav(
@@ -211,6 +236,7 @@ def repeat_timing(base, preview, payload, name, corpus, first):
     return {
         "corpus": corpus,
         "sample": name,
+        "timing_host": timing_host(),
         "first_complete_wav_s": round(elapsed, 3),
         "repeat_complete_wav_s": round(second_elapsed, 3),
         "first_audio_duration_s": round(seconds, 3),

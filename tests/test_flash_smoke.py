@@ -157,7 +157,9 @@ class FlashSmokeTest(unittest.TestCase):
                     self.assertFalse(pair.exists())
                 else:
                     self.assertEqual(run.returncode, 0, run.stderr)
-                    self.assertEqual(json.loads(pair.read_bytes())["corpus"], "comparison")
+                    report = json.loads(pair.read_bytes())
+                    self.assertEqual(report["corpus"], "comparison")
+                    self.assertEqual(set(report["timing_host"]), {"cpu_model", "os", "os_release", "architecture"})
                     self.assertIn("No listening pack", run.stdout)
 
     def test_truncated_repeat_cannot_produce_a_timing_pair_or_pass(self):
@@ -177,6 +179,35 @@ class FlashSmokeTest(unittest.TestCase):
         self.assertIn("RIFF length", self.run_case("truncated"))
         self.assertIn("complete non-silent PCM", self.run_case("invalid-data-size"))
         self.assertIn("identical WAVs", self.run_case("identical"))
+
+    def test_timing_host_records_exact_linux_model_or_unknown(self):
+        from tempfile import TemporaryDirectory
+
+        spec = spec_from_file_location("smoke_flash_preview", CLI)
+        smoke = module_from_spec(spec)
+        spec.loader.exec_module(smoke)
+        with TemporaryDirectory() as temp:
+            processor = Path(temp) / "cpuinfo"
+            self.assertIsNone(smoke.timing_host("Linux", processor)["cpu_model"])
+            processor.write_text("processor : 0\nserial : do-not-record\nmodel name : Intel(R) Core(TM) i5-7500 CPU\n",
+                                 encoding="utf-8")
+            result = smoke.timing_host("Linux", processor)
+            self.assertEqual(result["cpu_model"], "Intel(R) Core(TM) i5-7500 CPU")
+            self.assertNotIn("do-not-record", json.dumps(result))
+
+    def test_timing_host_uses_windows_processor_name_string(self):
+        from unittest.mock import MagicMock, patch
+
+        spec = spec_from_file_location("smoke_flash_preview", CLI)
+        smoke = module_from_spec(spec)
+        spec.loader.exec_module(smoke)
+        registry = MagicMock()
+        registry.QueryValueEx.return_value = ("Intel(R) Core(TM) i7-7500U CPU", 1)
+        with patch.dict(sys.modules, {"winreg": registry}):
+            self.assertEqual(smoke.timing_host("Windows")["cpu_model"], "Intel(R) Core(TM) i7-7500U CPU")
+        registry.OpenKey.assert_called_once_with(
+            registry.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0")
+        self.assertEqual(registry.QueryValueEx.call_args.args[1], "ProcessorNameString")
 
     def test_linux_counters_find_direct_child_and_read_proc_stat_fields(self):
         from tempfile import TemporaryDirectory
