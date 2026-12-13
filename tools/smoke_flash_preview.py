@@ -43,14 +43,37 @@ MEANING_LINES = {
         "Invoice पर H four seven nine लिखिए, H seven four nine नहीं।",
     ),
 }
+DELIVERY_LINES = {
+    "hindi_in": (
+        "ढक्कन बन्द हो तो ही डिब्बा लीजिए।",
+        "बिल के साथ दो अतिरिक्त तार रखिए, तीन नहीं।",
+        "मशीन की जाँच से पहले बिजली मत जोड़िए।",
+        "किराया बारह सौ रुपये है, बारह हज़ार नहीं।",
+    ),
+    "english_in": (
+        "Confirm the pickup after nine, not before nine.",
+        "Keep the spare red cable. Return the blue one.",
+        "Use reference T six nine two, not T nine six two.",
+        "The inspection fee is eighteen hundred rupees, not eight hundred.",
+    ),
+    "hinglish_in": (
+        "अगर सील टूटी हो तो box accept मत कीजिए।",
+        "पहले fitting check करिए। उसके बाद ही invoice भेजिए।",
+        "Courier को सिर्फ़ तीन cartons दीजिए, चार नहीं।",
+        "Service fee केवल बाईस सौ रुपये है। Delivery fee अलग है।",
+    ),
+}
 DEFAULT_CORPUS = "comparison"
 HOLDOUT_CORPUS = "meaning-v1"
-CORPORA = (DEFAULT_CORPUS, HOLDOUT_CORPUS)
+DELIVERY_CORPUS = "delivery-v2"
+CORPORA = (DEFAULT_CORPUS, HOLDOUT_CORPUS, DELIVERY_CORPUS)
 
 
 def prompt_for(language, voice, corpus):
     if corpus == HOLDOUT_CORPUS:
         return MEANING_LINES[language][VOICES.index(voice)]
+    if corpus == DELIVERY_CORPUS:
+        return DELIVERY_LINES[language][VOICES.index(voice)]
     if corpus != DEFAULT_CORPUS:
         raise ValueError("Unknown listening corpus")
     return LINES[language]

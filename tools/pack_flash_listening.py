@@ -10,7 +10,7 @@ import random
 import subprocess
 import wave
 
-from smoke_flash_preview import CORPORA, DEFAULT_CORPUS, HOLDOUT_CORPUS, LINES, VOICES, prompt_for
+from smoke_flash_preview import CORPORA, DEFAULT_CORPUS, LINES, VOICES, prompt_for
 
 TEMPLATE = """<!doctype html>
 <html lang="en">
@@ -171,7 +171,7 @@ def render(source, output, rng):
     guide = (
         "The four voices in each set read different lines. Write down each instruction before playing "
         "the next clip. Pay attention to quantities, reference codes and words like before, after or not."
-        if corpus == HOLDOUT_CORPUS else
+        if corpus != DEFAULT_CORPUS else
         "All four samples in a set use the same script, with voice order shuffled. "
         "Compare the clips and flag any voices that sound like the same person."
     )

@@ -121,6 +121,17 @@ On Windows, use `py -3.12` for both commands. Give the listener only `flash-mean
 
 See the [real-model development CPU run](TTS_FLASH_MEANING_V1.md) for example readback results and known weak words. The [dispatch wording check](TTS_FLASH_DISPATCH_SPELLING.md) found a more legible action word on these clips, but does not clear the full instruction. This check covers Hindi, Indian English and mixed-script Hinglish, not Roman-only Hinglish. It adds listening evidence, not a production pass or a factory performance benchmark.
 
+### Follow-up delivery check
+
+Use a fresh, different set if the listener has already seen the first meaning pack or if you want to check the exact [seal wording candidate](TTS_FLASH_SEAL_WORDING.md) alongside delivery timing, quantities, prices and an identifier without showing the answers:
+
+```sh
+python3 tools/smoke_flash_preview.py --corpus delivery-v2 --out ./flash-delivery-wavs
+python3 tools/pack_flash_listening.py --smoke ./flash-delivery-wavs --out ./flash-delivery-review
+```
+
+Open or forward only `flash-delivery-review/listen.html`. On Windows, substitute `py -3.12` for `python3`. Pair results with the key from **this** pack, not the comparison or meaning-v1 key. It contains one different line per voice per mode; note the actual instruction before moving on. No score is generated automatically, and these short prompts do not verify Roman Hinglish, production voice rights or real-call performance. [Development evidence](evidence/tts_flash_delivery_v2.json) records 12 real WAVs, offline Chromium playback and successful pairing of fixture results, not human ratings.
+
 On Ubuntu, the [worker thread-count comparison](TTS_FLASH_THREADS_DEV_CPU.md) can measure local CPU and worker memory separately from the browser. The published development CPU results are not factory measurements and do not change the default.
 
 To disable the preview, stop SwarAI and restart it without `SWARAI_FLASH_PREVIEW_DIR`. No deployment, authentication or desktop installation is required.

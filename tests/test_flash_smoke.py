@@ -121,12 +121,12 @@ class FlashSmokeTest(unittest.TestCase):
         self.assertIn("expected HTTP 200, received 302", self.run_case("redirect"))
 
     @unittest.skipUnless(shutil.which("ffmpeg"), "offline listening packs need FFmpeg")
-    def test_meaning_pack_and_comparison_pack_pair_with_own_keys(self):
+    def test_all_listening_corpora_pair_only_with_own_keys(self):
         from tempfile import TemporaryDirectory
         with TemporaryDirectory() as temp, fixture_server() as port:
             root = Path(temp)
             outputs = {}
-            for mode in ("comparison", "meaning-v1"):
+            for mode in ("comparison", "meaning-v1", "delivery-v2"):
                 samples, pack = root / (mode + "-wav"), root / mode
                 subprocess.run([sys.executable, str(CLI), "--port", str(port),
                                 "--corpus", mode, "--out", str(samples)], check=True, capture_output=True)
@@ -137,8 +137,11 @@ class FlashSmokeTest(unittest.TestCase):
                 key = json.loads((pack / "key.json").read_text(encoding="utf-8"))
                 html = (pack / "listen.html").read_text(encoding="utf-8")
                 prompts = {row["expected"] for row in key["clips"]}
-                self.assertEqual(len(prompts), 12 if mode == "meaning-v1" else 3)
+                self.assertEqual(len(prompts), 3 if mode == "comparison" else 12)
                 self.assertFalse(any(prompt in html for prompt in prompts))
+                self.assertEqual("read different lines" in html, mode != "comparison")
+                if mode == "delivery-v2":
+                    self.assertIn("अगर सील टूटी हो तो box accept मत कीजिए।", prompts)
                 answers = {"schema": 1, "pack": key["pack"],
                            "responses": [{"id": row["id"], "heard": "परीक्षण", "naturalness": 3}
                                          for row in key["clips"]],
@@ -157,7 +160,7 @@ class FlashSmokeTest(unittest.TestCase):
                 outputs[mode] = (pack / "key.json", result)
             wrong = subprocess.run([sys.executable, str(CLI.with_name("review_flash_listening.py")),
                                     "--key", str(outputs["comparison"][0]),
-                                    "--results", str(outputs["meaning-v1"][1]),
+                                    "--results", str(outputs["delivery-v2"][1]),
                                     "--out", str(root / "wrong.json")], capture_output=True, text=True)
             self.assertNotEqual(wrong.returncode, 0)
             self.assertIn("Pack ID does not match", wrong.stderr)
