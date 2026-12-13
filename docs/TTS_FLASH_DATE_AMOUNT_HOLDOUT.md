@@ -61,3 +61,16 @@ Rechecked the isolated result with ₹18,750 in a fictional quotation. Four vers
 Swift reversed “excludes” on Ahana, Vaidehi and Nakul and returned the malformed “and exclusive GST” on Anirban; none was counted as an unambiguous instruction. Both decoders kept the intended tax direction in all eight explicit-clause takes. For Ahana's explicit **included** take, Whisper Tiny returned “18700 and 50” rather than a single clear amount, so this was not a joint pass. Swift also heard “court” instead of “quote” consistently on both female presets; the table scores only the amount and tax, not the full sentence.
 
 The explicit **added** wording remains the stronger native-listening candidate in this one quotation. Ask listeners for the exact amount and whether GST is already included or added; do not show the script first. This was not a human listening test, a reason to rewrite commercial terms, or a change in any release gate.
+
+## Fifteen versus fifty pads, in Hindi and Indian English
+
+The release Rust preview rendered this quantity contrast using the same two candidates (Ahana and Anirban) in both languages. Two pinned local recognizers read the identical 8 kHz G.711 version of each of eight takes. The check required both the correct quantity and **pads**, not a price or merely a plausible number.
+
+| Language | Swift | Whisper Tiny | Both |
+| --- | ---: | ---: | ---: |
+| Hindi | 4/4 | 0/4 | 0/4 |
+| Indian English | 4/4 | 4/4 | 4/4 |
+
+In Hindi, Whisper Tiny read the fifteen-pad order as a price and rendered fifty as “5-4”. Swift retained both counts and the unit in all four Hindi takes. That disagreement is not proof of a pronunciation error or of human intelligibility. Audition both quantities and ask for both the number and its unit without showing the script. Do not infer that an English result transfers to Hindi, other voices or other quantities.
+
+[Exact inputs, hashes and recognizer output](evidence/tts_flash_quantity_15_50.json). Development CPU, two threads, no calls or native listening. No inference setting, model selection or release gate changed.
