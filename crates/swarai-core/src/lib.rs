@@ -294,3 +294,6 @@ mod pcm_wav_validation_tests {
         assert!(validate_pcm_wav(&audio, 1_000_000, 2_000).is_err());
     }
 }
+
+/// Real-time conversation frame and cancellation primitives.
+pub mod pipeline;
