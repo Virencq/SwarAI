@@ -26,3 +26,23 @@ python tools/probe_flash_quantity.py --engine-python /path/to/flash-venv/bin/pyt
   --assets /path/to/flash --shruti /path/to/shruti/onnx \
   --swift /path/to/swift-ct2 --out ./flash-quantity
 ```
+
+## Compact range punctuation, not just the endpoints
+
+Eight actual Flash HTTP renders on Ahana tested a fictional order for a range
+of 15 to 50 pads in Indian English and mixed-script Hinglish. In both modes
+`15-50` produced the **same WAV bytes as `15 50`**. The en-dash `15–50` and
+the explicit phrasing (`15 to 50` or `15 से 50`) produced matching WAVs with
+the range cue. Both offline decoders lost the range on the compact ASCII
+hyphen. Both recovered the English range with explicit wording, but the item
+was misheard. For Hinglish, Swift retained the range while Tiny did not
+reliably do so. [Prompts, SHA-256 hashes and raw readbacks](evidence/tts_flash_compact_quantity_ranges.json).
+
+Studio and the Flash-preview API now ask for explicit wording for a standalone
+ASCII hyphen between two short positive integers (one to three digits) in
+Indian English or mixed-script Hinglish. If it is a numeric reference, say
+“dash” instead. Nothing is changed automatically. Dates, longer or embedded
+codes, the en dash, Hindi mode and other number patterns are outside this
+guard; that does not approve their pronunciation. Use short, explicitly
+worded ranges and listen before use. This check does not select a production
+voice or validate the factory CPU.

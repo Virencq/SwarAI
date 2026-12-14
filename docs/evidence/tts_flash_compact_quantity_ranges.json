@@ -1,0 +1,154 @@
+{
+  "clips": [
+    {
+      "name": "english_in-hyphen-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "hyphen",
+      "text": "Order 15-50 pads.",
+      "wall_s": 10.977,
+      "duration_s": 3.475,
+      "full_sha256": "d6d9468594727db3c5f6bbaf1e3026aaf10384994cc63c79ad67d48a7f816624",
+      "phone_sha256": "fdae4d39b0699cdf07a2820e0a7c4678c713ff8d7861adce61199603987446a2",
+      "swift": "Order 1 5 05PAT.",
+      "whisper_tiny": "Order 1, 5, 5, 0 pads."
+    },
+    {
+      "name": "english_in-dash-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "dash",
+      "text": "Order 15–50 pads.",
+      "wall_s": 1.46,
+      "duration_s": 1.975,
+      "full_sha256": "196dc77286fa6510a3e1e5b7d3f89915d4674cf2935d7b654ba745136a3c0add",
+      "phone_sha256": "18ed9a23332193cf70bfaf440c11d3e485cb7d5b1b51c2af7e6ab5c3650e2287",
+      "swift": "Aur 15 to 50 pounds.",
+      "whisper_tiny": "all of 15 to 50 bands."
+    },
+    {
+      "name": "english_in-space-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "space",
+      "text": "Order 15 50 pads.",
+      "wall_s": 2.202,
+      "duration_s": 3.475,
+      "full_sha256": "d6d9468594727db3c5f6bbaf1e3026aaf10384994cc63c79ad67d48a7f816624",
+      "phone_sha256": "fdae4d39b0699cdf07a2820e0a7c4678c713ff8d7861adce61199603987446a2",
+      "swift": "Order 1 5 05PAT.",
+      "whisper_tiny": "Order 1, 5, 5, 0 pads."
+    },
+    {
+      "name": "english_in-words-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "words",
+      "text": "Order 15 to 50 pads.",
+      "wall_s": 1.284,
+      "duration_s": 1.975,
+      "full_sha256": "196dc77286fa6510a3e1e5b7d3f89915d4674cf2935d7b654ba745136a3c0add",
+      "phone_sha256": "18ed9a23332193cf70bfaf440c11d3e485cb7d5b1b51c2af7e6ab5c3650e2287",
+      "swift": "Aur 15 to 50 pounds.",
+      "whisper_tiny": "all of 15 to 50 bands."
+    },
+    {
+      "name": "hinglish_in-hyphen-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "hyphen",
+      "text": "15-50 pads का order दीजिए।",
+      "wall_s": 3.404,
+      "duration_s": 3.7,
+      "full_sha256": "9ceea4cb5c0d426e8dfa3b5fe79dfdafb039d7d82c26374a7c3d23a6926bb441",
+      "phone_sha256": "c96cc4afb276f188361b0b9aa3d7d87ca6dde47bef0b1405e6d2cabbd6e85a55",
+      "swift": "Ek, paanch, paanch shoony pads ka order dijie.",
+      "whisper_tiny": "1,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5"
+    },
+    {
+      "name": "hinglish_in-dash-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "dash",
+      "text": "15–50 pads का order दीजिए।",
+      "wall_s": 1.915,
+      "duration_s": 2.4,
+      "full_sha256": "33d05ab64c5deb9c791065eda947974f49f9f5c80a20d9465e82f23ff1f86e39",
+      "phone_sha256": "0f1093fda973c927c0a5deaed48eb86dd981d5a1b0cc1cd8853845c9d9dfb5e6",
+      "swift": "Pandrah se pachaas parts ka order dijie.",
+      "whisper_tiny": "Pandrasi Pachas Pachas Pachas ka order dhiji."
+    },
+    {
+      "name": "hinglish_in-space-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "space",
+      "text": "15 50 pads का order दीजिए।",
+      "wall_s": 2.752,
+      "duration_s": 3.7,
+      "full_sha256": "9ceea4cb5c0d426e8dfa3b5fe79dfdafb039d7d82c26374a7c3d23a6926bb441",
+      "phone_sha256": "c96cc4afb276f188361b0b9aa3d7d87ca6dde47bef0b1405e6d2cabbd6e85a55",
+      "swift": "Ek, paanch, paanch shoony pads ka order dijie.",
+      "whisper_tiny": "1,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5"
+    },
+    {
+      "name": "hinglish_in-words-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "words",
+      "text": "15 से 50 pads का order दीजिए।",
+      "wall_s": 1.78,
+      "duration_s": 2.4,
+      "full_sha256": "33d05ab64c5deb9c791065eda947974f49f9f5c80a20d9465e82f23ff1f86e39",
+      "phone_sha256": "0f1093fda973c927c0a5deaed48eb86dd981d5a1b0cc1cd8853845c9d9dfb5e6",
+      "swift": "Pandrah se pachaas parts ka order dijie.",
+      "whisper_tiny": "Pandrasi Pachas Pachas Pachas ka order dhiji."
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "baseline": "920df49e128901e5c4bc15fb064a07304fcb86a8",
+  "scope": "one preview voice, two languages, synthetic text, no human listening",
+  "platform": "Linux CPU-only development host, not factory hardware",
+  "phone_transform": "FFmpeg mono 8 kHz G.711 mu-law, 300 Hz highpass and 3400 Hz lowpass",
+  "decoder_settings": "forced English or Hindi; offline; two CPU threads; int8; beam 5; no VAD",
+  "hash_findings": [
+    "In each locale ASCII hyphen and space are byte-identical.",
+    "In each locale en dash and explicit range wording are byte-identical."
+  ]
+}

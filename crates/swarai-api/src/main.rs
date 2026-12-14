@@ -13,7 +13,7 @@ use swarai_core::{
     validate_pcm_wav, LanguageMode, RecognitionOptions, SpeechRecognizer, SpeechSynthesizer,
     SpeechStyle, SynthesisOptions, VoiceId, SwarError,
 };
-use swarai_models::{flash_preview_has_abbreviated_mm_pair, flash_preview_has_ambiguous_rupee_suffix, flash_preview_has_invalid_numeric_date, flash_preview_has_invalid_rupee_grouping, flash_preview_has_leading_decimal, flash_preview_has_midnight_fallback, flash_preview_has_negative_mm, flash_preview_letters_supported, FlashPreview, MithiTiny, WhisperRecognizer, WhisperServerConfig, FLASH_PREVIEW_MAX_CHARS};
+use swarai_models::{flash_preview_has_abbreviated_mm_pair, flash_preview_has_ambiguous_quantity_range, flash_preview_has_ambiguous_rupee_suffix, flash_preview_has_invalid_numeric_date, flash_preview_has_invalid_rupee_grouping, flash_preview_has_leading_decimal, flash_preview_has_midnight_fallback, flash_preview_has_negative_mm, flash_preview_letters_supported, FlashPreview, MithiTiny, WhisperRecognizer, WhisperServerConfig, FLASH_PREVIEW_MAX_CHARS};
 use tokio::sync::Semaphore;
 
 const MAX_AUDIO_BYTES: usize = 25 * 1024 * 1024;
@@ -200,6 +200,15 @@ async fn flash_preview_speech(
             StatusCode::BAD_REQUEST,
             "flash_preview_abbreviated_mm_pair",
             "Name each dimension and spell out the unit (millimeters or मिलीमीटर). Flash can lose the separator or the unit in compact pairs.",
+        );
+    }
+    if request.text.chars().count() <= FLASH_PREVIEW_MAX_CHARS
+        && flash_preview_has_ambiguous_quantity_range(&request.text, request.language)
+    {
+        return error_response(
+            StatusCode::BAD_REQUEST,
+            "flash_preview_ambiguous_quantity_range",
+            "Flash can drop the hyphen between numbers. Spell out the range (15 to 50 or 15 से 50), or say dash if this is a reference code.",
         );
     }
     if request.text.chars().count() <= FLASH_PREVIEW_MAX_CHARS

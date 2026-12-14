@@ -788,6 +788,22 @@ pub fn flash_preview_has_midnight_fallback(text: &str) -> bool {
     false
 }
 
+/// Flash can drop a compact ASCII hyphen between short positive integers.
+/// Do not interpret dates, longer references, or embedded product codes.
+pub fn flash_preview_has_ambiguous_quantity_range(text: &str, mode: LanguageMode) -> bool {
+    if !matches!(mode, LanguageMode::EnglishIn | LanguageMode::HinglishIn) {
+        return false;
+    }
+    fn short_positive(value: &str) -> bool {
+        (1..=3).contains(&value.len())
+            && value.as_bytes()[0] != b'0'
+            && value.bytes().all(|digit| digit.is_ascii_digit())
+    }
+    text.split(|c: char| c.is_whitespace() || ",!?;()[]{}।॥\"'‘’“”".contains(c))
+        .filter_map(|token| token.trim_end_matches('.').split_once('-'))
+        .any(|(left, right)| short_positive(left) && short_positive(right))
+}
+
 /// Catch impossible standalone dates before Flash falls back to reading digits.
 /// Dates embedded in identifiers, URL paths or free-form month names are not parsed.
 pub fn flash_preview_has_invalid_numeric_date(text: &str) -> bool {
@@ -851,6 +867,9 @@ fn flash_preview_inputs(text: &str, options: &SynthesisOptions) -> Result<(&'sta
     }
     if flash_preview_has_abbreviated_mm_pair(text) {
         return Err(SwarError::InvalidRequest("Spell out the millimeter unit for both dimensions".into()));
+    }
+    if flash_preview_has_ambiguous_quantity_range(text, options.language) {
+        return Err(SwarError::InvalidRequest("Spell out the range or say dash if this is a reference code".into()));
     }
     if flash_preview_has_ambiguous_rupee_suffix(text, options.language) {
         return Err(SwarError::InvalidRequest("Write the full rupee amount instead of shorthand".into()));
@@ -953,6 +972,20 @@ mod flash_preview_tests {
                      "Use ±5 mm.", "Use -5 m.", "Serial -5 mm2.", "Use -5. mm.",
                      "Use minus five millimeters.", "Offset माइनस पाँच millimeter रखें।"] {
             assert!(!flash_preview_has_negative_mm(text), "{text}");
+        }
+    }
+
+    #[test]
+    fn flags_compact_ascii_quantity_ranges_only_in_affected_modes() {
+        for text in ["Order 15-50 pads.", "Use (5-7) millimeters.", "15-50 pads का order दीजिए।"] {
+            assert!(flash_preview_has_ambiguous_quantity_range(text, LanguageMode::EnglishIn), "{text}");
+            assert!(flash_preview_has_ambiguous_quantity_range(text, LanguageMode::HinglishIn), "{text}");
+            assert!(!flash_preview_has_ambiguous_quantity_range(text, LanguageMode::HindiIn), "{text}");
+        }
+        for text in ["Order 15 to 50 pads.", "Order 15–50 pads.", "2028-02-29.", "Code P15-50.",
+                     "Code 015-50.", "Code 555-0106.", "Code 15-50-7.", "Code 15-50B.",
+                     "15.5-50 pads.", "15-50.5 pads.", "https://example.test/15-50"] {
+            assert!(!flash_preview_has_ambiguous_quantity_range(text, LanguageMode::EnglishIn), "{text}");
         }
     }
 
