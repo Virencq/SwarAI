@@ -186,3 +186,31 @@ the listener until they have written down what they heard.
 This is decoder disagreement, not evidence that a phone listener heard a
 wrong price. Expansion did not close the disagreement, so there is no
 automatic rewrite, new rejection rule, or production recommendation.
+
+## Hinglish length and width: the unit and the axes are separate
+
+A fictional gasket example compared the same ordered pair, **1.5 mm and
+2.5 mm**, in three wordings across all four Flash candidates. The compact
+version used `1.5 × 2.5 mm`. The second changed only the unit to
+`मिलीमीटर`. The third named length and width separately, with the unit
+after each decimal. These are listening examples, not part specifications.
+
+The pinned frontend read the sign as **गुणा** in both compact variants.
+With `mm`, its pronunciation ended in a single `m` sound before the
+sentence ending. Spelling out the unit produced the Hindi millimetre
+pronunciation without changing the sign. The fully written version named
+both axes and no longer used multiplication.
+
+| Wording | Swift: both values in order and the correct unit | Whisper Tiny: both values in order and the correct unit |
+| --- | --- | --- |
+| Sign and `mm` | 0/4; the two values were recognizable but not the unit | 0/4 |
+| Same sign, `मिलीमीटर` | 4/4; still says multiplication | 0/4; the unit is recognizable but the values are not read as clear decimals |
+| Separate length and width, unit twice | 4/4; recognizably named both axes | 0/4; the unit is recognizable but the values are not read as clear decimals |
+
+The [12-clip evidence](evidence/tts_flash_hinglish_two_dimensions.json)
+records the exact scripts, phonemes, WAV integrity hashes and both offline
+readbacks after the same phone-band conversion. Roman-only form was blocked
+by the preview API rather than silently rerouted. For blind listening,
+compare the first and third scripts without showing the text: ask for the
+exact **length, width, and unit**. The written-out version is a manual
+candidate, not a change in defaults, a human pass, or a production decision.
