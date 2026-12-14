@@ -47,3 +47,20 @@ reliably confirm the condition and action across both formats. The standalone
 closing clips also produced disagreements. Use a short sentence for an
 initial listening check; do not turn on automatic splitting or infer that
 critical speech is clearer. No model, runtime code, or milestone changed.
+
+### Repeat the split check on your PC
+
+With the local preview running and FFmpeg on PATH, try the Hinglish script:
+
+```bash
+python tools/probe_flash_paragraphs.py --port 8787 --compare-sentences --language hinglish_in --out flash-sentence-local
+```
+
+Use the actual API port and a fresh output folder. On Windows, use
+`py -3.12` instead of `python` if needed. Omit `--language` to run Hindi,
+Indian English, and Hinglish. The command uses fixed fictional scripts,
+warms the model, and saves whole, joined and isolated closing WAVs plus
+8 kHz phone copies. It records the exact text, audio hashes and individual
+request times in `render.json`; it does not score the clips. Compare the
+last instruction without looking at the text first. No microphone, carrier,
+account credentials or external requests are needed.
