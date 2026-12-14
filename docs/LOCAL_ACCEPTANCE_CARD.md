@@ -25,6 +25,16 @@ If reporting results, the useful details are: exact CPU model and OS, first and 
 
 To report just the CPU name, run `grep -m1 '^model name' /proc/cpuinfo` on Ubuntu, or `(Get-CimInstance Win32_Processor).Name` in PowerShell. Intel's [Core i5-7500 desktop](https://www.intel.com/content/www/us/en/products/sku/97123/intel-core-i57500-processor-6m-cache-up-to-3-80-ghz/specifications.html) and [Core i7-7500U mobile](https://www.intel.com/content/www/us/en/products/sku/95451/intel-core-i77500u-processor-4m-cache-up-to-3-50-ghz/specifications.html) are different CPUs; the name keeps their timing results separate. This does not assume which processor the factory host uses.
 
+## Short blind check: two phone-quality clips
+
+If you have time for only one listening check, start the Flash preview above. With FFmpeg installed and from the repository root, run:
+
+```sh
+python3 tools/pack_flash_dispatch_pair.py --out ./flash-dispatch-listen
+```
+
+On Windows substitute `py -3.12` for `python3`. Open `flash-dispatch-listen/listen.html` locally. Have the listener write down what each clip asks them to do and whether A, B or neither is clearer, without opening `key.json`. This checks one instruction on Ahana in two manually written variants. It does not approve a voice, measure factory latency, or replace the four-voice checks above.
+
 ## What the build does and does not prove
 
 | Status | Evidence and limit |
