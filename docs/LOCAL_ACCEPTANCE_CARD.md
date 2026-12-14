@@ -111,3 +111,20 @@ The December 14 [release-profile rehearsal](evidence/flash_sprint_candidate_rehe
 The four-voice listening pack converts the exact source WAV bytes checked against the test report. It refuses silent phone audio or byte-identical phone clips within a language set, so neither is presented as a distinct voice. Different bytes still do not prove the voices sound distinct; the blind native listening check is required.
 
 The preview rejects a generated WAV whose sample frames are all identical, instead of offering a silent file for download. A worker fixture returned a well-formed silent WAV, then recovered on a fresh worker. This catches constant samples only; it does not judge the naturalness, loudness or meaning of a real recording, and it does not change what microphone recordings the STT endpoint accepts.
+
+### Keep playback level consistent when judging voices
+
+The [digital level check](evidence/flash_listening_levels.json) used 24 real
+Flash WAVs (the comparison and different-line delivery sets) and their
+offline phone-band copies. There were no full-scale samples in either
+format. Across each same-script language group, the whole-clip phone
+RMS spread was at most 1.5 dB. That is a check for large digital level
+differences in these files, not perceived loudness, speaker quality or
+the level on a real phone route. Keep the same comfortable playback
+volume when comparing; don't normalize individual clips or change the
+preview's gain based on this result.
+
+To repeat the measurement on a new smoke directory, run
+`python3 tools/audit_flash_audio_levels.py --smoke ./flash-local-review --out ./flash-levels.json`.
+The report contains hashes and measurements only; it does not contain audio
+or approve any voice.
