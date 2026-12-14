@@ -222,3 +222,11 @@ After the change the first request after the idle exit returned HTTP 200
 on the same Rust server process with a new Flash worker. The WAV was
 byte-identical to the take before the exit. This does not establish Windows
 process recovery, physical playback, or a production voice sign-off.
+
+A separate [Chromium recovery check](evidence/flash_studio_mid_request_exit.json)
+stopped the owned worker after it received a request, rather than while idle.
+The browser received HTTP 502, labelled the retained WAV as the last successful
+take, and sent no automatic retry. Pressing Generate again started a fresh
+worker and returned the same WAV as the initial success. The three clicks
+returned 200, 502 and 200 through the same loopback Rust server. This used
+fault injection and real synthesis on Linux, not a native or production test.
