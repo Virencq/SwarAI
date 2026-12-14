@@ -1,0 +1,115 @@
+{
+  "source_commit": "d661a2334deb53a6871d28f4e555ca23dc750d3c",
+  "flash_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "scope": "local development Linux; one release-profile Rust server and one CPU Flash worker; model disabled on production endpoint",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "flash_threads": 2,
+  "first_complete_wav_s": 9.756,
+  "next_11_median_complete_wav_s": 2.631,
+  "rust_tests_passed": 58,
+  "fixture_browser_viewports_px": [
+    1440,
+    390,
+    320
+  ],
+  "linux_footprint": {
+    "scope": "Linux process lifetime peak resident memory; not combined peak memory",
+    "api_peak_rss_kib": 3816,
+    "worker_peak_rss_kib": 1151748,
+    "api_suite_cpu_s": 0.01,
+    "worker_since_start_cpu_s": 68.35,
+    "worker_after_first_wav_cpu_s": 55.99
+  },
+  "samples": [
+    {
+      "file": "hindi_in-f1_female_natural.wav",
+      "sha256": "48d9958e2a30e950f40c52d0371c21705f944e5e48b836140d5ccaf70faf1642",
+      "duration_s": 2.6,
+      "request_s": 9.756,
+      "rtf": 3.752
+    },
+    {
+      "file": "hindi_in-f2_female_professional.wav",
+      "sha256": "58741700febb92194a8df58db98df4db62e7ffb62e9da2b78e8e8c26d315de88",
+      "duration_s": 2.6,
+      "request_s": 2.228,
+      "rtf": 0.857
+    },
+    {
+      "file": "hindi_in-m1_male_natural.wav",
+      "sha256": "9a9848e7a82e54da3b12abc2535b21836d1a4800f04e816e525f6dc3273aa353",
+      "duration_s": 2.5,
+      "request_s": 2.042,
+      "rtf": 0.817
+    },
+    {
+      "file": "hindi_in-m2_male_professional.wav",
+      "sha256": "ebeed839b1fe89447932b1d5d5ddab2cc6f5df92675cc05302fc644dd44e2f83",
+      "duration_s": 2.55,
+      "request_s": 2.273,
+      "rtf": 0.891
+    },
+    {
+      "file": "english_in-f1_female_natural.wav",
+      "sha256": "d3ab0f3aef0cd802dc906268f2b81be5c651f1fe11697a7cf33aa504453ea891",
+      "duration_s": 3.725,
+      "request_s": 2.995,
+      "rtf": 0.804
+    },
+    {
+      "file": "english_in-f2_female_professional.wav",
+      "sha256": "857dcfa34cc5e66173f9cd461ff0d55344260cdcba560dd98098e025df97e512",
+      "duration_s": 3.625,
+      "request_s": 2.457,
+      "rtf": 0.678
+    },
+    {
+      "file": "english_in-m1_male_natural.wav",
+      "sha256": "52b7b807406f77feb4477a8423fd32a7b61bd86214fa5df520f31745d88bcb40",
+      "duration_s": 3.475,
+      "request_s": 2.669,
+      "rtf": 0.768
+    },
+    {
+      "file": "english_in-m2_male_professional.wav",
+      "sha256": "20ffefd9c53f717dd978c1f9ff2b028870ee41b5ae5766840bcdff2f64ccf2d6",
+      "duration_s": 3.5,
+      "request_s": 2.809,
+      "rtf": 0.803
+    },
+    {
+      "file": "hinglish_in-f1_female_natural.wav",
+      "sha256": "c0cf74c8918501f812ffb5dfa59cf7ffad3403ba179203d4cb5ca4ea8db7c777",
+      "duration_s": 3.15,
+      "request_s": 2.631,
+      "rtf": 0.835
+    },
+    {
+      "file": "hinglish_in-f2_female_professional.wav",
+      "sha256": "f0f7af1742f18d57d0f8fe6cbc0b8bac9e094373a541af771d98c541314a9c26",
+      "duration_s": 3.05,
+      "request_s": 2.108,
+      "rtf": 0.691
+    },
+    {
+      "file": "hinglish_in-m1_male_natural.wav",
+      "sha256": "27d7a76dc892cece61fd1aadb1894e2019a02bf8e95edece64b2dbd168fc69a8",
+      "duration_s": 2.9,
+      "request_s": 2.824,
+      "rtf": 0.974
+    },
+    {
+      "file": "hinglish_in-m2_male_professional.wav",
+      "sha256": "9a3864f87befa1506a58f100d8947c9b6aafc23efd44448805098bb20f9fdbfa",
+      "duration_s": 2.95,
+      "request_s": 3.109,
+      "rtf": 1.054
+    }
+  ],
+  "not_verified": [
+    "Windows or factory i5 runtime",
+    "naturalness or pronunciation sign-off",
+    "first-playable audio or concurrent calls",
+    "commercial voice rights"
+  ]
+}

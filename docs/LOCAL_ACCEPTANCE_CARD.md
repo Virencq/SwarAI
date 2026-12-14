@@ -47,6 +47,9 @@ On Windows substitute `py -3.12` for `python3`. Open `flash-dispatch-listen/list
 
 Use [issue #3](https://github.com/Virencq/SwarAI/issues/3) for the full gate list and current evidence.
 
-### Latest development replay
+### Development rehearsals
 
 All 12 comparison WAVs were generated from a fresh server. The hashes differed from a previous development run, but the audio format and frame counts matched and the largest difference was 4 counts on the 16-bit PCM scale. Use hashes to check files from the same pack, not as a cross-machine acceptance test. The offline listening pack was generated, not rated by a human. On this development Xeon session, the first complete WAV took 12.774 s and the next 11 had a 3.890 s median. These numbers are not an i5 benchmark or a release threshold. [Replay evidence](evidence/flash_local_acceptance_card_smoke.json).
+
+
+The December 14 [release-profile rehearsal](evidence/flash_sprint_candidate_rehearsal.json) passed all 58 Rust tests and returned 12 real Flash WAVs through a fresh local API. On an AMD EPYC development machine with two worker threads, the first complete WAV took 9.756 s; the median of the next 11 was 2.631 s. The separate lifetime peaks were about 3.7 MiB for the API and 1.10 GiB for the worker. Chromium fixture checks passed at 320, 390 and 1440 px. These timings are not phone latency or i5 results; browser fixtures do not verify STT or a physical microphone. No milestone or model decision changed.
