@@ -68,3 +68,27 @@ class FlashListeningInputTests(unittest.TestCase):
         page = (self.root / "pace/listen.html").read_text(encoding="utf-8")
         self.assertNotIn(key["clips"][0]["script"], page)
         self.assertNotIn("pace_1.00_vs_1.08", page)
+
+    def test_seal_pair_keeps_the_two_opposite_actions_out_of_the_listening_page(self):
+        def synthesize(_, _path, payload, _label):
+            broken = "टूटी" in payload["text"]
+            return fixture_wav((b"\x01\x00" if broken else b"\x02\x00") * 120), .005, 1
+        with patch("pack_flash_dispatch_pair.validated_preview_wav", side_effect=synthesize) as synth:
+            with patch("pack_flash_dispatch_pair.phone_audio", side_effect=lambda src, faster: src.read_bytes()):
+                pack(8787, self.root / "seal", compare_seal=True)
+        self.assertEqual(synth.call_count, 2)
+        key = json.loads((self.root / "seal/key.json").read_text(encoding="utf-8"))
+        self.assertEqual(key["comparison"], "seal_instruction")
+        actions = {row["variant"]: row["expected_action"] for row in key["clips"]}
+        self.assertEqual(actions, {"broken": "Do not accept if the seal is broken.",
+                                   "intact": "Accept if the seal is intact."})
+        page = (self.root / "seal/listen.html").read_text(encoding="utf-8")
+        for clip in key["clips"]:
+            self.assertNotIn(clip["script"], page)
+            self.assertNotIn(clip["expected_action"], page)
+        self.assertIn("flash-listening-notes.json", page)
+
+    def test_pace_and_seal_cannot_be_combined(self):
+        with self.assertRaisesRegex(ValueError, "Choose either"):
+            pack(8787, self.root / "invalid", compare_pace=True, compare_seal=True)
+        self.assertFalse((self.root / "invalid").exists())

@@ -16,20 +16,29 @@ from pack_flash_listening import phone_audio
 from smoke_flash_preview import validated_preview_wav
 
 
-SCRIPTS = (
+DISPATCH_SCRIPTS = (
     ("latin", "Battery backup check से पहले dispatch मत करिए।"),
     ("devanagari", "Battery backup check से पहले डिस्पैच मत करिए।"),
 )
 
+SEAL_SCRIPTS = (
+    ("broken", "अगर seal टूटी है तो shipment स्वीकार मत कीजिए।"),
+    ("intact", "अगर seal सही है तो shipment स्वीकार कीजिए।"),
+)
+SEAL_ACTIONS = {"broken": "Do not accept if the seal is broken.",
+                "intact": "Accept if the seal is intact."}
 
-def pack(port, out, *, compare_pace=False):
+
+def pack(port, out, *, compare_pace=False, compare_seal=False):
     if out.exists():
         raise ValueError("Choose a new output directory")
+    if compare_pace and compare_seal:
+        raise ValueError("Choose either the pace comparison or the seal comparison")
     if compare_pace:
         # Reuse one generated waveform so the only intended difference is pace.
-        pairs = [("normal", SCRIPTS[1][1]), ("faster", SCRIPTS[1][1])]
+        pairs = [("normal", DISPATCH_SCRIPTS[1][1]), ("faster", DISPATCH_SCRIPTS[1][1])]
     else:
-        pairs = list(SCRIPTS)
+        pairs = list(SEAL_SCRIPTS if compare_seal else DISPATCH_SCRIPTS)
     secrets.SystemRandom().shuffle(pairs)
     labels, key, rendered = [], [], {}
     with TemporaryDirectory(prefix="swarai-dispatch-") as tmp:
@@ -52,6 +61,7 @@ def pack(port, out, *, compare_pace=False):
                           f'<label for="heard-{label}">What did you hear in clip {label}?</label>'
                           f'<textarea id="heard-{label}" rows="2" maxlength="500"></textarea></section>')
             key.append({"clip": label, "variant": variant, "script": script, "duration_s": duration,
+                        **({"expected_action": SEAL_ACTIONS[variant]} if compare_seal else {}),
                         "phone_duration_s": phone_duration,
                         "full_wav_sha256": hashlib.sha256(wav).hexdigest(),
                         "phone_wav_sha256": hashlib.sha256(phone).hexdigest()})
@@ -103,18 +113,25 @@ document.getElementById("save").addEventListener("click", () => {
 </script></html>
 """
     out.mkdir(parents=True, exist_ok=False)
+    if compare_seal:
+        page = page.replace("flash-dispatch-notes.json", "flash-listening-notes.json")
     (out / "listen.html").write_text(page.replace("__PAIR_ID__", pair_id), encoding="utf-8")
     (out / "key.json").write_text(json.dumps({
         "pair_id": pair_id, "voice": "Ahana", "scope": "manual listening only",
-        "comparison": "pace_1.00_vs_1.08" if compare_pace else "dispatch_spelling",
-        "meaning": "Do not dispatch before checking the battery backup.", "clips": key,
+        "comparison": ("seal_instruction" if compare_seal else
+                       "pace_1.00_vs_1.08" if compare_pace else "dispatch_spelling"),
+        "meaning": ("Read the expected action for each clip independently." if compare_seal else
+                    "Do not dispatch before checking the battery backup."),
+        "clips": key,
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8787, help="Running Flash preview port on 127.0.0.1")
-    parser.add_argument("--pace", action="store_true", help="Compare one Ahana take at 1.00x and 1.08x")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--seal", action="store_true", help="Compare accept and refuse shipment instructions")
+    mode.add_argument("--pace", action="store_true", help="Compare one Ahana take at 1.00x and 1.08x")
     parser.add_argument("--out", type=Path, required=True, help="New local output directory")
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
@@ -122,7 +139,7 @@ def main():
     if not shutil.which("ffmpeg"):
         parser.error("Install FFmpeg to make the phone-quality copies")
     try:
-        pack(args.port, args.out, compare_pace=args.pace)
+        pack(args.port, args.out, compare_pace=args.pace, compare_seal=args.seal)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Listening pair failed: {error}\n")
     print(f"Open {args.out / 'listen.html'} locally. Keep the answer key separate.")

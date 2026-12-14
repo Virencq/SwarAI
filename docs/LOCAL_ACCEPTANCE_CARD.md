@@ -37,6 +37,16 @@ On Windows substitute `py -3.12` for `python3`. Open `flash-dispatch-listen/list
 
 `python3 tools/pack_flash_dispatch_pair.py --pace --out ./flash-pace-listen` instead compares the same Ahana take at 1.00× and at a pitch-preserving 1.08× before phone conversion. This needs only one synthesis request. The listener sees A/B only; the key records the pace and source hash. This checks pace preference at phone quality, not inference latency or the browser's playback-rate algorithm. In the development replay, the two phone copies were 2.850 s and 2.652 s from the same source waveform, and both played in offline mobile Chromium. No human preference was recorded.
 
+### Check opposite shipment instructions
+
+To repeat the [seal instruction diagnostic](TTS_FLASH_SEAL_WORDING.md#accept-versus-do-not-accept-two-voice-phone-check) with a listener instead of a speech recognizer, generate a separate phone-quality Ahana pair:
+
+```sh
+python3 tools/pack_flash_dispatch_pair.py --seal --out ./flash-seal-listen
+```
+
+Ask the listener to write the seal condition and what action they heard for each clip before opening the key. Score the condition and action separately for A and B: a missing or reversed condition/action is not a pass, even when the clip sounds clear. Keep the pack and notes local. This uses two different fixed scripts and does not test pace or change production wording.
+
 ## What the build does and does not prove
 
 | Status | Evidence and limit |
