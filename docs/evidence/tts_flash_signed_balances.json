@@ -1,0 +1,235 @@
+{
+  "clips": [
+    {
+      "name": "english_in-minus_before-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "minus_before",
+      "text": "The balance is −₹1,250.",
+      "wall_s": 13.332,
+      "duration_s": 3.675,
+      "full_sha256": "fa6e151dcd92c712960f2a5adbc5520542da8e589aa2ba2a3ffca4f6a69f1a4c",
+      "phone_sha256": "03a509b8a5ef850fe1695d9b4a1297534cae63954bf756860ae19e850bc77dee",
+      "swift": "The balance is minus 1250 rupees.",
+      "whisper_tiny": "The balance is minus 1,250 rupees."
+    },
+    {
+      "name": "english_in-minus_after-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "minus_after",
+      "text": "The balance is ₹−1,250.",
+      "wall_s": 3.4,
+      "duration_s": 3.675,
+      "full_sha256": "fa6e151dcd92c712960f2a5adbc5520542da8e589aa2ba2a3ffca4f6a69f1a4c",
+      "phone_sha256": "03a509b8a5ef850fe1695d9b4a1297534cae63954bf756860ae19e850bc77dee",
+      "swift": "The balance is minus 1250 rupees.",
+      "whisper_tiny": "The balance is minus 1,250 rupees."
+    },
+    {
+      "name": "english_in-hyphen_before-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "hyphen_before",
+      "text": "The balance is -₹1,250.",
+      "wall_s": 3.299,
+      "duration_s": 3.675,
+      "full_sha256": "fa6e151dcd92c712960f2a5adbc5520542da8e589aa2ba2a3ffca4f6a69f1a4c",
+      "phone_sha256": "03a509b8a5ef850fe1695d9b4a1297534cae63954bf756860ae19e850bc77dee",
+      "swift": "The balance is minus 1250 rupees.",
+      "whisper_tiny": "The balance is minus 1,250 rupees."
+    },
+    {
+      "name": "english_in-positive-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "positive",
+      "text": "The balance is ₹1,250.",
+      "wall_s": 3.303,
+      "duration_s": 3.35,
+      "full_sha256": "f9955a5f2e81cff5f5eb4cf7339db42fbbbcf3c11f445f194126db5ea899d8a9",
+      "phone_sha256": "9a11cba4af43ba73388a2c29750b1d8663f3ac8ad95f8338576c9c90a32be5ca",
+      "swift": "The balance is 1250 rupees.",
+      "whisper_tiny": "The balance is 1,250 rupees."
+    },
+    {
+      "name": "english_in-spoken_minus-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "spoken_minus",
+      "text": "The balance is minus ₹1,250.",
+      "wall_s": 3.163,
+      "duration_s": 3.675,
+      "full_sha256": "fa6e151dcd92c712960f2a5adbc5520542da8e589aa2ba2a3ffca4f6a69f1a4c",
+      "phone_sha256": "03a509b8a5ef850fe1695d9b4a1297534cae63954bf756860ae19e850bc77dee",
+      "swift": "The balance is minus 1250 rupees.",
+      "whisper_tiny": "The balance is minus 1,250 rupees."
+    },
+    {
+      "name": "hinglish_in-minus_before-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "minus_before",
+      "text": "Balance −₹1,250 है।",
+      "wall_s": 3.861,
+      "duration_s": 3.225,
+      "full_sha256": "18acc5917ac38f03d5c096c4747384291b394e4b1e467143b0c2ccfde674966d",
+      "phone_sha256": "8eb40e9e02553657c2b9ff327a4d3045f50459be11c815dae3703176f5835a50",
+      "swift": "Balance minus ek hazaar do sau pachaas rupe hai.",
+      "whisper_tiny": "valence minus 1-225 rupees."
+    },
+    {
+      "name": "hinglish_in-minus_after-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "minus_after",
+      "text": "Balance ₹−1,250 है।",
+      "wall_s": 2.571,
+      "duration_s": 3.225,
+      "full_sha256": "18acc5917ac38f03d5c096c4747384291b394e4b1e467143b0c2ccfde674966d",
+      "phone_sha256": "8eb40e9e02553657c2b9ff327a4d3045f50459be11c815dae3703176f5835a50",
+      "swift": "Balance minus ek hazaar do sau pachaas rupe hai.",
+      "whisper_tiny": "valence minus 1-225 rupees."
+    },
+    {
+      "name": "hinglish_in-hyphen_before-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "hyphen_before",
+      "text": "Balance -₹1,250 है।",
+      "wall_s": 2.694,
+      "duration_s": 3.225,
+      "full_sha256": "18acc5917ac38f03d5c096c4747384291b394e4b1e467143b0c2ccfde674966d",
+      "phone_sha256": "8eb40e9e02553657c2b9ff327a4d3045f50459be11c815dae3703176f5835a50",
+      "swift": "Balance minus ek hazaar do sau pachaas rupe hai.",
+      "whisper_tiny": "valence minus 1-225 rupees."
+    },
+    {
+      "name": "hinglish_in-positive-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "positive",
+      "text": "Balance ₹1,250 है।",
+      "wall_s": 2.048,
+      "duration_s": 2.725,
+      "full_sha256": "76211b1bc684dc07a2c6f9f7bd4a37ccb1104810183a05fe17678ce1aca06850",
+      "phone_sha256": "0e533b5382b5afb6acf681cf2d1d3b9b726c422173d11a9ea5aaf67e9efcb48e",
+      "swift": "Balance ek hazaar do sau pachaas rupe hai.",
+      "whisper_tiny": "Balans 1-225 rupee."
+    },
+    {
+      "name": "hinglish_in-spoken_minus-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "spoken_minus",
+      "text": "Balance माइनस ₹1,250 है।",
+      "wall_s": 2.695,
+      "duration_s": 3.225,
+      "full_sha256": "18acc5917ac38f03d5c096c4747384291b394e4b1e467143b0c2ccfde674966d",
+      "phone_sha256": "8eb40e9e02553657c2b9ff327a4d3045f50459be11c815dae3703176f5835a50",
+      "swift": "Balance minus ek hazaar do sau pachaas rupe hai.",
+      "whisper_tiny": "valence minus 1-225 rupees."
+    },
+    {
+      "name": "english_in-accounting-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "accounting",
+      "text": "The balance is (₹1,250).",
+      "wall_s": 10.477,
+      "duration_s": 3.45,
+      "full_sha256": "26d8ba7d1e7da49dc94b2733f3f1c3cd619f53d8907053deb8181bdaee803349",
+      "phone_sha256": "d31abe610948366c3c55f9c9c16071f417a1578766b5cdf6f5656cd71ec859ad",
+      "swift": "The balance is 1250 rupees.",
+      "whisper_tiny": "The balance is 1,250 rupees."
+    },
+    {
+      "name": "hinglish_in-accounting-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "accounting",
+      "text": "Balance (₹1,250) है।",
+      "wall_s": 4.047,
+      "duration_s": 3.35,
+      "full_sha256": "bfa6a2a275f329dec37d1899eebaf162a907706ec94cfdad561aea845a5ba68e",
+      "phone_sha256": "121d029aa246b3baaf444b4bc1d1ad4a827c953f92582415f00b1b6722bdee22",
+      "swift": "Balance ek hazaar do sau pachaas rupe hai.",
+      "whisper_tiny": "Balins 1-245 rupee"
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "baseline": "cb7a41a4ae92d9be6c7676fd3c6cca5718b04f64",
+  "scope": "Ahana only; actual Rust Flash-preview HTTP endpoint; fictional balances; Linux development CPU; no timing comparisons or human ratings",
+  "phone_transform": "FFmpeg mono 8 kHz G.711 mu-law; 300 Hz highpass and 3400 Hz lowpass",
+  "pronunciation_trace": [
+    "en '-₹1,250' 'The total is minus one thousand two hundred fifty rupees including GST.' 'ðə tˈOTᵊl ɪz mˈInəs wˈʌn θˈWzᵊnd tˈu hˈʌndɹəd fˈɪfti ɹupˈiz ɪnklˈudɪŋ ʤˌiˌɛstˈi.'",
+    "en '−₹1,250' 'The total is minus one thousand two hundred fifty rupees including GST.' 'ðə tˈOTᵊl ɪz mˈInəs wˈʌn θˈWzᵊnd tˈu hˈʌndɹəd fˈɪfti ɹupˈiz ɪnklˈudɪŋ ʤˌiˌɛstˈi.'",
+    "en '₹−1,250' 'The total is minus one thousand two hundred fifty rupees including GST.' 'ðə tˈOTᵊl ɪz mˈInəs wˈʌn θˈWzᵊnd tˈu hˈʌndɹəd fˈɪfti ɹupˈiz ɪnklˈudɪŋ ʤˌiˌɛstˈi.'",
+    "en '₹-1,250' 'The total is minus one thousand two hundred fifty rupees including GST.' 'ðə tˈOTᵊl ɪz mˈInəs wˈʌn θˈWzᵊnd tˈu hˈʌndɹəd fˈɪfti ɹupˈiz ɪnklˈudɪŋ ʤˌiˌɛstˈi.'",
+    "en '₹1,250' 'The total is one thousand two hundred fifty rupees including GST.' 'ðə tˈOTᵊl ɪz wˈʌn θˈWzᵊnd tˈu hˈʌndɹəd fˈɪfti ɹupˈiz ɪnklˈudɪŋ ʤˌiˌɛstˈi.'",
+    "en 'minus ₹1,250' 'The total is minus one thousand two hundred fifty rupees including GST.' 'ðə tˈOTᵊl ɪz mˈInəs wˈʌn θˈWzᵊnd tˈu hˈʌndɹəd fˈɪfti ɹupˈiz ɪnklˈudɪŋ ʤˌiˌɛstˈi.'",
+    "en 'माइनस ₹1,250' 'The total is माइनस one thousand two hundred fifty rupees including GST.' 'ðə tˈOTᵊl ɪz (hi)mˈaɪnˌəs(Anus) wˈʌn θˈWzᵊnd tˈu hˈʌndɹəd fˈɪfti ɹupˈiz ɪnklˈudɪŋ ʤˌiˌɛstˈi.'",
+    "hi '-₹1,250' 'Total माइनस एक हजार दो सौ पचास रुपये है, GST शामिल है।' 'tˈOTᵊl mˈaːɪnˌəs ˈeːk həɟˈaːɾ dˈoː sˈɔː pəcˈaːs ɾˈʊpjˌeː hɛː, ʤˌiˌɛstˈi ʃˈaːmɪl hɛː.'",
+    "hi '−₹1,250' 'Total माइनस एक हजार दो सौ पचास रुपये है, GST शामिल है।' 'tˈOTᵊl mˈaːɪnˌəs ˈeːk həɟˈaːɾ dˈoː sˈɔː pəcˈaːs ɾˈʊpjˌeː hɛː, ʤˌiˌɛstˈi ʃˈaːmɪl hɛː.'",
+    "hi '₹−1,250' 'Total माइनस एक हजार दो सौ पचास रुपये है, GST शामिल है।' 'tˈOTᵊl mˈaːɪnˌəs ˈeːk həɟˈaːɾ dˈoː sˈɔː pəcˈaːs ɾˈʊpjˌeː hɛː, ʤˌiˌɛstˈi ʃˈaːmɪl hɛː.'",
+    "hi '₹-1,250' 'Total माइनस एक हजार दो सौ पचास रुपये है, GST शामिल है।' 'tˈOTᵊl mˈaːɪnˌəs ˈeːk həɟˈaːɾ dˈoː sˈɔː pəcˈaːs ɾˈʊpjˌeː hɛː, ʤˌiˌɛstˈi ʃˈaːmɪl hɛː.'",
+    "hi '₹1,250' 'Total एक हजार दो सौ पचास रुपये है, GST शामिल है।' 'tˈOTᵊl ˈeːk həɟˈaːɾ dˈoː sˈɔː pəcˈaːs ɾˈʊpjˌeː hɛː, ʤˌiˌɛstˈi ʃˈaːmɪl hɛː.'",
+    "hi 'minus ₹1,250' 'Total minus एक हजार दो सौ पचास रुपये है, GST शामिल है।' 'tˈOTᵊl mˈInəs ˈeːk həɟˈaːɾ dˈoː sˈɔː pəcˈaːs ɾˈʊpjˌeː hɛː, ʤˌiˌɛstˈi ʃˈaːmɪl hɛː.'",
+    "hi 'माइनस ₹1,250' 'Total माइनस एक हजार दो सौ पचास रुपये है, GST शामिल है।' 'tˈOTᵊl mˈaːɪnˌəs ˈeːk həɟˈaːɾ dˈoː sˈɔː pəcˈaːs ɾˈʊpjˌeː hɛː, ʤˌiˌɛstˈi ʃˈaːmɪl hɛː.'",
+    "hi '-₹1,250' 'कुल माइनस एक हजार दो सौ पचास रुपये है।' 'kˈʊl mˈaːɪnˌəs ˈeːk həɟˈaːɾ dˈoː sˈɔː pəcˈaːs ɾˈʊpjˌeː hɛː.'",
+    "hi '−₹1,250' 'कुल माइनस एक हजार दो सौ पचास रुपये है।' 'kˈʊl mˈaːɪnˌəs ˈeːk həɟˈaːɾ dˈoː sˈɔː pəcˈaːs ɾˈʊpjˌeː hɛː.'",
+    "hi '₹−1,250' 'कुल माइनस एक हजार दो सौ पचास रुपये है।' 'kˈʊl mˈaːɪnˌəs ˈeːk həɟˈaːɾ dˈoː sˈɔː pəcˈaːs ɾˈʊpjˌeː hɛː.'",
+    "hi '₹-1,250' 'कुल माइनस एक हजार दो सौ पचास रुपये है।' 'kˈʊl mˈaːɪnˌəs ˈeːk həɟˈaːɾ dˈoː sˈɔː pəcˈaːs ɾˈʊpjˌeː hɛː.'",
+    "hi '₹1,250' 'कुल एक हजार दो सौ पचास रुपये है।' 'kˈʊl ˈeːk həɟˈaːɾ dˈoː sˈɔː pəcˈaːs ɾˈʊpjˌeː hɛː.'",
+    "hi 'minus ₹1,250' 'कुल minus एक हजार दो सौ पचास रुपये है।' 'kˈʊl mˈInəs ˈeːk həɟˈaːɾ dˈoː sˈɔː pəcˈaːs ɾˈʊpjˌeː hɛː.'",
+    "hi 'माइनस ₹1,250' 'कुल माइनस एक हजार दो सौ पचास रुपये है।' 'kˈʊl mˈaːɪnˌəs ˈeːk həɟˈaːɾ dˈoː sˈɔː pəcˈaːs ɾˈʊpjˌeː hɛː.'",
+    "en '(₹1,250)' 'The total is, one thousand two hundred fifty rupees, including GST.' 'ðə tˈOTᵊl ɪz, wˈʌn θˈWzᵊnd tˈu hˈʌndɹəd fˈɪfti ɹupˈiz, ɪnklˈudɪŋ ʤˌiˌɛstˈi.'",
+    "en '₹1,250' 'The total is one thousand two hundred fifty rupees including GST.' 'ðə tˈOTᵊl ɪz wˈʌn θˈWzᵊnd tˈu hˈʌndɹəd fˈɪfti ɹupˈiz ɪnklˈudɪŋ ʤˌiˌɛstˈi.'",
+    "en 'Credit of ₹1,250' 'The total is Credit of one thousand two hundred fifty rupees including GST.' 'ðə tˈOTᵊl ɪz kɹˈɛdət ʌv wˈʌn θˈWzᵊnd tˈu hˈʌndɹəd fˈɪfti ɹupˈiz ɪnklˈudɪŋ ʤˌiˌɛstˈi.'",
+    "en '₹1,250 का credit' 'The total is one thousand two hundred fifty rupees का credit including GST.' 'ðə tˈOTᵊl ɪz wˈʌn θˈWzᵊnd tˈu hˈʌndɹəd fˈɪfti ɹupˈiz (hi)ka(Anus) kɹˈɛdət ɪnklˈudɪŋ ʤˌiˌɛstˈi.'",
+    "hi '(₹1,250)' 'Total, एक हजार दो सौ पचास रुपये, है, GST शामिल है।' 'tˈOTᵊl, ˈeːk həɟˈaːɾ dˈoː sˈɔː pəcˈaːs ɾˈʊpjˌeː, hɛː, ʤˌiˌɛstˈi ʃˈaːmɪl hɛː.'",
+    "hi '₹1,250' 'Total एक हजार दो सौ पचास रुपये है, GST शामिल है।' 'tˈOTᵊl ˈeːk həɟˈaːɾ dˈoː sˈɔː pəcˈaːs ɾˈʊpjˌeː hɛː, ʤˌiˌɛstˈi ʃˈaːmɪl hɛː.'",
+    "hi 'Credit of ₹1,250' 'Total Credit of एक हजार दो सौ पचास रुपये है, GST शामिल है।' 'tˈOTᵊl kɹˈɛdət ʌv ˈeːk həɟˈaːɾ dˈoː sˈɔː pəcˈaːs ɾˈʊpjˌeː hɛː, ʤˌiˌɛstˈi ʃˈaːmɪl hɛː.'",
+    "hi '₹1,250 का credit' 'Total एक हजार दो सौ पचास रुपये का credit है, GST शामिल है।' 'tˈOTᵊl ˈeːk həɟˈaːɾ dˈoː sˈɔː pəcˈaːs ɾˈʊpjˌeː kaː kɹˈɛdət hɛː, ʤˌiˌɛstˈi ʃˈaːmɪl hɛː.'",
+    "hi '(₹1,250)' 'कुल, एक हजार दो सौ पचास रुपये, है।' 'kˈʊl, ˈeːk həɟˈaːɾ dˈoː sˈɔː pəcˈaːs ɾˈʊpjˌeː, hɛː.'",
+    "hi '₹1,250' 'कुल एक हजार दो सौ पचास रुपये है।' 'kˈʊl ˈeːk həɟˈaːɾ dˈoː sˈɔː pəcˈaːs ɾˈʊpjˌeː hɛː.'",
+    "hi 'Credit of ₹1,250' 'कुल Credit of एक हजार दो सौ पचास रुपये है।' 'kˈʊl kɹˈɛdət ʌv ˈeːk həɟˈaːɾ dˈoː sˈɔː pəcˈaːs ɾˈʊpjˌeː hɛː.'",
+    "hi '₹1,250 का credit' 'कुल एक हजार दो सौ पचास रुपये का credit है।' 'kˈʊl ˈeːk həɟˈaːɾ dˈoː sˈɔː pəcˈaːs ɾˈʊpjˌeː kaː kɹˈɛdət hɛː.'"
+  ]
+}

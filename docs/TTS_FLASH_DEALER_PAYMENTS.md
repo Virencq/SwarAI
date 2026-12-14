@@ -78,3 +78,21 @@ after the rupee sign are not digit separators. An ordinary space can also
 split an amount, but is not blocked because it can separate distinct
 items. This is a preview safeguard, not a pronunciation or production
 sign-off.
+
+## Negative balances and accounting parentheses
+
+Twelve actual HTTP renders on Ahana used a fictional ₹1,250 balance in
+Indian English and mixed-script Hinglish. In each mode, an ASCII hyphen
+before the rupee sign, a Unicode minus before or after it, and the local
+spoken word for minus produced **identical WAV bytes**. A positive balance
+and parentheses-only `(₹1,250)` each produced a different WAV. The frontend
+treated the parentheses as punctuation, not a negative sign. Neither offline
+decoder heard a minus in the parentheses-only cases. Both kept the minus
+in the signed cases, but Tiny did not reliably recover the Hinglish digits.
+See the [exact prompts, WAV hashes, frontend trace and phone-band readbacks](evidence/tts_flash_signed_balances.json).
+
+For a confirmed negative balance, explicitly say “minus” or “माइनस”.
+If it means a credit to the listener, confirm that direction and name it
+rather than relying on the ledger's parentheses. Parentheses can also be
+ordinary punctuation, so the preview does not guess the business meaning
+or rewrite them. No runtime change or human/model acceptance is implied.
