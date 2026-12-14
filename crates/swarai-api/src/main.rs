@@ -199,7 +199,7 @@ async fn flash_preview_speech(
         return error_response(
             StatusCode::BAD_REQUEST,
             "flash_preview_abbreviated_mm_pair",
-            "Name each dimension and spell out the unit (millimeters or मिलीमीटर). Flash can lose mm in compact pairs.",
+            "Name each dimension and spell out the unit (millimeters or मिलीमीटर). Flash can lose the separator or the unit in compact pairs.",
         );
     }
     if request.text.chars().count() <= FLASH_PREVIEW_MAX_CHARS
