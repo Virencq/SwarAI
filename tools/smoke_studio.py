@@ -40,6 +40,8 @@ with sync_playwright() as pw:
   preview_sends=[]
   def preview(r):
    preview_sends.append(r.request.post_data_json)
+   if state['response']=='disconnected':
+    r.abort('connectionreset'); return
    if state['response']=='change_while_pending':
     page.evaluate("() => {\n      const field = document.getElementById('ttsText');\n      field.value = 'Please quotation भेज दीजिए।';\n      field.dispatchEvent(new Event('input', {bubbles:true}));\n    }")
    r.fulfill(body=wav,content_type='audio/wav')
@@ -253,6 +255,23 @@ with sync_playwright() as pw:
   take=page.get_by_role('link',name='Download WAV')
   expect(take).to_be_visible()
   original=take.get_attribute('href')
+  state['response']='disconnected'
+  count_before=len(preview_sends)
+  generate.click()
+  expect(page.get_by_text('Speech connection lost',exact=True)).to_be_visible(timeout=3000)
+  expect(generate).to_be_disabled()
+  expect(take).to_have_attribute('href',original)
+  assert len(preview_sends)==count_before+1
+  state['response']='valid'
+  page.get_by_role('button',name='Recheck speech connection').click()
+  expect(generate).to_be_enabled()
+  expect(editor).to_have_value('Please quotation भेज दीजिए।')
+  expect(take).to_have_attribute('href',original)
+  assert len(preview_sends)==count_before+1
+  generate.click()
+  expect(page.get_by_text('Audio ready.')).to_be_visible()
+  original=take.get_attribute('href')
+  assert len(preview_sends)==count_before+2
   state['offline']=True
   page.get_by_text('Engine information',exact=True).click()
   restart=page.get_by_role('button',name='Check engine again')

@@ -76,7 +76,7 @@ footer{padding:0 0 30px;color:var(--muted);font-size:12px}
 </fieldset>
 <label for="ttsLang">Language</label><select id="ttsLang"><option value="auto">Automatic</option><option value="hindi_in">Hindi</option><option value="english_in">Indian English</option><option value="hinglish_in">Hinglish</option></select>
 <p id="ttsAvailability" class="hint" role="status">Checking voice availability…</p>
-<div class="actions"><button type="button" class="primary" id="speak" disabled>Generate speech</button></div>
+<div class="actions"><button type="button" class="primary" id="speak" disabled>Generate speech</button><button type="button" class="secondary" id="recheckSpeech" hidden>Recheck speech connection</button></div>
 <p class="result hint" id="ttsResult" role="status"></p>
 </aside>
 <div id="output" class="panel output" hidden>
@@ -155,6 +155,7 @@ function count() {
   if (problem) field.setAttribute('aria-invalid', 'true');
   else field.removeAttribute('aria-invalid');
   $('checkEngine').disabled = checkingEngine || generating;
+  $('recheckSpeech').disabled = checkingEngine || generating;
   $('speak').disabled = !apiOnline || !(ready || flashPreview) || generating || checkingEngine || n > limit || !text.trim() || !!problem;
 }
 function currentSpeechRequest() {
@@ -239,6 +240,13 @@ async function refreshHealth() {
     if (oldReady !== ready || oldFlash !== flashPreview) clearChangedEngineOutput();
     showVoiceLabels();
     $('dot').className = 'dot ok'; $('health').textContent = 'API online';
+    if (!$('recheckSpeech').hidden) {
+      $('recheckSpeech').hidden = true;
+      if (oldReady === ready && oldFlash === flashPreview) {
+        $('ttsResult').dataset.error = 'false';
+        $('ttsResult').textContent = ready || flashPreview ? 'Connection checked. Generate speech again when ready.' : 'No speech engine is configured.';
+      }
+    }
     $('ttsAvailability').textContent = flashPreview
       ? 'Local Flash preview · Not for production. Choose a language; use both Devanagari and Latin for Hinglish.'
       : ready ? 'Four-voice engine configured.' : 'Four-voice engine not configured. These slots are a preview.';
@@ -255,6 +263,17 @@ async function refreshHealth() {
     $('details').textContent = check.signal.aborted ? 'The status check timed out. Try again.' : 'Could not reach /health. ' + e.message;
   } finally { clearTimeout(timeout); checkingEngine = false; count(); }
 }
+function speechConnectionLost() {
+  // The request may have reached the server. Do not send it again automatically.
+  apiOnline = false;
+  $('dot').className = 'dot'; $('health').textContent = 'Speech connection lost';
+  $('ttsAvailability').textContent = flashPreview
+    ? 'Local Flash preview · Not for production. Recheck the connection before generating again.'
+    : 'Recheck the connection before generating again.';
+  $('recheckSpeech').hidden = false;
+  return Error('Could not finish downloading speech. Recheck the connection before trying again.');
+}
+$('recheckSpeech').addEventListener('click', refreshHealth);
 $('speak').addEventListener('click', async () => {
   if ($('speak').disabled) return;
   const out = $('ttsResult');
@@ -265,14 +284,14 @@ $('speak').addEventListener('click', async () => {
   const requestedAt = performance.now();
   const inputsUnchanged = () => requestKey === JSON.stringify(currentSpeechRequest());
   try {
-    const response = await fetch(flashPreview ? '/v1/audio/speech/flash-preview' : '/v1/audio/speech',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const response = await fetch(flashPreview ? '/v1/audio/speech/flash-preview' : '/v1/audio/speech',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).catch(() => { throw speechConnectionLost(); });
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
       throw Error(error.message || 'Request failed (HTTP ' + response.status + ').');
     }
     const mime = (response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
     if (!['audio/wav','audio/x-wav'].includes(mime)) throw Error('Server did not return WAV audio.');
-    const blob = await response.blob();
+    const blob = await response.blob().catch(() => { throw speechConnectionLost(); });
     if (blob.size <= 44) throw Error('Server returned an empty WAV file.');
     const prefix = await blob.slice(0, 12).arrayBuffer();
     const mark = new TextDecoder().decode(prefix);
