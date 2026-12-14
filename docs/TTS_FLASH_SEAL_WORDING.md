@@ -13,3 +13,12 @@ The [sentence comparison](TTS_FLASH_SENTENCE_PAIRS.md) produced an automated rev
 **What to listen to next:** Ahana with the Devanagari object spelling is the best candidate of these three wordings for a blind human check. Keep the original control and read both as phone-band audio. Do not enable substitution, sentence splitting or production voice selection on these results.
 
 Rendered 12 complete 24 kHz WAVs through the local Rust route at two threads, converted to 8 kHz G.711 and decoded locally by the same pinned Swift and Whisper Tiny versions as the previous experiment. [Evidence and exact hashes](evidence/tts_flash_seal_wording.json) record the inputs, transcripts, waveforms' hashes and context comparison. No audio, model files, i5 timing claim or milestone credit is included.
+
+## Accept versus do not accept: two-voice phone check
+
+At release-profile preview revision `4546acf`, Ahana and Nakul each generated two mixed-script instructions: do not accept a shipment if its seal is broken, and accept it if its seal is intact. Both used the same pinned Flash model and 8 kHz G.711 phone conversion. This follow-up changes both the seal condition and the negation; it does not isolate spelling or claim broader accuracy.
+
+- Swift distinguished the intact/broken condition and retained a separate `mat` in both negative takes, but misread parts of “seal”, “shipment” or the accept verb in some takes.
+- Whisper Tiny did not reliably reproduce the full negative instruction: one take merged words and one produced an unrelated English ending. The two judges therefore do not establish reliable preservation of the instruction.
+
+[Exact prompts, audio hashes and diagnostic transcripts](evidence/tts_flash_seal_instruction_contrast.json). Use the pair for blind native listening before approving either voice for real shipment instructions. No automatic rewrite or default was changed; milestone 1 remains open.
