@@ -120,6 +120,13 @@ function flashInputProblem(text, language, tooLong) {
   if (Array.from(text).some(letter => /\p{Alphabetic}/u.test(letter) && !/[A-Za-z\u0900-\u097F]/.test(letter))) {
     return 'The Flash preview supports A–Z and Devanagari letters only. Rewrite the unsupported words without changing their meaning.';
   }
+  const romanProhibition = text.split(/[\r\n.,!?;:()\[\]{}।॥"'‘’“”]/u).some(span => {
+    const words = span.toLowerCase().split(/[ \t\u00A0\u2009\u202F]+/u).filter(Boolean);
+    return words.some((word, i) => word === 'mat' && ['kijiye', 'keejiye', 'kariye', 'karo', 'karna'].includes(words[i + 1]));
+  });
+  if (romanProhibition) {
+    return 'Flash can misread Roman Hindi instructions such as mat kijiye. Write the Hindi words in Devanagari (मत कीजिए) or restate the instruction in English.';
+  }
   if (/(?:^|[\p{White_Space}([{\x22'‘“:+\-−±₹$×=])\.[0-9\u0966-\u096F]/u.test(text)) {
     return 'Write a zero before the decimal point, for example 0.5 instead of .5. Flash can read .5 as five.';
   }

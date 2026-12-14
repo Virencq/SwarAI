@@ -1,0 +1,126 @@
+{
+  "api_baseline": "4e397e0c3e40a0b10da27b497bcd17da574bf1c3",
+  "clips": [
+    {
+      "name": "en-roman-command",
+      "language": "english_in",
+      "voice": "Ahana",
+      "text": "Main power on mat kijiye.",
+      "duration_s": 1.8,
+      "elapsed_s": 7.455,
+      "full_sha256": "ae4d92f59b0daa16e3266bd059ae4290f0e8ecd85d8c3498a912bd9a1b5552e9",
+      "phone_sha256": "9cc0efd0597df16e1ca2b854b6b66b990574858e74117d8163aa2c3827a021b3",
+      "swift": "Main power on mad kijie.",
+      "whisper_tiny": "main power on MacKidGi.",
+      "after_preview": {
+        "status": 400,
+        "error": "flash_preview_roman_prohibition"
+      }
+    },
+    {
+      "name": "mixed-roman-command",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "text": "Packing से पहले main power on mat kijiye।",
+      "duration_s": 2.875,
+      "elapsed_s": 2.805,
+      "full_sha256": "2b5158650e5418f5587fd174c3d56542600001b7749f535c167a50527987dac0",
+      "phone_sha256": "824af27e980984afe88d4c48e48e0b40bcf5fb86c7d3ddc440315bd7895dc0f7",
+      "swift": "Backing se pahle main power on mat ki jae.",
+      "whisper_tiny": "..packing sepelle meme power on mat kijai.",
+      "after_preview": {
+        "status": 400,
+        "error": "flash_preview_roman_prohibition"
+      }
+    },
+    {
+      "name": "mixed-negative-rewritten",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "text": "Packing से पहले main power on मत कीजिए।",
+      "duration_s": 2.5,
+      "elapsed_s": 2.246,
+      "full_sha256": "1101d8a3da2523aeab3e2ee1ab6430edff9101d41355a5efb890ce3c5e4ee447",
+      "phone_sha256": "26352307ef1b2306010256a886b17b7d9dbf385b7bf5f2af0a5ab419969383d2",
+      "swift": "Packing se pahle main power on mat kijie.",
+      "whisper_tiny": "Paking sepale main power on matkijje.",
+      "after_preview": {
+        "status": 200,
+        "unchanged_wave": true,
+        "full_sha256": "1101d8a3da2523aeab3e2ee1ab6430edff9101d41355a5efb890ce3c5e4ee447"
+      }
+    },
+    {
+      "name": "english-negative",
+      "language": "english_in",
+      "voice": "Ahana",
+      "text": "Do not turn on the main power before packing.",
+      "duration_s": 2.65,
+      "elapsed_s": 1.828,
+      "full_sha256": "1865cbca150064cc2cd9e8b9764b8be232f1752848db4bca922af8149cc2d93c",
+      "phone_sha256": "1ba3eabb0bbc59a772edf5c2ed4f24487f3b970431d8f8dd42c3d409d71c097c",
+      "swift": "Do not turn on the main power before packing.",
+      "whisper_tiny": "Do not turn on the mean power before packing.",
+      "after_preview": {
+        "status": 200,
+        "unchanged_wave": true,
+        "full_sha256": "1865cbca150064cc2cd9e8b9764b8be232f1752848db4bca922af8149cc2d93c"
+      }
+    },
+    {
+      "name": "english-floor-mat",
+      "language": "english_in",
+      "voice": "Ahana",
+      "text": "Keep the mat on the floor before packing.",
+      "duration_s": 2.325,
+      "elapsed_s": 1.768,
+      "full_sha256": "5c4fedfea37e00beedb414c49e1245125825a9b62d4d306c90d35ad7baa5e158",
+      "phone_sha256": "5ca3284f1b2e8c12170d435543622f4ddbe8572b0c4c5420a28a41013fc77a73",
+      "swift": "Keep the mat on the floor before packing.",
+      "whisper_tiny": "Keep the mat on the floor before packing.",
+      "after_preview": {
+        "status": 200,
+        "unchanged_wave": true,
+        "full_sha256": "5c4fedfea37e00beedb414c49e1245125825a9b62d4d306c90d35ad7baa5e158"
+      }
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "evidence_limit": "Fictional prompts through local Flash; offline ASR disagreement is diagnostic, not native listening or voice approval."
+}

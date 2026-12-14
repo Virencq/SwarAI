@@ -112,10 +112,29 @@ def check(port: int, width: int, all_voices: bool = False) -> None:
             print(f"{width}px {language}: {voice}; nonconstant PCM delivered and downloaded unchanged; "
                   f"SHA-256 {digest}", flush=True)
 
-        page.locator("#ttsText").fill("Please dispatch se pehle battery backup check kar lijiye.")
+        editor = page.locator("#ttsText")
+        hint = page.locator("#flashInputHint")
+        for mode, text in (
+            ("english_in", "Main power on mat kijiye."),
+            ("hinglish_in", "Packing से पहले main power on mat kijiye।"),
+        ):
+            page.select_option("#ttsLang", mode)
+            editor.fill(text)
+            expect(output).to_be_hidden()
+            expect(generate).to_be_disabled()
+            expect(hint).to_contain_text("Flash can misread Roman Hindi")
+            expect(editor).to_have_value(text)
+            response = context.request.post(base + FLASH_PATH, data={
+                "text": text, "language": mode, "voice": PRESETS[0][1],
+            })
+            assert response.status == 400
+            assert response.json()["error"] == "flash_preview_roman_prohibition"
+        editor.fill("Packing से पहले main power on मत कीजिए।")
+        expect(generate).to_be_enabled()
+        editor.fill("Please dispatch se pehle battery backup check kar lijiye.")
         expect(output).to_be_hidden()
         expect(generate).to_be_disabled()
-        expect(page.locator("#flashInputHint")).to_contain_text("Use both scripts for Hinglish")
+        expect(hint).to_contain_text("Use both scripts for Hinglish")
         assert sum(urlsplit(url).path == FLASH_PATH for url in requests) == len(cases)
         assert not any(urlsplit(url).path == "/v1/audio/speech" for url in requests)
         assert not blocked and not errors, (blocked, errors)

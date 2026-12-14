@@ -275,6 +275,21 @@ with sync_playwright() as pw:
   page.select_option('#ttsLang','english_in')
   editor.fill('Part ABC-2027-02-29.')
   expect(generate).to_be_enabled()
+  for mode, text in (
+      ('english_in', 'Main power on mat kijiye.'),
+      ('hinglish_in', 'Packing से पहले main power on MAT\u202FKARO।'),
+  ):
+    page.select_option('#ttsLang', mode)
+    editor.fill(text)
+    expect(generate).to_be_disabled()
+    expect(hint).to_contain_text('Flash can misread Roman Hindi instructions')
+    expect(editor).to_have_value(text)
+  editor.fill('Packing से पहले main power on मत कीजिए।')
+  expect(generate).to_be_enabled()
+  page.select_option('#ttsLang','english_in')
+  for text in ('Keep the mat on the floor.', 'Part MAT-KARO-17.', 'Replace the mat. Karo can collect it.'):
+    editor.fill(text)
+    expect(generate).to_be_enabled()
   editor.fill('The total is ₹12\u202f500 including GST.')
   expect(generate).to_be_disabled()
   expect(hint).to_contain_text('Flash can split a rupee amount')

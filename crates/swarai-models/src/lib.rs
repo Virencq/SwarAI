@@ -907,6 +907,22 @@ pub fn flash_preview_has_invalid_numeric_date(text: &str) -> bool {
         })
 }
 
+/// Catch a small set of Roman-Hindi prohibitions that Flash routes through
+/// English, even when the rest of the script contains Devanagari.
+pub fn flash_preview_has_roman_prohibition(text: &str) -> bool {
+    const BREAKS: &str = "\r\n.,!?;:()[]{}।॥\"'‘’“”";
+    const GAPS: [char; 5] = [' ', '\t', '\u{00A0}', '\u{2009}', '\u{202F}'];
+    text.split(|c| BREAKS.contains(c)).any(|span| {
+        let mut previous_is_mat = false;
+        span.split(GAPS).filter(|token| !token.is_empty()).any(|token| {
+            let found = previous_is_mat && ["kijiye", "keejiye", "kariye", "karo", "karna"]
+                .iter().any(|verb| token.eq_ignore_ascii_case(verb));
+            previous_is_mat = token.eq_ignore_ascii_case("mat");
+            found
+        })
+    })
+}
+
 fn flash_preview_inputs(text: &str, options: &SynthesisOptions) -> Result<(&'static str, &'static str), SwarError> {
     if text.trim().is_empty() || text.chars().count() > FLASH_PREVIEW_MAX_CHARS {
         return Err(SwarError::InvalidRequest("Flash preview takes 1–300 characters".into()));
@@ -916,6 +932,9 @@ fn flash_preview_inputs(text: &str, options: &SynthesisOptions) -> Result<(&'sta
     }
     if !flash_preview_letters_supported(text) {
         return Err(SwarError::InvalidRequest("Unsupported letters in the Flash preview".into()));
+    }
+    if flash_preview_has_roman_prohibition(text) {
+        return Err(SwarError::InvalidRequest("Write the Hindi instruction in Devanagari or translate it into English".into()));
     }
     if flash_preview_has_leading_decimal(text) {
         return Err(SwarError::InvalidRequest("Use a zero before a fractional decimal point".into()));
@@ -1111,6 +1130,38 @@ mod flash_preview_tests {
                      "Price ₹12.50\u{202f}20 cartons."] {
             assert!(!flash_preview_has_spaced_rupee_grouping(text), "{text}");
         }
+    }
+
+    #[test]
+    fn detects_roman_prohibitions_without_blocking_floor_mats() {
+        let options = SynthesisOptions {
+            voice: VoiceId::F1FemaleNatural,
+            language: LanguageMode::EnglishIn,
+            style: SpeechStyle::default(),
+        };
+        for text in [
+            "Main power on mat kijiye.",
+            "Please (MAT\tKARO) before packing.",
+            "Switch on mat\u{202F}karna.",
+            "mat keejiye",
+            "mat kariye",
+        ] {
+            assert!(flash_preview_has_roman_prohibition(text), "{text}");
+            assert!(flash_preview_inputs(text, &options).is_err(), "{text}");
+        }
+        for text in [
+            "Keep the mat on the floor before packing.",
+            "Part MAT-KARO-17.", "SKU MAT KARO-17.", "Part MAT_KARO.",
+            "Replace the mat. Karo can collect it.",
+            "Address the mat\nKaro department.",
+            "Do not turn on the main power before packing.",
+        ] {
+            assert!(!flash_preview_has_roman_prohibition(text), "{text}");
+            assert!(flash_preview_inputs(text, &options).is_ok(), "{text}");
+        }
+        let mixed = SynthesisOptions { language: LanguageMode::HinglishIn, ..options };
+        assert!(flash_preview_inputs("Packing से पहले main power on mat kijiye।", &mixed).is_err());
+        assert!(flash_preview_inputs("Packing से पहले main power on मत कीजिए।", &mixed).is_ok());
     }
 
     #[test]

@@ -120,3 +120,28 @@ the decimal clip it returned percentages. Writing `आधा इंच` or
 No format was blocked or changed. In the preview, prefer explicitly naming
 the unit and check critical dimensions by listening, not by trusting a
 transcript. These clips do not verify any particular voice or factory PC.
+
+## Do not write Hindi prohibitions in Latin letters in the preview
+
+The older Flash preview generated Ahana WAVs from `Main power on mat kijiye.`
+in Indian English and `Packing से पहले main power on mat kijiye।` in Hinglish.
+Having other Devanagari words in the second sentence did not change how Flash
+routed the Latin phrase. Neither offline phone-band decoder clearly recovered
+the Hindi prohibition in the English-mode clip. In Hinglish, the machines
+returned different wording. When the author wrote `मत कीजिए`, Swift recovered
+the prohibition and timing cue, while Tiny was still unclear. That is not a
+native listening result.
+
+The local Studio and its Flash API now ask the author to write the instruction
+in Devanagari or restate it in English, instead of synthesizing `mat` followed by
+`kijiye`, `keejiye`, `kariye`, `karo` or `karna`. A single English word
+`mat`, hyphenated reference codes and words on separate sentences are not
+blocked. The Studio preserves the script. Neither route edits text, guesses
+the intended action or adds Roman Hinglish support.
+
+Both original request forms now return the specific error before synthesis.
+A manually corrected mixed-script instruction, an English instruction and
+the ordinary English floor-mat sentence returned byte-identical WAVs before
+and after the change. See [the exact fictional lines, audio hashes and
+diagnostic readbacks](evidence/tts_flash_roman_prohibition.json). Listening,
+commercial voice rights and the factory test remain open.

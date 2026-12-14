@@ -13,7 +13,7 @@ use swarai_core::{
     validate_pcm_wav, LanguageMode, RecognitionOptions, SpeechRecognizer, SpeechSynthesizer,
     SpeechStyle, SynthesisOptions, VoiceId, SwarError,
 };
-use swarai_models::{flash_preview_has_abbreviated_mm_pair, flash_preview_has_ambiguous_quantity_range, flash_preview_has_ambiguous_rupee_suffix, flash_preview_has_invalid_numeric_date, flash_preview_has_invalid_rupee_grouping, flash_preview_has_leading_decimal, flash_preview_has_midnight_fallback, flash_preview_has_negative_mm, flash_preview_has_spaced_rupee_grouping, flash_preview_has_split_rupee_decimal, flash_preview_letters_supported, FlashPreview, MithiTiny, WhisperRecognizer, WhisperServerConfig, FLASH_PREVIEW_MAX_CHARS};
+use swarai_models::{flash_preview_has_abbreviated_mm_pair, flash_preview_has_ambiguous_quantity_range, flash_preview_has_ambiguous_rupee_suffix, flash_preview_has_invalid_numeric_date, flash_preview_has_invalid_rupee_grouping, flash_preview_has_leading_decimal, flash_preview_has_midnight_fallback, flash_preview_has_negative_mm, flash_preview_has_roman_prohibition, flash_preview_has_spaced_rupee_grouping, flash_preview_has_split_rupee_decimal, flash_preview_letters_supported, FlashPreview, MithiTiny, WhisperRecognizer, WhisperServerConfig, FLASH_PREVIEW_MAX_CHARS};
 use tokio::sync::Semaphore;
 
 const MAX_AUDIO_BYTES: usize = 25 * 1024 * 1024;
@@ -179,6 +179,13 @@ async fn flash_preview_speech(
             StatusCode::BAD_REQUEST,
             "flash_preview_unsupported_letters",
             "The Flash preview supports A–Z and Devanagari letters only. Rewrite the unsupported words without changing their meaning.",
+        );
+    }
+    if request.text.chars().count() <= FLASH_PREVIEW_MAX_CHARS && flash_preview_has_roman_prohibition(&request.text) {
+        return error_response(
+            StatusCode::BAD_REQUEST,
+            "flash_preview_roman_prohibition",
+            "Flash can misread Roman Hindi instructions such as mat kijiye. Write the Hindi words in Devanagari (मत कीजिए) or restate the instruction in English.",
         );
     }
     if request.text.chars().count() <= FLASH_PREVIEW_MAX_CHARS && flash_preview_has_leading_decimal(&request.text) {
