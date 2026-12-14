@@ -160,6 +160,31 @@ class FlashListeningInputTests(unittest.TestCase):
             pack(8787, self.root / "invalid-callback", compare_dimensions=True, compare_callback=True)
         self.assertFalse((self.root / "invalid-callback").exists())
 
+    def test_crore_pair_keeps_exact_rupee_amounts_in_private_key(self):
+        def synthesize(base, _path, payload, _label):
+            self.assertEqual(base, "http://127.0.0.1:8787")
+            self.assertEqual(payload["language"], "hinglish_in")
+            self.assertEqual(payload["voice"], "f1_female_natural")
+            frame = bytes((1 if "2.5Cr" in payload["text"] else 2, 0))
+            return fixture_wav(frame * 120), .005, 1
+
+        with patch("pack_flash_dispatch_pair.validated_preview_wav", side_effect=synthesize) as synth:
+            with patch("pack_flash_dispatch_pair.phone_audio", side_effect=lambda src, faster: src):
+                pack(8787, self.root / "crore", compare_crore=True)
+        self.assertEqual(synth.call_count, 2)
+        key = json.loads((self.root / "crore/key.json").read_text(encoding="utf-8"))
+        self.assertEqual(key["comparison"], "crore_amount")
+        self.assertEqual({row["expected_amount_inr"] for row in key["clips"]}, {25000000, 250000000})
+        page = (self.root / "crore/listen.html").read_text(encoding="utf-8")
+        self.assertIn("Write the exact quoted amount and its currency", page)
+        for row in key["clips"]:
+            self.assertNotIn(row["script"], page)
+            self.assertNotIn(row["variant"], page)
+            self.assertNotIn(str(row["expected_amount_inr"]), page)
+        with self.assertRaisesRegex(ValueError, "not a combination"):
+            pack(8787, self.root / "invalid-crore", compare_callback=True, compare_crore=True)
+        self.assertFalse((self.root / "invalid-crore").exists())
+
     def test_pace_and_seal_cannot_be_combined(self):
         with self.assertRaisesRegex(ValueError, "Choose either"):
             pack(8787, self.root / "invalid", compare_pace=True, compare_seal=True)

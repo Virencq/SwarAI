@@ -43,3 +43,17 @@ In fictional quotations, Ahana read `₹2.5Cr` and `₹25Cr` as well as the corr
 - A listener should write the amount from each unseen clip without a list of choices. Compare the short and full forms of 2.5 crore separately; do not count the two identical 25 crore waveforms as independent listening evidence.
 
 [Exact scripts, audio hashes and both readbacks](evidence/tts_flash_crore_contrast.json). This is evidence for one candidate voice on phone-band copies, not proof of what listeners hear, a new rewrite rule, or acceptance for pricing calls. Studio and the preview API are unchanged.
+
+For a two-clip blind check of the compact mixed-script versions, start the
+local Flash preview and run:
+
+```sh
+python3 tools/pack_flash_dispatch_pair.py --crore --out ./flash-crore-listen
+```
+
+Use `--port` for a nondefault API port, or `py -3.12` in place of `python3`
+on Windows. Open only `listen.html` with the listener. Ask for the exact
+amount and currency of each clip before revealing the answer key. The
+saved notes contain the pair ID; check it against the private `key.json`.
+Nothing is uploaded. The two clips check decimal scale, not whether the
+full-digit form is better, and do not approve a voice.

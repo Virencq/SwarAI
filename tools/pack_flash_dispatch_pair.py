@@ -51,12 +51,19 @@ CALLBACK_SCRIPTS = (
 )
 
 
+CRORE_SCRIPTS = (
+    ("fractional", "Demo quotation ₹2.5Cr का है।"),
+    ("integer", "Demo quotation ₹25Cr का है।"),
+)
+CRORE_AMOUNTS = {"fractional": 25000000, "integer": 250000000}
+
+
 def pack(port, out, *, compare_pace=False, compare_seal=False, compare_gst=False,
-         compare_dimensions=False, compare_callback=False):
+         compare_dimensions=False, compare_callback=False, compare_crore=False):
     if out.exists():
         raise ValueError("Choose a new output directory")
-    if sum((compare_pace, compare_seal, compare_gst, compare_dimensions, compare_callback)) > 1:
-        raise ValueError("Choose either pace, seal instructions, GST, dimensions or callback numbers, not a combination")
+    if sum((compare_pace, compare_seal, compare_gst, compare_dimensions, compare_callback, compare_crore)) > 1:
+        raise ValueError("Choose either pace, seal, GST, dimensions, callback or crore, not a combination")
     if compare_pace:
         # Reuse one generated waveform so the only intended difference is pace.
         pairs = [("normal", DISPATCH_SCRIPTS[1][1]), ("faster", DISPATCH_SCRIPTS[1][1])]
@@ -66,6 +73,8 @@ def pack(port, out, *, compare_pace=False, compare_seal=False, compare_gst=False
         pairs = list(DIMENSION_SCRIPTS)
     elif compare_callback:
         pairs = list(CALLBACK_SCRIPTS)
+    elif compare_crore:
+        pairs = list(CRORE_SCRIPTS)
     else:
         pairs = list(SEAL_SCRIPTS if compare_seal else DISPATCH_SCRIPTS)
     language = "english_in" if compare_gst or compare_callback else "hinglish_in"
@@ -94,6 +103,7 @@ def pack(port, out, *, compare_pace=False, compare_seal=False, compare_gst=False
                         "expected_width": DIMENSION_VALUES[variant][1],
                         "expected_unit": "mm"} if compare_dimensions else {}),
                     **({"expected_callback": CALLBACK_NUMBERS[variant]} if compare_callback else {}),
+                    **({"expected_amount_inr": CRORE_AMOUNTS[variant]} if compare_crore else {}),
                     "phone_duration_s": phone_duration,
                     "full_wav_sha256": hashlib.sha256(wav).hexdigest(),
                     "phone_wav_sha256": hashlib.sha256(phone).hexdigest()})
@@ -160,16 +170,23 @@ document.getElementById("save").addEventListener("click", () => {
             "Write the instruction you heard for each one.",
             "Write the full callback number for each clip, including the plus and country code. Do not dial either number.",
         )
-    if compare_seal or compare_gst or compare_dimensions or compare_callback:
+    if compare_crore:
+        page = page.replace(
+            "Write the instruction you heard for each one.",
+            "Write the exact quoted amount and its currency from each clip. Use words or digits.",
+        )
+    if compare_seal or compare_gst or compare_dimensions or compare_callback or compare_crore:
         page = page.replace("flash-dispatch-notes.json", "flash-listening-notes.json")
     (out / "listen.html").write_text(page.replace("__PAIR_ID__", pair_id), encoding="utf-8")
     (out / "key.json").write_text(json.dumps({
         "pair_id": pair_id, "voice": "Ahana", "scope": "manual listening only",
         "comparison": ("callback_digits" if compare_callback else
+                       "crore_amount" if compare_crore else
                        "ordered_dimensions" if compare_dimensions else
                        "gst_treatment" if compare_gst else "seal_instruction" if compare_seal else
                        "pace_1.00_vs_1.08" if compare_pace else "dispatch_spelling"),
         "meaning": ("Score the plus and all digits in order. Ignore separators only." if compare_callback else
+                    "Score the exact rupee amount for each clip, including its scale." if compare_crore else
                     "Score length, width and unit separately. A swap is not a pass." if compare_dimensions else
                     "Score the amount and GST treatment separately for each clip." if compare_gst else
                     "Read the expected action for each clip independently." if compare_seal else
@@ -186,6 +203,7 @@ def main():
     mode.add_argument("--gst", action="store_true", help="Compare GST included versus added in an Indian English quote")
     mode.add_argument("--dimensions", action="store_true", help="Check length, width and unit in two mixed-script lines")
     mode.add_argument("--callback", action="store_true", help="Check country code and full callback digits in two fictional numbers")
+    mode.add_argument("--crore", action="store_true", help="Compare two easily confused rupee amounts in Hinglish")
     mode.add_argument("--pace", action="store_true", help="Compare one Ahana take at 1.00x and 1.08x")
     parser.add_argument("--out", type=Path, required=True, help="New local output directory")
     args = parser.parse_args()
@@ -195,7 +213,8 @@ def main():
         parser.error("Install FFmpeg to make the phone-quality copies")
     try:
         pack(args.port, args.out, compare_pace=args.pace, compare_seal=args.seal,
-             compare_gst=args.gst, compare_dimensions=args.dimensions, compare_callback=args.callback)
+             compare_gst=args.gst, compare_dimensions=args.dimensions, compare_callback=args.callback,
+             compare_crore=args.crore)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Listening pair failed: {error}\n")
     print(f"Open {args.out / 'listen.html'} locally. Keep the answer key separate.")
