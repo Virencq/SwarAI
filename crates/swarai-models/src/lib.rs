@@ -748,7 +748,7 @@ mod tests {
     }
 
     #[test]
-    fn retires_a_worker_that_reports_success_but_returns_invalid_audio() {
+    fn retires_a_worker_that_reports_success_but_returns_silent_audio() {
         let python = std::env::var_os("SWARAI_TEST_PYTHON")
             .map(PathBuf::from)
             .unwrap_or_else(|| PathBuf::from(if cfg!(windows) { "python" } else { "python3" }));
@@ -772,12 +772,9 @@ with marker.open("a", encoding="utf-8") as seen:
 print('{"ready":true}', flush=True)
 for line in sys.stdin:
     request = json.loads(line)
-    if is_first:
-        Path(request["output_path"]).write_bytes(b"incomplete")
-    else:
-        with wave.open(request["output_path"], "wb") as audio:
-            audio.setparams((1, 2, 24000, 0, "NONE", "not compressed"))
-            audio.writeframes(b"\x01\x00" * 240)
+    with wave.open(request["output_path"], "wb") as audio:
+        audio.setparams((1, 2, 24000, 0, "NONE", "not compressed"))
+        audio.writeframes((b"\x00\x00\x00\x00" if is_first else b"\x01\x00\x02\x00") * 120)
     print('{"ok":true}', flush=True)
 "#).unwrap();
         let engine = MithiWorker::new(root.clone(), python, script, 1, 5);
@@ -928,7 +925,7 @@ fn validate_tts_wav(audio: &[u8]) -> Result<(), ModelError> {
     if riff_len != audio.len() as u64 {
         return Err(ModelError::MissingOutput);
     }
-    swarai_core::validate_pcm_wav(audio, 25 * 1024 * 1024, 10 * 60 * 1000)
+    swarai_core::validate_generated_pcm_wav(audio, 25 * 1024 * 1024, 10 * 60 * 1000)
         .map(|_| ())
         .map_err(|_| ModelError::MissingOutput)
 }
@@ -956,6 +953,7 @@ mod tts_output_validation_tests {
         bytes.extend_from_slice(b"data");
         bytes.extend_from_slice(&data_len.to_le_bytes());
         bytes.resize(44 + data_len as usize, 0);
+        bytes[46] = 1;
         bytes
     }
 

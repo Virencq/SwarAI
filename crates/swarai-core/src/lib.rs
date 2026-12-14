@@ -189,6 +189,32 @@ pub fn validate_pcm_wav(
     max_bytes: usize,
     max_duration_ms: u64,
 ) -> Result<PcmWavMetadata, SwarError> {
+    validated_pcm_data(audio, max_bytes, max_duration_ms).map(|(metadata, _)| metadata)
+}
+
+/// Reject generated PCM with no varying sample frames. Ordinary silence in
+/// microphone uploads is still valid input, and this makes no loudness or
+/// intelligibility judgment about non-constant audio.
+pub fn validate_generated_pcm_wav(
+    audio: &[u8],
+    max_bytes: usize,
+    max_duration_ms: u64,
+) -> Result<PcmWavMetadata, SwarError> {
+    let (metadata, pcm) = validated_pcm_data(audio, max_bytes, max_duration_ms)?;
+    let frame_bytes = usize::from(metadata.channels * (metadata.bits_per_sample / 8));
+    let mut frames = pcm.chunks_exact(frame_bytes);
+    let first = frames.next().ok_or_else(|| SwarError::InvalidRequest("generated WAV has no audio frames".into()))?;
+    if !frames.any(|frame| frame != first) {
+        return Err(SwarError::InvalidRequest("generated WAV contains only constant sample frames".into()));
+    }
+    Ok(metadata)
+}
+
+fn validated_pcm_data(
+    audio: &[u8],
+    max_bytes: usize,
+    max_duration_ms: u64,
+) -> Result<(PcmWavMetadata, &[u8]), SwarError> {
     if audio.len() > max_bytes {
         return Err(SwarError::InvalidRequest("audio upload exceeds byte limit".into()));
     }
@@ -205,7 +231,7 @@ pub fn validate_pcm_wav(
 
     let mut offset = 12usize;
     let mut format: Option<(u16, u16, u32, u32, u16, u16)> = None;
-    let mut data_len: Option<usize> = None;
+    let mut data: Option<&[u8]> = None;
     while offset.checked_add(8).is_some_and(|end| end <= riff_end) {
         let chunk_id = &audio[offset..offset + 4];
         let chunk_len = u32::from_le_bytes(audio[offset + 4..offset + 8].try_into().unwrap()) as usize;
@@ -230,7 +256,7 @@ pub fn validate_pcm_wav(
                 u16::from_le_bytes(body[14..16].try_into().unwrap()),
             ));
         } else if chunk_id == b"data" {
-            if data_len.replace(chunk_len).is_some() {
+            if data.replace(&audio[body_start..body_end]).is_some() {
                 return Err(SwarError::InvalidRequest("multiple WAV data chunks are unsupported".into()));
             }
         }
@@ -244,7 +270,8 @@ pub fn validate_pcm_wav(
 
     let (encoding, channels, sample_rate, byte_rate, block_align, bits) =
         format.ok_or_else(|| SwarError::InvalidRequest("WAV format chunk is missing".into()))?;
-    let bytes = data_len.ok_or_else(|| SwarError::InvalidRequest("WAV audio data is missing".into()))?;
+    let pcm = data.ok_or_else(|| SwarError::InvalidRequest("WAV audio data is missing".into()))?;
+    let bytes = pcm.len();
     if encoding != 1 || !matches!(channels, 1 | 2) || !(8_000..=48_000).contains(&sample_rate) || bits != 16 {
         return Err(SwarError::InvalidRequest("only 16-bit PCM mono/stereo WAV at 8–48 kHz is supported".into()));
     }
@@ -260,13 +287,13 @@ pub fn validate_pcm_wav(
         return Err(SwarError::InvalidRequest("audio duration is empty or exceeds the duration limit".into()));
     }
 
-    Ok(PcmWavMetadata {
+    Ok((PcmWavMetadata {
         sample_rate_hz: sample_rate,
         channels,
         bits_per_sample: bits,
         data_bytes: bytes,
         duration_ms,
-    })
+    }, pcm))
 }
 
 #[cfg(test)]
@@ -300,6 +327,20 @@ mod pcm_wav_validation_tests {
         assert_eq!(meta.sample_rate_hz, 16_000);
         assert_eq!(meta.channels, 1);
         assert_eq!(meta.duration_ms, 1_000);
+    }
+
+    #[test]
+    fn generated_audio_rejects_constant_stereo_but_allows_quiet_varying_pcm() {
+        let mut audio = wav(16_000, 2, 100);
+        // Each channel has its own DC offset, but neither changes over time.
+        for frame in audio[44..].chunks_exact_mut(4) {
+            frame.copy_from_slice(&[1, 0, 2, 0]);
+        }
+        // The same PCM remains valid at the microphone/STT input boundary.
+        assert!(validate_pcm_wav(&audio, 1_000_000, 2_000).is_ok());
+        assert!(validate_generated_pcm_wav(&audio, 1_000_000, 2_000).is_err());
+        *audio.last_mut().unwrap() = 1;
+        assert!(validate_generated_pcm_wav(&audio, 1_000_000, 2_000).is_ok());
     }
 
     #[test]
