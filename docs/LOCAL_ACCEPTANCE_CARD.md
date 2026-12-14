@@ -35,6 +35,8 @@ python3 tools/pack_flash_dispatch_pair.py --out ./flash-dispatch-listen
 
 On Windows substitute `py -3.12` for `python3`. Open `flash-dispatch-listen/listen.html` locally. Have the listener write what each clip asks them to do and choose which was clearer, without opening `key.json`. **Save listening notes** downloads a small JSON with their answers and the pack ID. Nothing is uploaded or scored. Match the ID to your private key before reviewing the notes. This checks one instruction on Ahana in two manually written variants. It does not approve a voice, measure factory latency, or replace the four-voice checks above.
 
+`python3 tools/pack_flash_dispatch_pair.py --pace --out ./flash-pace-listen` instead compares the same Ahana take at 1.00× and at a pitch-preserving 1.08× before phone conversion. This needs only one synthesis request. The listener sees A/B only; the key records the pace and source hash. This checks pace preference at phone quality, not inference latency or the browser's playback-rate algorithm. In the development replay, the two phone copies were 2.850 s and 2.652 s from the same source waveform, and both played in offline mobile Chromium. No human preference was recorded.
+
 ## What the build does and does not prove
 
 | Status | Evidence and limit |

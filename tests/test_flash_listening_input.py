@@ -6,10 +6,12 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import wave
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
+from pack_flash_dispatch_pair import pack
 from pack_flash_listening import read_manifest
 from smoke_flash_preview import LINES, VOICES
 
@@ -49,3 +51,20 @@ class FlashListeningInputTests(unittest.TestCase):
                 self.make_manifest(sample)
                 with self.assertRaisesRegex(ValueError, "not suitable for listening"):
                     read_manifest(self.root)
+
+
+    def test_pace_pair_generates_one_utterance_and_keeps_the_key_private(self):
+        full = fixture_wav()
+        with patch("pack_flash_dispatch_pair.validated_preview_wav", return_value=(full, .005, 1)) as synth:
+            with patch("pack_flash_dispatch_pair.phone_audio",
+                       side_effect=lambda _, faster: fixture_wav(b"\x01\x00" * (100 if faster else 120))):
+                pack(8787, self.root / "pace", compare_pace=True)
+        synth.assert_called_once()
+        key = json.loads((self.root / "pace/key.json").read_text(encoding="utf-8"))
+        self.assertEqual(key["comparison"], "pace_1.00_vs_1.08")
+        self.assertEqual({r["variant"] for r in key["clips"]}, {"normal", "faster"})
+        self.assertEqual({r["full_wav_sha256"] for r in key["clips"]}, {hashlib.sha256(full).hexdigest()})
+        self.assertEqual(len({r["phone_wav_sha256"] for r in key["clips"]}), 2)
+        page = (self.root / "pace/listen.html").read_text(encoding="utf-8")
+        self.assertNotIn(key["clips"][0]["script"], page)
+        self.assertNotIn("pace_1.00_vs_1.08", page)

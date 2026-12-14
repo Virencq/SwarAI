@@ -108,12 +108,13 @@ def read_manifest(root):
     return hashes, corpus
 
 
-def phone_audio(path):
+def phone_audio(path, *, faster=False):
     # One mu-law encode/decode pass; PCM WAV improves playback compatibility
     # but does not undo telephone band limiting or codec distortion.
+    filters = ("atempo=1.08," if faster else "") + "highpass=f=300,lowpass=f=3400"
     ulaw = subprocess.check_output([
         "ffmpeg", "-nostdin", "-v", "error", "-i", str(path), "-ar", "8000", "-ac", "1",
-        "-af", "highpass=f=300,lowpass=f=3400", "-c:a", "pcm_mulaw", "-f", "mulaw", "-",
+        "-af", filters, "-c:a", "pcm_mulaw", "-f", "mulaw", "-",
     ])
     raw = subprocess.check_output([
         "ffmpeg", "-nostdin", "-v", "error", "-f", "mulaw", "-ar", "8000", "-ac", "1", "-i", "-",
