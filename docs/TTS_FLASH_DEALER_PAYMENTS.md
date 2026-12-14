@@ -33,3 +33,13 @@ For native listening, compare the separate vs included phrasing on Ahana first, 
 On Ahana and Nakul, `15%` and `50%` were compared with `पंद्रह प्रतिशत` and `पचास प्रतिशत` in the same mixed-script sentence. The pinned Hindi frontend normalized each pair to identical text and phonemes. The local Rust Flash preview produced byte-identical full and G.711 WAVs within each voice and percentage pair. Spelling out these percentages therefore changed nothing in the audio.
 
 Across the four distinct phone clips, Swift recovered the correct number and percent on all four. Whisper Tiny recovered both 15% clips and returned ambiguous numbers on both 50% clips. This is disagreement between readbacks, not evidence that the model said a different amount. Before using this voice for payment terms, ask a listener who cannot see the script to write down the advance percentage and when the remainder is due. [Scripts, frontend trace, hashes and readbacks](evidence/tts_flash_advance_percent.json). No automatic rewrite, production selection or milestone change.
+
+## Follow-up: distinguish 2.5 crore from 25 crore
+
+In fictional quotations, Ahana read `₹2.5Cr` and `₹25Cr` as well as the corresponding full amounts `₹2,50,00,000` and `₹25,00,00,000`. The exact scripts ran through the pinned local Flash API in Indian English and mixed-script Hinglish. The eight rendered takes made six distinct phone WAVs: within each language both written forms of 25 crore produced identical WAV bytes. Both recognizers decoded the same hash-verified 8 kHz G.711 copies without changing the original WAVs.
+
+- **Indian English:** both recognizers recovered both exact amounts in both forms.
+- **Hinglish:** Swift recovered both amounts in both forms. Whisper Tiny misread both versions of 25 crore as 50 crore and did not reliably recover 2.5 crore in either form. Writing the full digits did not resolve this disagreement.
+- A listener should write the amount from each unseen clip without a list of choices. Compare the short and full forms of 2.5 crore separately; do not count the two identical 25 crore waveforms as independent listening evidence.
+
+[Exact scripts, audio hashes and both readbacks](evidence/tts_flash_crore_contrast.json). This is evidence for one candidate voice on phone-band copies, not proof of what listeners hear, a new rewrite rule, or acceptance for pricing calls. Studio and the preview API are unchanged.
