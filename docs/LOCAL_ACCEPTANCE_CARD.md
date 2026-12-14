@@ -175,3 +175,21 @@ day/month/four-digit-year and ISO year-month-day forms, not part IDs, URLs,
 two-part ratios or every date format. The [pinned frontend traces and API/WAV
 checks](evidence/tts_flash_numeric_date_guard.json) are development evidence,
 not a human listening result or a production voice selection.
+
+### Check a full callback number without seeing either answer
+
+Start the local Flash preview, then run:
+
+```sh
+python3 tools/pack_flash_dispatch_pair.py --callback --out ./flash-callback-listen
+```
+
+With FFmpeg available, open `flash-callback-listen/listen.html` locally.
+The two Ahana clips use fictional, nonworking numbers and swap the last two
+digits. Do not dial them. Write the full number, including the plus sign and
+country code, immediately after hearing each clip. Save your notes before
+opening `key.json` and match the pack IDs. Ignore spaces or grouping marks
+when comparing answers, but do not accept a missing plus, omitted digits or
+reordered digits. If part of the number is unclear, mark it unclear. No
+files are uploaded. This is a narrow listening check, not phone-readiness
+or voice approval. See the [offline decoder comparison](TTS_FLASH_REFERENCE_CODES.md#leading-zeros-in-a-telephone-extension).

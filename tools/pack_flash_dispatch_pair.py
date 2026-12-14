@@ -42,11 +42,21 @@ DIMENSION_SCRIPTS = (
 DIMENSION_VALUES = {"shorter_length": ("1.5", "2.5"), "longer_length": ("2.5", "1.5")}
 
 
-def pack(port, out, *, compare_pace=False, compare_seal=False, compare_gst=False, compare_dimensions=False):
+# NANPA reserves 555-0100 through 555-0199 for fictional use.
+# The last two positions swap; both productions keep the same other digits.
+CALLBACK_NUMBERS = {"tail_06": "+12025550106", "tail_60": "+12025550160"}
+CALLBACK_SCRIPTS = (
+    ("tail_06", "Call back at +1 202 555 0106."),
+    ("tail_60", "Call back at +1 202 555 0160."),
+)
+
+
+def pack(port, out, *, compare_pace=False, compare_seal=False, compare_gst=False,
+         compare_dimensions=False, compare_callback=False):
     if out.exists():
         raise ValueError("Choose a new output directory")
-    if sum((compare_pace, compare_seal, compare_gst, compare_dimensions)) > 1:
-        raise ValueError("Choose either pace, seal instructions, GST, or dimensions, not a combination")
+    if sum((compare_pace, compare_seal, compare_gst, compare_dimensions, compare_callback)) > 1:
+        raise ValueError("Choose either pace, seal instructions, GST, dimensions or callback numbers, not a combination")
     if compare_pace:
         # Reuse one generated waveform so the only intended difference is pace.
         pairs = [("normal", DISPATCH_SCRIPTS[1][1]), ("faster", DISPATCH_SCRIPTS[1][1])]
@@ -54,9 +64,11 @@ def pack(port, out, *, compare_pace=False, compare_seal=False, compare_gst=False
         pairs = list(GST_SCRIPTS)
     elif compare_dimensions:
         pairs = list(DIMENSION_SCRIPTS)
+    elif compare_callback:
+        pairs = list(CALLBACK_SCRIPTS)
     else:
         pairs = list(SEAL_SCRIPTS if compare_seal else DISPATCH_SCRIPTS)
-    language = "english_in" if compare_gst else "hinglish_in"
+    language = "english_in" if compare_gst or compare_callback else "hinglish_in"
     secrets.SystemRandom().shuffle(pairs)
     labels, key, rendered = [], [], {}
     for label, (variant, script) in zip("AB", pairs, strict=True):
@@ -81,6 +93,7 @@ def pack(port, out, *, compare_pace=False, compare_seal=False, compare_gst=False
                     **({"expected_length": DIMENSION_VALUES[variant][0],
                         "expected_width": DIMENSION_VALUES[variant][1],
                         "expected_unit": "mm"} if compare_dimensions else {}),
+                    **({"expected_callback": CALLBACK_NUMBERS[variant]} if compare_callback else {}),
                     "phone_duration_s": phone_duration,
                     "full_wav_sha256": hashlib.sha256(wav).hexdigest(),
                     "phone_wav_sha256": hashlib.sha256(phone).hexdigest()})
@@ -142,15 +155,22 @@ document.getElementById("save").addEventListener("click", () => {
             "Write the instruction you heard for each one.",
             "Write the length, width and unit you heard in each clip.",
         )
-    if compare_seal or compare_gst or compare_dimensions:
+    if compare_callback:
+        page = page.replace(
+            "Write the instruction you heard for each one.",
+            "Write the full callback number for each clip, including the plus and country code. Do not dial either number.",
+        )
+    if compare_seal or compare_gst or compare_dimensions or compare_callback:
         page = page.replace("flash-dispatch-notes.json", "flash-listening-notes.json")
     (out / "listen.html").write_text(page.replace("__PAIR_ID__", pair_id), encoding="utf-8")
     (out / "key.json").write_text(json.dumps({
         "pair_id": pair_id, "voice": "Ahana", "scope": "manual listening only",
-        "comparison": ("ordered_dimensions" if compare_dimensions else
+        "comparison": ("callback_digits" if compare_callback else
+                       "ordered_dimensions" if compare_dimensions else
                        "gst_treatment" if compare_gst else "seal_instruction" if compare_seal else
                        "pace_1.00_vs_1.08" if compare_pace else "dispatch_spelling"),
-        "meaning": ("Score length, width and unit separately. A swap is not a pass." if compare_dimensions else
+        "meaning": ("Score the plus and all digits in order. Ignore separators only." if compare_callback else
+                    "Score length, width and unit separately. A swap is not a pass." if compare_dimensions else
                     "Score the amount and GST treatment separately for each clip." if compare_gst else
                     "Read the expected action for each clip independently." if compare_seal else
                     "Do not dispatch before checking the battery backup."),
@@ -165,6 +185,7 @@ def main():
     mode.add_argument("--seal", action="store_true", help="Compare accept and refuse shipment instructions")
     mode.add_argument("--gst", action="store_true", help="Compare GST included versus added in an Indian English quote")
     mode.add_argument("--dimensions", action="store_true", help="Check length, width and unit in two mixed-script lines")
+    mode.add_argument("--callback", action="store_true", help="Check country code and full callback digits in two fictional numbers")
     mode.add_argument("--pace", action="store_true", help="Compare one Ahana take at 1.00x and 1.08x")
     parser.add_argument("--out", type=Path, required=True, help="New local output directory")
     args = parser.parse_args()
@@ -174,7 +195,7 @@ def main():
         parser.error("Install FFmpeg to make the phone-quality copies")
     try:
         pack(args.port, args.out, compare_pace=args.pace, compare_seal=args.seal,
-             compare_gst=args.gst, compare_dimensions=args.dimensions)
+             compare_gst=args.gst, compare_dimensions=args.dimensions, compare_callback=args.callback)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Listening pair failed: {error}\n")
     print(f"Open {args.out / 'listen.html'} locally. Keep the answer key separate.")

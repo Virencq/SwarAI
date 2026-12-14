@@ -93,3 +93,9 @@ wording as a listening candidate, not a default rewrite, and do not use the
 short extension result to certify full callback numbers. The [exact scripts,
 phoneme traces, digests and readbacks](evidence/tts_flash_extension_callback.json)
 allow separate review of every case. No production defaults changed.
+
+For a human check of the full number rather than another decoder score, use
+the [blind callback pair](LOCAL_ACCEPTANCE_CARD.md#check-a-full-callback-number-without-seeing-either-answer).
+It includes a held-out swapped tail and does not show the numbers or expected
+order to the listener. Keep the keys and notes local; there is no automated
+pass or production change.

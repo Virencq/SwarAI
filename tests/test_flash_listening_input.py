@@ -135,6 +135,31 @@ class FlashListeningInputTests(unittest.TestCase):
             pack(8787, self.root / "invalid-dimensions", compare_gst=True, compare_dimensions=True)
         self.assertFalse((self.root / "invalid-dimensions").exists())
 
+    def test_callback_pair_keeps_both_exact_numbers_in_the_private_key(self):
+        def synthesize(base, _path, payload, _label):
+            self.assertEqual(base, "http://127.0.0.1:8787")
+            self.assertEqual(payload["language"], "english_in")
+            self.assertEqual(payload["voice"], "f1_female_natural")
+            tail_first = "0106" in payload["text"]
+            return fixture_wav((b"\x01\x00" if tail_first else b"\x02\x00") * 120), .005, 1
+
+        with patch("pack_flash_dispatch_pair.validated_preview_wav", side_effect=synthesize) as synth:
+            with patch("pack_flash_dispatch_pair.phone_audio", side_effect=lambda src, faster: src):
+                pack(8787, self.root / "callback", compare_callback=True)
+        self.assertEqual(synth.call_count, 2)
+        key = json.loads((self.root / "callback/key.json").read_text(encoding="utf-8"))
+        self.assertEqual(key["comparison"], "callback_digits")
+        self.assertEqual({r["expected_callback"] for r in key["clips"]}, {"+12025550106", "+12025550160"})
+        page = (self.root / "callback/listen.html").read_text(encoding="utf-8")
+        self.assertIn("including the plus and country code", page)
+        self.assertIn("Do not dial either number", page)
+        for row in key["clips"]:
+            self.assertNotIn(row["script"], page)
+            self.assertNotIn(row["expected_callback"], page)
+        with self.assertRaisesRegex(ValueError, "not a combination"):
+            pack(8787, self.root / "invalid-callback", compare_dimensions=True, compare_callback=True)
+        self.assertFalse((self.root / "invalid-callback").exists())
+
     def test_pace_and_seal_cannot_be_combined(self):
         with self.assertRaisesRegex(ValueError, "Choose either"):
             pack(8787, self.root / "invalid", compare_pace=True, compare_seal=True)
