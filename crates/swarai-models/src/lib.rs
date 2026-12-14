@@ -857,7 +857,12 @@ pub fn flash_preview_has_invalid_numeric_date(text: &str) -> bool {
         }
         let month = field(second, 1, 2)?;
         if separator == '/' {
-            Some((field(first, 1, 2)?, month, field(third, 4, 4)?))
+            // The pinned Flash frontend expands two-digit years before
+            // checking the calendar; mirror that here without rewriting text.
+            let year = field(third, 4, 4).or_else(|| {
+                field(third, 2, 2).map(|year| if year <= 50 { 2000 + year } else { 1900 + year })
+            })?;
+            Some((field(first, 1, 2)?, month, year))
         } else {
             Some((field(third, 1, 2)?, month, field(first, 4, 4)?))
         }
@@ -1025,13 +1030,14 @@ mod flash_preview_tests {
     fn detects_impossible_standalone_numeric_dates_without_rewriting() {
         for text in ["Delivery is on 31/02/2027.", "Delivery २९/०२/२०२७ को है।",
                      "Use (2100-02-29).", "Use 00/01/2027", "Use 2027-13-12",
-                     "Use 1/1/0000.", "Use 31/4/2027"] {
+                     "Use 1/1/0000.", "Use 31/4/2027", "Dispatch on 31/02/27.", "Dispatch २९/०२/२७ को होगा।"] {
             assert!(flash_preview_has_invalid_numeric_date(text), "{text}");
         }
         for text in ["Delivery is on 12/01/2027.", "Delivery २९/०२/२०२८ को है।",
                      "Use 2000-2-29.", "Use 1/1/2027.", "Use 12 January 2027.",
                      "Ratio 12/01.", "Part ABC-2027-02-29", "Use 2027-02-29B",
-                     "https://example.test/31/02/2027", "Use 2027-02-29.5"] {
+                     "https://example.test/31/02/2027", "Use 2027-02-29.5", "Dispatch on 06/07/27.",
+                     "Use 29/02/00.", "Use SKU-31/02/27.", "Use https://example.test/31/02/27"] {
             assert!(!flash_preview_has_invalid_numeric_date(text), "{text}");
         }
     }

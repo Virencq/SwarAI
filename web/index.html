@@ -156,10 +156,11 @@ function flashInputProblem(text, language, tooLong) {
   }
   const invalidNumericDate = text.split(/[\p{White_Space},!?;()\[\]{}।॥"'‘’“”]+/u).some(token => {
     const normalized = token.replace(/\.+$/, '').replace(/[०-९]/g, digit => String(digit.charCodeAt(0) - 0x0966));
-    const dayFirst = normalized.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    const dayFirst = normalized.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})$/);
     const yearFirst = normalized.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
     if (!dayFirst && !yearFirst) return false;
-    const [day, month, year] = dayFirst ? dayFirst.slice(1).map(Number) : yearFirst.slice(1).reverse().map(Number);
+    const [day, month, typedYear] = dayFirst ? dayFirst.slice(1).map(Number) : yearFirst.slice(1).reverse().map(Number);
+    const year = dayFirst?.[3].length === 2 ? typedYear + (typedYear <= 50 ? 2000 : 1900) : typedYear;
     const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
     const last = [0,31,leap ? 29 : 28,31,30,31,30,31,31,30,31,30,31][month] || 0;
     return !year || !day || day > last;

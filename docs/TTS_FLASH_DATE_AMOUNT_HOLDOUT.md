@@ -214,3 +214,20 @@ by the preview API rather than silently rerouted. For blind listening,
 compare the first and third scripts without showing the text: ask for the
 exact **length, width, and unit**. The written-out version is a manual
 candidate, not a change in defaults, a human pass, or a production decision.
+
+## Calendar checks now include two-digit years
+
+Ahana produced identical WAVs for `06/07/27` and `06/07/2027` in each
+tested mode. Reversing day and month to `07/06/27` produced a different WAV
+and the frontend expanded it as 7 June, not 6 July. The recognizers
+disagreed on parts of the year and wording, especially in Hinglish. The
+previous preview accepted impossible `31/02/27` and generated speech with
+individual digits and slashes instead of an actual date. See
+[the ten WAV checksums, frontend traces and phone-band readbacks](evidence/tts_flash_two_digit_dates.json).
+
+The preview API and Studio now ask users to confirm impossible standalone
+slash dates with a two-digit year, using the pinned model's century rule
+for calendar validation. Valid two-digit slash dates remain allowed; nothing
+is rewritten. Use an explicit month and four-digit year when the intended
+date could be ambiguous, and have a person listen for the exact date. This
+does not establish voice quality, date comprehension, or production safety.

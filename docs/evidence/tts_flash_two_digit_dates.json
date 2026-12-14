@@ -1,0 +1,194 @@
+{
+  "clips": [
+    {
+      "name": "english_in-short_july-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "short_july",
+      "text": "Dispatch is scheduled for 06/07/27.",
+      "wall_s": 11.436,
+      "duration_s": 3.8,
+      "full_sha256": "ff3b735f79f341bb3770bb2f2fbc17efaac4af9a03e230acefb17aab800cc657",
+      "phone_sha256": "b51a49b6ed141a9eec4efe0b07bb667621ce390223af70b3c34e18b01eaa9772",
+      "swift": "This batch is scheduled for 6 July, 2000 27.",
+      "whisper_tiny": "dispatches scheduled for 6 July, 2021."
+    },
+    {
+      "name": "english_in-short_june-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "short_june",
+      "text": "Dispatch is scheduled for 07/06/27.",
+      "wall_s": 3.391,
+      "duration_s": 3.9,
+      "full_sha256": "230cc08f00c2918be840d90b032fd7086c0a372cb64dc01edd960f02932a27a4",
+      "phone_sha256": "adb98340f2528ee5e8b26b44a4c6a6bfae01376798c45680682413d8d6bd382d",
+      "swift": "This batch is scheduled for 7 June, 2000 27.",
+      "whisper_tiny": "dispatches scheduled for 7 June, 2027."
+    },
+    {
+      "name": "english_in-long_july-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "long_july",
+      "text": "Dispatch is scheduled for 06/07/2027.",
+      "wall_s": 2.884,
+      "duration_s": 3.8,
+      "full_sha256": "ff3b735f79f341bb3770bb2f2fbc17efaac4af9a03e230acefb17aab800cc657",
+      "phone_sha256": "b51a49b6ed141a9eec4efe0b07bb667621ce390223af70b3c34e18b01eaa9772",
+      "swift": "This batch is scheduled for 6 July, 2000 27.",
+      "whisper_tiny": "dispatches scheduled for 6 July, 2021."
+    },
+    {
+      "name": "english_in-words_july-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "words_july",
+      "text": "Dispatch is scheduled for 6 July 2027.",
+      "wall_s": 3.005,
+      "duration_s": 3.8,
+      "full_sha256": "ff3b735f79f341bb3770bb2f2fbc17efaac4af9a03e230acefb17aab800cc657",
+      "phone_sha256": "b51a49b6ed141a9eec4efe0b07bb667621ce390223af70b3c34e18b01eaa9772",
+      "swift": "This batch is scheduled for 6 July, 2000 27.",
+      "whisper_tiny": "dispatches scheduled for 6 July, 2021."
+    },
+    {
+      "name": "hinglish_in-short_july-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "short_july",
+      "text": "Dispatch 06/07/27 को होगा।",
+      "wall_s": 3.127,
+      "duration_s": 3.05,
+      "full_sha256": "cd8cf408f863c89cb0d7e8ae35aef2fbceb58ddc1ae6306fe87ef0d850867ca4",
+      "phone_sha256": "11cb0f1083af2ffa865919a7b379da148f4b4b225e5b85a4f3f3491ebd61a733",
+      "swift": "Dispatch chhah July do hazaar sattais ko hoga.",
+      "whisper_tiny": "Desperate chej who like 2-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-"
+    },
+    {
+      "name": "hinglish_in-short_june-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "short_june",
+      "text": "Dispatch 07/06/27 को होगा।",
+      "wall_s": 2.223,
+      "duration_s": 3.0,
+      "full_sha256": "e4f60b9530b70582cd02189cc0ee43e5cef70de60349b32bb6a2e993ac467264",
+      "phone_sha256": "4c074aa60a94e46e20f2d774190371b75ac1f1087d62a07a83fd2d20e9251b08",
+      "swift": "Despatch saat June do hazaar sattais ko hoga.",
+      "whisper_tiny": "Desperate 7.2.7.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5.5."
+    },
+    {
+      "name": "hinglish_in-long_july-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "long_july",
+      "text": "Dispatch 06/07/2027 को होगा।",
+      "wall_s": 2.381,
+      "duration_s": 3.05,
+      "full_sha256": "cd8cf408f863c89cb0d7e8ae35aef2fbceb58ddc1ae6306fe87ef0d850867ca4",
+      "phone_sha256": "11cb0f1083af2ffa865919a7b379da148f4b4b225e5b85a4f3f3491ebd61a733",
+      "swift": "Dispatch chhah July do hazaar sattais ko hoga.",
+      "whisper_tiny": "Desperate chej who like 2-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-"
+    },
+    {
+      "name": "hinglish_in-words_july-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "words_july",
+      "text": "Dispatch छह जुलाई दो हज़ार सत्ताईस को होगा।",
+      "wall_s": 2.317,
+      "duration_s": 3.15,
+      "full_sha256": "920f5cea4970f94ba63171791b67844be829b2f32584454e1411f905241c29f9",
+      "phone_sha256": "ba0dc64885918a7fb52a9cb9b815a7f24f28b4fb2efa0372136eb0eb8cadfafb",
+      "swift": "Distart chhah July do hazaar sattais ko hoga.",
+      "whisper_tiny": "Despaht chej julai 2-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1-1"
+    },
+    {
+      "name": "english_in-impossible_feb-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "impossible_feb",
+      "text": "Dispatch is scheduled for 31/02/27.",
+      "wall_s": 11.48,
+      "duration_s": 4.85,
+      "full_sha256": "dbe7b99637af258e80ea83626682c4a18f129613140a16f85081ad0026b3a7f0",
+      "phone_sha256": "162d50c98d987860515abb855a993a4c9cba15f9a22ca56a411f8ec8035bf00b",
+      "swift": "Dispatch is scheduled for 3 1 slash 0 2 slash 02 027.",
+      "whisper_tiny": "dispatches scheduled for 3-1-4-0-2-2-0-2-7."
+    },
+    {
+      "name": "hinglish_in-impossible_feb-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "impossible_feb",
+      "text": "Dispatch 31/02/27 को होगा।",
+      "wall_s": 5.723,
+      "duration_s": 5.3,
+      "full_sha256": "e98efa4b1d2b5911cec27f2725b0486791ffbea6d47fa27f74b8ece1295ba3c3",
+      "phone_sha256": "ad6b2385c123c0232120e6a2629be62defe6858d623afbf35da006255a1d65fe",
+      "swift": "Das batch tin ek slash shoony do slash do shoony do saat ko hoga.",
+      "whisper_tiny": "105.1.4.2.4.2."
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "baseline": "5678697f930008214294e58a1a88e891935e7e06",
+  "scope": "Ahana on local development Linux CPU, not factory hardware",
+  "phone_transform": "FFmpeg 8 kHz mono G.711 mu-law; 300 Hz highpass and 3400 Hz lowpass",
+  "normalization_trace": [
+    "en '06/07/27' 'Dispatch is scheduled for six July two thousand twenty seven.' 'dəspˈæʧ ɪz skˈɛʤˌuld fɔɹ sˈɪks ʤəlˈI tˈu θˈWzᵊnd twˈɛnti sˈɛvən.'",
+    "en '07/06/27' 'Dispatch is scheduled for seven June two thousand twenty seven.' 'dəspˈæʧ ɪz skˈɛʤˌuld fɔɹ sˈɛvən ʤˈun tˈu θˈWzᵊnd twˈɛnti sˈɛvən.'",
+    "en '06/07/2027' 'Dispatch is scheduled for six July two thousand twenty seven.' 'dəspˈæʧ ɪz skˈɛʤˌuld fɔɹ sˈɪks ʤəlˈI tˈu θˈWzᵊnd twˈɛnti sˈɛvən.'",
+    "en '6 July 2027' 'Dispatch is scheduled for six July two thousand twenty seven.' 'dəspˈæʧ ɪz skˈɛʤˌuld fɔɹ sˈɪks ʤəlˈI tˈu θˈWzᵊnd twˈɛnti sˈɛvən.'",
+    "en 'छह जुलाई दो हज़ार सत्ताईस' 'Dispatch is scheduled for छह जुलाई दो हज़ार सत्ताईस.' 'dəspˈæʧ ɪz skˈɛʤˌuld fɔɹ (hi)cʰˈʌh(Anus) (hi)ɟʊlˈai(Anus) (hi)dˈɔ(Anus) (hi)həzʰχˈaT(Anus) (hi)sˌətaˈis(Anus).'",
+    "en '31/02/27' 'Dispatch is scheduled for three one slash zero two slash two zero two seven.' 'dəspˈæʧ ɪz skˈɛʤˌuld fɔɹ θɹˈi wˈʌn slˈæʃ zˈɪɹO tˈu slˈæʃ tˈu zˈɪɹO tˈu sˈɛvən.'",
+    "hi '06/07/27' 'Dispatch छह जुलाई दो हजार सत्ताईस को होगा।' 'dəspˈæʧ cʰˈʌh ɟʊlˈaːi dˈoː həɟˈaːɾ sˌətːaːˈiːs koː hˈoːɡaː.'",
+    "hi '07/06/27' 'Dispatch सात जून दो हजार सत्ताईस को होगा।' 'dəspˈæʧ sˈaːt ɟˈuːn dˈoː həɟˈaːɾ sˌətːaːˈiːs koː hˈoːɡaː.'",
+    "hi '06/07/2027' 'Dispatch छह जुलाई दो हजार सत्ताईस को होगा।' 'dəspˈæʧ cʰˈʌh ɟʊlˈaːi dˈoː həɟˈaːɾ sˌətːaːˈiːs koː hˈoːɡaː.'",
+    "hi '6 July 2027' 'Dispatch छह जुलाई दो हजार सत्ताईस को होगा।' 'dəspˈæʧ cʰˈʌh ɟʊlˈaːi dˈoː həɟˈaːɾ sˌətːaːˈiːs koː hˈoːɡaː.'",
+    "hi 'छह जुलाई दो हज़ार सत्ताईस' 'Dispatch छह जुलाई दो हजार सत्ताईस को होगा।' 'dəspˈæʧ cʰˈʌh ɟʊlˈaːi dˈoː həzˈaːɾ sˌətːaːˈiːs koː hˈoːɡaː.'",
+    "hi '31/02/27' 'Dispatch तीन एक स्लैश शून्य दो स्लैश दो शून्य दो सात को होगा।' 'dəspˈæʧ tˈiːn ˈeːk slˈɛːʃ ʃˈuːnjə dˈoː slˈɛːʃ dˈoː ʃˈuːnjə dˈoː sˈaːt koː hˈoːɡaː.'",
+    "hi '06/07/27' 'कुल छह जुलाई दो हजार सत्ताईस है।' 'kˈʊl cʰˈʌh ɟʊlˈaːi dˈoː həɟˈaːɾ sˌətːaːˈiːs hɛː.'",
+    "hi '07/06/27' 'कुल सात जून दो हजार सत्ताईस है।' 'kˈʊl sˈaːt ɟˈuːn dˈoː həɟˈaːɾ sˌətːaːˈiːs hɛː.'",
+    "hi '06/07/2027' 'कुल छह जुलाई दो हजार सत्ताईस है।' 'kˈʊl cʰˈʌh ɟʊlˈaːi dˈoː həɟˈaːɾ sˌətːaːˈiːs hɛː.'",
+    "hi '6 July 2027' 'कुल छह जुलाई दो हजार सत्ताईस है।' 'kˈʊl cʰˈʌh ɟʊlˈaːi dˈoː həɟˈaːɾ sˌətːaːˈiːs hɛː.'",
+    "hi 'छह जुलाई दो हज़ार सत्ताईस' 'कुल छह जुलाई दो हजार सत्ताईस है।' 'kˈʊl cʰˈʌh ɟʊlˈaːi dˈoː həzˈaːɾ sˌətːaːˈiːs hɛː.'",
+    "hi '31/02/27' 'कुल तीन एक स्लैश शून्य दो स्लैश दो शून्य दो सात है।' 'kˈʊl tˈiːn ˈeːk slˈɛːʃ ʃˈuːnjə dˈoː slˈɛːʃ dˈoː ʃˈuːnjə dˈoː sˈaːt hɛː.'"
+  ]
+}
