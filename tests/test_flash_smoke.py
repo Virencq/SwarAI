@@ -244,6 +244,31 @@ class FlashSmokeTest(unittest.TestCase):
                 smoke.flash_worker(100, proc)
 
     @unittest.skipUnless(sys.platform.startswith("linux"), "optional Linux counters")
+    def test_linux_listener_requires_owned_listening_socket_on_exact_port(self):
+        from tempfile import TemporaryDirectory
+        spec = spec_from_file_location("smoke_flash_preview", CLI)
+        smoke = module_from_spec(spec)
+        spec.loader.exec_module(smoke)
+        with TemporaryDirectory() as temp:
+            proc = Path(temp)
+            host = int.from_bytes(b"\x7f\x00\x00\x01", sys.byteorder)
+            tcp_rows = ("header\n"
+                        f"0: {host:08X}:2253 00000000:0000 0A 0 0 0 0 0 4901\n"
+                        f"1: {host:08X}:2254 00000000:0000 0A 0 0 0 0 0 4902\n"
+                        f"2: {host:08X}:2254 00000000:0000 01 0 0 0 0 0 4903\n")
+            for pid, sockets in ((100, (4901, 4903)), (101, (4902,))):
+                folder = proc / str(pid)
+                (folder / "net").mkdir(parents=True)
+                (folder / "net/tcp").write_text(tcp_rows)
+                (folder / "fd").mkdir()
+                for n, inode in enumerate(sockets):
+                    (folder / "fd" / str(n)).symlink_to(f"socket:[{inode}]")
+            self.assertEqual(smoke.preview_listener(100, "http://127.0.0.1:8787", proc), "4901")
+            self.assertEqual(smoke.preview_listener(101, "http://127.0.0.1:8788", proc), "4902")
+            with self.assertRaisesRegex(ValueError, "does not own the preview listener on port 8788"):
+                smoke.preview_listener(100, "http://127.0.0.1:8788", proc)
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "optional Linux counters")
     def test_invalid_process_fails_without_success_manifest(self):
         from tempfile import TemporaryDirectory
         with TemporaryDirectory() as temp:

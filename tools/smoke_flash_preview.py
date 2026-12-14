@@ -6,10 +6,12 @@ import io
 import json
 from pathlib import Path
 import platform
+import socket
 import statistics
 import sys
 import time
 from urllib.error import HTTPError
+from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 import wave
 
@@ -148,6 +150,36 @@ def proc_snapshot(pid, proc=Path("/proc")):
             "peak_rss_kib": int(peak)}
 
 
+def preview_listener(api_pid, base, proc=Path("/proc")):
+    """Return the one loopback listener inode owned by the measured API."""
+    address = urlsplit(base)
+    if address.scheme != "http" or address.hostname != "127.0.0.1" or address.port is None:
+        raise ValueError("Linux counters require the direct IPv4 loopback preview URL")
+    host = int.from_bytes(socket.inet_aton(address.hostname), sys.byteorder)
+    endpoint = f"{host:08X}:{address.port:04X}"
+    folder = proc / str(api_pid)
+    try:
+        listeners = {
+            fields[9] for line in (folder / "net/tcp").read_text().splitlines()[1:]
+            if len(fields := line.split()) >= 10 and fields[1] == endpoint and fields[3] == "0A"
+        }
+        owned = set()
+        for entry in (folder / "fd").iterdir():
+            try:
+                destination = str(entry.readlink())
+            except FileNotFoundError:
+                continue  # An unrelated descriptor closed during enumeration.
+            if destination.startswith("socket:[") and destination.endswith("]"):
+                inode = destination[8:-1]
+                if inode in listeners:
+                    owned.add(inode)
+    except PermissionError:
+        raise ValueError("Run the Linux counters as the user running swarai-api") from None
+    if len(owned) != 1:
+        raise ValueError(f"The supplied swarai-api PID does not own the preview listener on port {address.port}")
+    return owned.pop()
+
+
 def flash_worker(api_pid, proc=Path("/proc"), allow_idle=False):
     matches = []
     # /proc/<tid>/children is not present on all kernels. Read the parent
@@ -252,8 +284,11 @@ def write_timing_pair(out, pair):
           f"(first observed: {pair['first_complete_wav_s']:.3f} s).")
 
 
-def write_linux_footprint(out, api_pid, api_before, worker_pid, worker_first):
+def write_linux_footprint(out, api_pid, api_before, worker_pid, worker_first, base, listener):
+    if preview_listener(api_pid, base) != listener:
+        raise ValueError("The API listener changed during the run")
     footprint = linux_footprint(api_pid, api_before, worker_pid, worker_first)
+    footprint["loopback_listener_verified"] = True
     (out / "linux-footprint.json").write_text(json.dumps(footprint, indent=2) + "\n", encoding="utf-8")
     print(f"Process counters: {out / 'linux-footprint.json'}")
 
@@ -263,6 +298,7 @@ def run(base, out, corpus=DEFAULT_CORPUS, api_pid=None, repeat_first=False, timi
         if (Path("/proc") / str(api_pid) / "comm").read_text().strip() != "swarai-api":
             raise ValueError("Provide the PID of swarai-api, not Cargo or the smoke script")
         api_before = proc_snapshot(api_pid)
+        listener = preview_listener(api_pid, base)
         if flash_worker(api_pid, allow_idle=True) is not None:
             raise ValueError("Restart swarai-api before measuring a cold preview run")
     product = "/v1/audio/speech"
@@ -297,7 +333,7 @@ def run(base, out, corpus=DEFAULT_CORPUS, api_pid=None, repeat_first=False, timi
             worker_first = proc_snapshot(worker_pid)
         pair = repeat_timing(base, preview, payload, name, corpus, first)
         if api_pid is not None:
-            write_linux_footprint(out, api_pid, api_before, worker_pid, worker_first)
+            write_linux_footprint(out, api_pid, api_before, worker_pid, worker_first, base, listener)
         write_timing_pair(out, pair)
         print("Complete WAV timings only; not first audio. No listening pack was generated.")
         return
@@ -328,7 +364,7 @@ def run(base, out, corpus=DEFAULT_CORPUS, api_pid=None, repeat_first=False, timi
         if len(digests) != len(VOICES):
             raise ValueError(f"{language}: at least two voices returned identical WAVs")
     if api_pid is not None:
-        write_linux_footprint(out, api_pid, api_before, worker_pid, worker_first)
+        write_linux_footprint(out, api_pid, api_before, worker_pid, worker_first, base, listener)
     if timing_pair is not None:
         write_timing_pair(out, timing_pair)
     # Keep the pack builder's schema stable. The manifest is a success marker
