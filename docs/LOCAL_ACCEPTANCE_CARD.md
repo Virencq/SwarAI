@@ -57,6 +57,30 @@ python3 tools/pack_flash_dispatch_pair.py --gst --out ./flash-gst-listen
 
 Use the same local preview and FFmpeg. Ask the listener to write the exact rupee amount and whether GST is already included or added later for each clip. Check both parts separately against `key.json` only after the listener saves their notes. The clips use one candidate voice and the same fictional amount; this checks comprehension, not voice approval. It does not change how SwarAI reads tax wording.
 
+## Optional: match voices across languages without seeing their names
+
+The naturalness form asks whether the four candidates sound distinct within
+each language. This shorter matching check asks whether a listener recognizes
+the same voice in a **different** language. In each of four rounds, A and B
+are two same-gender candidates reading the same line, and X is one of those
+voices reading another line in Hindi, Indian English or mixed-script Hinglish.
+
+With the local Flash preview running and FFmpeg installed:
+
+```sh
+python3 tools/smoke_flash_preview.py --port 8787 --out ./flash-match-smoke
+python3 tools/pack_flash_voice_match.py --smoke ./flash-match-smoke --out ./flash-voice-match
+```
+
+Use the actual API port, or `py -3.12` in place of `python3` on Windows.
+Open `flash-voice-match/listen.html` locally. Play A, B and X. Choose A, B or
+**Unsure** without opening `key.json`. Save the answers, then compare the
+matching pack IDs and review each answer against the private key. A guess or
+an unsure answer is not evidence that the voices can be distinguished.
+The tool refuses the different-line corpus for this check because it would
+give A and B different lines. No files are uploaded. Four rounds screen for
+voice confusion; they don't establish naturalness, voice rights, or production acceptance.
+
 ## What the build does and does not prove
 
 | Status | Evidence and limit |
