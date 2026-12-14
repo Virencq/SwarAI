@@ -35,16 +35,25 @@ GST_SCRIPTS = (
 GST_TREATMENT = {"included": "GST is already included.", "added": "GST will be added separately."}
 
 
-def pack(port, out, *, compare_pace=False, compare_seal=False, compare_gst=False):
+DIMENSION_SCRIPTS = (
+    ("shorter_length", "Gasket की लंबाई एक दशमलव पाँच मिलीमीटर और चौड़ाई दो दशमलव पाँच मिलीमीटर है।"),
+    ("longer_length", "Gasket की लंबाई दो दशमलव पाँच मिलीमीटर और चौड़ाई एक दशमलव पाँच मिलीमीटर है।"),
+)
+DIMENSION_VALUES = {"shorter_length": ("1.5", "2.5"), "longer_length": ("2.5", "1.5")}
+
+
+def pack(port, out, *, compare_pace=False, compare_seal=False, compare_gst=False, compare_dimensions=False):
     if out.exists():
         raise ValueError("Choose a new output directory")
-    if sum((compare_pace, compare_seal, compare_gst)) > 1:
-        raise ValueError("Choose either pace, seal instructions, or GST, not a combination")
+    if sum((compare_pace, compare_seal, compare_gst, compare_dimensions)) > 1:
+        raise ValueError("Choose either pace, seal instructions, GST, or dimensions, not a combination")
     if compare_pace:
         # Reuse one generated waveform so the only intended difference is pace.
         pairs = [("normal", DISPATCH_SCRIPTS[1][1]), ("faster", DISPATCH_SCRIPTS[1][1])]
     elif compare_gst:
         pairs = list(GST_SCRIPTS)
+    elif compare_dimensions:
+        pairs = list(DIMENSION_SCRIPTS)
     else:
         pairs = list(SEAL_SCRIPTS if compare_seal else DISPATCH_SCRIPTS)
     language = "english_in" if compare_gst else "hinglish_in"
@@ -69,6 +78,9 @@ def pack(port, out, *, compare_pace=False, compare_seal=False, compare_gst=False
         key.append({"clip": label, "variant": variant, "script": script, "duration_s": duration,
                     **({"expected_action": SEAL_ACTIONS[variant]} if compare_seal else {}),
                     **({"expected_amount_inr": 18750, "expected_tax": GST_TREATMENT[variant]} if compare_gst else {}),
+                    **({"expected_length": DIMENSION_VALUES[variant][0],
+                        "expected_width": DIMENSION_VALUES[variant][1],
+                        "expected_unit": "mm"} if compare_dimensions else {}),
                     "phone_duration_s": phone_duration,
                     "full_wav_sha256": hashlib.sha256(wav).hexdigest(),
                     "phone_wav_sha256": hashlib.sha256(phone).hexdigest()})
@@ -125,14 +137,21 @@ document.getElementById("save").addEventListener("click", () => {
             "Write the instruction you heard for each one.",
             "Write the quoted amount and what happens to GST in each clip.",
         )
-    if compare_seal or compare_gst:
+    if compare_dimensions:
+        page = page.replace(
+            "Write the instruction you heard for each one.",
+            "Write the length, width and unit you heard in each clip.",
+        )
+    if compare_seal or compare_gst or compare_dimensions:
         page = page.replace("flash-dispatch-notes.json", "flash-listening-notes.json")
     (out / "listen.html").write_text(page.replace("__PAIR_ID__", pair_id), encoding="utf-8")
     (out / "key.json").write_text(json.dumps({
         "pair_id": pair_id, "voice": "Ahana", "scope": "manual listening only",
-        "comparison": ("gst_treatment" if compare_gst else "seal_instruction" if compare_seal else
+        "comparison": ("ordered_dimensions" if compare_dimensions else
+                       "gst_treatment" if compare_gst else "seal_instruction" if compare_seal else
                        "pace_1.00_vs_1.08" if compare_pace else "dispatch_spelling"),
-        "meaning": ("Score the amount and GST treatment separately for each clip." if compare_gst else
+        "meaning": ("Score length, width and unit separately. A swap is not a pass." if compare_dimensions else
+                    "Score the amount and GST treatment separately for each clip." if compare_gst else
                     "Read the expected action for each clip independently." if compare_seal else
                     "Do not dispatch before checking the battery backup."),
         "clips": key,
@@ -145,6 +164,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--seal", action="store_true", help="Compare accept and refuse shipment instructions")
     mode.add_argument("--gst", action="store_true", help="Compare GST included versus added in an Indian English quote")
+    mode.add_argument("--dimensions", action="store_true", help="Check length, width and unit in two mixed-script lines")
     mode.add_argument("--pace", action="store_true", help="Compare one Ahana take at 1.00x and 1.08x")
     parser.add_argument("--out", type=Path, required=True, help="New local output directory")
     args = parser.parse_args()
@@ -153,7 +173,8 @@ def main():
     if not shutil.which("ffmpeg"):
         parser.error("Install FFmpeg to make the phone-quality copies")
     try:
-        pack(args.port, args.out, compare_pace=args.pace, compare_seal=args.seal, compare_gst=args.gst)
+        pack(args.port, args.out, compare_pace=args.pace, compare_seal=args.seal,
+             compare_gst=args.gst, compare_dimensions=args.dimensions)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Listening pair failed: {error}\n")
     print(f"Open {args.out / 'listen.html'} locally. Keep the answer key separate.")

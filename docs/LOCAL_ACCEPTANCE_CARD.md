@@ -89,6 +89,27 @@ The tool refuses the different-line corpus for this check because it would
 give A and B different lines. No files are uploaded. Four rounds screen for
 voice confusion; they don't establish naturalness, voice rights, or production acceptance.
 
+### Check that length and width stay in order
+
+After starting the local Flash preview, run:
+
+```sh
+python3 tools/pack_flash_dispatch_pair.py --dimensions --out ./flash-dimensions-listen
+```
+
+Use the actual port with `--port` if needed. Play the two clips in
+`listen.html` without opening the key. Ask the listener to write the
+length, width and unit for **each** clip. The values swap axes between
+clips, so recognizing two numbers is not enough. Keep the answer key
+private until the listener saves their notes, then match the pair ID
+and score each of the three fields independently. The
+[automatic readback](evidence/tts_flash_hinglish_two_dimensions.json)
+motivated this check but did not establish what a person hears. This
+pair uses Ahana and does not change synthesis, rewrite inputs or approve a voice.
+The development rehearsal generated both through the local Flash API, verified
+their 8 kHz phone-quality playback in offline mobile Chromium, and downloaded
+notes tied to the same pair ID. The test entries were fixtures, not human answers.
+
 ## What the build does and does not prove
 
 | Status | Evidence and limit |

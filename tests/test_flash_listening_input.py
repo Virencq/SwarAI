@@ -112,6 +112,29 @@ class FlashListeningInputTests(unittest.TestCase):
             self.assertNotIn(row["expected_tax"], page)
         self.assertNotIn("18750", page)
 
+    def test_dimensions_pair_keeps_the_swapped_axes_and_unit_in_the_private_key(self):
+        def synthesize(_, _path, payload, _label):
+            self.assertEqual(payload["language"], "hinglish_in")
+            self.assertEqual(payload["voice"], "f1_female_natural")
+            shorter = "लंबाई एक" in payload["text"]
+            return fixture_wav((b"\x01\x00" if shorter else b"\x02\x00") * 120), .005, 1
+        with patch("pack_flash_dispatch_pair.validated_preview_wav", side_effect=synthesize) as synth:
+            with patch("pack_flash_dispatch_pair.phone_audio", side_effect=lambda src, faster: src):
+                pack(8787, self.root / "dimensions", compare_dimensions=True)
+        self.assertEqual(synth.call_count, 2)
+        key = json.loads((self.root / "dimensions/key.json").read_text(encoding="utf-8"))
+        self.assertEqual(key["comparison"], "ordered_dimensions")
+        self.assertEqual({(r["expected_length"], r["expected_width"], r["expected_unit"])
+                          for r in key["clips"]}, {("1.5", "2.5", "mm"), ("2.5", "1.5", "mm")})
+        page = (self.root / "dimensions/listen.html").read_text(encoding="utf-8")
+        self.assertIn("Write the length, width and unit", page)
+        self.assertNotIn("ordered_dimensions", page)
+        for row in key["clips"]:
+            self.assertNotIn(row["script"], page)
+        with self.assertRaisesRegex(ValueError, "not a combination"):
+            pack(8787, self.root / "invalid-dimensions", compare_gst=True, compare_dimensions=True)
+        self.assertFalse((self.root / "invalid-dimensions").exists())
+
     def test_pace_and_seal_cannot_be_combined(self):
         with self.assertRaisesRegex(ValueError, "Choose either"):
             pack(8787, self.root / "invalid", compare_pace=True, compare_seal=True)
