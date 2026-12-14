@@ -51,3 +51,21 @@ audio engine. Normal decimals and Indian-grouped amounts are unchanged.
 This is not a full numeric validator: it does not interpret decimal
 commas, unusual code punctuation, or every unit spelling. Confirm
 important amounts and dimensions by listening before use.
+
+## Spell out negative measurements in millimeters
+
+In the pinned frontend, `-5 mm` and `−5 mm` normalized to “minus five mm”
+in Indian English and “माइनस पाँच mm” in mixed-script Hindi. In both
+cases the unit was reduced to a single /m/ sound. Writing `minus five
+millimeters` or `माइनस पाँच millimeter` kept the full unit in the trace.
+The older preview generated audio for the abbreviated and spelled-out
+forms; WAV generation by itself did not verify the unit.
+
+The local preview asks for the full wording when a negative integer or
+decimal is followed by the standalone lowercase unit `mm`, with or
+without a space before the unit. It does not rewrite the draft.
+Unsigned and positive measurements, simple ranges and hyphenated
+identifiers are unchanged by this check. Do not insert a space after
+the minus sign as a workaround: in a tested sentence the frontend
+treated the separated sign as punctuation. This is a narrow preview
+guard, not a check of every measurement or a listening sign-off.

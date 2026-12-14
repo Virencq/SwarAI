@@ -637,6 +637,42 @@ pub fn flash_preview_has_leading_decimal(text: &str) -> bool {
     false
 }
 
+/// In Flash's negative-number path, "mm" can be pronounced as only /m/.
+pub fn flash_preview_has_negative_mm(text: &str) -> bool {
+    fn digit(c: char) -> bool {
+        matches!(c, '0'..='9' | '\u{0966}'..='\u{096F}')
+    }
+    let mut previous = None;
+    for (at, c) in text.char_indices() {
+        let starts_token = previous.is_none_or(|p: char| {
+            p.is_whitespace() || "([{\"'‘“:=×".contains(p)
+        });
+        previous = Some(c);
+        if !starts_token || !matches!(c, '-' | '−') {
+            continue;
+        }
+        let mut tail = &text[at + c.len_utf8()..];
+        let digits = tail.find(|v| !digit(v)).unwrap_or(tail.len());
+        if digits == 0 {
+            continue;
+        }
+        tail = &tail[digits..];
+        if let Some(fraction) = tail.strip_prefix('.') {
+            let end = fraction.find(|v| !digit(v)).unwrap_or(fraction.len());
+            if end == 0 {
+                continue;
+            }
+            tail = &fraction[end..];
+        }
+        if tail.trim_start().strip_prefix("mm").is_some_and(|after| {
+            after.chars().next().is_none_or(|v| v.is_whitespace() || ".,!?;:)]}।॥\"'’”".contains(v))
+        }) {
+            return true;
+        }
+    }
+    false
+}
+
 fn flash_preview_inputs(text: &str, options: &SynthesisOptions) -> Result<(&'static str, &'static str), SwarError> {
     if text.trim().is_empty() || text.chars().count() > FLASH_PREVIEW_MAX_CHARS {
         return Err(SwarError::InvalidRequest("Flash preview takes 1–300 characters".into()));
@@ -649,6 +685,9 @@ fn flash_preview_inputs(text: &str, options: &SynthesisOptions) -> Result<(&'sta
     }
     if flash_preview_has_leading_decimal(text) {
         return Err(SwarError::InvalidRequest("Use a zero before a fractional decimal point".into()));
+    }
+    if flash_preview_has_negative_mm(text) {
+        return Err(SwarError::InvalidRequest("Spell out negative millimeter measurements for Flash".into()));
     }
     // U+0958..U+095F are consonants with a precomposed nukta. A name
     // such as ख़ाँ should route like its canonically equivalent ख़ाँ.
@@ -730,6 +769,18 @@ mod flash_preview_tests {
         }
         for text in ["0.5 mm", "माप ०.५ mm रखें।", "Version v1.2.3.", "Quote ₹1,40,000.", "Do not omit punctuation."] {
             assert!(!flash_preview_has_leading_decimal(text), "{text}");
+        }
+    }
+
+    #[test]
+    fn detects_abbreviated_negative_millimeters_only() {
+        for text in ["-5 mm", "Offset (−०.५ mm) रखें।", "Set to -5mm.", "Offset:−5.5 mm।"] {
+            assert!(flash_preview_has_negative_mm(text), "{text}");
+        }
+        for text in ["Use 5-7 mm.", "Stock B-5 mm series.", "Use +5 mm.",
+                     "Use ±5 mm.", "Use -5 m.", "Serial -5 mm2.", "Use -5. mm.",
+                     "Use minus five millimeters.", "Offset माइनस पाँच millimeter रखें।"] {
+            assert!(!flash_preview_has_negative_mm(text), "{text}");
         }
     }
 

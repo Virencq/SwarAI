@@ -123,6 +123,9 @@ function flashInputProblem(text, language, tooLong) {
   if (/(?:^|[\p{White_Space}([{\x22'‘“:+\-−±₹$×=])\.[0-9\u0966-\u096F]/u.test(text)) {
     return 'Write a zero before the decimal point, for example 0.5 instead of .5. Flash can read .5 as five.';
   }
+  if (/(?:^|[\p{White_Space}([{\x22'‘“:=×])[-−][0-9\u0966-\u096F]+(?:\.[0-9\u0966-\u096F]+)?\p{White_Space}*mm(?=$|[\p{White_Space}.,!?;:)\]}।॥\x22'’”])/u.test(text)) {
+    return 'Spell out the negative measurement, for example minus five millimeters. Flash can misread -5 mm.';
+  }
   const hasHindi = /[\u0904-\u0939\u0958-\u095F]/.test(text), hasLatin = /[A-Za-z]/.test(text);
   if (language === 'hindi_in') return hasHindi ? '' : 'Use Devanagari for Hindi, or select a different language.';
   if (language === 'english_in') return hasLatin && !hasHindi ? '' : 'Use Latin letters for Indian English, or select a different language.';
