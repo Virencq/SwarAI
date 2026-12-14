@@ -81,16 +81,18 @@ this diagnostic, not an assertion about what a person hears.
 | Hinglish extension, compact | 2/2 | 0/2 | 0/2 |
 | Hinglish extension, Hindi digit words | 2/2 | 0/2 | 0/2 |
 | Hinglish extension, English digit words | 2/2 | 0/2 | 0/2 |
-| English callback, full number with plus | 0/2 | 2/2 | 0/2 |
+| English callback, full number with plus | 0/2 | 1/2 | 0/2 |
 
 In these two English voices, manually spelling the extension cut the audio
 from 4.10/3.73 s to 2.95 s without changing the exact readbacks. That is clip
 duration, not inference speed. In Hinglish, writing out either set of digit
-words did not resolve the decoder disagreement. Swift recovered the plus but
-changed the full callback number on both clips; Tiny kept the plus and all
-digits. Neither decoder is a native listener. Keep the shorter English
-wording as a listening candidate, not a default rewrite, and do not use the
-short extension result to certify full callback numbers. The [exact scripts,
+words did not resolve the decoder disagreement. Swift recovered the plus
+but changed the full callback number on both clips. Tiny kept all digits on
+Ahana and omitted a repeated five on Nakul (the earlier score was corrected
+against the unchanged transcript). Neither decoder is a native listener.
+Keep the shorter English wording as a listening candidate, not a default
+rewrite, and do not use the short extension result to certify full callback
+numbers. The [exact scripts,
 phoneme traces, digests and readbacks](evidence/tts_flash_extension_callback.json)
 allow separate review of every case. No production defaults changed.
 
@@ -99,3 +101,39 @@ the [blind callback pair](LOCAL_ACCEPTANCE_CARD.md#check-a-full-callback-number-
 It includes a held-out swapped tail and does not show the numbers or expected
 order to the listener. Keep the keys and notes local; there is no automated
 pass or production change.
+
+## Full callback numbers: digit groups versus compact notation
+
+The callback check above uses two fictional numbers with tails `0106` and
+`0160`. The earlier recognizers disagreed on the compact number, even though
+the frontend trace retained every digit. This follow-up compared the same
+two numbers with three manually written formats: compact digits, digit
+words grouped by commas, and the same words grouped into sentences.
+Ahana and Nakul each rendered all six inputs in Indian English through the
+local Flash API. It used a pinned model and the existing preview settings;
+no model or runtime defaults changed, and no number was dialed.
+
+The two offline recognizers independently read the same 8 kHz G.711
+phone-band WAV (300–3,400 Hz). Exact scoring requires a spoken plus sign
+and every digit, in order. Spaces and group separators do not change the
+score, but omissions, extra digits or ambiguous words do. The comparison
+does not isolate language-model effects from what a person hears.
+
+| Format | Swift exact | Whisper Tiny exact | Both |
+| --- | ---: | ---: | ---: |
+| Compact digits | 0/4 | 2/4 | 0/4 |
+| Digit words with commas | 0/4 | 3/4 | 0/4 |
+| Digit words as short sentences | 0/4 | 2/4 | 0/4 |
+
+The worded clips lasted **5.63–5.98 s**, versus **7.85–8.40 s** for the
+compact input. That is audio length, not response time. The compact `0106`
+WAVs and their phone copies were byte-identical to the earlier run for both
+voices, and both recognizers reproduced the earlier transcripts exactly.
+Whisper Tiny omitted a repeated five on Nakul in both copies; this
+follow-up corrected an incorrect pass in the earlier score. The small
+one-clip readback advantage for commas is insufficient to choose a default.
+
+Keep digit groups as a shorter option to compare by listening; do not rely
+on the preview to read full numbers for real callers. See the [exact scripts,
+clip digests and both readbacks](evidence/tts_flash_callback_grouping.json).
+No human result or voice approval is claimed.

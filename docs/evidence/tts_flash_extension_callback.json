@@ -212,9 +212,9 @@
       "whisper_tiny": "call back at plus 1, 2, 0, 2, 5, 5, 0, 1, 0, 6.",
       "exact_readback": {
         "swift": false,
-        "whisper_tiny": true
+        "whisper_tiny": false
       },
-      "score_note": "Swift retained plus but changed the sequence to 102255050106."
+      "score_note": "Swift changed the digit sequence; Tiny omitted one repeated five. The earlier Tiny score was corrected; the transcript and hashes are unchanged."
     }
   ],
   "frontend": [
