@@ -90,6 +90,28 @@ class FlashListeningInputTests(unittest.TestCase):
             self.assertNotIn(clip["expected_action"], page)
         self.assertIn("flash-listening-notes.json", page)
 
+    def test_gst_pair_keeps_amount_and_tax_treatment_in_the_private_key(self):
+        def synthesize(_, _path, payload, _label):
+            self.assertEqual(payload["language"], "english_in")
+            self.assertEqual(payload["voice"], "f1_female_natural")
+            included = "includes GST" in payload["text"]
+            return fixture_wav((b"\x01\x00" if included else b"\x02\x00") * 120), .005, 1
+        with patch("pack_flash_dispatch_pair.validated_preview_wav", side_effect=synthesize) as synth:
+            with patch("pack_flash_dispatch_pair.phone_audio", side_effect=lambda src, faster: src):
+                pack(8787, self.root / "gst", compare_gst=True)
+        self.assertEqual(synth.call_count, 2)
+        key = json.loads((self.root / "gst/key.json").read_text(encoding="utf-8"))
+        self.assertEqual(key["comparison"], "gst_treatment")
+        self.assertEqual({row["expected_amount_inr"] for row in key["clips"]}, {18750})
+        self.assertEqual({row["expected_tax"] for row in key["clips"]},
+                         {"GST is already included.", "GST will be added separately."})
+        page = (self.root / "gst/listen.html").read_text(encoding="utf-8")
+        self.assertIn("what happens to GST", page)
+        for row in key["clips"]:
+            self.assertNotIn(row["script"], page)
+            self.assertNotIn(row["expected_tax"], page)
+        self.assertNotIn("18750", page)
+
     def test_pace_and_seal_cannot_be_combined(self):
         with self.assertRaisesRegex(ValueError, "Choose either"):
             pack(8787, self.root / "invalid", compare_pace=True, compare_seal=True)

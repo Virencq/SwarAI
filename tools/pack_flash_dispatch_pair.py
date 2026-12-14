@@ -28,23 +28,33 @@ SEAL_ACTIONS = {"broken": "Do not accept if the seal is broken.",
                 "intact": "Accept if the seal is intact."}
 
 
-def pack(port, out, *, compare_pace=False, compare_seal=False):
+GST_SCRIPTS = (
+    ("included", "The quote is eighteen thousand seven hundred and fifty rupees and includes GST."),
+    ("added", "The quote is eighteen thousand seven hundred and fifty rupees. GST will be added to the price."),
+)
+GST_TREATMENT = {"included": "GST is already included.", "added": "GST will be added separately."}
+
+
+def pack(port, out, *, compare_pace=False, compare_seal=False, compare_gst=False):
     if out.exists():
         raise ValueError("Choose a new output directory")
-    if compare_pace and compare_seal:
-        raise ValueError("Choose either the pace comparison or the seal comparison")
+    if sum((compare_pace, compare_seal, compare_gst)) > 1:
+        raise ValueError("Choose either pace, seal instructions, or GST, not a combination")
     if compare_pace:
         # Reuse one generated waveform so the only intended difference is pace.
         pairs = [("normal", DISPATCH_SCRIPTS[1][1]), ("faster", DISPATCH_SCRIPTS[1][1])]
+    elif compare_gst:
+        pairs = list(GST_SCRIPTS)
     else:
         pairs = list(SEAL_SCRIPTS if compare_seal else DISPATCH_SCRIPTS)
+    language = "english_in" if compare_gst else "hinglish_in"
     secrets.SystemRandom().shuffle(pairs)
     labels, key, rendered = [], [], {}
     for label, (variant, script) in zip("AB", pairs, strict=True):
         if script not in rendered:
             wav, duration, _ = validated_preview_wav(
                 f"http://127.0.0.1:{port}", "/v1/audio/speech/flash-preview",
-                {"text": script, "voice": "f1_female_natural", "language": "hinglish_in"}, f"Clip {label}",
+                {"text": script, "voice": "f1_female_natural", "language": language}, f"Clip {label}",
             )
             rendered[script] = wav, duration
         wav, duration = rendered[script]
@@ -58,6 +68,7 @@ def pack(port, out, *, compare_pace=False, compare_seal=False):
                       f'<textarea id="heard-{label}" rows="2" maxlength="500"></textarea></section>')
         key.append({"clip": label, "variant": variant, "script": script, "duration_s": duration,
                     **({"expected_action": SEAL_ACTIONS[variant]} if compare_seal else {}),
+                    **({"expected_amount_inr": 18750, "expected_tax": GST_TREATMENT[variant]} if compare_gst else {}),
                     "phone_duration_s": phone_duration,
                     "full_wav_sha256": hashlib.sha256(wav).hexdigest(),
                     "phone_wav_sha256": hashlib.sha256(phone).hexdigest()})
@@ -109,14 +120,20 @@ document.getElementById("save").addEventListener("click", () => {
 </script></html>
 """
     out.mkdir(parents=True, exist_ok=False)
-    if compare_seal:
+    if compare_gst:
+        page = page.replace(
+            "Write the instruction you heard for each one.",
+            "Write the quoted amount and what happens to GST in each clip.",
+        )
+    if compare_seal or compare_gst:
         page = page.replace("flash-dispatch-notes.json", "flash-listening-notes.json")
     (out / "listen.html").write_text(page.replace("__PAIR_ID__", pair_id), encoding="utf-8")
     (out / "key.json").write_text(json.dumps({
         "pair_id": pair_id, "voice": "Ahana", "scope": "manual listening only",
-        "comparison": ("seal_instruction" if compare_seal else
+        "comparison": ("gst_treatment" if compare_gst else "seal_instruction" if compare_seal else
                        "pace_1.00_vs_1.08" if compare_pace else "dispatch_spelling"),
-        "meaning": ("Read the expected action for each clip independently." if compare_seal else
+        "meaning": ("Score the amount and GST treatment separately for each clip." if compare_gst else
+                    "Read the expected action for each clip independently." if compare_seal else
                     "Do not dispatch before checking the battery backup."),
         "clips": key,
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -127,6 +144,7 @@ def main():
     parser.add_argument("--port", type=int, default=8787, help="Running Flash preview port on 127.0.0.1")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--seal", action="store_true", help="Compare accept and refuse shipment instructions")
+    mode.add_argument("--gst", action="store_true", help="Compare GST included versus added in an Indian English quote")
     mode.add_argument("--pace", action="store_true", help="Compare one Ahana take at 1.00x and 1.08x")
     parser.add_argument("--out", type=Path, required=True, help="New local output directory")
     args = parser.parse_args()
@@ -135,7 +153,7 @@ def main():
     if not shutil.which("ffmpeg"):
         parser.error("Install FFmpeg to make the phone-quality copies")
     try:
-        pack(args.port, args.out, compare_pace=args.pace, compare_seal=args.seal)
+        pack(args.port, args.out, compare_pace=args.pace, compare_seal=args.seal, compare_gst=args.gst)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Listening pair failed: {error}\n")
     print(f"Open {args.out / 'listen.html'} locally. Keep the answer key separate.")

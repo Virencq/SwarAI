@@ -47,6 +47,16 @@ python3 tools/pack_flash_dispatch_pair.py --seal --out ./flash-seal-listen
 
 Ask the listener to write the seal condition and what action they heard for each clip before opening the key. Score the condition and action separately for A and B: a missing or reversed condition/action is not a pass, even when the clip sounds clear. Keep the pack and notes local. This uses two different fixed scripts and does not test pace or change production wording.
 
+### Check a quoted price and GST
+
+For an Indian English quote, use the two versions identified in the [phone-audio diagnostic](TTS_FLASH_DATE_AMOUNT_HOLDOUT.md#gst-contrast-in-a-full-indian-english-quotation):
+
+```sh
+python3 tools/pack_flash_dispatch_pair.py --gst --out ./flash-gst-listen
+```
+
+Use the same local preview and FFmpeg. Ask the listener to write the exact rupee amount and whether GST is already included or added later for each clip. Check both parts separately against `key.json` only after the listener saves their notes. The clips use one candidate voice and the same fictional amount; this checks comprehension, not voice approval. It does not change how SwarAI reads tax wording.
+
 ## What the build does and does not prove
 
 | Status | Evidence and limit |
