@@ -146,6 +146,19 @@ function flashInputProblem(text, language, tooLong) {
   if (/(?:^|[\p{White_Space}([{\x22'‘“])[2२][4४]:[0०][0०](?=$|\.(?![0-9\u0966-\u096F])|[\p{White_Space},!?;\)\]}।॥\x22'’”])/u.test(text)) {
     return 'Spell out midnight and which day ends, for example midnight at the end of Friday. Flash reads 24:00 as separate digits.';
   }
+  const invalidNumericDate = text.split(/[\p{White_Space},!?;()\[\]{}।॥"'‘’“”]+/u).some(token => {
+    const normalized = token.replace(/\.+$/, '').replace(/[०-९]/g, digit => String(digit.charCodeAt(0) - 0x0966));
+    const dayFirst = normalized.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    const yearFirst = normalized.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (!dayFirst && !yearFirst) return false;
+    const [day, month, year] = dayFirst ? dayFirst.slice(1).map(Number) : yearFirst.slice(1).reverse().map(Number);
+    const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+    const last = [0,31,leap ? 29 : 28,31,30,31,30,31,31,30,31,30,31][month] || 0;
+    return !year || !day || day > last;
+  });
+  if (invalidNumericDate) {
+    return 'This calendar date is invalid. Confirm the day, month and year before generating speech.';
+  }
   const hasHindi = /[\u0904-\u0939\u0958-\u095F]/.test(text), hasLatin = /[A-Za-z]/.test(text);
   if (language === 'hindi_in') return hasHindi ? '' : 'Use Devanagari for Hindi, or select a different language.';
   if (language === 'english_in') return hasLatin && !hasHindi ? '' : 'Use Latin letters for Indian English, or select a different language.';

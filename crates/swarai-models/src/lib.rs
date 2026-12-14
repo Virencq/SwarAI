@@ -788,6 +788,51 @@ pub fn flash_preview_has_midnight_fallback(text: &str) -> bool {
     false
 }
 
+/// Catch impossible standalone dates before Flash falls back to reading digits.
+/// Dates embedded in identifiers, URL paths or free-form month names are not parsed.
+pub fn flash_preview_has_invalid_numeric_date(text: &str) -> bool {
+    fn field(value: &str, min: usize, max: usize) -> Option<u32> {
+        let count = value.chars().count();
+        if !(min..=max).contains(&count) {
+            return None;
+        }
+        value.chars().try_fold(0, |number, digit| match digit {
+            '0'..='9' => Some(number * 10 + digit as u32 - '0' as u32),
+            '०'..='९' => Some(number * 10 + digit as u32 - '०' as u32),
+            _ => None,
+        })
+    }
+
+    fn parse(token: &str) -> Option<(u32, u32, u32)> {
+        let separator = if token.contains('/') { '/' } else { '-' };
+        let mut fields = token.split(separator);
+        let (first, second, third) = (fields.next()?, fields.next()?, fields.next()?);
+        if fields.next().is_some() {
+            return None;
+        }
+        let month = field(second, 1, 2)?;
+        if separator == '/' {
+            Some((field(first, 1, 2)?, month, field(third, 4, 4)?))
+        } else {
+            Some((field(third, 1, 2)?, month, field(first, 4, 4)?))
+        }
+    }
+
+    text.split(|c: char| c.is_whitespace() || ",!?;()[]{}।॥\"'‘’“”".contains(c))
+        .filter_map(|token| parse(token.trim_end_matches('.')))
+        .any(|(day, month, year)| {
+            let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+            let last = match month {
+                2 if leap => 29,
+                2 => 28,
+                4 | 6 | 9 | 11 => 30,
+                1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+                _ => 0,
+            };
+            year == 0 || day == 0 || day > last
+        })
+}
+
 fn flash_preview_inputs(text: &str, options: &SynthesisOptions) -> Result<(&'static str, &'static str), SwarError> {
     if text.trim().is_empty() || text.chars().count() > FLASH_PREVIEW_MAX_CHARS {
         return Err(SwarError::InvalidRequest("Flash preview takes 1–300 characters".into()));
@@ -908,6 +953,21 @@ mod flash_preview_tests {
                      "Use ±5 mm.", "Use -5 m.", "Serial -5 mm2.", "Use -5. mm.",
                      "Use minus five millimeters.", "Offset माइनस पाँच millimeter रखें।"] {
             assert!(!flash_preview_has_negative_mm(text), "{text}");
+        }
+    }
+
+    #[test]
+    fn detects_impossible_standalone_numeric_dates_without_rewriting() {
+        for text in ["Delivery is on 31/02/2027.", "Delivery २९/०२/२०२७ को है।",
+                     "Use (2100-02-29).", "Use 00/01/2027", "Use 2027-13-12",
+                     "Use 1/1/0000.", "Use 31/4/2027"] {
+            assert!(flash_preview_has_invalid_numeric_date(text), "{text}");
+        }
+        for text in ["Delivery is on 12/01/2027.", "Delivery २९/०२/२०२८ को है।",
+                     "Use 2000-2-29.", "Use 1/1/2027.", "Use 12 January 2027.",
+                     "Ratio 12/01.", "Part ABC-2027-02-29", "Use 2027-02-29B",
+                     "https://example.test/31/02/2027", "Use 2027-02-29.5"] {
+            assert!(!flash_preview_has_invalid_numeric_date(text), "{text}");
         }
     }
 

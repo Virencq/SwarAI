@@ -162,3 +162,16 @@ To repeat the measurement on a new smoke directory, run
 `python3 tools/audit_flash_audio_levels.py --smoke ./flash-local-review --out ./flash-levels.json`.
 The report contains hashes and measurements only; it does not contain audio
 or approve any voice.
+
+### Confirm invalid dates before generating
+
+Flash can read an impossible numeric date as separate digits and “slash” or
+“minus.” Test **31/02/2027** in English or **२९/०२/२०२७** in a mixed-script
+delivery line: Studio explains the issue and preserves the script; the local
+Flash API returns `flash_preview_invalid_numeric_date`. Confirm the intended
+date rather than accepting an automatic correction. **29/02/2028** is a valid
+leap-day control, as is **2028-02-29**. The narrow check covers standalone
+day/month/four-digit-year and ISO year-month-day forms, not part IDs, URLs,
+two-part ratios or every date format. The [pinned frontend traces and API/WAV
+checks](evidence/tts_flash_numeric_date_guard.json) are development evidence,
+not a human listening result or a production voice selection.
