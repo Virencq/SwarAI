@@ -154,3 +154,35 @@ local preview. For a native blind check, ask for the activity,
 day and time, and whether the pickup is before or after Friday's daytime
 hours. Do not use this diagnostic to rewrite dates automatically. No human
 rating, production approval or milestone change is claimed.
+
+## Hindi half-lakh prices: idiomatic versus expanded
+
+In a local holdout, all four Flash candidates read an otherwise identical
+fictional Hindi quote with four amount phrases:
+
+| Exact amount | Idiomatic Hindi | Expanded Hindi |
+| --- | --- | --- |
+| ₹150,000 | डेढ़ लाख | एक लाख पचास हज़ार |
+| ₹250,000 | ढाई लाख | दो लाख पचास हज़ार |
+
+This produced 16 real WAVs. The pinned Hindi frontend produced distinct
+pronunciations for the two idiomatic amounts; it did not collapse them into one
+pronunciation. After offline phone conversion, Swift preserved the exact
+amount on all 8 idiomatic and all 8 expanded clips. Whisper Tiny did not
+give an unambiguous `डेढ़ लाख` on any of its four takes; it gave recognizable
+`ढाई लाख` variants on some takes. None of its eight expanded transcripts
+unambiguously preserved the full amount; two ₹250,000 takes returned
+`2500`. Here an amount counts only if the transcript preserves the value
+and scale without inferring a missing word or correcting a number.
+
+The [raw evidence](evidence/tts_flash_hindi_half_lakh.json) records each
+fictional line, its WAV and phone-copy hashes, and both model readbacks.
+To rehearse the test, start [the local preview](FLASH_LOCAL_PREVIEW.md),
+select Hindi and synthesize each exact line with each candidate. Use
+`ffmpeg -i input.wav -af 'highpass=f=300,lowpass=f=3400' -ac 1 -ar 8000 -c:a pcm_mulaw phone.wav`
+to make the same phone-band copy offline. Keep exact amounts hidden from
+the listener until they have written down what they heard.
+
+This is decoder disagreement, not evidence that a phone listener heard a
+wrong price. Expansion did not close the disagreement, so there is no
+automatic rewrite, new rejection rule, or production recommendation.
