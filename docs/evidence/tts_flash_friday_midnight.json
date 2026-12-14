@@ -1,0 +1,284 @@
+{
+  "route": "/v1/audio/speech/flash-preview",
+  "clips": [
+    {
+      "name": "english-clock-ahana",
+      "case": "english-clock",
+      "text": "The pickup is Friday at 24:00.",
+      "language": "english_in",
+      "voice": "ahana",
+      "duration_s": 2.875,
+      "complete_wav_s": 9.122,
+      "full_sha256": "772a2d083de2fc57f5976c22ae7f2b95b1f7a2c0a00427f3848ce91c9362bdef",
+      "phone_sha256": "3d13b0a066c209c819b1937a0ae7d245dc9660f6fcff8190077c31cf4bf493e9",
+      "swift": "The pickup is Friday at 2 4000.",
+      "whisper_tiny": "the pickup is Friday at 2400."
+    },
+    {
+      "name": "english-clock-vaidehi",
+      "case": "english-clock",
+      "text": "The pickup is Friday at 24:00.",
+      "language": "english_in",
+      "voice": "vaidehi",
+      "duration_s": 3.0,
+      "complete_wav_s": 1.789,
+      "full_sha256": "86fa40df9a03a0209a1efd9c9cf829ed6ce6bd05cb5c10cd9d5424d7d0069696",
+      "phone_sha256": "9697ebc128f1a07304a99adaf363503ae7ce79ddbfceb00a57e195e7beb3fe2c",
+      "swift": "The pickup is Friday at 2 4 00.",
+      "whisper_tiny": "The pickup is Friday at 2400."
+    },
+    {
+      "name": "english-clock-anirban",
+      "case": "english-clock",
+      "text": "The pickup is Friday at 24:00.",
+      "language": "english_in",
+      "voice": "anirban",
+      "duration_s": 2.925,
+      "complete_wav_s": 1.702,
+      "full_sha256": "01224381a2ce88c50e96873320b22397568d7a798afb1123db331cdab8fb1fa3",
+      "phone_sha256": "778033d6d0f8713739dcc17c435c0da4f9014b0ba1d61e1fa6032678e76c4cbc",
+      "swift": "The pickup is Friday at 2 4 00.",
+      "whisper_tiny": "The pickup is Friday at 2400."
+    },
+    {
+      "name": "english-clock-nakul",
+      "case": "english-clock",
+      "text": "The pickup is Friday at 24:00.",
+      "language": "english_in",
+      "voice": "nakul",
+      "duration_s": 2.85,
+      "complete_wav_s": 1.651,
+      "full_sha256": "ffa885d2e1e1f51a60c731eae4e2e4ac9a8cc20fd946480f2be023c92701fe98",
+      "phone_sha256": "cc81fc0b8799ecea3ecd2e64a4f578ac2403d7c737d8310928712bf993e8ab2c",
+      "swift": "The pickup is Friday at 2 4 0 0.",
+      "whisper_tiny": "The pickup is Friday at 2400."
+    },
+    {
+      "name": "english-spelled-ahana",
+      "case": "english-spelled",
+      "text": "The pickup is at midnight, at the end of Friday.",
+      "language": "english_in",
+      "voice": "ahana",
+      "duration_s": 3.0,
+      "complete_wav_s": 1.869,
+      "full_sha256": "b525513aecac035741eeef3fc32accbb6b8254b15c0a6112b27c348d024efdf9",
+      "phone_sha256": "2bf54e13f2f7c67f9d44125696c1a688288ca40832bc1c32eb65f18632bec068",
+      "swift": "The pickup is at midnight at the end of Friday.",
+      "whisper_tiny": "The pickup is at midnight at the end of Friday."
+    },
+    {
+      "name": "english-spelled-vaidehi",
+      "case": "english-spelled",
+      "text": "The pickup is at midnight, at the end of Friday.",
+      "language": "english_in",
+      "voice": "vaidehi",
+      "duration_s": 2.9,
+      "complete_wav_s": 1.915,
+      "full_sha256": "99c07d518754a94d02034ad1111d4d49f9b96346b732de8d66a1a3f9d34276ba",
+      "phone_sha256": "9c62a2b40b8b161fd40a4f13a26c92f92d401c6d388ee44afe8ca4ee650372e5",
+      "swift": "The pickup is at midnight at the end of Friday.",
+      "whisper_tiny": "The pickup is at midnight at the end of Friday."
+    },
+    {
+      "name": "english-spelled-anirban",
+      "case": "english-spelled",
+      "text": "The pickup is at midnight, at the end of Friday.",
+      "language": "english_in",
+      "voice": "anirban",
+      "duration_s": 3.0,
+      "complete_wav_s": 1.848,
+      "full_sha256": "2fc723f737435b51f6402709e480c06269bac4404ce4a6f18416d0e9fd2108bf",
+      "phone_sha256": "6c9565faf98eff29cc31934c51fc7cae2241a54c27145721095dd5e283c10d6f",
+      "swift": "The pickup is at midnight at the end of Friday.",
+      "whisper_tiny": "The pickup is at midnight at the end of Friday."
+    },
+    {
+      "name": "english-spelled-nakul",
+      "case": "english-spelled",
+      "text": "The pickup is at midnight, at the end of Friday.",
+      "language": "english_in",
+      "voice": "nakul",
+      "duration_s": 2.875,
+      "complete_wav_s": 1.788,
+      "full_sha256": "5598178fb6aed89a5e2f06f0d8eeecdfc3cfff8dcf6f6fbc626a93272d65ad26",
+      "phone_sha256": "56a58e045249625bbf1395c6711586cf088baae0b178fad9fdd88a28607a02fe",
+      "swift": "The pickup is at midnight at the end of Friday.",
+      "whisper_tiny": "The pickup is at midnight at the end of Friday."
+    },
+    {
+      "name": "hinglish-clock-ahana",
+      "case": "hinglish-clock",
+      "text": "Pickup शुक्रवार को २४:०० बजे है।",
+      "language": "hinglish_in",
+      "voice": "ahana",
+      "duration_s": 3.325,
+      "complete_wav_s": 3.507,
+      "full_sha256": "6851b41e36aa188371535671e0bf231e7362fcea16f3996f1ca2526270e03749",
+      "phone_sha256": "09744089a81e145c5056cdb29b8a7f7577d4a7e3eeffd70c14d730f5822d3145",
+      "swift": "Packup shukravaar ko do chaar shoony shoony baje hain.",
+      "whisper_tiny": "PICAP SHUKREVARKU 2-4 Shunya Shunya Ba Jhei"
+    },
+    {
+      "name": "hinglish-clock-vaidehi",
+      "case": "hinglish-clock",
+      "text": "Pickup शुक्रवार को २४:०० बजे है।",
+      "language": "hinglish_in",
+      "voice": "vaidehi",
+      "duration_s": 3.325,
+      "complete_wav_s": 2.174,
+      "full_sha256": "72277ac0f3b91261fcf3cb50dda75c61c3861ecf318fed727c59f5ddfeabdd9d",
+      "phone_sha256": "a90a78a82706fd2d9d4e733748a4b4ee4144288081ab1c97a648f06687551771",
+      "swift": "Pick up shukravaar ko do chaar shoony shoony baje hain.",
+      "whisper_tiny": "Pick up sugar var ko 2-4 sunya shune bhaji hai."
+    },
+    {
+      "name": "hinglish-clock-anirban",
+      "case": "hinglish-clock",
+      "text": "Pickup शुक्रवार को २४:०० बजे है।",
+      "language": "hinglish_in",
+      "voice": "anirban",
+      "duration_s": 3.25,
+      "complete_wav_s": 2.005,
+      "full_sha256": "6a7d3ed3ec63090e5af99b4a950f7c4bf964452cc1377242b0d6494473fb7746",
+      "phone_sha256": "276392b0e3b641c3b8b72815e5e45e52501d675e0c15f65c01ebfd34429e4d08",
+      "swift": "Peakup shukravaar ko do chaar shoony shoony baje hain.",
+      "whisper_tiny": "Pikapshu kravarko 2-4 shunya shunya bhaji hai"
+    },
+    {
+      "name": "hinglish-clock-nakul",
+      "case": "hinglish-clock",
+      "text": "Pickup शुक्रवार को २४:०० बजे है।",
+      "language": "hinglish_in",
+      "voice": "nakul",
+      "duration_s": 3.25,
+      "complete_wav_s": 1.991,
+      "full_sha256": "7e7c3ef21f817c13d1994b9e93714846172d48f7f5f54ae007b4438ce082a49a",
+      "phone_sha256": "8bde700fb4cc910a05b4692004cdf327df6612fce6850d352ebc9f6c463b090b",
+      "swift": "Pika shukravaar ko do chaar shoony shoony baje hain.",
+      "whisper_tiny": "Pika Pshukravar ko 2-4 Sunniya Sunniya Bhaji hai."
+    },
+    {
+      "name": "hinglish-spelled-ahana",
+      "case": "hinglish-spelled",
+      "text": "Pickup शुक्रवार ख़त्म होने पर, रात बारह बजे है।",
+      "language": "hinglish_in",
+      "voice": "ahana",
+      "duration_s": 3.525,
+      "complete_wav_s": 2.201,
+      "full_sha256": "8409776c8e6d480b3ed05841b54d2b1d32c352edbbd45f27f899b49e3bb289eb",
+      "phone_sha256": "dbdfa0fd463283b0844db79f30e13875a593f2ef881c95892971c7c057568202",
+      "swift": "Bika shukravaar khatm hone par raat baarah baje hain.",
+      "whisper_tiny": "Pika Pshukravar Khatmohunipar, Rath Baraba jhe hai."
+    },
+    {
+      "name": "hinglish-spelled-vaidehi",
+      "case": "hinglish-spelled",
+      "text": "Pickup शुक्रवार ख़त्म होने पर, रात बारह बजे है।",
+      "language": "hinglish_in",
+      "voice": "vaidehi",
+      "duration_s": 3.4,
+      "complete_wav_s": 2.619,
+      "full_sha256": "7c42db318e09b82360db04027a06baa9746a76f370f45d90221c6ee64e412726",
+      "phone_sha256": "87eab7f6017d66783a6560375c16c43709ff87f0f66edb2dac7f6e6325a1fc77",
+      "swift": "Shukravaar khatm hone par raat baarah baje hain.",
+      "whisper_tiny": "Pika Pshukravar khat Mahonepar Rath Bara Bajjeh hai."
+    },
+    {
+      "name": "hinglish-spelled-anirban",
+      "case": "hinglish-spelled",
+      "text": "Pickup शुक्रवार ख़त्म होने पर, रात बारह बजे है।",
+      "language": "hinglish_in",
+      "voice": "anirban",
+      "duration_s": 3.425,
+      "complete_wav_s": 2.594,
+      "full_sha256": "f4e1d46c440fd5c260077c7e2ca458c1ed50af45f16f31711ab6854b59424525",
+      "phone_sha256": "190a9a560ff5408f3c8476e92e0400c42a6c4b2c452130cfb9203355d969045d",
+      "swift": "Speaker shukravaar khatm hone par raat baarah baje hain.",
+      "whisper_tiny": "Pika Pshukruvar khat Mohune par Rath Bara Bhajihehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehehe"
+    },
+    {
+      "name": "hinglish-spelled-nakul",
+      "case": "hinglish-spelled",
+      "text": "Pickup शुक्रवार ख़त्म होने पर, रात बारह बजे है।",
+      "language": "hinglish_in",
+      "voice": "nakul",
+      "duration_s": 3.35,
+      "complete_wav_s": 2.162,
+      "full_sha256": "5944dc5101ef049e34124416bcd31c59bf3d2fa8338a458cd56bb779d2454889",
+      "phone_sha256": "aa9b2b9a87a74ff7212bf994d2865b1e4138311c9f9adb95079b9d5855191492",
+      "swift": "Speaker shukravaar khatm hone par raat baarah baje hain.",
+      "whisper_tiny": "Pika Pshukruvar khatmohune par rad Bharabhaji hai."
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "tested_swarai_commit": "a692822db6e3a49c5693743e0095afa40a7a6fd2",
+  "fixture_intent": "Pickup at the boundary after Friday, not before Friday starts.",
+  "phone_audio": "FFmpeg highpass=f=300,lowpass=f=3400 then mono 8000 Hz pcm_mulaw",
+  "frontend_trace": [
+    {
+      "case": "english-clock",
+      "frontend_mode": "en",
+      "text": "The pickup is Friday at 24:00.",
+      "normalized": "The pickup is Friday at two four zero zero.",
+      "phonemes": "ðə pˈɪkˌʌp ɪz fɹˈIdˌA æt tˈu fˈɔɹ zˈɪɹO zˈɪɹO."
+    },
+    {
+      "case": "english-spelled",
+      "frontend_mode": "en",
+      "text": "The pickup is at midnight, at the end of Friday.",
+      "normalized": "The pickup is at midnight, at the end of Friday.",
+      "phonemes": "ðə pˈɪkˌʌp ɪz æt mˈɪdnˌIt, æt ði ˈɛnd ʌv fɹˈIdˌA."
+    },
+    {
+      "case": "hinglish-clock",
+      "frontend_mode": "hi",
+      "text": "Pickup शुक्रवार को २४:०० बजे है।",
+      "normalized": "Pickup शुक्रवार को दो चार शून्य शून्य बजे है।",
+      "phonemes": "pˈɪkˌʌp ʃˌʊkɾəʋˈaːɾ koː dˈoː cˈaːɾ ʃˈuːnjə ʃˈuːnjə bˈʌɟeː hɛː."
+    },
+    {
+      "case": "hinglish-spelled",
+      "frontend_mode": "hi",
+      "text": "Pickup शुक्रवार ख़त्म होने पर, रात बारह बजे है।",
+      "normalized": "Pickup शुक्रवार खत्म होने पर, रात बारह बजे है।",
+      "phonemes": "pˈɪkˌʌp ʃˌʊkɾəʋˈaːɾ xˈʌtmə hˈoːneː pˈʌɾ, ɾˈaːt bˈaːɾəh bˈʌɟeː hɛː."
+    }
+  ],
+  "human_listening_completed": false
+}

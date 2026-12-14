@@ -124,3 +124,28 @@ and ask for the exact amount and currency without showing the text.
 The decoders can mishear the model; this is not a verified pronunciation
 fault or a reason to change numbers automatically. No defaults,
 approved voice, or milestone changed.
+
+### A pickup at the end of Friday
+
+In this fictional dispatch test, the intended pickup is at the midnight
+**after Friday**, not the midnight before it. The pinned Flash front end sent
+`24:00` and `२४:००` to its invalid-time fallback, which spoke separate digits:
+“two four zero zero” or “दो चार शून्य शून्य”. A successful WAV did not verify
+that the model said a usable time.
+
+The [four-voice evidence](evidence/tts_flash_friday_midnight.json) records 16
+actual Flash requests: two phrasings each in Indian English and mixed-script
+Hinglish, all four candidates, with SHA-256 checks on both source and 8 kHz
+G.711 copies. In Indian English both recognizers recovered “midnight at the end
+of Friday” on all four spoken-out clips. On the clock-format clips Tiny wrote
+“2400” on all four while Swift split the digits; neither explicitly decoded
+the day boundary. With the spoken-out Hinglish text, Swift recovered the
+Friday-ending and midnight cue on all four, but did not reliably preserve
+“Pickup”. Tiny produced phonetic variants and one repeated ending, not a
+clean second confirmation of the full instruction.
+
+To repeat, submit the exact `text`, `language` and voice slot from the report
+to the local Flash preview. For a native blind check, ask for the activity,
+day and time, and whether the pickup is before or after Friday's daytime
+hours. Do not use this diagnostic to rewrite dates automatically. No human
+rating, production approval or milestone change is claimed.
