@@ -194,3 +194,22 @@ when comparing answers, but do not accept a missing plus, omitted digits or
 reordered digits. If part of the number is unclear, mark it unclear. No
 files are uploaded. This is a narrow listening check, not phone-readiness
 or voice approval. See the [offline decoder comparison](TTS_FLASH_REFERENCE_CODES.md#leading-zeros-in-a-telephone-extension).
+
+### Check the actual Studio-to-Flash round trip
+
+With the local Flash preview already running, use this optional browser check
+from the repository root. It needs Python Playwright and Chromium; if you have
+an existing Chromium binary, set `SWARAI_CHROMIUM` to its path.
+
+```sh
+python3 tools/smoke_studio_live.py --port 8787 --width 390
+python3 tools/smoke_studio_live.py --port 8787 --width 1440
+```
+
+The check sends one fixed sample per language through the real browser and
+Flash endpoint, verifies the selected candidate, plays the result at 1.08×,
+and checks that the WAV download is byte-for-byte the original response.
+Changing to Roman-only Hinglish removes the old take and disables generation.
+No requests are allowed outside the loopback preview. These are three
+candidate/language combinations, not a test of every combination, Windows,
+sound hardware, voice quality, or production readiness.
