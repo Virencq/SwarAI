@@ -37,28 +37,59 @@ def pack(port, out):
             phone = phone_audio(source)
             audio = base64.b64encode(phone).decode("ascii")
             labels.append(f'<section><h2>Clip {label}</h2><audio controls preload="metadata" '
-                          f'aria-label="Clip {label}" src="data:audio/wav;base64,{audio}"></audio></section>')
+                          f'aria-label="Clip {label}" src="data:audio/wav;base64,{audio}"></audio>'
+                          f'<label for="heard-{label}">What did you hear in clip {label}?</label>'
+                          f'<textarea id="heard-{label}" rows="2" maxlength="500"></textarea></section>')
             key.append({"clip": label, "variant": variant, "script": script, "duration_s": duration,
                         "full_wav_sha256": hashlib.sha256(wav).hexdigest(),
                         "phone_wav_sha256": hashlib.sha256(phone).hexdigest()})
 
     if len({row["phone_wav_sha256"] for row in key}) != 2:
         raise ValueError("Both inputs returned the same phone audio; do not present them as two different takes")
+    pair_id = hashlib.sha256("".join(row["phone_wav_sha256"] for row in key).encode("ascii")).hexdigest()[:16]
     page = """<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy"
+ content="default-src 'none'; media-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
 <title>Two voice clips</title>
-<style>body{margin:24px auto;padding:0 16px;max-width:40rem;font:18px system-ui}audio{width:100%}</style>
+<style>body{margin:24px auto;padding:0 16px;max-width:40rem;font:18px system-ui}audio,textarea{box-sizing:border-box;width:100%}label{display:block;margin-top:.5rem}</style>
 <main><h1>Two voice clips</h1>
 <p>Listen once to each phone-quality clip. Write the instruction you heard for each one.
-If something is unclear, write that instead of guessing.</p>
+If something is unclear, write that instead of guessing. Notes stay here unless you save or share them.</p>
 """ + "\n".join(labels) + """
-<p>Which clip was easier to understand, A, B, or about the same?</p>
-</main></html>
+<label for="choice">Which clip was easier to understand?</label>
+<select id="choice"><option value="">Choose one</option><option value="A">A</option>
+<option value="B">B</option><option value="same">About the same</option>
+<option value="neither">Neither was clear</option></select>
+<p><button type="button" id="save">Save listening notes</button></p>
+<p id="feedback" role="status"></p>
+</main>
+<script>
+document.getElementById("save").addEventListener("click", () => {
+  const value = id => document.getElementById(id).value.trim();
+  const A = value("heard-A"), B = value("heard-B"), clearer = value("choice");
+  const feedback = document.getElementById("feedback");
+  if (!A || !B || !clearer) {
+    feedback.textContent = "Add what you heard in both clips and choose which was clearer.";
+    return;
+  }
+  const notes = {pair_id: "__PAIR_ID__", heard: {A, B}, clearer};
+  const url = URL.createObjectURL(new Blob([JSON.stringify(notes, null, 2)], {type: "application/json"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "flash-dispatch-notes.json";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  feedback.textContent = "Download requested. Nothing was uploaded.";
+});
+</script></html>
 """
     out.mkdir(parents=True, exist_ok=False)
-    (out / "listen.html").write_text(page, encoding="utf-8")
+    (out / "listen.html").write_text(page.replace("__PAIR_ID__", pair_id), encoding="utf-8")
     (out / "key.json").write_text(json.dumps({
-        "voice": "Ahana", "scope": "manual listening only",
+        "pair_id": pair_id, "voice": "Ahana", "scope": "manual listening only",
         "meaning": "Do not dispatch before checking the battery backup.", "clips": key,
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 

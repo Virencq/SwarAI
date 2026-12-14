@@ -33,7 +33,7 @@ If you have time for only one listening check, start the Flash preview above. Wi
 python3 tools/pack_flash_dispatch_pair.py --out ./flash-dispatch-listen
 ```
 
-On Windows substitute `py -3.12` for `python3`. Open `flash-dispatch-listen/listen.html` locally. Have the listener write down what each clip asks them to do and whether A, B or neither is clearer, without opening `key.json`. This checks one instruction on Ahana in two manually written variants. It does not approve a voice, measure factory latency, or replace the four-voice checks above.
+On Windows substitute `py -3.12` for `python3`. Open `flash-dispatch-listen/listen.html` locally. Have the listener write what each clip asks them to do and choose which was clearer, without opening `key.json`. **Save listening notes** downloads a small JSON with their answers and the pack ID. Nothing is uploaded or scored. Match the ID to your private key before reviewing the notes. This checks one instruction on Ahana in two manually written variants. It does not approve a voice, measure factory latency, or replace the four-voice checks above.
 
 ## What the build does and does not prove
 
