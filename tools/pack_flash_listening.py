@@ -92,7 +92,7 @@ def read_manifest(root):
     corpus = report[0].get("corpus", DEFAULT_CORPUS)
     if corpus not in CORPORA or any(row.get("corpus", DEFAULT_CORPUS) != corpus for row in report):
         raise ValueError("The smoke report contains mixed or unknown listening corpora")
-    hashes = {}
+    validated = {}
     for row in report:
         name = row["file"]
         path = root / name
@@ -104,24 +104,24 @@ def read_manifest(root):
             wav_seconds(wav_bytes)
         except ValueError as error:
             raise ValueError(f"{name} is not suitable for listening: {error}") from error
-        hashes[name] = row["sha256"]
-    return hashes, corpus
+        validated[name] = wav_bytes
+    return validated, corpus
 
 
-def phone_audio(path, *, faster=False):
+def phone_audio(source_wav, *, faster=False):
     # One mu-law encode/decode pass; PCM WAV improves playback compatibility
     # but does not undo telephone band limiting or codec distortion.
     filters = ("atempo=1.08," if faster else "") + "highpass=f=300,lowpass=f=3400"
     ulaw = subprocess.check_output([
-        "ffmpeg", "-nostdin", "-v", "error", "-i", str(path), "-ar", "8000", "-ac", "1",
+        "ffmpeg", "-nostdin", "-v", "error", "-i", "pipe:0", "-ar", "8000", "-ac", "1",
         "-af", filters, "-c:a", "pcm_mulaw", "-f", "mulaw", "-",
-    ])
+    ], input=source_wav)
     raw = subprocess.check_output([
         "ffmpeg", "-nostdin", "-v", "error", "-f", "mulaw", "-ar", "8000", "-ac", "1", "-i", "-",
         "-c:a", "pcm_s16le", "-f", "s16le", "-",
     ], input=ulaw)
-    if not raw or len(raw) % 2:
-        raise ValueError(f"Invalid phone conversion: {path.name}")
+    if not raw or len(raw) % 2 or not any(raw):
+        raise ValueError("Phone conversion produced empty, incomplete or silent PCM")
     output = io.BytesIO()
     with wave.open(output, "wb") as wav:
         wav.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
@@ -130,7 +130,7 @@ def phone_audio(path, *, faster=False):
 
 
 def render(source, output, rng):
-    source_hashes, corpus = read_manifest(source)
+    source_wavs, corpus = read_manifest(source)
     languages = list(LINES)
     rng.shuffle(languages)
     cards, key = [], []
@@ -143,10 +143,17 @@ def render(source, output, rng):
         group = [f'<section data-set="{set_id}"><h2>Set {set_id}</h2>']
         voices = list(VOICES)
         rng.shuffle(voices)
+        phone_hashes = set()
         for number, voice in enumerate(voices, 1):
             cid = f"{set_id}{number}"
             name = f"{lang}-{voice}.wav"
-            phone = phone_audio(source / name)
+            # Convert the exact bytes that passed the manifest and WAV checks.
+            source_wav = source_wavs[name]
+            phone = phone_audio(source_wav)
+            phone_hash = digest(phone)
+            if phone_hash in phone_hashes:
+                raise ValueError(f"Two voices in the {lang} set returned identical phone audio")
+            phone_hashes.add(phone_hash)
             audio = base64.b64encode(phone).decode("ascii")
             group.append(f"""<fieldset data-clip="{cid}">
 <legend>Clip {cid}</legend>
@@ -157,7 +164,7 @@ def render(source, output, rng):
 <select id="{cid}-naturalness" name="{cid}-naturalness" required>{options}</select>
 </fieldset>""")
             entry = {"id": cid, "voice": voice, "language": lang, "expected": prompt_for(lang, voice, corpus),
-                     "source_sha256": source_hashes[name], "phone_pcm_sha256": digest(phone)}
+                     "source_sha256": digest(source_wav), "phone_pcm_sha256": phone_hash}
             if corpus != DEFAULT_CORPUS:
                 entry["corpus"] = corpus
             key.append(entry)

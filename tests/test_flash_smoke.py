@@ -5,10 +5,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
 from importlib.util import module_from_spec, spec_from_file_location
 import json
+import math
 import os
 import shutil
 from pathlib import Path
 import subprocess
+import struct
 import sys
 from threading import Thread
 import unittest
@@ -22,7 +24,11 @@ def make_wav(byte):
     with io.BytesIO() as buffer:
         with wave.open(buffer, "wb") as audio:
             audio.setparams((1, 2, 24000, 0, "NONE", "not compressed"))
-            audio.writeframes(bytes([byte, 0]) * 240)
+            frequency = 600 + 45 * byte
+            audio.writeframes(b"".join(
+                struct.pack("<h", round(4000 * math.sin(2 * math.pi * frequency * i / 24000)))
+                for i in range(240)
+            ))
         return buffer.getvalue()
 
 

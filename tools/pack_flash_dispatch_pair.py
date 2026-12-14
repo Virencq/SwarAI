@@ -9,7 +9,6 @@ from pathlib import Path
 import secrets
 import shutil
 import subprocess
-from tempfile import TemporaryDirectory
 import wave
 
 from pack_flash_listening import phone_audio
@@ -41,30 +40,27 @@ def pack(port, out, *, compare_pace=False, compare_seal=False):
         pairs = list(SEAL_SCRIPTS if compare_seal else DISPATCH_SCRIPTS)
     secrets.SystemRandom().shuffle(pairs)
     labels, key, rendered = [], [], {}
-    with TemporaryDirectory(prefix="swarai-dispatch-") as tmp:
-        for label, (variant, script) in zip("AB", pairs, strict=True):
-            if script not in rendered:
-                wav, duration, _ = validated_preview_wav(
-                    f"http://127.0.0.1:{port}", "/v1/audio/speech/flash-preview",
-                    {"text": script, "voice": "f1_female_natural", "language": "hinglish_in"}, f"Clip {label}",
-                )
-                rendered[script] = wav, duration
-            wav, duration = rendered[script]
-            source = Path(tmp) / f"{label}.wav"
-            source.write_bytes(wav)
-            phone = phone_audio(source, faster=variant=="faster")
-            with wave.open(io.BytesIO(phone), "rb") as samples:
-                phone_duration = samples.getnframes() / samples.getframerate()
-            audio = base64.b64encode(phone).decode("ascii")
-            labels.append(f'<section><h2>Clip {label}</h2><audio controls preload="metadata" '
-                          f'aria-label="Clip {label}" src="data:audio/wav;base64,{audio}"></audio>'
-                          f'<label for="heard-{label}">What did you hear in clip {label}?</label>'
-                          f'<textarea id="heard-{label}" rows="2" maxlength="500"></textarea></section>')
-            key.append({"clip": label, "variant": variant, "script": script, "duration_s": duration,
-                        **({"expected_action": SEAL_ACTIONS[variant]} if compare_seal else {}),
-                        "phone_duration_s": phone_duration,
-                        "full_wav_sha256": hashlib.sha256(wav).hexdigest(),
-                        "phone_wav_sha256": hashlib.sha256(phone).hexdigest()})
+    for label, (variant, script) in zip("AB", pairs, strict=True):
+        if script not in rendered:
+            wav, duration, _ = validated_preview_wav(
+                f"http://127.0.0.1:{port}", "/v1/audio/speech/flash-preview",
+                {"text": script, "voice": "f1_female_natural", "language": "hinglish_in"}, f"Clip {label}",
+            )
+            rendered[script] = wav, duration
+        wav, duration = rendered[script]
+        phone = phone_audio(wav, faster=variant=="faster")
+        with wave.open(io.BytesIO(phone), "rb") as samples:
+            phone_duration = samples.getnframes() / samples.getframerate()
+        audio = base64.b64encode(phone).decode("ascii")
+        labels.append(f'<section><h2>Clip {label}</h2><audio controls preload="metadata" '
+                      f'aria-label="Clip {label}" src="data:audio/wav;base64,{audio}"></audio>'
+                      f'<label for="heard-{label}">What did you hear in clip {label}?</label>'
+                      f'<textarea id="heard-{label}" rows="2" maxlength="500"></textarea></section>')
+        key.append({"clip": label, "variant": variant, "script": script, "duration_s": duration,
+                    **({"expected_action": SEAL_ACTIONS[variant]} if compare_seal else {}),
+                    "phone_duration_s": phone_duration,
+                    "full_wav_sha256": hashlib.sha256(wav).hexdigest(),
+                    "phone_wav_sha256": hashlib.sha256(phone).hexdigest()})
 
     if len({row["phone_wav_sha256"] for row in key}) != 2:
         raise ValueError("Both inputs returned the same phone audio; do not present them as two different takes")

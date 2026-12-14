@@ -3,6 +3,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import random
 import sys
 import tempfile
 import unittest
@@ -12,7 +13,7 @@ import wave
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 from pack_flash_dispatch_pair import pack
-from pack_flash_listening import read_manifest
+from pack_flash_listening import phone_audio, read_manifest, render
 from smoke_flash_preview import LINES, VOICES
 
 
@@ -41,8 +42,9 @@ class FlashListeningInputTests(unittest.TestCase):
 
     def test_accepts_complete_non_silent_inputs(self):
         self.make_manifest(fixture_wav())
-        hashes, _ = read_manifest(self.root)
-        self.assertEqual(set(hashes), set(self.files))
+        wavs, _ = read_manifest(self.root)
+        self.assertEqual(set(wavs), set(self.files))
+        self.assertTrue(all(data == fixture_wav() for data in wavs.values()))
 
     def test_rejects_truncated_silent_or_extra_bytes_even_with_matching_hash(self):
         valid = fixture_wav()
@@ -74,7 +76,7 @@ class FlashListeningInputTests(unittest.TestCase):
             broken = "टूटी" in payload["text"]
             return fixture_wav((b"\x01\x00" if broken else b"\x02\x00") * 120), .005, 1
         with patch("pack_flash_dispatch_pair.validated_preview_wav", side_effect=synthesize) as synth:
-            with patch("pack_flash_dispatch_pair.phone_audio", side_effect=lambda src, faster: src.read_bytes()):
+            with patch("pack_flash_dispatch_pair.phone_audio", side_effect=lambda src, faster: src):
                 pack(8787, self.root / "seal", compare_seal=True)
         self.assertEqual(synth.call_count, 2)
         key = json.loads((self.root / "seal/key.json").read_text(encoding="utf-8"))
@@ -92,3 +94,35 @@ class FlashListeningInputTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Choose either"):
             pack(8787, self.root / "invalid", compare_pace=True, compare_seal=True)
         self.assertFalse((self.root / "invalid").exists())
+
+    def test_phone_conversion_rejects_silence_even_when_ffmpeg_returns_frames(self):
+        with patch("pack_flash_listening.subprocess.check_output",
+                   side_effect=[b"mulaw", bytes(240)]) as ffmpeg:
+            with self.assertRaisesRegex(ValueError, "silent PCM"):
+                phone_audio(fixture_wav())
+        self.assertEqual(ffmpeg.call_args_list[0].kwargs["input"], fixture_wav())
+        self.assertIn("pipe:0", ffmpeg.call_args_list[0].args[0])
+
+    def test_pack_converts_the_snapshotted_inputs_if_files_change_after_validation(self):
+        self.make_manifest(fixture_wav())
+        seen = []
+        def convert(samples):
+            seen.append(samples)
+            for name in self.files:
+                (self.root / name).write_bytes(b"after validation")
+            return fixture_wav(bytes((len(seen), 0)) * 120)
+        out = self.root / "snapshot-pack"
+        with patch("pack_flash_listening.phone_audio", side_effect=convert):
+            render(self.root, out, random.Random(3))
+        self.assertEqual(seen, [fixture_wav()] * 12)
+        key = json.loads((out / "key.json").read_text(encoding="utf-8"))
+        self.assertEqual({entry["source_sha256"] for entry in key["clips"]},
+                         {hashlib.sha256(fixture_wav()).hexdigest()})
+
+    def test_identical_phone_audio_is_not_presented_as_distinct_voices(self):
+        self.make_manifest(fixture_wav())
+        out = self.root / "identical-pack"
+        with patch("pack_flash_listening.phone_audio", return_value=fixture_wav()):
+            with self.assertRaisesRegex(ValueError, "identical phone audio"):
+                render(self.root, out, random.Random(3))
+        self.assertFalse(out.exists())
