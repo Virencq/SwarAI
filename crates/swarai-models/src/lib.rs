@@ -621,6 +621,22 @@ pub fn flash_preview_letters_supported(text: &str) -> bool {
     })
 }
 
+/// Flash treats a bare decimal point in ".5 mm" as punctuation, losing the
+/// fractional scale. Refuse it at the start of a numeric token; don't rewrite.
+pub fn flash_preview_has_leading_decimal(text: &str) -> bool {
+    let mut previous = None;
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c == '.' && previous.is_none_or(|p: char| {
+            p.is_whitespace() || "([{\"'‘“:+-−±₹$×=".contains(p)
+        }) && chars.peek().is_some_and(|next| matches!(*next, '0'..='9' | '\u{0966}'..='\u{096F}')) {
+            return true;
+        }
+        previous = Some(c);
+    }
+    false
+}
+
 fn flash_preview_inputs(text: &str, options: &SynthesisOptions) -> Result<(&'static str, &'static str), SwarError> {
     if text.trim().is_empty() || text.chars().count() > FLASH_PREVIEW_MAX_CHARS {
         return Err(SwarError::InvalidRequest("Flash preview takes 1–300 characters".into()));
@@ -630,6 +646,9 @@ fn flash_preview_inputs(text: &str, options: &SynthesisOptions) -> Result<(&'sta
     }
     if !flash_preview_letters_supported(text) {
         return Err(SwarError::InvalidRequest("Unsupported letters in the Flash preview".into()));
+    }
+    if flash_preview_has_leading_decimal(text) {
+        return Err(SwarError::InvalidRequest("Use a zero before a fractional decimal point".into()));
     }
     // U+0958..U+095F are consonants with a precomposed nukta. A name
     // such as ख़ाँ should route like its canonically equivalent ख़ाँ.
@@ -702,6 +721,16 @@ mod flash_preview_tests {
         assert!(flash_preview_inputs("Please ship code АB017.", &opts).is_err());
         assert!(flash_preview_inputs("Please call José today.", &opts).is_err());
         assert!(flash_preview_inputs("Please ship code AB017 for ₹१८७५०.", &opts).is_ok());
+    }
+
+    #[test]
+    fn distinguishes_bare_fractional_dots_from_other_periods() {
+        for text in [".5 mm", "Keep .5 mm clearance.", "Gap .५ mm रखें।", "Offset −.5 mm.", "Price ₹.50."] {
+            assert!(flash_preview_has_leading_decimal(text), "{text}");
+        }
+        for text in ["0.5 mm", "माप ०.५ mm रखें।", "Version v1.2.3.", "Quote ₹1,40,000.", "Do not omit punctuation."] {
+            assert!(!flash_preview_has_leading_decimal(text), "{text}");
+        }
     }
 
     #[test]

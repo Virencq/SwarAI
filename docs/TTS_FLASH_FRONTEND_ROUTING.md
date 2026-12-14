@@ -35,3 +35,19 @@ preview boundary; spelling a name a different way does not verify its
 pronunciation. The guard does not change number or punctuation handling,
 Roman-only Hinglish support, or any production API. Human listening and
 factory-host verification remain open.
+
+## Write a zero before a fractional decimal point
+
+The pinned pronunciation engine expanded `0.5 mm` to “zero point five
+millimeters.” Without the zero, it treated `.5 mm` as sentence punctuation
+followed by “five” and an abbreviated unit. The older preview returned a WAV
+for both forms. A generated WAV did not establish that the measurement was
+spoken correctly.
+
+Studio and the local Flash API now refuse a leading decimal point at a
+numeric token boundary, including with Devanagari digits or an explicit
+sign. They ask for a leading zero and do not edit the text or change the
+audio engine. Normal decimals and Indian-grouped amounts are unchanged.
+This is not a full numeric validator: it does not interpret decimal
+commas, unusual code punctuation, or every unit spelling. Confirm
+important amounts and dimensions by listening before use.

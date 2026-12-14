@@ -120,6 +120,9 @@ function flashInputProblem(text, language, tooLong) {
   if (Array.from(text).some(letter => /\p{Alphabetic}/u.test(letter) && !/[A-Za-z\u0900-\u097F]/.test(letter))) {
     return 'The Flash preview supports A–Z and Devanagari letters only. Rewrite the unsupported words without changing their meaning.';
   }
+  if (/(?:^|[\p{White_Space}([{\x22'‘“:+\-−±₹$×=])\.[0-9\u0966-\u096F]/u.test(text)) {
+    return 'Write a zero before the decimal point, for example 0.5 instead of .5. Flash can read .5 as five.';
+  }
   const hasHindi = /[\u0904-\u0939\u0958-\u095F]/.test(text), hasLatin = /[A-Za-z]/.test(text);
   if (language === 'hindi_in') return hasHindi ? '' : 'Use Devanagari for Hindi, or select a different language.';
   if (language === 'english_in') return hasLatin && !hasHindi ? '' : 'Use Latin letters for Indian English, or select a different language.';
