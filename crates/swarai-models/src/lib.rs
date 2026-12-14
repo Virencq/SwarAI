@@ -612,12 +612,24 @@ impl FlashPreview {
     }
 }
 
+/// Do not send unsupported letters into Flash's pronunciation engine.
+/// Limit Latin letters to the ASCII spellings exercised by the preview; keep
+/// Devanagari letters and marks. Numbers and punctuation follow the existing path.
+pub fn flash_preview_letters_supported(text: &str) -> bool {
+    text.chars().all(|c| {
+        !c.is_alphabetic() || c.is_ascii_alphabetic() || ('\u{0900}'..='\u{097F}').contains(&c)
+    })
+}
+
 fn flash_preview_inputs(text: &str, options: &SynthesisOptions) -> Result<(&'static str, &'static str), SwarError> {
     if text.trim().is_empty() || text.chars().count() > FLASH_PREVIEW_MAX_CHARS {
         return Err(SwarError::InvalidRequest("Flash preview takes 1–300 characters".into()));
     }
     if options.style != SpeechStyle::default() {
         return Err(SwarError::UnsupportedCapability("Flash preview accepts neutral defaults only".into()));
+    }
+    if !flash_preview_letters_supported(text) {
+        return Err(SwarError::InvalidRequest("Unsupported letters in the Flash preview".into()));
     }
     // U+0958..U+095F are consonants with a precomposed nukta. A name
     // such as ख़ाँ should route like its canonically equivalent ख़ाँ.
@@ -675,6 +687,21 @@ mod flash_preview_tests {
         assert!(flash_preview_inputs("Please call ख़ाँ before dispatch.", &opts).is_err());
         opts.language = LanguageMode::HindiIn;
         assert_eq!(flash_preview_inputs("ख़ाँ", &opts).unwrap(), ("hi", "ahana"));
+    }
+
+    #[test]
+    fn refuses_unverified_letters_even_when_the_requested_script_is_present() {
+        let mut opts = SynthesisOptions {
+            voice: VoiceId::F1FemaleNatural,
+            language: LanguageMode::HinglishIn,
+            style: SpeechStyle::default(),
+        };
+        assert!(flash_preview_inputs("Please dispatch نہ करें।", &opts).is_err());
+        assert!(flash_preview_inputs("Please dispatch मत करें।", &opts).is_ok());
+        opts.language = LanguageMode::EnglishIn;
+        assert!(flash_preview_inputs("Please ship code АB017.", &opts).is_err());
+        assert!(flash_preview_inputs("Please call José today.", &opts).is_err());
+        assert!(flash_preview_inputs("Please ship code AB017 for ₹१८७५०.", &opts).is_ok());
     }
 
     #[test]

@@ -15,3 +15,23 @@ python tools/check_flash_frontend_routing.py --assets ./.flash-assets
 ```
 
 The fixed diagnostic checks the manifest, traces normalization and pronunciation routing, then prints its JSON. It does not instantiate the speech model or generate audio; the voice weights are read only for integrity checks. Two development runs returned [identical traces](evidence/flash_frontend_routing.json). No runtime code, defaults or API behavior changed. Keep Roman-only Hinglish disabled and do not add automatic transliteration based on these cases. Milestone 1 is still open.
+
+## Preview guard for unsupported letters
+
+The pinned development build accepted and generated WAVs for a mixed-script line
+containing the Urdu negative `نہ` and an English stock code beginning with a
+Cyrillic `А`. The pronunciation trace did not render the negative as a Hindi
+negative, and the Cyrillic code did not produce the same phonemes as the
+ASCII code. A 200 response in either case was not evidence that the message
+was preserved.
+
+The local Flash preview now rejects letters outside ASCII A–Z/a–z and
+the Devanagari block before loading the worker. Studio identifies the problem
+without changing or deleting the draft. For example, you can explicitly
+write `Please dispatch मत करें।` if that is what you mean. Confirm ambiguous
+identifiers at the source rather than replacing lookalike characters
+automatically. Accented Latin letters are also outside this conservative
+preview boundary; spelling a name a different way does not verify its
+pronunciation. The guard does not change number or punctuation handling,
+Roman-only Hinglish support, or any production API. Human listening and
+factory-host verification remain open.

@@ -13,7 +13,7 @@ use swarai_core::{
     validate_pcm_wav, LanguageMode, RecognitionOptions, SpeechRecognizer, SpeechSynthesizer,
     SpeechStyle, SynthesisOptions, VoiceId, SwarError,
 };
-use swarai_models::{FlashPreview, MithiTiny, WhisperRecognizer, WhisperServerConfig, FLASH_PREVIEW_MAX_CHARS};
+use swarai_models::{flash_preview_letters_supported, FlashPreview, MithiTiny, WhisperRecognizer, WhisperServerConfig, FLASH_PREVIEW_MAX_CHARS};
 use tokio::sync::Semaphore;
 
 const MAX_AUDIO_BYTES: usize = 25 * 1024 * 1024;
@@ -172,6 +172,13 @@ async fn flash_preview_speech(
             StatusCode::FORBIDDEN,
             "flash_preview_local_only",
             "Use the Flash preview directly from localhost.",
+        );
+    }
+    if request.text.chars().count() <= FLASH_PREVIEW_MAX_CHARS && !flash_preview_letters_supported(&request.text) {
+        return error_response(
+            StatusCode::BAD_REQUEST,
+            "flash_preview_unsupported_letters",
+            "The Flash preview supports A–Z and Devanagari letters only. Rewrite the unsupported words without changing their meaning.",
         );
     }
     run_speech(state.tts_slots, request, FLASH_PREVIEW_MAX_CHARS, move |text, options| {
