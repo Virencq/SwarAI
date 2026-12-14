@@ -56,3 +56,40 @@ A focused follow-up compared the same `पी, जैसे Papa` prefix and the
 Strict scoring requires the exact P prefix and all three cardinal digits in order; an extra letter, ordinal-style reading or the cue word alone is not proof. On English-digit P806, Swift dropped the leading eight for Anirban; Whisper Tiny retained fragments but did not produce an unambiguous full code for either voice. Only English-digit P860 on Anirban passed both.
 
 Keep the English-digit wording as a native listening comparison, not an automatic rewrite. This small two-voice diagnostic does not select a model or establish quality. [Prompts, hashes, transcripts and exact-score decisions](evidence/tts_flash_p_code_digit_language.json).
+
+## Leading zeros in a telephone extension
+
+This diagnostic isolates an all-numeric extension rather than the letter in
+B017. The pinned frontend retains both zeros in `0068` and inserts pauses
+between digits. The short control `68` reads as a cardinal number, not the
+same sequence. Do not remove the zeros to make the text “cleaner.”
+
+Ahana and Nakul rendered the compact and worded extension in Indian English
+and mixed-script Hinglish. The same mixed phrase was also tested with English
+instead of Hindi digit words. A separate English call-back line used a
+[reserved fictional number](https://www.nanpa.com/numbering/555-line-numbers).
+No number was called. The API rendered twelve real PCM WAVs at neutral
+preview settings; we converted each to 8 kHz mono G.711 μ-law with a 300–3,400
+Hz band and independently decoded the same hash-checked audio with Swift and
+Whisper Tiny. Exact strings in a decoder transcript are evidence only for
+this diagnostic, not an assertion about what a person hears.
+
+| Input | Swift exact | Whisper Tiny exact | Both exact |
+| --- | ---: | ---: | ---: |
+| Indian English extension, compact | 2/2 | 2/2 | 2/2 |
+| Indian English extension, digit words | 2/2 | 2/2 | 2/2 |
+| Hinglish extension, compact | 2/2 | 0/2 | 0/2 |
+| Hinglish extension, Hindi digit words | 2/2 | 0/2 | 0/2 |
+| Hinglish extension, English digit words | 2/2 | 0/2 | 0/2 |
+| English callback, full number with plus | 0/2 | 2/2 | 0/2 |
+
+In these two English voices, manually spelling the extension cut the audio
+from 4.10/3.73 s to 2.95 s without changing the exact readbacks. That is clip
+duration, not inference speed. In Hinglish, writing out either set of digit
+words did not resolve the decoder disagreement. Swift recovered the plus but
+changed the full callback number on both clips; Tiny kept the plus and all
+digits. Neither decoder is a native listener. Keep the shorter English
+wording as a listening candidate, not a default rewrite, and do not use the
+short extension result to certify full callback numbers. The [exact scripts,
+phoneme traces, digests and readbacks](evidence/tts_flash_extension_callback.json)
+allow separate review of every case. No production defaults changed.
