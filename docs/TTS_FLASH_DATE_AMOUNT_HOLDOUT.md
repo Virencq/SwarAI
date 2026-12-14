@@ -231,3 +231,25 @@ for calendar validation. Valid two-digit slash dates remain allowed; nothing
 is rewritten. Use an explicit month and four-digit year when the intended
 date could be ambiguous, and have a person listen for the exact date. This
 does not establish voice quality, date comprehension, or production safety.
+
+## Decimal rupees and paise
+
+The [Ahana paise check](evidence/tts_flash_paise.json) compared ₹250.05
+with ₹250.50 in Indian English, Hindi and mixed-script Hinglish. The
+pinned frontend expanded those to five and fifty paise respectively.
+The 8 kHz phone copies preserved the distinction in both automatic
+readbacks for Indian English, allowing phonetic spelling of “paise.”
+Swift recovered it in Hindi and Hinglish; Tiny did not consistently
+recover the amount and unit. Spelling out ₹250.05 also did not establish
+Hindi or Hinglish intelligibility across both recognizers. In Hindi and
+Hinglish, the two digit scripts for ₹250.05 produced identical WAVs
+within each locale. These are synthetic test lines, not a human result
+or clearance to read financial amounts to customers.
+
+The same frontend split a malformed rupee token such as `₹250.05.50`
+into an amount and an extra number, and the original API still returned
+a WAV. The preview now asks the author to confirm the amount and use
+one decimal point. This also catches the tested Devanagari-digit form;
+it does not edit the value or reject an ordinary sentence period after
+the amount. Valid controls in both scripts retained byte-identical
+WAVs. No production defaults, voice approval or milestone changed.

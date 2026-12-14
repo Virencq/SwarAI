@@ -785,6 +785,30 @@ pub fn flash_preview_has_invalid_rupee_grouping(text: &str) -> bool {
     })
 }
 
+/// A second decimal point followed by digits in one rupee token splits
+/// the value into an amount and another spoken number. A trailing period
+/// remains valid sentence punctuation.
+pub fn flash_preview_has_split_rupee_decimal(text: &str) -> bool {
+    let digit = |c| matches!(c, '0'..='9' | '\u{0966}'..='\u{096F}');
+    text.split('₹').skip(1).any(|part| {
+        let raw = part.trim_start();
+        let raw = raw.strip_prefix(['+', '-', '−']).unwrap_or(raw).trim_start();
+        if !raw.chars().next().is_some_and(digit) {
+            return false;
+        }
+        let fractional = raw.trim_start_matches(|c| digit(c) || c == ',');
+        let Some(fractional) = fractional.strip_prefix('.') else { return false; };
+        if !fractional.chars().next().is_some_and(digit) {
+            return false;
+        }
+        fractional
+            .trim_start_matches(digit)
+            .strip_prefix('.')
+            .and_then(|rest| rest.chars().next())
+            .is_some_and(digit)
+    })
+}
+
 /// The pinned normalizer reads a standalone 24:00 as individual digits.
 /// Ask the author for the intended day boundary; do not rewrite the date.
 pub fn flash_preview_has_midnight_fallback(text: &str) -> bool {
@@ -913,6 +937,9 @@ fn flash_preview_inputs(text: &str, options: &SynthesisOptions) -> Result<(&'sta
     }
     if flash_preview_has_invalid_rupee_grouping(text) {
         return Err(SwarError::InvalidRequest("Check the comma grouping of the rupee amount".into()));
+    }
+    if flash_preview_has_split_rupee_decimal(text) {
+        return Err(SwarError::InvalidRequest("Confirm the rupee amount and use one decimal point".into()));
     }
     if flash_preview_has_midnight_fallback(text) {
         return Err(SwarError::InvalidRequest("Spell out midnight and which day ends".into()));
@@ -1083,6 +1110,19 @@ mod flash_preview_tests {
                      "₹500\u{202f}per carton.", "₹500\u{202f}2 cartons.", "Price ₹500,\u{00a0}20 cartons.",
                      "Price ₹12.50\u{202f}20 cartons."] {
             assert!(!flash_preview_has_spaced_rupee_grouping(text), "{text}");
+        }
+    }
+
+    #[test]
+    fn rejects_a_second_decimal_only_inside_a_rupee_amount() {
+        for text in ["₹250.05.50", "Total ₹१,२५०.०५.५० है।", "Credit ₹ − 250.05.50."] {
+            assert!(flash_preview_has_split_rupee_decimal(text), "{text}");
+        }
+        for text in [
+            "₹250.05.", "₹२५०.५०।", "₹250.05. Next item: 50 caps.",
+            "₹1,250.05", "Code 250.05.50", "₹250.05…50 boxes",
+        ] {
+            assert!(!flash_preview_has_split_rupee_decimal(text), "{text}");
         }
     }
 

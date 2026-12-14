@@ -151,6 +151,9 @@ function flashInputProblem(text, language, tooLong) {
   })) {
     return 'Check the commas in the rupee amount. Use a format such as ₹1,250 or ₹1,50,000 after confirming the amount.';
   }
+  if (/₹\p{White_Space}*[+\-−]?\p{White_Space}*[0-9\u0966-\u096F][0-9\u0966-\u096F,]*\.[0-9\u0966-\u096F]+\.[0-9\u0966-\u096F]/u.test(text)) {
+    return 'Confirm the rupee amount and use one decimal point, for example ₹250.05.';
+  }
   if (/(?:^|[\p{White_Space}([{\x22'‘“])[2२][4४]:[0०][0०](?=$|\.(?![0-9\u0966-\u096F])|[\p{White_Space},!?;\)\]}।॥\x22'’”])/u.test(text)) {
     return 'Spell out midnight and which day ends, for example midnight at the end of Friday. Flash reads 24:00 as separate digits.';
   }
