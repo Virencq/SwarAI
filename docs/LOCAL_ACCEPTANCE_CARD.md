@@ -74,9 +74,17 @@ python3 tools/pack_flash_voice_match.py --smoke ./flash-match-smoke --out ./flas
 
 Use the actual API port, or `py -3.12` in place of `python3` on Windows.
 Open `flash-voice-match/listen.html` locally. Play A, B and X. Choose A, B or
-**Unsure** without opening `key.json`. Save the answers, then compare the
-matching pack IDs and review each answer against the private key. A guess or
-an unsure answer is not evidence that the voices can be distinguished.
+**Unsure** without opening `key.json`. Save the answers, then join the
+downloaded JSON to the private key locally:
+
+```sh
+python3 tools/review_flash_listening.py --voice-match --key ./flash-voice-match/key.json --results ./flash-voice-matches.json --out ./flash-voice-match-review.json
+```
+
+Use the actual download path for `--results`. The tool rejects a different
+pack or missing rounds, and keeps **Unsure** separate from a mismatch. It
+does not approve a voice. A guess or an unsure answer is not evidence that
+the voices can be distinguished.
 The tool refuses the different-line corpus for this check because it would
 give A and B different lines. No files are uploaded. Four rounds screen for
 voice confusion; they don't establish naturalness, voice rights, or production acceptance.

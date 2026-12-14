@@ -20,12 +20,12 @@ def load(path):
     return json.loads(raw)
 
 
-def index_rows(rows, ids, label):
+def index_rows(rows, ids, label, *, field="id"):
     if not isinstance(rows, list) or len(rows) != len(ids):
         raise ValueError(f"Expected exactly {len(ids)} {label}")
     indexed = {}
     for row in rows:
-        row_id = row.get("id") if isinstance(row, dict) else None
+        row_id = row.get(field) if isinstance(row, dict) else None
         if row_id not in ids or row_id in indexed:
             raise ValueError(f"Missing, unknown or duplicate ID in {label}")
         indexed[row_id] = row
@@ -93,14 +93,62 @@ def pair_review(key, results):
             "assessment": "human_review_required", "sets": groups}
 
 
+
+def pair_voice_matches(key, results):
+    for payload in (key, results):
+        if not isinstance(payload, dict) or type(payload.get("schema")) is not int or payload["schema"] != 1:
+            raise ValueError("Expected schema 1 voice-match key and results")
+    ids = ("1", "2", "3", "4")
+    rounds = index_rows(key.get("rounds"), ids, "voice-match key rounds", field="round")
+    answers = index_rows(results.get("answers"), ids, "voice-match answers", field="round")
+    pack = digest(json.dumps(key["rounds"], sort_keys=True).encode("utf-8"))
+    if key.get("pack") != pack or results.get("pack") != pack:
+        raise ValueError("Pack ID does not match. Use the key from the same voice-matching sheet.")
+
+    targets, reference_sides, reviewed = set(), [], []
+    for name in ids:
+        row = rounds[name]
+        side, clips = row.get("correct"), row.get("clips")
+        if side not in ("A", "B") or not isinstance(clips, dict) or set(clips) != {"A", "B", "X"}:
+            raise ValueError(f"Round {name}: invalid key choices")
+        for clip in clips.values():
+            if not isinstance(clip, dict) or clip.get("voice") not in VOICES or clip.get("language") not in tuple(LINES):
+                raise ValueError(f"Round {name}: invalid language or voice")
+            for field in ("source_sha256", "phone_sha256"):
+                value = clip.get(field)
+                if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value):
+                    raise ValueError(f"Round {name}: invalid {field}")
+        a, b, x = (clips[label] for label in ("A", "B", "X"))
+        if (a["voice"] == b["voice"] or a["voice"][0] != b["voice"][0] or a["language"] != b["language"]
+                or x["language"] == a["language"] or x["voice"] != clips[side]["voice"] or x["voice"] in targets
+                or len({clip["phone_sha256"] for clip in clips.values()}) != 3):
+            raise ValueError(f"Round {name}: inconsistent voice contrast")
+        targets.add(x["voice"])
+        reference_sides.append(side)
+        choice = answers[name].get("choice")
+        if choice not in ("A", "B", "unsure"):
+            raise ValueError(f"Round {name}: choose A, B or unsure")
+        reviewed.append({
+            "round": name, "choice": choice, "correct_reference": side,
+            "reference_language": a["language"], "target_language": x["language"],
+            "reference_voices": {"A": a["voice"], "B": b["voice"]},
+            "target_voice": x["voice"],
+            "result": "unsure" if choice == "unsure" else "match" if choice == side else "different",
+        })
+    if sorted(reference_sides) != ["A", "A", "B", "B"]:
+        raise ValueError("Voice-match key is not balanced across references")
+    return {"schema": 1, "pack": pack, "assessment": "human_review_required", "rounds": reviewed}
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--key", required=True, type=Path)
     parser.add_argument("--results", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path, help="New private JSON report")
+    parser.add_argument("--voice-match", action="store_true", help="Review the four-round A/B/X voice-match form")
     args = parser.parse_args()
     try:
-        report = pair_review(load(args.key), load(args.results))
+        review = pair_voice_matches if args.voice_match else pair_review
+        report = review(load(args.key), load(args.results))
         with args.out.open("x", encoding="utf-8") as output:
             output.write(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     except (OSError, ValueError) as error:

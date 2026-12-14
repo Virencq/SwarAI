@@ -1,4 +1,5 @@
 """Voice identity rounds keep the answers private and avoid obvious cues."""
+from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
@@ -11,6 +12,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 from pack_flash_voice_match import render
+from review_flash_listening import pair_voice_matches
 from smoke_flash_preview import DEFAULT_CORPUS, LINES, VOICES
 
 
@@ -39,6 +41,44 @@ class VoiceMatchTests(unittest.TestCase):
         for secret in (*VOICES, *LINES, *LINES.values()):
             self.assertNotIn(secret, page)
         self.assertIn(key["pack"], page)
+
+    def matched_key(self):
+        with patch("pack_flash_voice_match.read_manifest", return_value=(self.wavs, DEFAULT_CORPUS)), \
+             patch("pack_flash_voice_match.phone_audio", side_effect=lambda src: hashlib.sha256(src).digest()):
+            render(Path("."), self.out, random.Random(7))
+        key = json.loads((self.out / "key.json").read_text(encoding="utf-8"))
+        answers = [{"round": r["round"], "choice": r["correct"]} for r in key["rounds"]]
+        return key, {"schema": 1, "pack": key["pack"], "answers": answers}
+
+    def test_review_keeps_unsure_and_does_not_approve_a_voice(self):
+        key, results = self.matched_key()
+        results["answers"][0]["choice"] = "unsure"
+        old_choice = results["answers"][1]["choice"]
+        results["answers"][1]["choice"] = "B" if old_choice == "A" else "A"
+        results["answers"].reverse()
+        report = pair_voice_matches(key, results)
+        self.assertEqual(report["assessment"], "human_review_required")
+        self.assertEqual([row["result"] for row in report["rounds"]], ["unsure", "different", "match", "match"])
+
+    def test_review_rejects_wrong_pack_and_duplicate_incomplete_or_invalid_answers(self):
+        key, results = self.matched_key()
+        for bad in (
+            dict(results, pack="0" * 64),
+            dict(results, answers=results["answers"][:-1]),
+            dict(results, answers=results["answers"][1:] + [results["answers"][1]]),
+            dict(results, answers=[dict(results["answers"][0], choice="C"), *results["answers"][1:]]),
+        ):
+            with self.assertRaises(ValueError):
+                pair_voice_matches(key, bad)
+
+    def test_review_validates_voice_mapping_even_with_recomputed_hash(self):
+        key, results = self.matched_key()
+        damaged = deepcopy(key)
+        row = damaged["rounds"][0]
+        row["clips"]["X"]["language"] = row["clips"]["A"]["language"]
+        damaged["pack"] = hashlib.sha256(json.dumps(damaged["rounds"], sort_keys=True).encode()).hexdigest()
+        with self.assertRaisesRegex(ValueError, "inconsistent voice contrast"):
+            pair_voice_matches(damaged, dict(results, pack=damaged["pack"]))
 
     def test_rejects_unmatched_text_corpus_and_duplicate_phone_audio(self):
         with patch("pack_flash_voice_match.read_manifest", return_value=(self.wavs, "meaning-v1")):
