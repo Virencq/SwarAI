@@ -13,7 +13,7 @@ use swarai_core::{
     validate_pcm_wav, LanguageMode, RecognitionOptions, SpeechRecognizer, SpeechSynthesizer,
     SpeechStyle, SynthesisOptions, VoiceId, SwarError,
 };
-use swarai_models::{flash_preview_has_leading_decimal, flash_preview_has_negative_mm, flash_preview_letters_supported, FlashPreview, MithiTiny, WhisperRecognizer, WhisperServerConfig, FLASH_PREVIEW_MAX_CHARS};
+use swarai_models::{flash_preview_has_ambiguous_rupee_suffix, flash_preview_has_leading_decimal, flash_preview_has_negative_mm, flash_preview_letters_supported, FlashPreview, MithiTiny, WhisperRecognizer, WhisperServerConfig, FLASH_PREVIEW_MAX_CHARS};
 use tokio::sync::Semaphore;
 
 const MAX_AUDIO_BYTES: usize = 25 * 1024 * 1024;
@@ -193,6 +193,15 @@ async fn flash_preview_speech(
             StatusCode::BAD_REQUEST,
             "flash_preview_negative_mm",
             "Spell out the negative measurement, for example minus five millimeters. Flash can misread -5 mm.",
+        );
+    }
+    if request.text.chars().count() <= FLASH_PREVIEW_MAX_CHARS
+        && flash_preview_has_ambiguous_rupee_suffix(&request.text, request.language)
+    {
+        return error_response(
+            StatusCode::BAD_REQUEST,
+            "flash_preview_ambiguous_rupee_suffix",
+            "Write the full rupee amount, such as ₹1,50,000 or ₹75,000. Flash can misread the abbreviated amount.",
         );
     }
     run_speech(state.tts_slots, request, FLASH_PREVIEW_MAX_CHARS, move |text, options| {

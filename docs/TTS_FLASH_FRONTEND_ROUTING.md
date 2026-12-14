@@ -69,3 +69,22 @@ identifiers are unchanged by this check. Do not insert a space after
 the minus sign as a workaround: in a tested sentence the frontend
 treated the separated sign as punctuation. This is a narrow preview
 guard, not a check of every measurement or a listening sign-off.
+
+## Write rupee amounts without one-letter shorthand
+
+The pinned Flash frontend rendered `₹1.5L` in Indian English as
+“one point five rupees L,” not 1.5 lakh rupees. In mixed-script Hinglish,
+`₹75K` became “पचहत्तर रुपयेK,” without the word for thousand.
+The previous API still generated WAVs for both. The checked variants
+included a space before the suffix and Devanagari digits. These are
+normalization observations, not human pronunciation scores.
+
+The local preview now asks for an explicit amount such as `₹1,50,000`
+or `₹75,000` rather than accepting those one-letter rupee suffixes. This
+check applies to L/l in all three preview modes and K/k in Hindi and
+Hinglish, where that specific failure was traced. It does not intercept
+ordinary measurements such as `1.5 L`, complete words like `lakh`, or
+the Indian English `₹75K` case that the frontend expanded to “seventy
+five thousand rupees.” The Studio leaves the original unchanged and
+never guesses a different amount. Grouped numbers still require
+listening for important quotes; see the [amount checks](TTS_FLASH_DATE_AMOUNT_HOLDOUT.md).

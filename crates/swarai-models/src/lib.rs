@@ -673,6 +673,28 @@ pub fn flash_preview_has_negative_mm(text: &str) -> bool {
     false
 }
 
+/// Flash can pronounce "₹1.5L" as "one point five rupees L", and "₹75K"
+/// loses "thousand" on the Hindi frontend. Require an explicit amount.
+pub fn flash_preview_has_ambiguous_rupee_suffix(text: &str, language: LanguageMode) -> bool {
+    let digit = |c| matches!(c, '0'..='9' | '\u{0966}'..='\u{096F}');
+    text.split('₹').skip(1).any(|part| {
+        let raw = part.trim_start();
+        if !raw.chars().next().is_some_and(digit) {
+            return false;
+        }
+        let end = raw.find(|c| !digit(c) && c != '.' && c != ',').unwrap_or(raw.len());
+        let mut suffix = raw[end..].trim_start().chars();
+        let has_ambiguous_suffix = match suffix.next() {
+            Some('L' | 'l') => true,
+            Some('K' | 'k') => matches!(language, LanguageMode::HindiIn | LanguageMode::HinglishIn),
+            _ => false,
+        };
+        has_ambiguous_suffix && suffix.next().is_none_or(|c| {
+            c.is_whitespace() || ".,!?;:)]}।॥\"'’”".contains(c)
+        })
+    })
+}
+
 fn flash_preview_inputs(text: &str, options: &SynthesisOptions) -> Result<(&'static str, &'static str), SwarError> {
     if text.trim().is_empty() || text.chars().count() > FLASH_PREVIEW_MAX_CHARS {
         return Err(SwarError::InvalidRequest("Flash preview takes 1–300 characters".into()));
@@ -688,6 +710,9 @@ fn flash_preview_inputs(text: &str, options: &SynthesisOptions) -> Result<(&'sta
     }
     if flash_preview_has_negative_mm(text) {
         return Err(SwarError::InvalidRequest("Spell out negative millimeter measurements for Flash".into()));
+    }
+    if flash_preview_has_ambiguous_rupee_suffix(text, options.language) {
+        return Err(SwarError::InvalidRequest("Write the full rupee amount instead of shorthand".into()));
     }
     // U+0958..U+095F are consonants with a precomposed nukta. A name
     // such as ख़ाँ should route like its canonically equivalent ख़ाँ.
@@ -781,6 +806,23 @@ mod flash_preview_tests {
                      "Use ±5 mm.", "Use -5 m.", "Serial -5 mm2.", "Use -5. mm.",
                      "Use minus five millimeters.", "Offset माइनस पाँच millimeter रखें।"] {
             assert!(!flash_preview_has_negative_mm(text), "{text}");
+        }
+    }
+
+    #[test]
+    fn flags_only_ambiguous_rupee_suffixes_in_the_affected_modes() {
+        for text in ["The quote is ₹1.5L.", "Quotation ₹ १.५ l है।", "Price (₹15 L) today."] {
+            assert!(flash_preview_has_ambiguous_rupee_suffix(text, LanguageMode::EnglishIn), "{text}");
+            assert!(flash_preview_has_ambiguous_rupee_suffix(text, LanguageMode::HinglishIn), "{text}");
+        }
+        for text in ["Quotation ₹75K है।", "कुल ₹ ७५ k है।"] {
+            assert!(flash_preview_has_ambiguous_rupee_suffix(text, LanguageMode::HinglishIn), "{text}");
+            assert!(flash_preview_has_ambiguous_rupee_suffix(text, LanguageMode::HindiIn), "{text}");
+            assert!(!flash_preview_has_ambiguous_rupee_suffix(text, LanguageMode::EnglishIn), "{text}");
+        }
+        for text in ["Quote ₹1.5 lakh.", "Quote ₹5Cr.", "Quote ₹1,50,000.", "Liquid capacity is 1.5 L.",
+                     "Reference ₹123 KL.", "Quote ₹1.5 लाख।", "This is SKU-5L."] {
+            assert!(!flash_preview_has_ambiguous_rupee_suffix(text, LanguageMode::HinglishIn), "{text}");
         }
     }
 
