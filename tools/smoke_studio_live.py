@@ -10,15 +10,24 @@ from urllib.parse import urlsplit
 from playwright.sync_api import expect, sync_playwright
 
 
-CASES = (
-    ("Try Hindi", "hindi_in", "hindi", "Ahana", "f1_female_natural"),
-    ("Try Indian English", "english_in", "indian-english", "Vaidehi", "f2_female_professional"),
-    ("Try Hinglish", "hinglish_in", "hinglish", "Nakul", "m2_male_professional"),
+SCRIPTS = (
+    ("Try Hindi", "hindi_in", "hindi"),
+    ("Try Indian English", "english_in", "indian-english"),
+    ("Try Hinglish", "hinglish_in", "hinglish"),
 )
+PRESETS = (
+    ("Ahana", "f1_female_natural"),
+    ("Vaidehi", "f2_female_professional"),
+    ("Anirban", "m1_male_natural"),
+    ("Nakul", "m2_male_professional"),
+)
+CASES = tuple((*script, *voice) for script, voice in zip(SCRIPTS, (PRESETS[0], PRESETS[1], PRESETS[3]), strict=True))
+ALL_CASES = tuple((*script, *voice) for script in SCRIPTS for voice in PRESETS)
 FLASH_PATH = "/v1/audio/speech/flash-preview"
 
 
-def check(port: int, width: int) -> None:
+def check(port: int, width: int, all_voices: bool = False) -> None:
+    cases = ALL_CASES if all_voices else CASES
     base = f"http://127.0.0.1:{port}"
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ.get("SWARAI_CHROMIUM") or None)
@@ -61,7 +70,8 @@ def check(port: int, width: int) -> None:
         generate = page.get_by_role("button", name="Generate speech", exact=True)
         download = page.get_by_role("link", name="Download WAV", exact=True)
 
-        for index, (button, mode, language, voice, slot) in enumerate(CASES, start=1):
+        hashes_by_language: dict[str, set[str]] = {}
+        for index, (button, mode, language, voice, slot) in enumerate(cases, start=1):
             page.get_by_role("button", name=button, exact=True).click()
             page.locator(f'input[name="ttsVoice"][value="{slot}"]').check()
             expect(output).to_be_hidden()
@@ -88,6 +98,9 @@ def check(port: int, width: int) -> None:
             original_download = saved.value.path().read_bytes()
             page.wait_for_function("n => window.flashSmokeDigests.length === n", arg=index)
             digest = hashlib.sha256(original_download).hexdigest()
+            same_line_hashes = hashes_by_language.setdefault(language, set())
+            assert digest not in same_line_hashes, f"{language}: {voice} returned the same WAV as another preset"
+            same_line_hashes.add(digest)
             assert page.evaluate("n => window.flashSmokeDigests[n - 1]", index) == {
                 "hash": digest, "bytes": len(original_download),
             }
@@ -103,7 +116,7 @@ def check(port: int, width: int) -> None:
         expect(output).to_be_hidden()
         expect(generate).to_be_disabled()
         expect(page.locator("#flashInputHint")).to_contain_text("Use both scripts for Hinglish")
-        assert sum(urlsplit(url).path == FLASH_PATH for url in requests) == len(CASES)
+        assert sum(urlsplit(url).path == FLASH_PATH for url in requests) == len(cases)
         assert not any(urlsplit(url).path == "/v1/audio/speech" for url in requests)
         assert not blocked and not errors, (blocked, errors)
         context.close()
@@ -114,12 +127,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8787)
     parser.add_argument("--width", type=int, choices=(390, 1440), default=390)
+    parser.add_argument("--all-voices", action="store_true", help="play and download all 12 preset/language pairs")
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("--port must be between 1 and 65535")
     if not __debug__:
         parser.error("Run without optimization so audio checks remain active")
-    check(args.port, args.width)
+    check(args.port, args.width, args.all_voices)
 
 
 if __name__ == "__main__":

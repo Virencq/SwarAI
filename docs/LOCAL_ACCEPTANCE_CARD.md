@@ -210,6 +210,16 @@ The check sends one fixed sample per language through the real browser and
 Flash endpoint, verifies the selected candidate, plays the result at 1.08×,
 and checks that the WAV download is byte-for-byte the original response.
 Changing to Roman-only Hinglish removes the old take and disables generation.
-No requests are allowed outside the loopback preview. These are three
-candidate/language combinations, not a test of every combination, Windows,
-sound hardware, voice quality, or production readiness.
+No requests are allowed outside the loopback preview. The default checks
+three candidate/language combinations. To check every candidate with each
+language and confirm each same-script WAV differs from the other candidates:
+
+```sh
+python3 tools/smoke_studio_live.py --port 8787 --width 390 --all-voices
+```
+
+The full run makes 12 actual synthesis requests. Different WAV hashes
+show the presets do not all return the same file; this is not a speaker
+identity or human listening test. The [development results](evidence/flash_studio_voice_matrix.json)
+do not verify Windows, physical sound hardware, voice quality, factory CPU
+performance or production readiness.

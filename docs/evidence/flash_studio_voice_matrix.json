@@ -1,0 +1,115 @@
+{
+  "baseline": "f75ee34b78c609c0f77f99121564d0471daf9494",
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "environment": "Linux cloud development CPU, local Chromium, two Flash threads, not factory hardware",
+  "verified": [
+    "real HTTP route through Rust and Flash",
+    "exact voice/language request",
+    "nonconstant 24 kHz mono PCM",
+    "playback advanced at 1.08x",
+    "download matched HTTP response",
+    "Roman-only Hinglish blocked and prior audio cleared",
+    "no non-loopback requests or production speech route",
+    "four WAV hashes per language on identical input"
+  ],
+  "not_verified": [
+    "human listening",
+    "speaker identity",
+    "native Windows",
+    "physical audio",
+    "factory CPU",
+    "production use"
+  ],
+  "clips": [
+    {
+      "width": 390,
+      "language": "hindi",
+      "candidate": "Ahana",
+      "sha256": "a88dff80b9a4dd0c06dc6f3e99420dc9c308507e90b462c1508b37a168bf9a91"
+    },
+    {
+      "width": 390,
+      "language": "hindi",
+      "candidate": "Vaidehi",
+      "sha256": "c723a7bf03e4e825d4ab601e9322bc0861120f1648023f90aa17e1270676a543"
+    },
+    {
+      "width": 390,
+      "language": "hindi",
+      "candidate": "Anirban",
+      "sha256": "111a076a84d16ca110bb64780f30b865a506f327fccb9fa153b1278a83815e74"
+    },
+    {
+      "width": 390,
+      "language": "hindi",
+      "candidate": "Nakul",
+      "sha256": "36728f0e607af6b13e83d70f38bf0928d333f58000c7df88bf69067244b384e3"
+    },
+    {
+      "width": 390,
+      "language": "indian-english",
+      "candidate": "Ahana",
+      "sha256": "da5b4209fca42b03639e05361907f4623f95e6a7d861615e27176ee35ad01be9"
+    },
+    {
+      "width": 390,
+      "language": "indian-english",
+      "candidate": "Vaidehi",
+      "sha256": "824f42e12dcd8303e688d2776a1a88bb898efa3c957fd1c254d3b79ecc46b5dc"
+    },
+    {
+      "width": 390,
+      "language": "indian-english",
+      "candidate": "Anirban",
+      "sha256": "eb47ec6d992897396fe87277a52c305076108deb0d77522c4fc653d40be83ab1"
+    },
+    {
+      "width": 390,
+      "language": "indian-english",
+      "candidate": "Nakul",
+      "sha256": "c7f7e260869c8b90236135f07597086d8699eae948f3b5184715474d7d3f6cf0"
+    },
+    {
+      "width": 390,
+      "language": "hinglish",
+      "candidate": "Ahana",
+      "sha256": "732ea544e9c2de326163b403105e7f31e488de488392ad84cc888e4a3baaac46"
+    },
+    {
+      "width": 390,
+      "language": "hinglish",
+      "candidate": "Vaidehi",
+      "sha256": "d4fec77d856295f0a9dee3d689618c53ec00e3c8701c3d0a92421207ecb859ed"
+    },
+    {
+      "width": 390,
+      "language": "hinglish",
+      "candidate": "Anirban",
+      "sha256": "3c39a916853eb96d9c6ca4fadc7e6a12a901461bfcf6c9628f5d403638e7a5e7"
+    },
+    {
+      "width": 390,
+      "language": "hinglish",
+      "candidate": "Nakul",
+      "sha256": "d15201da27d4aceb324ba568da4c3d846f5c5647cb230f9c28cdc4088e575c8a"
+    },
+    {
+      "width": 1440,
+      "language": "hindi",
+      "candidate": "Ahana",
+      "sha256": "a88dff80b9a4dd0c06dc6f3e99420dc9c308507e90b462c1508b37a168bf9a91"
+    },
+    {
+      "width": 1440,
+      "language": "indian-english",
+      "candidate": "Vaidehi",
+      "sha256": "824f42e12dcd8303e688d2776a1a88bb898efa3c957fd1c254d3b79ecc46b5dc"
+    },
+    {
+      "width": 1440,
+      "language": "hinglish",
+      "candidate": "Nakul",
+      "sha256": "d15201da27d4aceb324ba568da4c3d846f5c5647cb230f9c28cdc4088e575c8a"
+    }
+  ]
+}
