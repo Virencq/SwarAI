@@ -112,6 +112,13 @@ The four-voice listening pack converts the exact source WAV bytes checked agains
 
 The preview rejects a generated WAV whose sample frames are all identical, instead of offering a silent file for download. A worker fixture returned a well-formed silent WAV, then recovered on a fresh worker. This catches constant samples only; it does not judge the naturalness, loudness or meaning of a real recording, and it does not change what microphone recordings the STT endpoint accepts.
 
+Studio checks the generated WAV's internal chunk lengths and PCM format
+before showing **Audio ready**. If a response claims to be WAV but its
+audio chunk is missing, incomplete or unsupported, the last valid take
+for the same inputs remains available. An ordinary browser fixture verifies
+this recovery. The header check does not grade voice quality or change the
+microphone input workflow.
+
 ### Keep playback level consistent when judging voices
 
 The [digital level check](evidence/flash_listening_levels.json) used 24 real

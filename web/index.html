@@ -276,6 +276,39 @@ function speechConnectionLost() {
   $('recheckSpeech').hidden = false;
   return Error('Could not finish downloading speech. Recheck the connection before trying again.');
 }
+// Read only chunk headers, not another copy of the audio payload.
+async function checkSpeechWav(blob) {
+  if (blob.size <= 44) throw Error('Server returned an empty WAV file.');
+  const prefix = await blob.slice(0, 12).arrayBuffer();
+  const label = new TextDecoder();
+  if (label.decode(prefix.slice(0,4)) !== 'RIFF' || label.decode(prefix.slice(8,12)) !== 'WAVE') {
+    throw Error('Server returned an invalid WAV file.');
+  }
+  if (new DataView(prefix).getUint32(4, true) + 8 !== blob.size) throw Error('Server returned an incomplete WAV file.');
+  let offset = 12, format = null, audioBytes = null;
+  for (let chunks = 0; offset < blob.size; chunks++) {
+    if (chunks >= 64 || offset + 8 > blob.size) throw Error('Server returned an invalid WAV chunk layout.');
+    const header = await blob.slice(offset, offset + 8).arrayBuffer();
+    const id = label.decode(header.slice(0,4)), size = new DataView(header).getUint32(4, true);
+    const body = offset + 8, end = body + size + size % 2;
+    if (end > blob.size) throw Error('Server returned an incomplete WAV chunk.');
+    if (id === 'fmt ') {
+      if (format || size < 16) throw Error('Server returned an invalid WAV format.');
+      format = new DataView(await blob.slice(body, body + 16).arrayBuffer());
+    } else if (id === 'data') {
+      if (audioBytes !== null) throw Error('Server returned an invalid WAV chunk layout.');
+      audioBytes = size;
+    }
+    offset = end;
+  }
+  if (!format || !audioBytes) throw Error('Server returned a WAV without playable audio.');
+  const channels = format.getUint16(2, true), rate = format.getUint32(4, true), frame = channels * 2;
+  if (format.getUint16(0, true) !== 1 || ![1,2].includes(channels) || rate < 8000 || rate > 48000
+      || format.getUint16(14, true) !== 16 || format.getUint16(12, true) !== frame
+      || format.getUint32(8, true) !== rate * frame || audioBytes % frame !== 0) {
+    throw Error('Server returned unsupported WAV audio.');
+  }
+}
 $('recheckSpeech').addEventListener('click', refreshHealth);
 $('speak').addEventListener('click', async () => {
   if ($('speak').disabled) return;
@@ -295,11 +328,7 @@ $('speak').addEventListener('click', async () => {
     const mime = (response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
     if (!['audio/wav','audio/x-wav'].includes(mime)) throw Error('Server did not return WAV audio.');
     const blob = await response.blob().catch(() => { throw speechConnectionLost(); });
-    if (blob.size <= 44) throw Error('Server returned an empty WAV file.');
-    const prefix = await blob.slice(0, 12).arrayBuffer();
-    const mark = new TextDecoder().decode(prefix);
-    if (mark.slice(0,4) !== 'RIFF' || mark.slice(8,12) !== 'WAVE') throw Error('Server returned an invalid WAV file.');
-    if (new DataView(prefix).getUint32(4, true) + 8 !== blob.size) throw Error('Server returned an incomplete WAV file.');
+    await checkSpeechWav(blob);
     if (!inputsUnchanged()) { out.textContent = staleSpeechMessage; return; }
     const player = $('player'); player.pause();
     if (playerObjectUrl) URL.revokeObjectURL(playerObjectUrl);

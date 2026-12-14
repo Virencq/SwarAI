@@ -21,6 +21,12 @@ with wave.open(buf,"wb") as writer:
  writer.setparams((1,2,8000,0,"NONE","not compressed"))
  writer.writeframes(bytes(16000))
 wav=buf.getvalue()
+# The numeric RIFF size must not be decoded as a text field. Here the first
+# two size bytes form a UTF-8 sequence; the odd metadata chunk has one pad.
+frames=bytes(0xA9C2-46)
+alternate_wav=(b'RIFF'+(0xA9C2).to_bytes(4,'little')+wav[8:36]+b'JUNK'+bytes([1,0,0,0])+b'x\0'
+               +b'data'+len(frames).to_bytes(4,'little')+frames)
+assert len(alternate_wav)==0xA9C2+8
 with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=os.getenv('SWARAI_CHROMIUM') or None)
  for width in (1440,390,320):
@@ -36,6 +42,10 @@ with sync_playwright() as pw:
    if state['response']=='bad':r.fulfill(status=429,json={'message':'Engine busy. Retry shortly.'})
    elif state['response']=='invalid':r.fulfill(body=b'X'*60,content_type='audio/wav')
    elif state['response']=='truncated':r.fulfill(body=wav[:-10],content_type='audio/wav')
+   elif state['response']=='short_chunk':r.fulfill(body=wav[:40]+(len(wav)-40).to_bytes(4,'little')+wav[44:],content_type='audio/wav')
+   elif state['response']=='no_audio':r.fulfill(body=wav[:36]+b'JUNK'+wav[40:],content_type='audio/wav')
+   elif state['response']=='wrong_format':r.fulfill(body=wav[:20]+bytes([3,0])+wav[22:],content_type='audio/wav')
+   elif state['response']=='valid_extra_chunk':r.fulfill(body=alternate_wav,content_type='audio/wav')
    else:r.fulfill(body=wav,content_type='audio/wav')
   preview_sends=[]
   def preview(r):
@@ -92,6 +102,20 @@ with sync_playwright() as pw:
   expect(page.get_by_text('Server returned an incomplete WAV file.',exact=False)).to_be_visible()
   assert page.locator('#download').get_attribute('href')==old_url
   expect(page.locator('#previousTake')).to_be_visible()
+  for invalid, message in (
+   ('short_chunk','Server returned an incomplete WAV chunk.'),
+   ('no_audio','Server returned a WAV without playable audio.'),
+   ('wrong_format','Server returned unsupported WAV audio.'),
+  ):
+   state['response']=invalid;page.get_by_role('button',name='Generate speech').click()
+   expect(page.get_by_text(message,exact=False)).to_be_visible()
+   assert page.locator('#download').get_attribute('href')==old_url
+   expect(page.locator('#previousTake')).to_be_visible()
+  state['response']='valid_extra_chunk';page.get_by_role('button',name='Generate speech').click()
+  expect(page.get_by_text('Audio ready.')).to_be_visible()
+  page.wait_for_function("document.getElementById('player').readyState >= 1")
+  with page.expect_download() as padded:page.get_by_role('link',name='Download WAV').click()
+  assert padded.value.path().read_bytes()==alternate_wav
   state['response']='valid';page.get_by_role('button',name='Generate speech').click()
   expect(page.get_by_text('Audio ready.')).to_be_visible()
   expect(page.locator('#previousTake')).to_be_hidden()
