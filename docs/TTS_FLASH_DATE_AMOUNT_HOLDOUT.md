@@ -87,3 +87,40 @@ The request changes from stating the order quantity to instructing someone to se
 Ahana and Nakul read the same fictional Hinglish quote with `₹2,45,000` and with `दो लाख पैंतालीस हज़ार रुपये`, keeping the same separate-GST sentence. The pinned Flash frontend normalized both to the same visible text, but kept different Hindi phonemes for the `ज`/nukta `ज़` in the amount. The four full-band and telephone WAVs were distinct.
 
 Swift recovered both the exact amount and separately added GST in all four 8 kHz G.711 takes. Whisper Tiny preserved “2 lakh” but garbled the remainder or tax wording, so none passed the strict combined check. This is not proof that the voice spoke the amount incorrectly. Ask a blind listener for the exact rupee amount and whether GST is already included. The [four-take evidence](evidence/tts_flash_lakh_mixed_script.json) records the exact prompts and raw readbacks. No automatic rewrite, voice decision or milestone change.
+
+## A tenfold quote contrast: ₹1,50,000 versus ₹15,00,000
+
+All four candidates read both amounts in Indian English, as decimal-lakh
+shorthand, Indian-grouped numerals and manually expanded English. The
+[24-take evidence](evidence/tts_flash_lakh_factor_ten.json) contains the
+exact prompts, pinned decoder settings, audio digests and transcripts.
+Both offline recognizers received the same 8 kHz phone-band copy of
+each take. The check below counts exact amounts and rupees, not
+the accuracy of the whole sentence.
+
+| Input amount | Expected INR | Swift | Whisper Tiny | Both |
+| --- | ---: | ---: | ---: | ---: |
+| ₹1.5 lakh | 150,000 | 4/4 | 0/4 | 0/4 |
+| ₹15 lakh | 1,500,000 | 2/4 | 2/4 | 2/4 |
+| ₹1,50,000 | 150,000 | 0/4 | 0/4 | 0/4 |
+| ₹15,00,000 | 1,500,000 | 2/4 | 2/4 | 2/4 |
+| one hundred and fifty thousand rupees | 150,000 | 3/4 | 4/4 | 3/4 |
+| one million five hundred thousand rupees | 1,500,000 | 0/4 | 4/4 | 0/4 |
+
+The upper shorthand and grouped numeral produced byte-identical full
+and phone-band WAVs, per voice, so those rows are not eight independent
+takes. For the lower amount, both recognizers read the grouped
+form's unit as “lock”; spelling it out with “thousand” helped both
+recognizers on three voices. This did not generalize: for the upper
+spelled form Swift wrote “1 500000” on all four takes. That may
+represent the intended total, but the split digits were not accepted
+as exact. On Nakul’s lower spelled take, Swift returned 1,000,000,000
+while Tiny returned 150,000.
+
+To repeat speech generation, send the exact scripts in the evidence to
+the [local Flash preview](FLASH_LOCAL_PREVIEW.md) in `english_in`.
+For a blind human check, use the same audio bandwidth, shuffle the clips,
+and ask for the exact amount and currency without showing the text.
+The decoders can mishear the model; this is not a verified pronunciation
+fault or a reason to change numbers automatically. No defaults,
+approved voice, or milestone changed.

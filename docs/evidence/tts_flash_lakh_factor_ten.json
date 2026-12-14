@@ -1,0 +1,457 @@
+{
+  "scope": "Fictional quotation amount contrast; machine readback only. No human score, default change, hardware benchmark, or live call.",
+  "tested_repository_head": "208195568d0f1413c6a38a29b6f3ee20f9e0823d",
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "worker_threads": 2,
+  "worker_seed": 101,
+  "audio": "Actual Flash preview WAVs converted to 8 kHz mono with 300–3400 Hz band-pass approximation and one G.711 mu-law encode/decode, stored as PCM for offline readback.",
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "judge_settings": {
+    "compute_type": "int8",
+    "beam_size": 5,
+    "language": "en",
+    "temperature": 0.0,
+    "condition_on_previous_text": false,
+    "vad_filter": false
+  },
+  "score_basis": "Conservative manual interpretation of output. Count the exact INR amount, not correctness of the rest of the sentence. Do not infer lakh from lock or join ambiguously separated digits such as '1 500000'.",
+  "upper_formats_identical_in_both_wavs": [
+    "f1_female_natural",
+    "f2_female_professional",
+    "m1_male_natural",
+    "m2_male_professional"
+  ],
+  "counts": {
+    "abbreviated-low": {
+      "takes": 4,
+      "swift": 4,
+      "tiny": 0,
+      "both": 0
+    },
+    "abbreviated-high": {
+      "takes": 4,
+      "swift": 2,
+      "tiny": 2,
+      "both": 2
+    },
+    "grouped-low": {
+      "takes": 4,
+      "swift": 0,
+      "tiny": 0,
+      "both": 0
+    },
+    "grouped-high": {
+      "takes": 4,
+      "swift": 2,
+      "tiny": 2,
+      "both": 2
+    },
+    "explicit-low": {
+      "takes": 4,
+      "swift": 3,
+      "tiny": 4,
+      "both": 3
+    },
+    "explicit-high": {
+      "takes": 4,
+      "swift": 0,
+      "tiny": 4,
+      "both": 0
+    }
+  },
+  "clips": [
+    {
+      "name": "abbreviated-low-f1_female_natural",
+      "case": "abbreviated-low",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "script": "The quote is ₹1.5 lakh.",
+      "expected_inr": 150000,
+      "duration_s": 2.625,
+      "full_sha256": "097a42299df685aa40a6ea3e8eb3a629ac8d6f3aa12eb61237d4dcc5aa5cfbe9",
+      "phone_sha256": "a6cb0cf321c0f36e62f2849e39b4eee97cc9471a79c00c7991e5b6600737ff5f",
+      "swift": "The court is 1.5 lakh rupees.",
+      "whisper_tiny": "The quote is 1.5 lock rupees.",
+      "swift_exact_amount": true,
+      "tiny_exact_amount": false
+    },
+    {
+      "name": "abbreviated-low-f2_female_professional",
+      "case": "abbreviated-low",
+      "language": "english_in",
+      "voice": "f2_female_professional",
+      "script": "The quote is ₹1.5 lakh.",
+      "expected_inr": 150000,
+      "duration_s": 2.6,
+      "full_sha256": "48a239f3d0baceb3611761cacdddbb3d109a92123637cd9f9c157bbdc4d11b91",
+      "phone_sha256": "9e17a5ecc1c6dc2d6e2b4a402b33298bcc6a05399544f82c35fb126f89ebd16a",
+      "swift": "The quote is 1.5 lakh rupees.",
+      "whisper_tiny": "The quote is 1.5 lock rupees.",
+      "swift_exact_amount": true,
+      "tiny_exact_amount": false
+    },
+    {
+      "name": "abbreviated-low-m1_male_natural",
+      "case": "abbreviated-low",
+      "language": "english_in",
+      "voice": "m1_male_natural",
+      "script": "The quote is ₹1.5 lakh.",
+      "expected_inr": 150000,
+      "duration_s": 2.525,
+      "full_sha256": "1bc66ce848f9fbe3de75f3f74d3f0332ec28d325c911f5e87365d5e48d5dfc5f",
+      "phone_sha256": "53802b4dd64fe802c2f0088347d5ab136d28886c5a7f7668af6e3561dd934ecb",
+      "swift": "The quote is 1.5 lakh rupees.",
+      "whisper_tiny": "The quote is 1.5 lock rupees.",
+      "swift_exact_amount": true,
+      "tiny_exact_amount": false
+    },
+    {
+      "name": "abbreviated-low-m2_male_professional",
+      "case": "abbreviated-low",
+      "language": "english_in",
+      "voice": "m2_male_professional",
+      "script": "The quote is ₹1.5 lakh.",
+      "expected_inr": 150000,
+      "duration_s": 2.425,
+      "full_sha256": "65b3548180a2c572fcf2b1b2c64d41372aba9cf87b11e657385d7a185f2e78de",
+      "phone_sha256": "7acc81c645eb3ed614f9b056978de356a6e50f34d310530dc98ed1c86ac652c1",
+      "swift": "The quote is 1.5 lakh rupees.",
+      "whisper_tiny": "The quote is 1.5 lock rupees.",
+      "swift_exact_amount": true,
+      "tiny_exact_amount": false
+    },
+    {
+      "name": "abbreviated-high-f1_female_natural",
+      "case": "abbreviated-high",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "script": "The quote is ₹15 lakh.",
+      "expected_inr": 1500000,
+      "duration_s": 2.125,
+      "full_sha256": "3efe05cd69a864ba16345801ed1f3774bc3a267f065f5f5b69227933adc490c0",
+      "phone_sha256": "de59e224215bb27d5187c57b36fd9e5167f13b2c96d87bef7ddb745f1e7bbfae",
+      "swift": "The court is 15 lakh rupees.",
+      "whisper_tiny": "The code is 15 lakh rupees.",
+      "swift_exact_amount": true,
+      "tiny_exact_amount": true
+    },
+    {
+      "name": "abbreviated-high-f2_female_professional",
+      "case": "abbreviated-high",
+      "language": "english_in",
+      "voice": "f2_female_professional",
+      "script": "The quote is ₹15 lakh.",
+      "expected_inr": 1500000,
+      "duration_s": 2.1,
+      "full_sha256": "92262160721e9ba9d70dc87d5ed4ec27ac8a5cd40d86ef6f43b31b454223e404",
+      "phone_sha256": "a15f62f793d827e59f84de82868b6a577703c8fef6997c1388d3af58c5bae287",
+      "swift": "The coach is 15 lakh rupees.",
+      "whisper_tiny": "The code is 15 lakh rupees.",
+      "swift_exact_amount": true,
+      "tiny_exact_amount": true
+    },
+    {
+      "name": "abbreviated-high-m1_male_natural",
+      "case": "abbreviated-high",
+      "language": "english_in",
+      "voice": "m1_male_natural",
+      "script": "The quote is ₹15 lakh.",
+      "expected_inr": 1500000,
+      "duration_s": 2.025,
+      "full_sha256": "056d62cc53d4c8ef624be02785f2df67dc12f725eca8f3ff5713567a2454224e",
+      "phone_sha256": "21eeace2c14d0759fe0c17dd01986ea63a397d9c255c708b4461e1e1512c2caf",
+      "swift": "The court is 15 lock rupees.",
+      "whisper_tiny": "The quote is 15 lock rupees.",
+      "swift_exact_amount": false,
+      "tiny_exact_amount": false
+    },
+    {
+      "name": "abbreviated-high-m2_male_professional",
+      "case": "abbreviated-high",
+      "language": "english_in",
+      "voice": "m2_male_professional",
+      "script": "The quote is ₹15 lakh.",
+      "expected_inr": 1500000,
+      "duration_s": 2.0,
+      "full_sha256": "2df9b9e72bc1b8fb41102b47470c6b62ab11dd516ec05f092aa0a08de617ffbd",
+      "phone_sha256": "ed6010a5eb05eae924719aedd67faf450625b8347fd0b375f2f08c4343ed91a3",
+      "swift": "The court is 15 law crupees.",
+      "whisper_tiny": "The coat is 15 lockroopies.",
+      "swift_exact_amount": false,
+      "tiny_exact_amount": false
+    },
+    {
+      "name": "grouped-low-f1_female_natural",
+      "case": "grouped-low",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "script": "The quote is ₹1,50,000.",
+      "expected_inr": 150000,
+      "duration_s": 2.725,
+      "full_sha256": "92a499555c7c40c7ba6a8ed9a0a4a2be275dc72d4c9e9a269263d8aa32f186f3",
+      "phone_sha256": "7d60cf418f316cd4700949cef74735dc9e39a98690cc229d2996f3218bed2f74",
+      "swift": "The quote is 1 lock 50000 rupees.",
+      "whisper_tiny": "The quote is one lock 50,000 rupees.",
+      "swift_exact_amount": false,
+      "tiny_exact_amount": false
+    },
+    {
+      "name": "grouped-low-f2_female_professional",
+      "case": "grouped-low",
+      "language": "english_in",
+      "voice": "f2_female_professional",
+      "script": "The quote is ₹1,50,000.",
+      "expected_inr": 150000,
+      "duration_s": 2.825,
+      "full_sha256": "a28cbf02a1cfe3ded21115bfb7c8e3a5066aefde7739599ab3755a7b467ecb70",
+      "phone_sha256": "fe04b0f9f3758a00070835a98f8b33104a9d743513fe7aee593973f1f114875a",
+      "swift": "The court is 1 lock 50000 rupees.",
+      "whisper_tiny": "The quote is one lock 50,000 rupees.",
+      "swift_exact_amount": false,
+      "tiny_exact_amount": false
+    },
+    {
+      "name": "grouped-low-m1_male_natural",
+      "case": "grouped-low",
+      "language": "english_in",
+      "voice": "m1_male_natural",
+      "script": "The quote is ₹1,50,000.",
+      "expected_inr": 150000,
+      "duration_s": 2.65,
+      "full_sha256": "4324ab10513d78cfb69490ac3d9099259fb441a0d4d8316b5e85f7f2d9355d70",
+      "phone_sha256": "383bb8100fb17f285c04dd0f8f76e6950413071808001ae7042a31e24b48b405",
+      "swift": "The quote is 1 lock 50000 rupees.",
+      "whisper_tiny": "The quote is one lock 50,000 rupees.",
+      "swift_exact_amount": false,
+      "tiny_exact_amount": false
+    },
+    {
+      "name": "grouped-low-m2_male_professional",
+      "case": "grouped-low",
+      "language": "english_in",
+      "voice": "m2_male_professional",
+      "script": "The quote is ₹1,50,000.",
+      "expected_inr": 150000,
+      "duration_s": 2.7,
+      "full_sha256": "2002c04494117d073c74c4b98b4b16adac3bc9bd10556f8b3792fe00d3b76d3a",
+      "phone_sha256": "14528934b252c815a34940514bfdbfae9ca7b775db7ed025a4d8139cca3474d6",
+      "swift": "The quote is 1 lock 50000 rupees.",
+      "whisper_tiny": "The quote is one lock 50,000 rupees.",
+      "swift_exact_amount": false,
+      "tiny_exact_amount": false
+    },
+    {
+      "name": "grouped-high-f1_female_natural",
+      "case": "grouped-high",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "script": "The quote is ₹15,00,000.",
+      "expected_inr": 1500000,
+      "duration_s": 2.125,
+      "full_sha256": "3efe05cd69a864ba16345801ed1f3774bc3a267f065f5f5b69227933adc490c0",
+      "phone_sha256": "de59e224215bb27d5187c57b36fd9e5167f13b2c96d87bef7ddb745f1e7bbfae",
+      "swift": "The court is 15 lakh rupees.",
+      "whisper_tiny": "The code is 15 lakh rupees.",
+      "swift_exact_amount": true,
+      "tiny_exact_amount": true
+    },
+    {
+      "name": "grouped-high-f2_female_professional",
+      "case": "grouped-high",
+      "language": "english_in",
+      "voice": "f2_female_professional",
+      "script": "The quote is ₹15,00,000.",
+      "expected_inr": 1500000,
+      "duration_s": 2.1,
+      "full_sha256": "92262160721e9ba9d70dc87d5ed4ec27ac8a5cd40d86ef6f43b31b454223e404",
+      "phone_sha256": "a15f62f793d827e59f84de82868b6a577703c8fef6997c1388d3af58c5bae287",
+      "swift": "The coach is 15 lakh rupees.",
+      "whisper_tiny": "The code is 15 lakh rupees.",
+      "swift_exact_amount": true,
+      "tiny_exact_amount": true
+    },
+    {
+      "name": "grouped-high-m1_male_natural",
+      "case": "grouped-high",
+      "language": "english_in",
+      "voice": "m1_male_natural",
+      "script": "The quote is ₹15,00,000.",
+      "expected_inr": 1500000,
+      "duration_s": 2.025,
+      "full_sha256": "056d62cc53d4c8ef624be02785f2df67dc12f725eca8f3ff5713567a2454224e",
+      "phone_sha256": "21eeace2c14d0759fe0c17dd01986ea63a397d9c255c708b4461e1e1512c2caf",
+      "swift": "The court is 15 lock rupees.",
+      "whisper_tiny": "The quote is 15 lock rupees.",
+      "swift_exact_amount": false,
+      "tiny_exact_amount": false
+    },
+    {
+      "name": "grouped-high-m2_male_professional",
+      "case": "grouped-high",
+      "language": "english_in",
+      "voice": "m2_male_professional",
+      "script": "The quote is ₹15,00,000.",
+      "expected_inr": 1500000,
+      "duration_s": 2.0,
+      "full_sha256": "2df9b9e72bc1b8fb41102b47470c6b62ab11dd516ec05f092aa0a08de617ffbd",
+      "phone_sha256": "ed6010a5eb05eae924719aedd67faf450625b8347fd0b375f2f08c4343ed91a3",
+      "swift": "The court is 15 law crupees.",
+      "whisper_tiny": "The coat is 15 lockroopies.",
+      "swift_exact_amount": false,
+      "tiny_exact_amount": false
+    },
+    {
+      "name": "explicit-low-f1_female_natural",
+      "case": "explicit-low",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "script": "The quote is one hundred and fifty thousand rupees.",
+      "expected_inr": 150000,
+      "duration_s": 3.175,
+      "full_sha256": "15a5767fd7d9b7315361c560d08420cc733837953b5c97845c81076c42018550",
+      "phone_sha256": "45d795fc889278a1fd13d093535887f8bd82a3c04f2fb17865835048c222f421",
+      "swift": "The court is 150000 rupees.",
+      "whisper_tiny": "The quote is 150,000 rupees.",
+      "swift_exact_amount": true,
+      "tiny_exact_amount": true
+    },
+    {
+      "name": "explicit-low-f2_female_professional",
+      "case": "explicit-low",
+      "language": "english_in",
+      "voice": "f2_female_professional",
+      "script": "The quote is one hundred and fifty thousand rupees.",
+      "expected_inr": 150000,
+      "duration_s": 3.25,
+      "full_sha256": "1b8e9cb51df1a79e172c52c79cc7197e10a7cc6f6a003120531aa766e096b89c",
+      "phone_sha256": "86f259d5a3559f35e8ff1de670c9d4c184fa7e7ffd4a55ffccb58fb8beb94be6",
+      "swift": "The court is 150000 rupees.",
+      "whisper_tiny": "The quote is 150,000 rupees.",
+      "swift_exact_amount": true,
+      "tiny_exact_amount": true
+    },
+    {
+      "name": "explicit-low-m1_male_natural",
+      "case": "explicit-low",
+      "language": "english_in",
+      "voice": "m1_male_natural",
+      "script": "The quote is one hundred and fifty thousand rupees.",
+      "expected_inr": 150000,
+      "duration_s": 2.9,
+      "full_sha256": "e4799452fd1a7e1ee85dd51d7213ab5486d357e44650abb441eb25f7734ef405",
+      "phone_sha256": "c6c7746ada6c70b0defc53579985ebdea0dba91a71ab98b38241f76bb7162590",
+      "swift": "The quote is 150000 rupees.",
+      "whisper_tiny": "The quote is 150,000 rupees.",
+      "swift_exact_amount": true,
+      "tiny_exact_amount": true
+    },
+    {
+      "name": "explicit-low-m2_male_professional",
+      "case": "explicit-low",
+      "language": "english_in",
+      "voice": "m2_male_professional",
+      "script": "The quote is one hundred and fifty thousand rupees.",
+      "expected_inr": 150000,
+      "duration_s": 3.0,
+      "full_sha256": "2b098f516742556bfc3cacde308e9b63630b7b5af5124a08177190a3dff34c02",
+      "phone_sha256": "bdaa53e427458a3b8df6bea90fdeda494a5f98e936751a9d91e068018b134566",
+      "swift": "The quote is 1000000000 rupees.",
+      "whisper_tiny": "The quote is 150,000 rupees.",
+      "swift_exact_amount": false,
+      "tiny_exact_amount": true
+    },
+    {
+      "name": "explicit-high-f1_female_natural",
+      "case": "explicit-high",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "script": "The quote is one million five hundred thousand rupees.",
+      "expected_inr": 1500000,
+      "duration_s": 3.275,
+      "full_sha256": "74992b81b76bf4d2a08d90d5587735e7c58cce305d6b14162436e7e5df380e89",
+      "phone_sha256": "cbb584d6ef2ae1a94712378fef55f8ae6581da188a6e691296122069c0947f64",
+      "swift": "The court is 1 500000 rupees.",
+      "whisper_tiny": "The quote is 1,500,000 rupees.",
+      "swift_exact_amount": false,
+      "tiny_exact_amount": true
+    },
+    {
+      "name": "explicit-high-f2_female_professional",
+      "case": "explicit-high",
+      "language": "english_in",
+      "voice": "f2_female_professional",
+      "script": "The quote is one million five hundred thousand rupees.",
+      "expected_inr": 1500000,
+      "duration_s": 3.15,
+      "full_sha256": "c8a8754e2ac365c30268fbb54c7db76ee52a22cd2d742368663d9f526facd61d",
+      "phone_sha256": "c08a844be821e2be24cf04a0dddd782fe4c36f85ed4164a18e727d0403fe3afb",
+      "swift": "The court is 1 500000 rupees.",
+      "whisper_tiny": "The quote is 1,500,000 rupees.",
+      "swift_exact_amount": false,
+      "tiny_exact_amount": true
+    },
+    {
+      "name": "explicit-high-m1_male_natural",
+      "case": "explicit-high",
+      "language": "english_in",
+      "voice": "m1_male_natural",
+      "script": "The quote is one million five hundred thousand rupees.",
+      "expected_inr": 1500000,
+      "duration_s": 3.05,
+      "full_sha256": "364cd78c6a674e628e7cde9a92f69ee73a71092de43ac9905f3ffc8054a2672b",
+      "phone_sha256": "ffa6e6629ce8c4fe545daad448c775539ef45e9d6b70107092e3a931824fbcb2",
+      "swift": "The court is 1 500000 rupees.",
+      "whisper_tiny": "The quote is 1,500,000 rupees.",
+      "swift_exact_amount": false,
+      "tiny_exact_amount": true
+    },
+    {
+      "name": "explicit-high-m2_male_professional",
+      "case": "explicit-high",
+      "language": "english_in",
+      "voice": "m2_male_professional",
+      "script": "The quote is one million five hundred thousand rupees.",
+      "expected_inr": 1500000,
+      "duration_s": 3.05,
+      "full_sha256": "b5b90054339290d8756b64a761effbf36be48b8097f57a43c73ac948cfc91105",
+      "phone_sha256": "bbb6a2e6d8b55713e579ab3fe98d2c71d0e8d78d54ade0498d2340d44f9805bd",
+      "swift": "The court is 1 500000 rupees.",
+      "whisper_tiny": "The quote is 1,500,000 rupees.",
+      "swift_exact_amount": false,
+      "tiny_exact_amount": true
+    }
+  ]
+}
