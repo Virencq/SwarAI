@@ -673,6 +673,40 @@ pub fn flash_preview_has_negative_mm(text: &str) -> bool {
     false
 }
 
+/// The pinned frontend can lose the millimeter unit after a compact
+/// numeric dimension pair. Let the author state the unit and axis order.
+pub fn flash_preview_has_abbreviated_mm_pair(text: &str) -> bool {
+    fn digit(c: char) -> bool {
+        matches!(c, '0'..='9' | '\u{0966}'..='\u{096F}')
+    }
+    fn decimal(value: &str) -> bool {
+        let mut parts = value.split('.');
+        let digits = |part: &str| !part.is_empty() && part.chars().all(digit);
+        parts.next().is_some_and(digits) && parts.next().is_none_or(digits) && parts.next().is_none()
+    }
+    for (index, separator) in text.match_indices(['×', 'x']) {
+        let left = text[..index].trim_end();
+        let prefix = left.trim_end_matches(|c| digit(c) || c == '.');
+        if !decimal(&left[prefix.len()..]) || !prefix.chars().next_back().is_none_or(|c| {
+            c.is_whitespace() || "([{\"'‘“:=".contains(c)
+        }) {
+            continue;
+        }
+        let right = text[index + separator.len()..].trim_start();
+        let unit = right.trim_start_matches(|c| digit(c) || c == '.');
+        if !decimal(&right[..right.len() - unit.len()]) {
+            continue;
+        }
+        let unit = unit.trim_start();
+        if unit.get(..2).is_some_and(|word| word.eq_ignore_ascii_case("mm"))
+            && unit[2..].chars().next().is_none_or(|c| c.is_whitespace() || ".,!?;:)]}।॥\"'’”".contains(c))
+        {
+            return true;
+        }
+    }
+    false
+}
+
 /// Flash can pronounce "₹1.5L" as "one point five rupees L", and "₹75K"
 /// loses "thousand" on the Hindi frontend. Require an explicit amount.
 pub fn flash_preview_has_ambiguous_rupee_suffix(text: &str, language: LanguageMode) -> bool {
@@ -769,6 +803,9 @@ fn flash_preview_inputs(text: &str, options: &SynthesisOptions) -> Result<(&'sta
     }
     if flash_preview_has_negative_mm(text) {
         return Err(SwarError::InvalidRequest("Spell out negative millimeter measurements for Flash".into()));
+    }
+    if flash_preview_has_abbreviated_mm_pair(text) {
+        return Err(SwarError::InvalidRequest("Spell out the millimeter unit for both dimensions".into()));
     }
     if flash_preview_has_ambiguous_rupee_suffix(text, options.language) {
         return Err(SwarError::InvalidRequest("Write the full rupee amount instead of shorthand".into()));
@@ -871,6 +908,19 @@ mod flash_preview_tests {
                      "Use ±5 mm.", "Use -5 m.", "Serial -5 mm2.", "Use -5. mm.",
                      "Use minus five millimeters.", "Offset माइनस पाँच millimeter रखें।"] {
             assert!(!flash_preview_has_negative_mm(text), "{text}");
+        }
+    }
+
+    #[test]
+    fn detects_abbreviated_mm_in_compact_dimension_pairs_only() {
+        for text in ["Gasket का size 1.5 × 2.5 mm है।", "Slot (१.५ x २.५ mm) है।",
+                     "Size=1.5×2.5mm.", "Gasket measures 10 x 12 MM."] {
+            assert!(flash_preview_has_abbreviated_mm_pair(text), "{text}");
+        }
+        for text in ["Gasket 2.5 mm.", "Use 5-7 mm.", "A1.5x2.5mm.", "Keep 1.5 x 2.5 mm2.",
+                     "Use 1.5 × 2.5 millimeters.", "Gasket की लंबाई 1.5 मिलीमीटर है।", "Use 1.5 × 2.5 cm.",
+                     "Enter 1.5..2 × 2.5 mm.", "Reference 1.5 X 2.5 mm."] {
+            assert!(!flash_preview_has_abbreviated_mm_pair(text), "{text}");
         }
     }
 

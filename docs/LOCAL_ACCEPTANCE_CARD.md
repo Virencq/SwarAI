@@ -91,6 +91,12 @@ voice confusion; they don't establish naturalness, voice rights, or production a
 
 ### Check that length and width stay in order
 
+In the pinned preview, compact dimension pairs such as `1.5 × 2.5 mm` and
+`1.5 x 2.5 mm` can lose the unit. Studio and its Flash API ask the author to
+name length and width and spell out the unit (`millimeters` or `मिलीमीटर`).
+They do not rewrite the numbers. This applies to the affected short pair
+notation, not to production TTS or ordinary single measurements.
+
 After starting the local Flash preview, run:
 
 ```sh

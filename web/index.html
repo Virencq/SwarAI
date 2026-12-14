@@ -126,6 +126,9 @@ function flashInputProblem(text, language, tooLong) {
   if (/(?:^|[\p{White_Space}([{\x22'‘“:=×])[-−][0-9\u0966-\u096F]+(?:\.[0-9\u0966-\u096F]+)?\p{White_Space}*mm(?=$|[\p{White_Space}.,!?;:)\]}।॥\x22'’”])/u.test(text)) {
     return 'Spell out the negative measurement, for example minus five millimeters. Flash can misread -5 mm.';
   }
+  if (/(?:^|[\p{White_Space}([{\x22'‘“:=])[0-9\u0966-\u096F]+(?:\.[0-9\u0966-\u096F]+)?\p{White_Space}*[×x]\p{White_Space}*[0-9\u0966-\u096F]+(?:\.[0-9\u0966-\u096F]+)?\p{White_Space}*[mM][mM](?=$|[\p{White_Space}.,!?;:)\]}।॥\x22'’”])/u.test(text)) {
+    return 'Name each dimension and spell out the unit (millimeters or मिलीमीटर). Flash can lose mm in compact pairs.';
+  }
   const rupeeSuffix = /₹\p{White_Space}*[0-9\u0966-\u096F][0-9\u0966-\u096F.,]*\p{White_Space}*([lLkK])(?=$|[\p{White_Space}.,!?;:)\]}।॥\x22'’”])/gu;
   if (Array.from(text.matchAll(rupeeSuffix)).some(match => /[lL]/.test(match[1]) || language === 'hindi_in' || language === 'hinglish_in')) {
     return 'Write the full rupee amount, such as ₹1,50,000 or ₹75,000. Flash can misread the abbreviated amount.';
