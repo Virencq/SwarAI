@@ -729,6 +729,23 @@ pub fn flash_preview_has_ambiguous_rupee_suffix(text: &str, language: LanguageMo
     })
 }
 
+/// Some invoices use non-breaking or thin spaces to group rupee digits.
+/// These symbols do not group the amount in the Flash frontend.
+pub fn flash_preview_has_spaced_rupee_grouping(text: &str) -> bool {
+    let digit = |c| matches!(c, '0'..='9' | '\u{0966}'..='\u{096f}');
+    text.split('₹').skip(1).any(|part| {
+        let raw = part.trim_start();
+        let raw = raw.strip_prefix(['+', '-', '−']).unwrap_or(raw).trim_start();
+        if !raw.chars().next().is_some_and(digit) {
+            return false;
+        }
+        let end = raw.find(|c| !digit(c) && c != ',').unwrap_or(raw.len());
+        raw[..end].chars().next_back().is_some_and(digit)
+            && raw[end..].chars().next().is_some_and(|c| matches!(c, '\u{00a0}' | '\u{2009}' | '\u{202f}'))
+            && (2..=3).contains(&raw[end..].chars().skip(1).take_while(|&c| digit(c)).count())
+    })
+}
+
 /// Refuse malformed contiguous comma groups after a rupee sign. The pinned
 /// frontend falls back to individual digits and can drop the currency word.
 pub fn flash_preview_has_invalid_rupee_grouping(text: &str) -> bool {
@@ -873,6 +890,9 @@ fn flash_preview_inputs(text: &str, options: &SynthesisOptions) -> Result<(&'sta
     }
     if flash_preview_has_ambiguous_rupee_suffix(text, options.language) {
         return Err(SwarError::InvalidRequest("Write the full rupee amount instead of shorthand".into()));
+    }
+    if flash_preview_has_spaced_rupee_grouping(text) {
+        return Err(SwarError::InvalidRequest("Use comma grouping instead of space grouping for rupee amounts".into()));
     }
     if flash_preview_has_invalid_rupee_grouping(text) {
         return Err(SwarError::InvalidRequest("Check the comma grouping of the rupee amount".into()));
@@ -1032,6 +1052,19 @@ mod flash_preview_tests {
         for text in ["Quote ₹1.5 lakh.", "Quote ₹5Cr.", "Quote ₹1,50,000.", "Liquid capacity is 1.5 L.",
                      "Reference ₹123 KL.", "Quote ₹1.5 लाख।", "This is SKU-5L."] {
             assert!(!flash_preview_has_ambiguous_rupee_suffix(text, LanguageMode::HinglishIn), "{text}");
+        }
+    }
+
+    #[test]
+    fn detects_typographic_spaces_between_rupee_groups_only() {
+        for text in ["Total ₹12\u{202f}500.", "Paid ₹12\u{00a0}500 today.", "Gap ₹7\u{2009}500.",
+                     "कुल ₹\u{00a0}१\u{202f}२५\u{202f}००० है।", "Refund ₹ −12\u{202f}500.75."] {
+            assert!(flash_preview_has_spaced_rupee_grouping(text), "{text}");
+        }
+        for text in ["Total ₹12,500.", "Total ₹12500.", "Total ₹\u{00a0}12500.", "Total 12\u{202f}500.",
+                     "₹500\u{202f}per carton.", "₹500\u{202f}2 cartons.", "Price ₹500,\u{00a0}20 cartons.",
+                     "Price ₹12.50\u{202f}20 cartons."] {
+            assert!(!flash_preview_has_spaced_rupee_grouping(text), "{text}");
         }
     }
 

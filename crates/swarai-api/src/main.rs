@@ -13,7 +13,7 @@ use swarai_core::{
     validate_pcm_wav, LanguageMode, RecognitionOptions, SpeechRecognizer, SpeechSynthesizer,
     SpeechStyle, SynthesisOptions, VoiceId, SwarError,
 };
-use swarai_models::{flash_preview_has_abbreviated_mm_pair, flash_preview_has_ambiguous_quantity_range, flash_preview_has_ambiguous_rupee_suffix, flash_preview_has_invalid_numeric_date, flash_preview_has_invalid_rupee_grouping, flash_preview_has_leading_decimal, flash_preview_has_midnight_fallback, flash_preview_has_negative_mm, flash_preview_letters_supported, FlashPreview, MithiTiny, WhisperRecognizer, WhisperServerConfig, FLASH_PREVIEW_MAX_CHARS};
+use swarai_models::{flash_preview_has_abbreviated_mm_pair, flash_preview_has_ambiguous_quantity_range, flash_preview_has_ambiguous_rupee_suffix, flash_preview_has_invalid_numeric_date, flash_preview_has_invalid_rupee_grouping, flash_preview_has_leading_decimal, flash_preview_has_midnight_fallback, flash_preview_has_negative_mm, flash_preview_has_spaced_rupee_grouping, flash_preview_letters_supported, FlashPreview, MithiTiny, WhisperRecognizer, WhisperServerConfig, FLASH_PREVIEW_MAX_CHARS};
 use tokio::sync::Semaphore;
 
 const MAX_AUDIO_BYTES: usize = 25 * 1024 * 1024;
@@ -218,6 +218,15 @@ async fn flash_preview_speech(
             StatusCode::BAD_REQUEST,
             "flash_preview_ambiguous_rupee_suffix",
             "Write the full rupee amount, such as ₹1,50,000 or ₹75,000. Flash can misread the abbreviated amount.",
+        );
+    }
+    if request.text.chars().count() <= FLASH_PREVIEW_MAX_CHARS
+        && flash_preview_has_spaced_rupee_grouping(&request.text)
+    {
+        return error_response(
+            StatusCode::BAD_REQUEST,
+            "flash_preview_spaced_rupee_grouping",
+            "Flash can split a rupee amount at a pasted space. Confirm the amount and write it with commas, for example ₹12,500.",
         );
     }
     if request.text.chars().count() <= FLASH_PREVIEW_MAX_CHARS

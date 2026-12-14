@@ -57,3 +57,24 @@ amount and currency of each clip before revealing the answer key. The
 saved notes contain the pair ID; check it against the private `key.json`.
 Nothing is uploaded. The two clips check decimal scale, not whether the
 full-digit form is better, and do not approve a voice.
+
+## Amounts pasted from formatted quotations
+
+Ahana produced identical audio for `₹12 500` with an ordinary space, a
+no-break space (U+00A0), or a narrow no-break space (U+202F). The pinned
+frontend split the intended amount into “twelve rupees” followed by “five
+hundred,” in Indian English and mixed-script Hinglish. The correctly grouped
+`₹12,500` changed the waveform and retained “thousand” in the frontend.
+Both offline recognizers recovered the exact Indian English total with
+commas; Hinglish recognizers did not agree on an exact full transcript.
+The frontend trace also reproduced the split with a thin space (U+2009)
+and with several Devanagari digit groups. See the
+[actual WAV hashes, pronunciation trace and offline readbacks](evidence/tts_flash_spaced_rupee_grouping.json).
+
+Studio and the Flash preview API now flag these three typographic spaces
+when they separate rupee digit groups. Confirm the amount and enter
+`₹12,500` or `₹१२,५००`; the script is never rewritten. Spaces immediately
+after the rupee sign are not digit separators. An ordinary space can also
+split an amount, but is not blocked because it can separate distinct
+items. This is a preview safeguard, not a pronunciation or production
+sign-off.

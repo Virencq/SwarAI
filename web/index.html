@@ -138,6 +138,9 @@ function flashInputProblem(text, language, tooLong) {
           .some(token => /^[1-9][0-9]{0,2}-[1-9][0-9]{0,2}$/.test(token.replace(/\.+$/, '')))) {
     return 'Flash can drop the hyphen between numbers. Spell out the range (15 to 50 or 15 से 50), or say dash if this is a reference code.';
   }
+  if (/₹\p{White_Space}*[+\-−]?\p{White_Space}*[0-9\u0966-\u096F](?:[0-9\u0966-\u096F,]*[0-9\u0966-\u096F])?[\u00A0\u2009\u202F][0-9\u0966-\u096F]{2,3}(?![0-9\u0966-\u096F])/u.test(text)) {
+    return 'Flash can split a rupee amount at a pasted space. Confirm the amount and write it with commas, for example ₹12,500.';
+  }
   const groupedRupees = /₹\p{White_Space}*[+\-−]?\p{White_Space}*([0-9\u0966-\u096F][0-9\u0966-\u096F,]*)/gu;
   if (Array.from(text.matchAll(groupedRupees)).some(([, whole]) => {
     const groups = whole.replace(/,$/, '').split(',').map(group => group.length);
