@@ -103,3 +103,20 @@ as `₹1,500,000`, Devanagari digits, and a trailing sentence comma after a
 complete amount remain allowed. This check does not establish accuracy
 for valid numbers, spaced-out group separators, decimal-comma notation,
 or other currencies. Continue to verify important figures by listening.
+
+## Fractional inch measurements
+
+Ten real Rust preview renders on Ahana compared compact and spoken fractions
+on fictional spacer instructions. In Indian English, `1/2 inch` and
+`half inch` produced identical WAV bytes. Both offline phone-band recognizers
+retained the half-inch measurement for all four English variants, including
+`½ inch` and `0.5 inch`, though one misheard “spacer.”
+In mixed-script Hinglish, Swift recovered the half- and three-quarter-inch
+measurements, but Tiny did not consistently preserve the value and unit; on
+the decimal clip it returned percentages. Writing `आधा इंच` or
+`तीन चौथाई इंच` did not resolve that disagreement. See
+[the exact prompts, WAV hashes, frontend trace and phone readbacks](evidence/tts_flash_fractional_inches.json).
+
+No format was blocked or changed. In the preview, prefer explicitly naming
+the unit and check critical dimensions by listening, not by trusting a
+transcript. These clips do not verify any particular voice or factory PC.
