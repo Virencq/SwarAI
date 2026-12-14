@@ -695,6 +695,33 @@ pub fn flash_preview_has_ambiguous_rupee_suffix(text: &str, language: LanguageMo
     })
 }
 
+/// Refuse malformed contiguous comma groups after a rupee sign. The pinned
+/// frontend falls back to individual digits and can drop the currency word.
+pub fn flash_preview_has_invalid_rupee_grouping(text: &str) -> bool {
+    let digit = |c| matches!(c, '0'..='9' | '\u{0966}'..='\u{096F}');
+    text.split('₹').skip(1).any(|part| {
+        let unsigned = part.trim_start();
+        let raw = unsigned.strip_prefix(['+', '-', '−']).unwrap_or(unsigned).trim_start();
+        if !raw.chars().next().is_some_and(digit) {
+            return false;
+        }
+        let end = raw.find(|c| !digit(c) && c != ',').unwrap_or(raw.len());
+        let whole = &raw[..end];
+        // A single final comma can be sentence punctuation, not part of the value.
+        let whole = whole.strip_suffix(',').unwrap_or(whole);
+        let mut groups = whole.split(',').map(|group| group.chars().count());
+        let first = groups.next().unwrap_or(0);
+        let Some(last) = groups.next_back() else { return false; };
+        if last != 3 {
+            return true;
+        }
+        let middle: Vec<_> = groups.collect();
+        let western = (1..=3).contains(&first) && middle.iter().all(|&group| group == 3);
+        let indian = (1..=2).contains(&first) && middle.iter().all(|&group| group == 2);
+        !western && !indian
+    })
+}
+
 fn flash_preview_inputs(text: &str, options: &SynthesisOptions) -> Result<(&'static str, &'static str), SwarError> {
     if text.trim().is_empty() || text.chars().count() > FLASH_PREVIEW_MAX_CHARS {
         return Err(SwarError::InvalidRequest("Flash preview takes 1–300 characters".into()));
@@ -713,6 +740,9 @@ fn flash_preview_inputs(text: &str, options: &SynthesisOptions) -> Result<(&'sta
     }
     if flash_preview_has_ambiguous_rupee_suffix(text, options.language) {
         return Err(SwarError::InvalidRequest("Write the full rupee amount instead of shorthand".into()));
+    }
+    if flash_preview_has_invalid_rupee_grouping(text) {
+        return Err(SwarError::InvalidRequest("Check the comma grouping of the rupee amount".into()));
     }
     // U+0958..U+095F are consonants with a precomposed nukta. A name
     // such as ख़ाँ should route like its canonically equivalent ख़ाँ.
@@ -823,6 +853,20 @@ mod flash_preview_tests {
         for text in ["Quote ₹1.5 lakh.", "Quote ₹5Cr.", "Quote ₹1,50,000.", "Liquid capacity is 1.5 L.",
                      "Reference ₹123 KL.", "Quote ₹1.5 लाख।", "This is SKU-5L."] {
             assert!(!flash_preview_has_ambiguous_rupee_suffix(text, LanguageMode::HinglishIn), "{text}");
+        }
+    }
+
+    #[test]
+    fn rejects_only_invalid_grouped_rupee_tokens() {
+        for text in ["Quote ₹12,50.", "Quotation ₹1,50,00 है।", "कुल ₹ १२,५०।",
+                     "Adjustment ₹−1,50.", "Total ₹1,,250.", "Total ₹123,45,678."] {
+            assert!(flash_preview_has_invalid_rupee_grouping(text), "{text}");
+        }
+        for text in ["Quote ₹1,250.", "Quote ₹1,50,000.", "Refund ₹-1,234.50.",
+                     "कुल ₹ १,५०,०००।", "Quote ₹1,500,000.", "Quote ₹150000.",
+                     "Quote ₹1,250, ready today.", "Quote ₹1250, ready today.", "Quote ₹5, total ₹10.",
+                     "Dimensions are 12,50 here.", "Quote USD 12,50."] {
+            assert!(!flash_preview_has_invalid_rupee_grouping(text), "{text}");
         }
     }
 

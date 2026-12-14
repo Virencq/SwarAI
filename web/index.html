@@ -130,6 +130,16 @@ function flashInputProblem(text, language, tooLong) {
   if (Array.from(text.matchAll(rupeeSuffix)).some(match => /[lL]/.test(match[1]) || language === 'hindi_in' || language === 'hinglish_in')) {
     return 'Write the full rupee amount, such as ₹1,50,000 or ₹75,000. Flash can misread the abbreviated amount.';
   }
+  const groupedRupees = /₹\p{White_Space}*[+\-−]?\p{White_Space}*([0-9\u0966-\u096F][0-9\u0966-\u096F,]*)/gu;
+  if (Array.from(text.matchAll(groupedRupees)).some(([, whole]) => {
+    const groups = whole.replace(/,$/, '').split(',').map(group => group.length);
+    if (groups.length === 1) return false;
+    const first = groups[0], last = groups[groups.length - 1], middle = groups.slice(1, -1);
+    return last !== 3 || !((first >= 1 && first <= 3 && middle.every(size => size === 3)) ||
+                          (first >= 1 && first <= 2 && middle.every(size => size === 2)));
+  })) {
+    return 'Check the commas in the rupee amount. Use a format such as ₹1,250 or ₹1,50,000 after confirming the amount.';
+  }
   const hasHindi = /[\u0904-\u0939\u0958-\u095F]/.test(text), hasLatin = /[A-Za-z]/.test(text);
   if (language === 'hindi_in') return hasHindi ? '' : 'Use Devanagari for Hindi, or select a different language.';
   if (language === 'english_in') return hasLatin && !hasHindi ? '' : 'Use Latin letters for Indian English, or select a different language.';

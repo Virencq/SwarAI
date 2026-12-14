@@ -88,3 +88,18 @@ the Indian English `₹75K` case that the frontend expanded to “seventy
 five thousand rupees.” The Studio leaves the original unchanged and
 never guesses a different amount. Grouped numbers still require
 listening for important quotes; see the [amount checks](TTS_FLASH_DATE_AMOUNT_HOLDOUT.md).
+
+## Confirm the amount when comma groups are incomplete
+
+A quote containing `₹12,50` went through Flash's `invalid_grouping`
+fallback and normalized to individual digits without “rupees.” Both this
+English example and the mixed-script `₹1,50,00` example returned a WAV
+before the check. The API and Studio now flag incomplete comma groups
+inside a contiguous rupee amount and ask the operator to confirm the
+original value first. They never turn `₹12,50` into `₹1,250` automatically.
+
+Complete Indian groupings such as `₹1,50,000`, Western groupings such
+as `₹1,500,000`, Devanagari digits, and a trailing sentence comma after a
+complete amount remain allowed. This check does not establish accuracy
+for valid numbers, spaced-out group separators, decimal-comma notation,
+or other currencies. Continue to verify important figures by listening.
