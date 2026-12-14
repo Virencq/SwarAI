@@ -523,6 +523,18 @@ impl MithiWorker {
         let result = (|| {
             let mut guard = self.worker.lock().map_err(|_| ModelError::ProcessFailed("worker lock poisoned".into()))?;
             let attempt = (|| {
+                // An idle worker may have stopped between requests. Replace
+                // it before sending this request, never replay after writing.
+                if let Some(worker) = guard.as_mut() {
+                    let exited = worker.child.try_wait().map_err(|error| {
+                        ModelError::ProcessFailed(format!("cannot check TTS worker status: {error}"))
+                    })?.is_some();
+                    // The reader can see EOF before the OS reports exit.
+                    // There must be no queued response while we own the idle lock.
+                    if exited || !matches!(worker.responses.try_recv(), Err(mpsc::TryRecvError::Empty)) {
+                        *guard = None;
+                    }
+                }
                 if guard.is_none() {
                     *guard = Some(Worker::start(
                         &self.python,

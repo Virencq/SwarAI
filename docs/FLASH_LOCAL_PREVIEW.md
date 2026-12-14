@@ -207,3 +207,18 @@ If the health request is early, retry it before starting the smoke test. Use the
 On Ubuntu, the [worker thread-count comparison](TTS_FLASH_THREADS_DEV_CPU.md) can measure local CPU and worker memory separately from the browser. The published development CPU results are not factory measurements and do not change the default. A [two-logical-CPU check](TTS_FLASH_TWO_LOGICAL_CPU.md) found two threads faster than four for warm complete WAVs under that restriction; keep the thread count fixed for repeatable clip hashes.
 
 To disable the preview, stop SwarAI and restart it without `SWARAI_FLASH_PREVIEW_DIR`. No deployment, authentication or desktop installation is required.
+
+### Recovery when an idle worker has stopped
+
+The local API keeps the Flash worker between requests. If it has already
+exited, the next Generate request now starts a fresh worker before sending
+the script. It will take a cold start. If a worker stops during synthesis,
+the request still fails and is not silently replayed. Generate again
+explicitly after reviewing the error.
+
+In a disposable Linux preview, stopping only the owned idle worker used to
+give HTTP 502 on the next request; an explicit retry then returned HTTP 200.
+After the change the first request after the idle exit returned HTTP 200
+on the same Rust server process with a new Flash worker. The WAV was
+byte-identical to the take before the exit. This does not establish Windows
+process recovery, physical playback, or a production voice sign-off.
