@@ -297,3 +297,6 @@ mod pcm_wav_validation_tests {
 
 /// Real-time conversation frame and cancellation primitives.
 pub mod pipeline;
+
+/// Bounded energy-based voice activity and endpoint detection.
+pub mod vad;

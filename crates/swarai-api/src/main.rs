@@ -22,8 +22,7 @@ const MAX_AUDIO_DURATION_MS: u64 = 10 * 60 * 1000;
 struct AppState {
     mithi: Option<MithiTiny>,
     recognizer: Option<Arc<dyn SpeechRecognizer>>,
-    tts_slots: Arc<Semaphore>,
-    stt_slots: Arc<Semaphore>,
+    inference_slots: Arc<Semaphore>,
 }
 
 #[derive(Serialize)]
@@ -56,6 +55,18 @@ fn default_language() -> String {
 
 fn default_voice() -> String {
     "charvi".to_owned()
+}
+
+fn bounded_seconds_from_env(name: &str, default: u64, minimum: u64, maximum: u64) -> Result<u64, Box<dyn std::error::Error>> {
+    let raw = match std::env::var_os(name) {
+        Some(value) => value.into_string().map_err(|_| format!("{name} must be valid UTF-8"))?,
+        None => return Ok(default),
+    };
+    let value = raw.parse::<u64>().map_err(|_| format!("{name} must be an integer"))?;
+    if !(minimum..=maximum).contains(&value) {
+        return Err(format!("{name} must be between {minimum} and {maximum}").into());
+    }
+    Ok(value)
 }
 
 fn error_response(status: StatusCode, error: &'static str, message: &'static str) -> Response {
@@ -121,7 +132,7 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
         );
     };
 
-    let permit = match state.tts_slots.clone().try_acquire_owned() {
+    let permit = match state.inference_slots.clone().try_acquire_owned() {
         Ok(permit) => permit,
         Err(_) => {
             return error_response(
@@ -221,7 +232,7 @@ async fn transcriptions(
         );
     };
 
-    let permit = match state.stt_slots.clone().try_acquire_owned() {
+    let permit = match state.inference_slots.clone().try_acquire_owned() {
         Ok(permit) => permit,
         Err(_) => {
             return error_response(
@@ -293,8 +304,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         mithi: MithiTiny::from_env_checked()?,
         recognizer,
         // Keep CPU inference serialized on the factory i5/12 GB host initially.
-        tts_slots: Arc::new(Semaphore::new(1)),
-        stt_slots: Arc::new(Semaphore::new(1)),
+        inference_slots: Arc::new(Semaphore::new(1)),
     };
 
     let app = Router::new()

@@ -16,3 +16,6 @@ CPU-only Intel i5-7500U-class / 12 GB RAM Ubuntu server, initially 1–3 calls s
 
 ## Semantics
 Use one TurnClock per session. Audio frames are mono PCM16, at most 200 ms; queue capacity 1–64. Producers must retain original turn identity for all derived output. Interruptions invalidate older frames and notify watchers independently of queues. Each processor must select on cancellation and release resources; transports must flush buffered output and gate playout. A generation check is not an atomic external side-effect guarantee. Do not claim live interruption or full Pipecat parity until transport and provider integration tests pass.
+
+## Tracking and incremental implementation
+GitHub issues #4 through #11 track P0–P7 individually. P0 primitives committed in a74e59c0; P1 partial: REST speech and recognition share a single inference permit. P2 partial: dependency-free energy VAD for 16 kHz mono PCM, 20 ms frames, 200 ms pre-roll, 60 ms onset, 500 ms end silence, 15 s hard utterance bound. The detector is not yet wired to a live transport. Build and runtime verification pending. Existing TTS worker remains Python-based; native orchestration does not imply native inference.
