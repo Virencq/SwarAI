@@ -13,7 +13,7 @@ use swarai_core::{
     validate_pcm_wav, LanguageMode, RecognitionOptions, SpeechRecognizer, SpeechSynthesizer,
     SpeechStyle, SynthesisOptions, VoiceId, SwarError,
 };
-use swarai_models::{flash_preview_has_ambiguous_rupee_suffix, flash_preview_has_invalid_rupee_grouping, flash_preview_has_leading_decimal, flash_preview_has_negative_mm, flash_preview_letters_supported, FlashPreview, MithiTiny, WhisperRecognizer, WhisperServerConfig, FLASH_PREVIEW_MAX_CHARS};
+use swarai_models::{flash_preview_has_ambiguous_rupee_suffix, flash_preview_has_invalid_rupee_grouping, flash_preview_has_leading_decimal, flash_preview_has_midnight_fallback, flash_preview_has_negative_mm, flash_preview_letters_supported, FlashPreview, MithiTiny, WhisperRecognizer, WhisperServerConfig, FLASH_PREVIEW_MAX_CHARS};
 use tokio::sync::Semaphore;
 
 const MAX_AUDIO_BYTES: usize = 25 * 1024 * 1024;
@@ -211,6 +211,15 @@ async fn flash_preview_speech(
             StatusCode::BAD_REQUEST,
             "flash_preview_invalid_rupee_grouping",
             "Check the commas in the rupee amount. Use a format such as ₹1,250 or ₹1,50,000 after confirming the amount.",
+        );
+    }
+    if request.text.chars().count() <= FLASH_PREVIEW_MAX_CHARS
+        && flash_preview_has_midnight_fallback(&request.text)
+    {
+        return error_response(
+            StatusCode::BAD_REQUEST,
+            "flash_preview_midnight_fallback",
+            "Spell out midnight and which day ends, for example midnight at the end of Friday. Flash reads 24:00 as separate digits.",
         );
     }
     run_speech(state.tts_slots, request, FLASH_PREVIEW_MAX_CHARS, move |text, options| {

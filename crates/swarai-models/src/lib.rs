@@ -722,6 +722,38 @@ pub fn flash_preview_has_invalid_rupee_grouping(text: &str) -> bool {
     })
 }
 
+/// The pinned normalizer reads a standalone 24:00 as individual digits.
+/// Ask the author for the intended day boundary; do not rewrite the date.
+pub fn flash_preview_has_midnight_fallback(text: &str) -> bool {
+    fn digit(c: char) -> bool {
+        matches!(c, '0'..='9' | '\u{0966}'..='\u{096F}')
+    }
+    let mut previous = None;
+    for (offset, c) in text.char_indices() {
+        let starts_token = previous.is_none_or(|p: char| p.is_whitespace() || "([{\"'‘“".contains(p));
+        previous = Some(c);
+        if !starts_token || !matches!(c, '2' | '२') {
+            continue;
+        }
+        let mut tail = text[offset + c.len_utf8()..].chars();
+        if !matches!(tail.next(), Some('4' | '४')) || tail.next() != Some(':')
+            || !matches!(tail.next(), Some('0' | '०')) || !matches!(tail.next(), Some('0' | '०'))
+        {
+            continue;
+        }
+        if tail.next().is_none_or(|next| {
+            if next == '.' {
+                tail.next().is_none_or(|after_dot| !digit(after_dot))
+            } else {
+                next.is_whitespace() || ",!?;)]}।॥\"'’”".contains(next)
+            }
+        }) {
+            return true;
+        }
+    }
+    false
+}
+
 fn flash_preview_inputs(text: &str, options: &SynthesisOptions) -> Result<(&'static str, &'static str), SwarError> {
     if text.trim().is_empty() || text.chars().count() > FLASH_PREVIEW_MAX_CHARS {
         return Err(SwarError::InvalidRequest("Flash preview takes 1–300 characters".into()));
@@ -743,6 +775,9 @@ fn flash_preview_inputs(text: &str, options: &SynthesisOptions) -> Result<(&'sta
     }
     if flash_preview_has_invalid_rupee_grouping(text) {
         return Err(SwarError::InvalidRequest("Check the comma grouping of the rupee amount".into()));
+    }
+    if flash_preview_has_midnight_fallback(text) {
+        return Err(SwarError::InvalidRequest("Spell out midnight and which day ends".into()));
     }
     // U+0958..U+095F are consonants with a precomposed nukta. A name
     // such as ख़ाँ should route like its canonically equivalent ख़ाँ.
@@ -867,6 +902,19 @@ mod flash_preview_tests {
                      "Quote ₹1,250, ready today.", "Quote ₹1250, ready today.", "Quote ₹5, total ₹10.",
                      "Dimensions are 12,50 here.", "Quote USD 12,50."] {
             assert!(!flash_preview_has_invalid_rupee_grouping(text), "{text}");
+        }
+    }
+
+    #[test]
+    fn flags_only_a_standalone_24_hour_midnight_token() {
+        for text in ["24:00", "Pickup Friday at 24:00.", "Pickup शुक्रवार (२४:००) है।",
+                     "पिकअप २4:0० बजे है।", "At “24:00,” tomorrow starts."] {
+            assert!(flash_preview_has_midnight_fallback(text), "{text}");
+        }
+        for text in ["Pickup at 00:00.", "Pickup at 12:00 PM.", "Alarm at 23:59.",
+                     "Code R24:00B.", "Frame 06:24:00.", "Timestamp 24:00:15.",
+                     "Measurement 24:00.5.", "Pickup at midnight, at the end of Friday."] {
+            assert!(!flash_preview_has_midnight_fallback(text), "{text}");
         }
     }
 

@@ -140,6 +140,9 @@ function flashInputProblem(text, language, tooLong) {
   })) {
     return 'Check the commas in the rupee amount. Use a format such as ₹1,250 or ₹1,50,000 after confirming the amount.';
   }
+  if (/(?:^|[\p{White_Space}([{\x22'‘“])[2२][4४]:[0०][0०](?=$|\.(?![0-9\u0966-\u096F])|[\p{White_Space},!?;\)\]}।॥\x22'’”])/u.test(text)) {
+    return 'Spell out midnight and which day ends, for example midnight at the end of Friday. Flash reads 24:00 as separate digits.';
+  }
   const hasHindi = /[\u0904-\u0939\u0958-\u095F]/.test(text), hasLatin = /[A-Za-z]/.test(text);
   if (language === 'hindi_in') return hasHindi ? '' : 'Use Devanagari for Hindi, or select a different language.';
   if (language === 'english_in') return hasLatin && !hasHindi ? '' : 'Use Latin letters for Indian English, or select a different language.';

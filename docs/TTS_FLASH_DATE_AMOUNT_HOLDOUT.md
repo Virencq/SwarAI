@@ -144,8 +144,13 @@ Friday-ending and midnight cue on all four, but did not reliably preserve
 “Pickup”. Tiny produced phonetic variants and one repeated ending, not a
 clean second confirmation of the full instruction.
 
-To repeat, submit the exact `text`, `language` and voice slot from the report
-to the local Flash preview. For a native blind check, ask for the activity,
+To reproduce the fallback recordings, use the tested revision in the report.
+The current Flash preview rejects a standalone `24:00` (including
+Devanagari digits) before inference, and asks the author to spell out
+which day ends. It does not edit the script, or block different clock
+values and longer timecodes under this rule. Use the exact `text`,
+`language` and voice slot for the spoken-out scripts on the current
+local preview. For a native blind check, ask for the activity,
 day and time, and whether the pickup is before or after Friday's daytime
 hours. Do not use this diagnostic to rewrite dates automatically. No human
 rating, production approval or milestone change is claimed.
