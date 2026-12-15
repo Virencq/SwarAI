@@ -55,6 +55,7 @@ def pair_review(key, results):
     responses = index_rows(results.get("responses"), CLIP_IDS, "clip responses")
     choices = index_rows(results.get("sets"), tuple("ABC"), "set responses")
     languages_seen = set()
+    phone_hashes = {}
     groups = []
     for group in "ABC":
         group_clips = [clips[f"{group}{n}"] for n in range(1, 5)]
@@ -77,6 +78,10 @@ def pair_review(key, results):
             for field in ("source_sha256", "phone_pcm_sha256"):
                 if not re.fullmatch(r"[0-9a-f]{64}", text_field(clip, field, 64)):
                     raise ValueError(f"{clip['id']}: invalid {field}")
+            phone_hash = clip["phone_pcm_sha256"]
+            if phone_hash in phone_hashes:
+                raise ValueError(f"{phone_hashes[phone_hash]} and {clip['id']} have identical phone audio")
+            phone_hashes[phone_hash] = clip["id"]
             answer = responses[clip["id"]]
             heard = text_field(answer, "heard", 700, required=True)
             rating = answer.get("naturalness")

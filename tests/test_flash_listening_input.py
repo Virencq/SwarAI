@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 from pack_flash_dispatch_pair import pack
 from pack_flash_listening import phone_audio, read_manifest, render
+from review_flash_listening import pair_review
 from smoke_flash_preview import LINES, VOICES
 
 
@@ -221,3 +222,33 @@ class FlashListeningInputTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "identical phone audio"):
                 render(self.root, out, random.Random(3))
         self.assertFalse(out.exists())
+
+    def test_rejects_identical_phone_audio_in_two_language_sets(self):
+        self.make_manifest(fixture_wav())
+        out = self.root / "cross-language-pack"
+        # Each group still has four distinct clips; only the first clip
+        # of the second language repeats one from the first language.
+        values = (1, 2, 3, 4, 1, 6, 7, 8, 9, 10, 11, 12)
+        with patch("pack_flash_listening.phone_audio",
+                   side_effect=[fixture_wav(bytes((i, 0)) * 120) for i in values]):
+            with self.assertRaisesRegex(ValueError, "identical phone audio"):
+                render(self.root, out, random.Random(3))
+        self.assertFalse(out.exists())
+
+    def test_review_rejects_repeated_phone_audio_even_with_matching_pack_id(self):
+        self.make_manifest(fixture_wav())
+        out = self.root / "review-pack"
+        with patch("pack_flash_listening.phone_audio",
+                   side_effect=[fixture_wav(bytes((i, 0)) * 120) for i in range(1, 13)]):
+            render(self.root, out, random.Random(3))
+        key = json.loads((out / "key.json").read_text(encoding="utf-8"))
+        results = {"schema": 1, "pack": key["pack"],
+                   "responses": [{"id": clip["id"], "heard": "Fixture.", "naturalness": 3}
+                                 for clip in key["clips"]],
+                   "sets": [{"id": letter, "distinct": "unsure", "notes": ""} for letter in "ABC"]}
+        self.assertEqual(pair_review(key, results)["assessment"], "human_review_required")
+        key["clips"][4]["phone_pcm_sha256"] = key["clips"][0]["phone_pcm_sha256"]
+        body = json.dumps(key["clips"], sort_keys=True, ensure_ascii=False).encode("utf-8")
+        key["pack"] = results["pack"] = hashlib.sha256(body).hexdigest()
+        with self.assertRaisesRegex(ValueError, "identical phone audio"):
+            pair_review(key, results)

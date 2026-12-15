@@ -134,6 +134,7 @@ def render(source, output, rng):
     languages = list(LINES)
     rng.shuffle(languages)
     cards, key = [], []
+    phone_hashes = {}
     options = '<option value="">Choose a rating</option>' + "".join(
         f'<option value="{n}">{n} · {label}</option>' for n, label in enumerate(
             ("Very unnatural", "Unnatural", "Acceptable", "Natural", "Very natural"), 1
@@ -143,7 +144,6 @@ def render(source, output, rng):
         group = [f'<section data-set="{set_id}"><h2>Set {set_id}</h2>']
         voices = list(VOICES)
         rng.shuffle(voices)
-        phone_hashes = set()
         for number, voice in enumerate(voices, 1):
             cid = f"{set_id}{number}"
             name = f"{lang}-{voice}.wav"
@@ -152,8 +152,8 @@ def render(source, output, rng):
             phone = phone_audio(source_wav)
             phone_hash = digest(phone)
             if phone_hash in phone_hashes:
-                raise ValueError(f"Two voices in the {lang} set returned identical phone audio")
-            phone_hashes.add(phone_hash)
+                raise ValueError(f"{phone_hashes[phone_hash]} and {name} returned identical phone audio")
+            phone_hashes[phone_hash] = name
             audio = base64.b64encode(phone).decode("ascii")
             group.append(f"""<fieldset data-clip="{cid}">
 <legend>Clip {cid}</legend>
