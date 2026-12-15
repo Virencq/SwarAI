@@ -201,5 +201,66 @@
     "hindi_in": "Swift retained the amount in all four clips, while Tiny lost or changed it in all four. Do not interpret this as a successful Hindi comparison.",
     "hinglish_in": "Both distinguished half from full in the two mixed-script fraction clips. With written-out English numerical phrasing, Tiny rendered both results as Celsius rather than rotation. Swift was inconsistent about the word knob.",
     "interpretation": "These are independently decoded transcripts, not human listening ratings. Listen for the rotation amount and the named part separately. Do not treat a number, without the intended physical quantity, as correct. No generalization beyond Ahana, no automatic rewrite, no release acceptance."
+  },
+  "follow_up": {
+    "clips": [
+      {
+        "name": "explicit_rotation_noun-180",
+        "language": "hinglish_in",
+        "voice": "ahana",
+        "text": "Practice में knob का rotation angle one hundred and eighty degrees रखें।",
+        "expected_degrees": 180,
+        "formulation": "explicit_rotation_noun",
+        "full_sha256": "63f45e08ea02ecbaac456a90c6376b83ea0dc08e04002cc78e6a5e277cdc4af2",
+        "phone_sha256": "d5da5894ed6a6fb2024c1f18e948fbe43ae43ed508d73952226e70a8223dcd52",
+        "duration_s": 4.85,
+        "swift": "Practice mein nauk ka rotation angle 1 hundred and 80 degrees rakhen.",
+        "whisper_tiny": "Praktis may knobka rotation angle 180°C."
+      },
+      {
+        "name": "explicit_rotation_noun-360",
+        "language": "hinglish_in",
+        "voice": "ahana",
+        "text": "Practice में knob का rotation angle three hundred and sixty degrees रखें।",
+        "expected_degrees": 360,
+        "formulation": "explicit_rotation_noun",
+        "full_sha256": "7aa53252d4e8bdf0acfc503114d9454e4c6a5f3e0a37d4e9c27b6f9ffcc09638",
+        "phone_sha256": "fe04e7325e4529e767a1c69a7ca63f52663c487da0d56cce975069b3669cbbb4",
+        "duration_s": 4.8,
+        "swift": "Practice mein knob ka rotation angle 360 degrees rakhen.",
+        "whisper_tiny": "praktais mein knobka rotation angle 360 degrees rakeh"
+      },
+      {
+        "name": "fraction_and_angle-180",
+        "language": "hinglish_in",
+        "voice": "ahana",
+        "text": "Practice में knob को आधा चक्कर घुमाइए, यानी one hundred and eighty degrees का rotation।",
+        "expected_degrees": 180,
+        "formulation": "fraction_and_angle",
+        "full_sha256": "1ac31a9eab6c055511649b528adf4ad486e522fc13cf74ed81003a4eca642376",
+        "phone_sha256": "4c3be9628bb39636a923c97e0e34a10fd012339a86583b162ac46c53b13486dc",
+        "duration_s": 5.825,
+        "swift": "Practice mein nauk ko aadha chakkar ghumaie yaani 180 degrees ka rotation.",
+        "whisper_tiny": "praktris mein noob ko adha chakkar humayi. Yani 180°C rotation."
+      },
+      {
+        "name": "fraction_and_angle-360",
+        "language": "hinglish_in",
+        "voice": "ahana",
+        "text": "Practice में knob को एक पूरा चक्कर घुमाइए, यानी three hundred and sixty degrees का rotation।",
+        "expected_degrees": 360,
+        "formulation": "fraction_and_angle",
+        "full_sha256": "e4c761eeaf1be4f3d897c67a0c60c1d6152ab913c6ce109948f8b62539f63c58",
+        "phone_sha256": "0540d42b85f5cc7827ed2e5c4ad7793386629120f9affe9f24a31609f00b32a0",
+        "duration_s": 6.325,
+        "swift": "Practice mein knob ko ek poora chakkar ghumaie yaani 360 degrees ka rotation.",
+        "whisper_tiny": "Practice may nob koi pura chakar humayi. Yani 300 and 60 degrees Karotation."
+      }
+    ],
+    "findings": {
+      "explicit_rotation_noun": "Both decoders retained the rotation context and 360 degrees. Tiny still produced 180°C even with rotation angle immediately before the amount. Swift did not consistently retain the name of the part.",
+      "fraction_and_angle": "Both retained half or full turn and the intended number in both clips, but Tiny still added Celsius to 180. The redundant fraction helps retain the distinction but does not make the complete instruction reliable.",
+      "decision": "Keep defaults unchanged. Confirm the physical quantity and the named part by listening, not just the numerical angle. These are automated readbacks of one candidate voice, not human ratings or a production recommendation."
+    }
   }
 }
