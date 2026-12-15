@@ -242,6 +242,12 @@ To disable the preview, stop SwarAI and restart it without `SWARAI_FLASH_PREVIEW
 
 ### Recovery when an idle worker has stopped
 
+The preview admits only one speech job at a time. An overlapping request
+can return **Retry shortly** without altering the other tab's speech or
+editing your draft. Retry after the running generation completes. See
+the [three-tab development check](TTS_FLASH_TWO_LOGICAL_CPU.md#what-happens-when-three-requests-overlap).
+This is not a concurrent-call feature.
+
 The local API keeps the Flash worker between requests. If it has already
 exited, the next Generate request now starts a fresh worker before sending
 the script. It will take a cold start. If a worker stops during synthesis,

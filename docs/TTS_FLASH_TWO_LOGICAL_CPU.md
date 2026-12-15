@@ -14,3 +14,20 @@ Build the release Rust API and follow the [Ubuntu measurement guide](FLASH_LOCAL
 On this restricted host, two threads had the lower warm median in both runs. Four was not consistently better at first-request time either. All 48 WAVs passed structural checks. Repeat WAVs at the same thread count were byte-identical. Across thread counts, 9 of 12 were byte-identical; the other three had identical lengths and at most 54 PCM16 samples changed, each by one integer unit. This is consistent with tiny numerical differences, not proof of perceptual equivalence. Keep thread count fixed for exact hash-based listening comparisons. Both the preview-only health and negative endpoint checks passed. See the [raw counters and hashes](evidence/tts_flash_two_logical_cpu.json).
 
 Keep the two-thread default until native measurements justify a change. An affinity-limited, shared EPYC VM is not the factory Intel host. These runs do not measure first playable audio, production calls, listening acceptance, Windows behavior or voice clearance. No runtime or production configuration changed.
+
+## What happens when three requests overlap?
+
+A separate development-CPU check used the unchanged Flash preview with
+one inference slot, two worker threads and three independent mobile-width
+Chromium sessions. The model was already loaded. In each of two bursts,
+one request produced a complete downloadable WAV and two received
+`429 tts_busy` within 35–54 ms observed in the browser. The busy sessions
+kept their scripts, did not display a new WAV and succeeded when retried
+one at a time. Each downloaded WAV matched its serial reference by SHA-256.
+
+To repeat locally, prepare different drafts across three tabs. Click
+**Generate speech** on all three before the first finishes, then retry the
+busy tabs individually. This tests the preview’s fallback under overlap,
+not three simultaneous calls or queuing. It does not measure first playable
+audio, prove acceptable call latency, or change the one-slot configuration.
+[Raw development evidence](evidence/tts_flash_overlap.json).

@@ -1,0 +1,123 @@
+{
+  "runtime_head": "f601915cc80ad2b4dc1d90cc78bdfe58f5b33d7d",
+  "pinned_model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "scope": "Development CPU, warm Flash preview, separate Chromium contexts at 390 px over loopback. One configured inference slot and two worker threads. Timings include browser work and full WAV availability, not time to first audio.",
+  "host": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "os": "Linux",
+    "os_release": "6.18.64",
+    "architecture": "x86_64"
+  },
+  "payloads": [
+    {
+      "language": "hindi_in",
+      "voice": "f1_female_natural",
+      "text": "पार्सल भेजने से पहले बॉक्स का लेबल जाँचिए।"
+    },
+    {
+      "language": "english_in",
+      "voice": "f2_female_professional",
+      "text": "Please check the address before dispatching the parcel."
+    },
+    {
+      "language": "hinglish_in",
+      "voice": "m2_male_professional",
+      "text": "Parcel भेजने से पहले label दोबारा check कीजिए।"
+    }
+  ],
+  "serial_reference": [
+    {
+      "sha256": "047e7362bad3fa32fcd7b52eb7365ae044dd4e81666a9acb3349c53ee95a5e6b",
+      "audio_s": 2.825
+    },
+    {
+      "sha256": "073ede1d45429ab3442fc45179552999de5ff1444cdc3ac68d8d5137d66a4fab",
+      "audio_s": 2.7
+    },
+    {
+      "sha256": "67f73460011e7f9e8d3966ad589d1a6e324aa0b29094fa787c708872ac001e87",
+      "audio_s": 3.1
+    }
+  ],
+  "bursts": [
+    {
+      "overlapping": [
+        {
+          "client": 1,
+          "http": 429,
+          "error": "tts_busy",
+          "observed_s": 0.038
+        },
+        {
+          "client": 2,
+          "http": 200,
+          "sha256": "073ede1d45429ab3442fc45179552999de5ff1444cdc3ac68d8d5137d66a4fab",
+          "audio_s": 2.7,
+          "observed_s": 1.234
+        },
+        {
+          "client": 3,
+          "http": 429,
+          "error": "tts_busy",
+          "observed_s": 0.054
+        }
+      ],
+      "retries_after_admitted_request": [
+        {
+          "client": 1,
+          "http": 200,
+          "sha256": "047e7362bad3fa32fcd7b52eb7365ae044dd4e81666a9acb3349c53ee95a5e6b",
+          "audio_s": 2.825,
+          "observed_s": 1.431
+        },
+        {
+          "client": 3,
+          "http": 200,
+          "sha256": "67f73460011e7f9e8d3966ad589d1a6e324aa0b29094fa787c708872ac001e87",
+          "audio_s": 3.1,
+          "observed_s": 1.565
+        }
+      ]
+    },
+    {
+      "overlapping": [
+        {
+          "client": 2,
+          "http": 429,
+          "error": "tts_busy",
+          "observed_s": 0.035
+        },
+        {
+          "client": 3,
+          "http": 429,
+          "error": "tts_busy",
+          "observed_s": 0.05
+        },
+        {
+          "client": 1,
+          "http": 200,
+          "sha256": "047e7362bad3fa32fcd7b52eb7365ae044dd4e81666a9acb3349c53ee95a5e6b",
+          "audio_s": 2.825,
+          "observed_s": 1.581
+        }
+      ],
+      "retries_after_admitted_request": [
+        {
+          "client": 2,
+          "http": 200,
+          "sha256": "073ede1d45429ab3442fc45179552999de5ff1444cdc3ac68d8d5137d66a4fab",
+          "audio_s": 2.7,
+          "observed_s": 1.283
+        },
+        {
+          "client": 3,
+          "http": 200,
+          "sha256": "67f73460011e7f9e8d3966ad589d1a6e324aa0b29094fa787c708872ac001e87",
+          "audio_s": 3.1,
+          "observed_s": 1.568
+        }
+      ]
+    }
+  ],
+  "limits": "No call routing, production capacity, native listening, factory i5 measurements, or runtime change."
+}
