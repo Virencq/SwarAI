@@ -32,7 +32,7 @@ label,legend{font-weight:650;font-size:13px}
 textarea,select,input[type=text],input[type=file]{width:100%;font:inherit;border:1px solid var(--line);border-radius:9px;background:#fcfbf7;color:var(--ink);padding:11px}
 textarea{font-size:17px;min-height:245px;resize:vertical;display:block}
 textarea[aria-invalid=true]{border-color:var(--bad)}
-.input-hint{color:var(--bad);margin-top:8px}
+.input-hint{color:var(--bad);margin-top:8px}.input-hint.advice{color:var(--muted)}
 .actions,.row,.samples{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .actions{justify-content:space-between;margin-top:14px}.samples{margin-top:10px}.row{margin-block:10px}
 button,.download{font:inherit;font-weight:700;cursor:pointer;border:1px solid transparent;border-radius:9px;padding:9px 13px}
@@ -187,12 +187,23 @@ function flashInputProblem(text, language, tooLong) {
   if (language === 'hinglish_in') return hasHindi && hasLatin ? '' : 'Use both scripts for Hinglish. Write Hindi words in Devanagari (se pehle → से पहले) and keep English terms in Latin. Select Try Hinglish for an example.';
   return 'Choose Hindi, Indian English or Hinglish.';
 }
+function flashInputAdvice(text, language) {
+  // Only suggest clearer wording for a standalone clock after "at".
+  // Ratios, seconds and fractional times are not part of the tested case.
+  const shortMinutesAt = /(?:^|[^\p{L}\p{N}_-])at[ \t\u00A0\u2009\u202F]+(?:[01]?[0-9]|2[0-3]):0[1-9](?=$|\.(?![0-9])|[\p{White_Space},!?;)\]}。।"'’”])/iu;
+  if (language === 'english_in' && shortMinutesAt.test(text)) {
+    return 'Flash can blur minutes below ten. Try wording like “five minutes past four in the afternoon” for 16:05, and listen back.';
+  }
+  return '';
+}
 function count() {
   const field = $('ttsText'), hint = $('flashInputHint'), text = field.value.trim();
   const n = Array.from(text).length, limit = flashPreview ? 300 : 4000;
   const problem = flashPreview ? flashInputProblem(text, $('ttsLang').value, n > limit) : '';
   $('count').textContent = n.toLocaleString('en-IN') + ' / ' + limit.toLocaleString('en-IN') + ' characters';
-  hint.textContent = problem; hint.hidden = !problem;
+  const advice = flashPreview && !problem ? flashInputAdvice(text, $('ttsLang').value) : '';
+  hint.textContent = problem || advice; hint.hidden = !problem && !advice;
+  hint.classList.toggle('advice', !!advice);
   if (problem) field.setAttribute('aria-invalid', 'true');
   else field.removeAttribute('aria-invalid');
   $('checkEngine').disabled = checkingEngine || generating;

@@ -133,7 +133,9 @@ as **six five** and `16:05` as **sixteen five**. Two offline recognizers agreed 
 tested **minutes past** examples, but disagreed on the **oh** wording. For Hindi and
 Hinglish, state the daypart explicitly and listen back before using a time.
 [See the 14-clip phone-band check](evidence/tts_flash_clock_minutes.json).
-This is wording to try, not a guarantee; Studio does not rewrite the time.
+Studio shows this tip for Indian English phrases such as **at 16:05**. It stays
+advisory: the script and Generate speech button are unchanged. The wording is
+not a guarantee.
 
 ## Repeatable evidence
 

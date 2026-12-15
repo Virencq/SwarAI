@@ -139,6 +139,28 @@ def check(port: int, width: int, all_voices: bool = False) -> None:
         expect(generate).to_be_enabled()
         editor.fill("अभी parcel नहीं भेजना।")
         expect(generate).to_be_enabled()
+        page.select_option("#ttsLang", "english_in")
+        for text in ("Meet at 06:05.", "Arrive at 16:05, please."):
+            editor.fill(text)
+            expect(hint).to_contain_text("five minutes past four in the afternoon")
+            expect(editor).to_have_value(text)
+            expect(editor).not_to_have_attribute("aria-invalid", "true")
+            expect(generate).to_be_enabled()
+        for text in (
+            "Use a ratio of 16:05.", "Pause at 16:05:59.", "Frame at 16:05.2.",
+            "Meet at 16:15.", "Meet at five minutes past four in the afternoon.",
+        ):
+            editor.fill(text)
+            expect(hint).to_be_hidden()
+            expect(generate).to_be_enabled()
+        page.select_option("#ttsLang", "hindi_in")
+        editor.fill("तकनीशियन आज 16:05 पर आएगा।")
+        expect(hint).to_be_hidden()
+        expect(generate).to_be_enabled()
+        page.select_option("#ttsLang", "hinglish_in")
+        editor.fill("Pickup आज at 16:05 होगा।")
+        expect(hint).to_be_hidden()
+        expect(generate).to_be_enabled()
         editor.fill("Please dispatch se pehle battery backup check kar lijiye.")
         expect(output).to_be_hidden()
         expect(generate).to_be_disabled()
