@@ -217,3 +217,85 @@ mod tests {
         assert_eq!(tx.try_send(reply(0, "closed")), Err(PipelineError::Closed));
     }
 }
+
+
+/// Session-owned endpoint detector and turn clock. Ingress is serialized by the
+/// transport owner; speech onset invalidates previous response frames.
+pub struct AudioSession {
+    clock: TurnClock,
+    detector: crate::vad::EndpointDetector,
+    closed: bool,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum SessionError {
+    #[error("session is closed")]
+    Closed,
+    #[error(transparent)]
+    Vad(#[from] crate::vad::VadError),
+    #[error(transparent)]
+    Pipeline(#[from] PipelineError),
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum SessionEvent {
+    None,
+    SpeechStarted { turn: u64 },
+    Utterance { turn: u64, pcm: Vec<i16>, forced: bool },
+}
+
+impl AudioSession {
+    pub fn new(threshold: u16) -> Result<Self, SessionError> {
+        Ok(Self { clock: TurnClock::default(), detector: crate::vad::EndpointDetector::new(threshold)?, closed: false })
+    }
+
+    pub fn clock(&self) -> &TurnClock { &self.clock }
+
+    pub fn ingest(&mut self, pcm: &[i16]) -> Result<SessionEvent, SessionError> {
+        if self.closed { return Err(SessionError::Closed); }
+        match self.detector.push(pcm)? {
+            crate::vad::VadEvent::None => Ok(SessionEvent::None),
+            crate::vad::VadEvent::SpeechStarted => Ok(SessionEvent::SpeechStarted { turn: self.clock.interrupt()? }),
+            crate::vad::VadEvent::Utterance { pcm, forced } => Ok(SessionEvent::Utterance { turn: self.clock.current(), pcm, forced }),
+        }
+    }
+
+    pub fn interrupt(&mut self) -> Result<u64, SessionError> {
+        if self.closed { return Err(SessionError::Closed); }
+        self.detector.reset();
+        Ok(self.clock.interrupt()?)
+    }
+
+    pub fn close(&mut self) -> Result<(), SessionError> {
+        if !self.closed {
+            self.closed = true;
+            self.detector.reset();
+            self.clock.interrupt()?;
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod session_tests {
+    use super::*;
+    #[tokio::test]
+    async fn onset_invalidates_queued_reply_and_close_rejects_ingress() {
+        let mut session = AudioSession::new(300).unwrap();
+        let (tx, mut rx) = bounded_edge(session.clock(), 2).unwrap();
+        tx.try_send(Envelope { turn: 0, frame: Frame::ReplyText("old".into()) }).unwrap();
+        let speech = [1000; crate::vad::FRAME_SAMPLES];
+        for _ in 0..2 { assert_eq!(session.ingest(&speech).unwrap(), SessionEvent::None); }
+        assert_eq!(session.ingest(&speech).unwrap(), SessionEvent::SpeechStarted { turn: 1 });
+        tx.try_send(Envelope { turn: 1, frame: Frame::ReplyText("new".into()) }).unwrap();
+        assert_eq!(rx.recv().await.unwrap().turn, 1);
+        let silence = [0; crate::vad::FRAME_SAMPLES];
+        for _ in 0..24 { session.ingest(&silence).unwrap(); }
+        assert!(matches!(session.ingest(&silence).unwrap(), SessionEvent::Utterance { turn: 1, forced: false, .. }));
+        session.close().unwrap();
+        assert!(matches!(session.ingest(&speech), Err(SessionError::Closed)));
+        assert_eq!(session.clock().current(), 2);
+        session.close().unwrap();
+        assert_eq!(session.clock().current(), 2);
+    }
+}
