@@ -512,6 +512,16 @@ impl MithiWorker {
     }
 
     fn synthesize(&self, text: &str, language: &str, voice: &str) -> Result<Vec<u8>, ModelError> {
+        self.synthesize_validating(text, language, voice, validate_tts_wav)
+    }
+
+    fn synthesize_validating(
+        &self,
+        text: &str,
+        language: &str,
+        voice: &str,
+        validate_output: fn(&[u8]) -> Result<(), ModelError>,
+    ) -> Result<Vec<u8>, ModelError> {
         let (output_dir, output_path) = create_output_location()?;
         let request = WorkerRequest {
             text,
@@ -550,7 +560,7 @@ impl MithiWorker {
                 std::fs::File::open(&output_path)
                     .and_then(|file| file.take(25 * 1024 * 1024 + 1).read_to_end(&mut audio))
                     .map_err(|_| ModelError::MissingOutput)?;
-                validate_tts_wav(&audio)?;
+                validate_output(&audio)?;
                 Ok(audio)
             })();
             // Retire a failed worker before releasing the lock. Otherwise a
@@ -613,7 +623,7 @@ impl FlashPreview {
 
     pub fn synthesize(&self, text: &str, options: &SynthesisOptions) -> Result<Vec<u8>, SwarError> {
         let (language, voice) = flash_preview_inputs(text, options)?;
-        self.0.synthesize(text, language, voice).map_err(|error| {
+        self.0.synthesize_validating(text, language, voice, validate_flash_wav).map_err(|error| {
             eprintln!("Flash preview: {error}");
             if matches!(error, ModelError::WorkerStartup(_)) {
                 SwarError::ModelUnavailable("Flash preview could not start".into())
@@ -1305,6 +1315,50 @@ mod tests {
     }
 
     #[test]
+    fn flash_retires_worker_with_wrong_pcm_format() {
+        let python = std::env::var_os("SWARAI_TEST_PYTHON")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from(if cfg!(windows) { "python" } else { "python3" }));
+        if !Command::new(&python).arg("--version").output().is_ok_and(|out| out.status.success()) {
+            eprintln!("Skipping the subprocess test; set SWARAI_TEST_PYTHON to Python 3");
+            return;
+        }
+        let root = manifest_test_dir();
+        std::fs::write(root.join("run.py"), "# fixture\n").unwrap();
+        let script = root.join("fixture_worker.py");
+        std::fs::write(&script, r#"
+import json
+from pathlib import Path
+import sys
+import wave
+
+marker = Path(sys.argv[1]) / "started"
+first = not marker.exists()
+marker.touch()
+print('{"ready":true}', flush=True)
+for line in sys.stdin:
+    request = json.loads(line)
+    with wave.open(request["output_path"], "wb") as audio:
+        audio.setparams((2 if first else 1, 2, 16000 if first else 24000, 0, "NONE", "not compressed"))
+        audio.writeframes(b"\x01\x00\x02\x00\x03\x00\x04\x00" * 120)
+    print('{"ok":true}', flush=True)
+"#).unwrap();
+        let preview = FlashPreview(MithiWorker::new(root.clone(), python, script, 1, 5));
+        let options = SynthesisOptions {
+            voice: VoiceId::F1FemaleNatural,
+            language: LanguageMode::EnglishIn,
+            style: SpeechStyle::default(),
+        };
+        assert!(matches!(preview.synthesize("Preview", &options), Err(SwarError::Inference(_))));
+        assert!(preview.0.worker.lock().unwrap().is_none());
+        let audio = preview.synthesize("Fresh preview", &options).unwrap();
+        let metadata = swarai_core::validate_pcm_wav(&audio, 1_000_000, 1000).unwrap();
+        assert_eq!((metadata.sample_rate_hz, metadata.channels), (24000, 1));
+        drop(preview);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
     fn retires_a_worker_that_reports_success_but_returns_silent_audio() {
         let python = std::env::var_os("SWARAI_TEST_PYTHON")
             .map(PathBuf::from)
@@ -1475,6 +1529,23 @@ for line in sys.stdin:
 /// Validate generated TTS output structurally before returning it to an API caller.
 /// Keep the same bounded PCM contract used at the STT ingress boundary.
 fn validate_tts_wav(audio: &[u8]) -> Result<(), ModelError> {
+    generated_wav_metadata(audio, 10 * 60 * 1000).map(|_| ())
+}
+
+fn validate_flash_wav(audio: &[u8]) -> Result<(), ModelError> {
+    // The pinned Flash worker emits 24 kHz mono PCM with at most 120 seconds.
+    // Do not expose a changed runner format as a successful preview.
+    let wav = generated_wav_metadata(audio, 120_000)?;
+    if wav.sample_rate_hz != 24_000 || wav.channels != 1 || wav.data_bytes > 24_000 * 2 * 120 {
+        return Err(ModelError::MissingOutput);
+    }
+    Ok(())
+}
+
+fn generated_wav_metadata(
+    audio: &[u8],
+    max_duration_ms: u64,
+) -> Result<swarai_core::PcmWavMetadata, ModelError> {
     // Studio downloads one complete RIFF container. Do not pass through
     // bytes that are outside it even if the PCM inside is valid.
     let declared_size = audio.get(4..8).ok_or(ModelError::MissingOutput)?;
@@ -1482,8 +1553,7 @@ fn validate_tts_wav(audio: &[u8]) -> Result<(), ModelError> {
     if riff_len != audio.len() as u64 {
         return Err(ModelError::MissingOutput);
     }
-    swarai_core::validate_generated_pcm_wav(audio, 25 * 1024 * 1024, 10 * 60 * 1000)
-        .map(|_| ())
+    swarai_core::validate_generated_pcm_wav(audio, 25 * 1024 * 1024, max_duration_ms)
         .map_err(|_| ModelError::MissingOutput)
 }
 
