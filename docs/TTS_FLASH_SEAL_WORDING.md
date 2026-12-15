@@ -22,3 +22,27 @@ At release-profile preview revision `4546acf`, Ahana and Nakul each generated tw
 - Whisper Tiny did not reliably reproduce the full negative instruction: one take merged words and one produced an unrelated English ending. The two judges therefore do not establish reliable preservation of the instruction.
 
 [Exact prompts, audio hashes and diagnostic transcripts](evidence/tts_flash_seal_instruction_contrast.json). Use the pair for blind native listening before approving either voice for real shipment instructions. No automatic rewrite or default was changed; milestone 1 remains open.
+
+## Dispatch rules with “if” and “unless”
+
+Ahana rendered 12 new fictional warehouse instructions. The check held the
+condition (an intact seal) constant and alternated the instructed action
+(dispatch or hold). Hindi, Indian English and mixed-script Hinglish each
+used compact and explicit two-branch wording.
+
+- **Indian English:** Both offline decoders recovered “If the seal is intact,
+  dispatch the parcel. Otherwise, hold it.” The corresponding compact
+  “Do not dispatch unless the seal is intact” lost a clear *unless* in
+  Whisper Tiny's transcript. For the opposite rule, the compact *if*
+  instruction passed both transcript checks, and Tiny rendered *seal* as
+  *CL* in the two-branch take. Two clauses were not a universal improvement.
+- **Hindi and Hinglish:** No take yielded the complete seal condition and
+  action in both transcripts. Several missed a word or one branch of the
+  instruction. The logged model front end retained the exact input text in
+  all 12 cases; the transcripts alone cannot tell us what a native listener
+  would hear.
+
+[Prompts, hashes, normalization and readbacks](evidence/tts_flash_conditional_dispatch.json)
+are available for a blind human comparison. The 24 kHz WAVs came from the
+local Rust preview and were checked through 8 kHz G.711 phone copies.
+No automatic rewrite, default voice, or milestone status changed.

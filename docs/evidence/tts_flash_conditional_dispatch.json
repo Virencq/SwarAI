@@ -1,0 +1,237 @@
+{
+  "route": "/v1/audio/speech/flash-preview",
+  "scope": "Fictional warehouse packaging instructions; no model approval or change to the runtime.",
+  "codec": "8 kHz mono G.711 mu-law; 300 to 3400 Hz.",
+  "clips": [
+    {
+      "name": "english_in-dispatch-compact",
+      "voice": "Ahana",
+      "language": "english_in",
+      "text": "Do not dispatch unless the seal is intact.",
+      "style": "compact",
+      "expected_action_if_seal_intact": "dispatch",
+      "duration_s": 2.875,
+      "full_sha256": "882724005547f8025a62e32c94dad1cd2937443543fa1f20b3e0deaed7a25ffe",
+      "phone_sha256": "994eab72601b07441de44ec211bba711246ca9a32c43b10dcd135ab817c765f5",
+      "swift": "Do not dispatch unless the sale is intact.",
+      "whisper_tiny": "Do not dispatch and list the seal is intact.",
+      "normalized": "Do not dispatch unless the seal is intact.",
+      "phonemes": "dˈu nˌɑt dəspˈæʧ ənlˈɛs ðə sˈiᵊl ɪz ɪntˈækt."
+    },
+    {
+      "name": "english_in-dispatch-two_clause",
+      "voice": "Ahana",
+      "language": "english_in",
+      "text": "If the seal is intact, dispatch the parcel. Otherwise, hold it.",
+      "style": "two_clause",
+      "expected_action_if_seal_intact": "dispatch",
+      "duration_s": 4.875,
+      "full_sha256": "1d9284aec4f6e7353d869533a04fb6dad23cfbf072914192b32e414e01b111ec",
+      "phone_sha256": "a0b742a25c676c937a82a833f177dce6832399e18d5d5b6a3d8f4a821db86d22",
+      "swift": "If the seal is intact, dispatch the parcel otherwise hold it.",
+      "whisper_tiny": "If the seal is intact, dispatch the parcel, otherwise hold it.",
+      "normalized": "If the seal is intact, dispatch the parcel. Otherwise, hold it.",
+      "phonemes": "ˌɪf ðə sˈiᵊl ɪz ɪntˈækt, dəspˈæʧ ðə pˈɑɹsᵊl. ˈʌðəɹwˌIz, hˈOld ɪt."
+    },
+    {
+      "name": "english_in-hold-compact",
+      "voice": "Ahana",
+      "language": "english_in",
+      "text": "Do not dispatch if the seal is intact.",
+      "style": "compact",
+      "expected_action_if_seal_intact": "hold",
+      "duration_s": 2.4,
+      "full_sha256": "96172992fd6a2db92ae523fd99df15947ba9be9aaa1c2b36c88a34aef320bafb",
+      "phone_sha256": "560f435d6626281ad97706c5eec1a2f0fb343bf1402d45284b9e8a3f332e46a1",
+      "swift": "Do not dispatch if the seal is intact.",
+      "whisper_tiny": "Do not dispatch if the seal is intact.",
+      "normalized": "Do not dispatch if the seal is intact.",
+      "phonemes": "dˈu nˌɑt dəspˈæʧ ɪf ðə sˈiᵊl ɪz ɪntˈækt."
+    },
+    {
+      "name": "english_in-hold-two_clause",
+      "voice": "Ahana",
+      "language": "english_in",
+      "text": "If the seal is intact, hold the parcel. Otherwise, dispatch it.",
+      "style": "two_clause",
+      "expected_action_if_seal_intact": "hold",
+      "duration_s": 4.775,
+      "full_sha256": "b35e9838d24ee500fd8a851ddc38127560bfead05983c137ffac3409cdef2f30",
+      "phone_sha256": "d3be4c0cfd10641d35e6ba8588d23cdaaf29ff3fa8e044e0191fbb189d94816c",
+      "swift": "If the seal is intact, hold the parcel otherwise dispatch it.",
+      "whisper_tiny": "If the CL is intact, hold the parcel, otherwise dispatch it.",
+      "normalized": "If the seal is intact, hold the parcel. Otherwise, dispatch it.",
+      "phonemes": "ˌɪf ðə sˈiᵊl ɪz ɪntˈækt, hˈOld ðə pˈɑɹsᵊl. ˈʌðəɹwˌIz, dəspˈæʧ ɪt."
+    },
+    {
+      "name": "hindi_in-dispatch-compact",
+      "voice": "Ahana",
+      "language": "hindi_in",
+      "text": "जब तक सील सही न हो, पार्सल मत भेजिए।",
+      "style": "compact",
+      "expected_action_if_seal_intact": "dispatch",
+      "duration_s": 3.1,
+      "full_sha256": "25507a379055c39f4ad4ffa3cb284afd7f8285df331ab0ba9d2183b59f69d97d",
+      "phone_sha256": "e7d374a8c01b2c5d9ba9de3333bfab2ee55c3b3ecf88053b9dffa0210239357b",
+      "swift": "Jab tak seal sahi na ho parcel mat bhejen.",
+      "whisper_tiny": "Till till ksil sahi naho, pasal madheje.",
+      "normalized": "जब तक सील सही न हो, पार्सल मत भेजिए।",
+      "phonemes": "ɟˈʌb tˌək sˈiːl sˈʌhi nˈə hoː, pˈaːrsəl mˈʌt bʰˈeːɟɪˌeː."
+    },
+    {
+      "name": "hindi_in-dispatch-two_clause",
+      "voice": "Ahana",
+      "language": "hindi_in",
+      "text": "अगर सील सही है, तो पार्सल भेजिए। वरना पार्सल रोकिए।",
+      "style": "two_clause",
+      "expected_action_if_seal_intact": "dispatch",
+      "duration_s": 4.35,
+      "full_sha256": "bf3e02eb5e83cb01cb552fbdbc137f53cc80cea743f95796ee5780f2c9e17b44",
+      "phone_sha256": "c2a16b8cfe3c7dd96701e7e236862bee4849d6d065d4063279f3ea2dc8ebc5b4",
+      "swift": "Agar c hi sahi hai to parcel bhejie varna parcel rukie.",
+      "whisper_tiny": "If you have seen it, then share it with me.",
+      "normalized": "अगर सील सही है, तो पार्सल भेजिए। वरना पार्सल रोकिए।",
+      "phonemes": "ˌʌɡəɾ sˈiːl sˈʌhi hɛː, tˈoː pˈaːrsəl bʰˈeːɟɪˌeː. ʋˈʌɾnˌaː pˈaːrsəl ɾˈoːkɪˌeː."
+    },
+    {
+      "name": "hindi_in-hold-compact",
+      "voice": "Ahana",
+      "language": "hindi_in",
+      "text": "अगर सील सही है, तो पार्सल मत भेजिए।",
+      "style": "compact",
+      "expected_action_if_seal_intact": "hold",
+      "duration_s": 3.0,
+      "full_sha256": "233555b710e8c770710d3a3105454f13b686f9631d21ae4fd89738a0563649ed",
+      "phone_sha256": "3435a83166fc86442f69f470289acac55ea2e0ed187d58216385e09d74a7922c",
+      "swift": "Agar seal sahi hai to parcel mat bheje.",
+      "whisper_tiny": "Achar Seel sahi hai, tu parsel mathe je.",
+      "normalized": "अगर सील सही है, तो पार्सल मत भेजिए।",
+      "phonemes": "ˌʌɡəɾ sˈiːl sˈʌhi hɛː, tˈoː pˈaːrsəl mˈʌt bʰˈeːɟɪˌeː."
+    },
+    {
+      "name": "hindi_in-hold-two_clause",
+      "voice": "Ahana",
+      "language": "hindi_in",
+      "text": "अगर सील सही है, तो पार्सल रोकिए। वरना पार्सल भेजिए।",
+      "style": "two_clause",
+      "expected_action_if_seal_intact": "hold",
+      "duration_s": 4.35,
+      "full_sha256": "5f03c327379b96cbb89bba6e46faf80eb4f824f47c2fc46c38a9b1ab2738dfda",
+      "phone_sha256": "55566b477b64bdd46061bd6b4a29c207f4443fd33b8981c1f27b195ed2b7fb5d",
+      "swift": "Agar seal sahi hai to parcel rukie varna parcel bhejen.",
+      "whisper_tiny": "Agar scene sahi hai, tu parsel ru khe vana parsel bhe je.",
+      "normalized": "अगर सील सही है, तो पार्सल रोकिए। वरना पार्सल भेजिए।",
+      "phonemes": "ˌʌɡəɾ sˈiːl sˈʌhi hɛː, tˈoː pˈaːrsəl ɾˈoːkɪˌeː. ʋˈʌɾnˌaː pˈaːrsəl bʰˈeːɟɪˌeː."
+    },
+    {
+      "name": "hinglish_in-dispatch-compact",
+      "voice": "Ahana",
+      "language": "hinglish_in",
+      "text": "जब तक seal सही न हो, parcel dispatch मत कीजिए।",
+      "style": "compact",
+      "expected_action_if_seal_intact": "dispatch",
+      "duration_s": 3.65,
+      "full_sha256": "0d19a504a7a47d997a77bd4189a582daed2ba8a1307d92bca5ad64da19b2951a",
+      "phone_sha256": "ec036e1b56e4d712cbb6f9d104736aed9f68f97c27fd1fa21003ae71e5ef7b2c",
+      "swift": "Jab tak sale sahi na ho, parcel dispatch mat kijie.",
+      "whisper_tiny": "Till now taksiyal sahi naho, pasal dispatch matkijje.",
+      "normalized": "जब तक seal सही न हो, parcel dispatch मत कीजिए।",
+      "phonemes": "ɟˈʌb tˌək sˈiᵊl sˈʌhi nˈə hoː, pˈɑɹsᵊl dəspˈæʧ mˈʌt kˈiːɟɪˌeː."
+    },
+    {
+      "name": "hinglish_in-dispatch-two_clause",
+      "voice": "Ahana",
+      "language": "hinglish_in",
+      "text": "अगर seal सही है, तो parcel भेजिए। वरना parcel रोकिए।",
+      "style": "two_clause",
+      "expected_action_if_seal_intact": "dispatch",
+      "duration_s": 4.4,
+      "full_sha256": "6ef237a27d1358f4881ca899e00198798a7c1bd21a68f519fe53c6a4b2c11895",
+      "phone_sha256": "8b08674a2814ba8a8313e1db627d3a52bcc576d5a15d714cd53bcd1fb9209f3e",
+      "swift": "Agar seal sahi hai to parcel bhejie varna parcel roke.",
+      "whisper_tiny": "If the seal is right, then it is the parcel of the parcel.",
+      "normalized": "अगर seal सही है, तो parcel भेजिए। वरना parcel रोकिए।",
+      "phonemes": "ˌʌɡəɾ sˈiᵊl sˈʌhi hɛː, tˈoː pˈɑɹsᵊl bʰˈeːɟɪˌeː. ʋˈʌɾnˌaː pˈɑɹsᵊl ɾˈoːkɪˌeː."
+    },
+    {
+      "name": "hinglish_in-hold-compact",
+      "voice": "Ahana",
+      "language": "hinglish_in",
+      "text": "अगर seal सही है, तो parcel dispatch मत कीजिए।",
+      "style": "compact",
+      "expected_action_if_seal_intact": "hold",
+      "duration_s": 3.525,
+      "full_sha256": "1ba51929bd13f2e4e6874cae85c2ffe0422b5eab101134d8ef17797612ac5303",
+      "phone_sha256": "3c30a63a81e9e066c59f7c388e0b2ca8da2f27e63b05d97d2d17e9e963b1400e",
+      "swift": "Agar sale sahi hai to parcel despatch mat kijie.",
+      "whisper_tiny": "Agarsil Sahi hai, tu pasal despatch matkijhe.",
+      "normalized": "अगर seal सही है, तो parcel dispatch मत कीजिए।",
+      "phonemes": "ˌʌɡəɾ sˈiᵊl sˈʌhi hɛː, tˈoː pˈɑɹsᵊl dəspˈæʧ mˈʌt kˈiːɟɪˌeː."
+    },
+    {
+      "name": "hinglish_in-hold-two_clause",
+      "voice": "Ahana",
+      "language": "hinglish_in",
+      "text": "अगर seal सही है, तो parcel रोकिए। वरना parcel भेजिए।",
+      "style": "two_clause",
+      "expected_action_if_seal_intact": "hold",
+      "duration_s": 4.475,
+      "full_sha256": "fed9dae22774216a3542ea1006285f03c9ef39ad90811717d3adb08bc78ebbaf",
+      "phone_sha256": "e74f62ee65a7ab2e0b1d9804b79c7cc543c3db08cc62f69490950ee44c89d752",
+      "swift": "Agar CL sahi hai to paasil rukie varna paasil bhejen.",
+      "whisper_tiny": "If the seal is right, you pass it. Vana Passal Vijay.",
+      "normalized": "अगर seal सही है, तो parcel रोकिए। वरना parcel भेजिए।",
+      "phonemes": "ˌʌɡəɾ sˈiᵊl sˈʌhi hɛː, tˈoː pˈɑɹsᵊl ɾˈoːkɪˌeː. ʋˈʌɾnˌaː pˈɑɹsᵊl bʰˈeːɟɪˌeː."
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "runtime_branch_head": "3ec75f07c37a6cab204b8985333de9317f5a5bf4",
+  "protocol": "Ahana only. Contrast dispatch versus hold when the seal is intact, in compact and explicit two-clause prompts.",
+  "assessment": {
+    "criteria": "Strict readable transcript must preserve the object (seal), the intact condition, and the correct action or prohibition. This is manual comparison of two automatic transcripts, not listening.",
+    "both_strict": [
+      "english_in-dispatch-two_clause",
+      "english_in-hold-compact"
+    ],
+    "english": "The compact unless cue was unclear in Tiny; the equivalent two-clause dispatch wording preserved both actions and the condition in both decoders. For the opposite rule, the compact if phrasing passed, while Tiny transcribed seal as CL in its two-clause variant.",
+    "hindi_hinglish": "No prompt preserved every critical cue in both transcripts. Several outputs garbled seal, split negation, or omitted a branch; these are not safe replacements.",
+    "normalization": "All twelve logged front-end normalized strings retained the exact input text. A decoder mismatch does not establish that Flash deleted words or that a native listener would mishear them.",
+    "recommendation": "Compare the two explicit Indian English clauses with the compact unless prompt by ear. Leave defaults, automatic rewrite, voice selection and milestone status unchanged."
+  }
+}

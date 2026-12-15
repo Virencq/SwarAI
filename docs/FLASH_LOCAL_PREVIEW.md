@@ -11,6 +11,12 @@ the Roman spellings were read back inconsistently. The two offline
 recognizers agreed on the English controls, but not on all corrected
 Hinglish clips. This is a preview safeguard, not a listening sign-off.
 
+For an Indian English rule with `unless`, compare the compact line with
+explicit `if … otherwise …` wording and listen to both. In one
+[dispatch check](TTS_FLASH_SEAL_WORDING.md#dispatch-rules-with-if-and-unless),
+both offline transcripts recovered the explicit dispatch rule; neither
+form was consistently clearer for all rules or languages.
+
 ## Setup on Ubuntu
 
 Start in the repository root on `feat/voice-id-api-boundary` with stable Rust and Python 3.12 (the baseline used to verify this build). The packages and weights are downloaded once. The English pronunciation pipeline is pinned to the [spaCy 3.8.0 wheel and its published checksum](https://github.com/explosion/spacy-models/releases/tag/en_core_web_sm-3.8.0). Use a new model directory; no model or executable is downloaded by the inference worker.
