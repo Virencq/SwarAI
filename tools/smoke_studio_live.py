@@ -170,6 +170,9 @@ def check(port: int, width: int, all_voices: bool = False) -> None:
             ("english_in", "Parcel MAT BHEJNA."),
             ("hinglish_in", "अभी parcel mat bhejna।"),
             ("hinglish_in", "अभी parcel bhejna mat।"),
+            ("hinglish_in", "रिपोर्ट आने तक dispatch nahi karna।"),
+            ("hinglish_in", "रिपोर्ट आने तक dispatch karna mat।"),
+            ("english_in", "Please dispatch NAHIN\u202FKARNA."),
         ):
             page.select_option("#ttsLang", mode)
             editor.fill(text)
@@ -182,12 +185,14 @@ def check(port: int, width: int, all_voices: bool = False) -> None:
             })
             assert response.status == 400
             assert response.json()["error"] == "flash_preview_roman_prohibition"
+        page.select_option("#ttsLang", "hinglish_in")
         editor.fill("Packing से पहले main power on मत कीजिए।")
         expect(generate).to_be_enabled()
         editor.fill("इस order में cash on delivery available नहीं है।")
         expect(generate).to_be_enabled()
         for text in ("अभी parcel नहीं भेजना।", "अभी parcel मत भेजना।",
-                     "अभी parcel भेजना मत।", "अभी parcel भेजना।"):
+                     "अभी parcel भेजना मत।", "अभी parcel भेजना।",
+                     "रिपोर्ट आने तक dispatch नहीं करना।", "रिपोर्ट आने तक dispatch करना मत।"):
             editor.fill(text)
             expect(generate).to_be_enabled()
             expect(editor).to_have_value(text)

@@ -1,0 +1,118 @@
+{
+  "clips": [
+    {
+      "name": "mixed-nahi-karna",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "text": "रिपोर्ट आने तक dispatch nahi karna।",
+      "source_seconds": 2.45,
+      "source_sha256": "22745909c2e6fa03f40ebb3fa88a1586a0bcf18281a7948a3d78284dc1d879b1",
+      "phone_sha256": "d92f2b5247733d643cda61b431110217b7a54cc06805acbdf619f241fd83c2c9",
+      "swift": "Report aane tak dispatch na hi karna.",
+      "whisper_tiny": "Repot anitak despatch nahi karna.",
+      "candidate": "blocked_400"
+    },
+    {
+      "name": "mixed-karna-mat",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "text": "रिपोर्ट आने तक dispatch karna mat।",
+      "source_seconds": 2.425,
+      "source_sha256": "42e624ac54748525a72937b4126d4237396558997957046f89428f87ed151907",
+      "phone_sha256": "3ddbd32bf166743ff61a773c4bbb19f85e39d5dbd948b344aa2cb32bf6f94d94",
+      "swift": "Report aane tak dispatch karna mat.",
+      "whisper_tiny": "Report anitha k Despatch Karnamat.",
+      "candidate": "blocked_400"
+    },
+    {
+      "name": "mixed-nahin-karna",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "text": "अभी invoice nahin karna।",
+      "source_seconds": 1.825,
+      "source_sha256": "998f0c75c909225cc9eda02c056dee310eb62368d80a686634952a6a74e5796d",
+      "phone_sha256": "2900329195466a62b71232633aa399ee1d98cea806ee0634baa661fe794d4152",
+      "swift": "",
+      "whisper_tiny": "now he invoits nahin garna.",
+      "candidate": "blocked_400"
+    },
+    {
+      "name": "tagged-en-nahi-karna",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "text": "Please dispatch nahi karna.",
+      "source_seconds": 1.65,
+      "source_sha256": "d575189df9ad9b4d50bea17070e9591bbfa329cc574ef1fea79f884192546497",
+      "phone_sha256": "aae2a19be279e5bcb494a94b0293f0d66ffb88ade11db008dad9bd1d70563e19",
+      "swift": "Please dispatch na hi karna.",
+      "whisper_tiny": "Please dispatch Nahi Kanna.",
+      "candidate": "blocked_400"
+    },
+    {
+      "name": "mixed-devanagari",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "text": "रिपोर्ट आने तक dispatch नहीं करना।",
+      "source_seconds": 2.2,
+      "source_sha256": "6669e9d8d477a31711908f66cb0ec1380d0fbe2afced3e993cc8d815007f8534",
+      "phone_sha256": "f2922dac790f89d1c32d60e071ad0122f71f65aad76daadf5bb20bc90ab3a799",
+      "swift": "Report aane tak dispatch nahin karna.",
+      "whisper_tiny": "Repoot anitak despach nahi karna.",
+      "candidate": "original_wav_sha256_unchanged"
+    },
+    {
+      "name": "english-mat",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "text": "Place the packing mat on the table.",
+      "source_seconds": 2.0,
+      "source_sha256": "eba030a0eb97ac88887fa53f841164f1f7bf465a15bab715ece1dab21ed6f4be",
+      "phone_sha256": "7f83348691a8cb20384a593975d3265e8f75e4105a2af2ba975073af53385de1",
+      "swift": "Place the packing mat on the table.",
+      "whisper_tiny": "place the packing mat on the table.",
+      "candidate": "original_wav_sha256_unchanged"
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "repository_baseline": "f38cdcf3886cc38953a8b86bdc54039b0dd278d5",
+  "synthetic": true,
+  "human_listening": false,
+  "phone_codec": "8 kHz mono G.711 mu-law encode/decode with 300–3400 Hz filter",
+  "conclusion": "One recognizer fused karna mat; a separate Roman invoice line produced no transcript in Swift. This motivated a narrow manual rewrite prompt, not a production decision or a claim that a person heard the opposite instruction."
+}

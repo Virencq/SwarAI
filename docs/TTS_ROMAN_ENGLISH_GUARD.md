@@ -39,3 +39,17 @@ python tools/probe_roman_guard.py \
 ```
 
 Both offline runs returned byte-identical [token-level evidence](evidence/tts_roman_english_guard.json).
+
+### Do not rely on Roman “nahi karna” or “karna mat”
+
+The prior preview accepted both phrases in mixed-script shipment instructions.
+In the [local phone-audio rehearsal](evidence/tts_flash_roman_karna_guard.json),
+one automatic readback fused “karna mat”, and the judges disagreed on another
+Roman instruction. These results do not establish what a listener would hear
+or that either line reversed the instruction.
+
+The Flash preview now asks for Devanagari instead of the
+tested adjacent Roman phrases, or for an Indian English restatement. For example, use **नहीं करना** or **करना मत**.
+It leaves script text unchanged. The spoken Devanagari control and an English
+sentence about a packing mat kept identical WAV bytes. The rule does not
+cover every Roman Hindi phrasing and does not approve a production voice.

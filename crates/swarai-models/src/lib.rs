@@ -929,11 +929,13 @@ pub fn flash_preview_has_roman_prohibition(text: &str) -> bool {
                 && ["kijiye", "keejiye", "kariye", "karo", "karna", "bhejna"]
                     .iter().any(|verb| token.eq_ignore_ascii_case(verb));
             let negative = ["nahi", "nahin"].iter().any(|word| previous.eq_ignore_ascii_case(word))
-                && ["hai", "hain", "bhejna"]
+                && ["hai", "hain", "bhejna", "karna"]
                     .iter().any(|word| token.eq_ignore_ascii_case(word));
-            let dispatch_prohibition = previous.eq_ignore_ascii_case("bhejna") && token.eq_ignore_ascii_case("mat");
+            let trailing_prohibition = ["bhejna", "karna"]
+                .iter().any(|verb| previous.eq_ignore_ascii_case(verb))
+                && token.eq_ignore_ascii_case("mat");
             previous = token;
-            command || negative || dispatch_prohibition
+            command || negative || trailing_prohibition
         })
     })
 }
@@ -1166,6 +1168,9 @@ mod flash_preview_tests {
             "Parcel NAHIN\u{202F}BHEJNA.",
             "Parcel MAT BHEJNA.",
             "Parcel bhejna\u{202F}mat.",
+            "Please dispatch nahi karna.",
+            "Please dispatch NAHIN\u{202F}KARNA.",
+            "Please dispatch KARNA MAT.",
         ] {
             assert!(flash_preview_has_roman_prohibition(text), "{text}");
             assert!(flash_preview_inputs(text, &options).is_err(), "{text}");
@@ -1185,6 +1190,10 @@ mod flash_preview_tests {
             "Part BHEJNA MAT-19.",
             "Bhejna. Mat is a sample name.",
             "Nahi. Hai will collect it.",
+            "Nahi. Karna will collect it.",
+            "Karna. Mat is a sample name.",
+            "Part NAHI-KARNA-21.",
+            "Part KARNA MAT-21.",
         ] {
             assert!(!flash_preview_has_roman_prohibition(text), "{text}");
             assert!(flash_preview_inputs(text, &options).is_ok(), "{text}");
