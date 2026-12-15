@@ -907,18 +907,21 @@ pub fn flash_preview_has_invalid_numeric_date(text: &str) -> bool {
         })
 }
 
-/// Catch a small set of Roman-Hindi prohibitions that Flash routes through
+/// Catch a small set of Roman-Hindi negatives that Flash routes through
 /// English, even when the rest of the script contains Devanagari.
 pub fn flash_preview_has_roman_prohibition(text: &str) -> bool {
     const BREAKS: &str = "\r\n.,!?;:()[]{}।॥\"'‘’“”";
     const GAPS: [char; 5] = [' ', '\t', '\u{00A0}', '\u{2009}', '\u{202F}'];
     text.split(|c| BREAKS.contains(c)).any(|span| {
-        let mut previous_is_mat = false;
+        let mut previous: &str = "";
         span.split(GAPS).filter(|token| !token.is_empty()).any(|token| {
-            let found = previous_is_mat && ["kijiye", "keejiye", "kariye", "karo", "karna"]
-                .iter().any(|verb| token.eq_ignore_ascii_case(verb));
-            previous_is_mat = token.eq_ignore_ascii_case("mat");
-            found
+            let command = previous.eq_ignore_ascii_case("mat")
+                && ["kijiye", "keejiye", "kariye", "karo", "karna"]
+                    .iter().any(|verb| token.eq_ignore_ascii_case(verb));
+            let negative = ["nahi", "nahin"].iter().any(|word| previous.eq_ignore_ascii_case(word))
+                && ["hai", "hain"].iter().any(|word| token.eq_ignore_ascii_case(word));
+            previous = token;
+            command || negative
         })
     })
 }
@@ -1145,6 +1148,8 @@ mod flash_preview_tests {
             "Switch on mat\u{202F}karna.",
             "mat keejiye",
             "mat kariye",
+            "Cash on delivery available nahi hai.",
+            "Items NAHIN hain.",
         ] {
             assert!(flash_preview_has_roman_prohibition(text), "{text}");
             assert!(flash_preview_inputs(text, &options).is_err(), "{text}");
@@ -1155,6 +1160,9 @@ mod flash_preview_tests {
             "Replace the mat. Karo can collect it.",
             "Address the mat\nKaro department.",
             "Do not turn on the main power before packing.",
+            "Check brand Nahi for delivery.",
+            "Reference NAHI-HAI-19.",
+            "Nahi. Hai will collect it.",
         ] {
             assert!(!flash_preview_has_roman_prohibition(text), "{text}");
             assert!(flash_preview_inputs(text, &options).is_ok(), "{text}");
@@ -1162,6 +1170,8 @@ mod flash_preview_tests {
         let mixed = SynthesisOptions { language: LanguageMode::HinglishIn, ..options };
         assert!(flash_preview_inputs("Packing से पहले main power on mat kijiye।", &mixed).is_err());
         assert!(flash_preview_inputs("Packing से पहले main power on मत कीजिए।", &mixed).is_ok());
+        assert!(flash_preview_inputs("इस order में available nahin hai।", &mixed).is_err());
+        assert!(flash_preview_inputs("इस order में available नहीं है।", &mixed).is_ok());
     }
 
     #[test]

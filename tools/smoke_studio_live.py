@@ -117,6 +117,8 @@ def check(port: int, width: int, all_voices: bool = False) -> None:
         for mode, text in (
             ("english_in", "Main power on mat kijiye."),
             ("hinglish_in", "Packing से पहले main power on mat kijiye।"),
+            ("english_in", "Cash on delivery available nahi hai."),
+            ("hinglish_in", "इस order में cash on delivery available nahin hai।"),
         ):
             page.select_option("#ttsLang", mode)
             editor.fill(text)
@@ -130,6 +132,8 @@ def check(port: int, width: int, all_voices: bool = False) -> None:
             assert response.status == 400
             assert response.json()["error"] == "flash_preview_roman_prohibition"
         editor.fill("Packing से पहले main power on मत कीजिए।")
+        expect(generate).to_be_enabled()
+        editor.fill("इस order में cash on delivery available नहीं है।")
         expect(generate).to_be_enabled()
         editor.fill("Please dispatch se pehle battery backup check kar lijiye.")
         expect(output).to_be_hidden()

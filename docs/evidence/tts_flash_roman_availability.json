@@ -1,0 +1,135 @@
+{
+  "baseline_commit": "958a5fd2174c5bdc0c7f09f3f1fce37f55eba096",
+  "clips": [
+    {
+      "name": "roman-en",
+      "language": "english_in",
+      "text": "Cash on delivery available nahi hai.",
+      "seconds": 2.175,
+      "full_sha256": "a9c9b563c9190d10568d20c68106ef3ccc45efdb951913985860792b262fbda2",
+      "phone_sha256": "be5dad04dbd3b73f71f7baf91e140eca316ab2d2349fca82ccdda4c3c895070e",
+      "swift": "Cash on delivery available na hi hai.",
+      "whisper_tiny": "Cash on delivery available is not high."
+    },
+    {
+      "name": "roman-mix",
+      "language": "hinglish_in",
+      "text": "इस order में cash on delivery available nahin hai।",
+      "seconds": 3.15,
+      "full_sha256": "1c63c397ac4a57af1019f1a0c0ef992fb5df5e1acb7804863d6a52e310df401f",
+      "phone_sha256": "94938797921b579dc8df4fb5b6351d5f24ae2a90b4252bd804a8447e3912c595",
+      "swift": "Is order mein cash on delivery available nahin nai.",
+      "whisper_tiny": "This order may cache on delivery available nahin hai."
+    },
+    {
+      "name": "negative-mix",
+      "language": "hinglish_in",
+      "text": "इस order में cash on delivery available नहीं है।",
+      "seconds": 3.1,
+      "full_sha256": "735399c033654e287953b82d5a5f48411b0e6d6de2557a9339fd001947013a28",
+      "phone_sha256": "a8dd014af3f0b06e22f3ec9aca0e137ac9b55f7a0fcd81429ffb1e11f96e5994",
+      "swift": "Is order mein cash on delivery available nahin hai.",
+      "whisper_tiny": "This order is not available in cash on delivery."
+    },
+    {
+      "name": "positive-mix",
+      "language": "hinglish_in",
+      "text": "इस order में cash on delivery available है।",
+      "seconds": 2.825,
+      "full_sha256": "66f6655253c9670b84ba46dde8fa8110cbff06a9d0e208708fb61676856ca570",
+      "phone_sha256": "be9a4d1684047c8b7091969bf9975a773a05996b0dbe4077759590af2be9efe1",
+      "swift": "Is order mein cash on delivery available hai.",
+      "whisper_tiny": "This order is cash on delivery available."
+    },
+    {
+      "name": "negative-en",
+      "language": "english_in",
+      "text": "Cash on delivery is not available.",
+      "seconds": 2.2,
+      "full_sha256": "fcee26ebbb8efb1dd22d70d4aa0812d03b379f55d86302e4c2edeac9c4d3114b",
+      "phone_sha256": "501b451a928ccaeac7b43c42239c712533070672424de912488f8887fe853302",
+      "swift": "Cash on delivery is not available.",
+      "whisper_tiny": "Cash on delivery is not available."
+    },
+    {
+      "name": "positive-en",
+      "language": "english_in",
+      "text": "Cash on delivery is available.",
+      "seconds": 1.8,
+      "full_sha256": "5e725c764eda1e664c5974f05e1d5b0b3bca692e70dc6be02a3fb3fb857d6a9a",
+      "phone_sha256": "69568360b523999c4e54d6ac59206aa216cdf0269871a4d9148edc6fd1da67c2",
+      "swift": "Cash on delivery is available.",
+      "whisper_tiny": "Cash on delivery is available."
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "frontend_trace": [
+    {
+      "name": "roman-en",
+      "normalized": "Cash on delivery available nahi hai.",
+      "phonemes": "kˈæʃ ˌɔn dəlˈɪvəɹi əvˈAləbᵊl nˈɑhI hˈI."
+    },
+    {
+      "name": "roman-mix",
+      "normalized": "इस order में cash on delivery available nahin hai।",
+      "phonemes": "ˈɪs ˈɔɹdəɹ mˈẽː kˈæʃ ˌɔn dəlˈɪvəɹi əvˈAləbᵊl nˈæhɪn hˈI."
+    },
+    {
+      "name": "negative-mix",
+      "normalized": "इस order में cash on delivery available नहीं है।",
+      "phonemes": "ˈɪs ˈɔɹdəɹ mˈẽː kˈæʃ ˌɔn dəlˈɪvəɹi əvˈAləbᵊl nˈʌhĩ hɛː."
+    },
+    {
+      "name": "positive-mix",
+      "normalized": "इस order में cash on delivery available है।",
+      "phonemes": "ˈɪs ˈɔɹdəɹ mˈẽː kˈæʃ ˌɔn dəlˈɪvəɹi əvˈAləbᵊl hɛː."
+    },
+    {
+      "name": "negative-en",
+      "normalized": "Cash on delivery is not available.",
+      "phonemes": "kˈæʃ ˌɔn dəlˈɪvəɹi ɪz nˌɑt əvˈAləbᵊl."
+    },
+    {
+      "name": "positive-en",
+      "normalized": "Cash on delivery is available.",
+      "phonemes": "kˈæʃ ˌɔn dəlˈɪvəɹi ɪz əvˈAləbᵊl."
+    }
+  ],
+  "scope": "Pinned local Flash Ahana. Offline readbacks are not human comprehension or release acceptance."
+}

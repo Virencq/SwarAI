@@ -162,3 +162,21 @@ so this does not establish a meaning error or warrant stripping joiners
 from pasted Hindi. Keep the original script and listen to names or unusual
 pasted words before relying on them. The [test inputs, traces and hashes](evidence/tts_flash_devanagari_encodings.json)
 record this one diagnostic; no preview defaults or release gates changed.
+
+### Availability statements written as `nahi hai`
+
+In two fictional cash-on-delivery examples, the pinned model pronounced
+`nahi hai` or `nahin hai` using English letter sounds, including when a
+sentence already contained Devanagari. The two phone-band recognizers
+returned inconsistent wording for the Roman examples. Both recognized
+the plain English “is not available” control. The mixed-script Devanagari
+control retained the negation in both readbacks, but one phrased the
+object differently. These are diagnostic transcripts, not a listening
+sign-off.
+
+The preview now uses the same draft-preserving warning for the exact
+two-word forms `nahi hai`, `nahin hai`, `nahi hain` and `nahin hain`.
+It does not infer meaning from a single name or reinterpret an identifier.
+Studio asks for Devanagari or explicit English and does not edit the
+script. See [the source lines, phonemes, phone hashes and readbacks](evidence/tts_flash_roman_availability.json).
+Roman Hinglish is still not supported.

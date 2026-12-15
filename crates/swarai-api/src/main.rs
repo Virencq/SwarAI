@@ -185,7 +185,7 @@ async fn flash_preview_speech(
         return error_response(
             StatusCode::BAD_REQUEST,
             "flash_preview_roman_prohibition",
-            "Flash can misread Roman Hindi instructions such as mat kijiye. Write the Hindi words in Devanagari (मत कीजिए) or restate the instruction in English.",
+            "Flash can misread Roman Hindi instructions such as mat kijiye or nahi hai. Write the Hindi words in Devanagari (मत कीजिए or नहीं है) or restate the instruction in English.",
         );
     }
     if request.text.chars().count() <= FLASH_PREVIEW_MAX_CHARS && flash_preview_has_leading_decimal(&request.text) {
