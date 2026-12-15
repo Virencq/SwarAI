@@ -399,7 +399,12 @@ async fn realtime_loop(
     state: AppState,
 ) {
     use axum::extract::ws::Message;
-    use swarai_core::pipeline::SessionEvent;
+    use swarai_core::pipeline::{SessionEvent, ConversationHistory, Exchange, Frame, bounded_edge, MAX_TEXT_BYTES};
+    let mut history = ConversationHistory::new(8).expect("valid history capacity");
+    let clock = admitted.session().clock().clone();
+    let (reply_tx, mut reply_rx) = bounded_edge(&clock, 8).expect("valid queue capacity");
+    let mut pending: Option<(u64, String, String)> = None;
+    let mut reply_task: Option<tokio::task::JoinHandle<()>> = None;
     let (results_tx, mut results_rx) = tokio::sync::mpsc::channel::<(u64, serde_json::Value)>(1);
     loop {
         let message = tokio::select! {
@@ -407,10 +412,49 @@ async fn realtime_loop(
                 Some(Ok(message)) => message,
                 _ => break,
             },
+            reply = reply_rx.recv() => {
+                if let Some(reply) = reply {
+                    if !clock.is_current(reply.turn) { continue; }
+                    let event = match reply.frame {
+                        Frame::ReplyText(text) => {
+                            if let Some((turn, _, full)) = pending.as_mut() {
+                                if *turn == reply.turn && full.len() + text.len() <= MAX_TEXT_BYTES { full.push_str(&text); }
+                            }
+                            serde_json::json!({"type":"reply_delta","turn":reply.turn,"text":text})
+                        },
+                        Frame::EndTurn => {
+                            if let Some((turn, user, assistant)) = pending.take() {
+                                if turn == reply.turn { let _ = history.commit(&clock, turn, Exchange { user, assistant }); }
+                            }
+                            serde_json::json!({"type":"reply_done","turn":reply.turn})
+                        },
+                        _ => continue,
+                    };
+                    if socket.send(Message::Text(event.to_string().into())).await.is_err() { break; }
+                }
+                continue;
+            },
             result = results_rx.recv() => {
                 if let Some((turn, event)) = result {
-                    if admitted.session().clock().is_current(turn) &&
-                        socket.send(Message::Text(event.to_string().into())).await.is_err() { break; }
+                    if !clock.is_current(turn) { continue; }
+                    if socket.send(Message::Text(event.to_string().into())).await.is_err() { break; }
+                    if event["type"] == "transcript_final" {
+                        if let (Some(provider), Some(user)) = (state.llm.clone(), event.pointer("/transcript/text").and_then(|v| v.as_str())) {
+                            if user.trim().is_empty() || user.len() > MAX_TEXT_BYTES { continue; }
+                            if let Some(task) = reply_task.take() { task.abort(); }
+                            let user = user.to_owned();
+                            pending = Some((turn, user.clone(), String::new()));
+                            let snapshot = history.clone();
+                            let output = reply_tx.clone();
+                            let clock = clock.clone();
+                            let tx = results_tx.clone();
+                            reply_task = Some(tokio::spawn(async move {
+                                if provider.stream_reply(turn, &user, &snapshot, clock.clone(), output).await.is_err() && clock.is_current(turn) {
+                                    let _ = tx.send((turn, serde_json::json!({"type":"error","code":"llm_failed","turn":turn}))).await;
+                                }
+                            }));
+                        }
+                    }
                 }
                 continue;
             }
@@ -456,8 +500,13 @@ async fn realtime_loop(
             Message::Ping(_) | Message::Pong(_) => continue,
             _ => serde_json::json!({"type":"error","code":"unsupported_message"}),
         };
+        if event["type"] == "speech_started" || event["type"] == "interrupted" {
+            pending = None;
+            if let Some(task) = reply_task.take() { task.abort(); }
+        }
         if socket.send(Message::Text(event.to_string().into())).await.is_err() { break; }
     }
+    if let Some(task) = reply_task.take() { task.abort(); }
 }
 
  
