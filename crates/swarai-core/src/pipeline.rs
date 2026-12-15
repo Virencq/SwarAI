@@ -299,3 +299,71 @@ mod session_tests {
         assert_eq!(session.clock().current(), 2);
     }
 }
+
+
+/// Admission control for local conversational sessions. The permit is held
+/// for the lifetime of the admitted session, including transport cleanup.
+#[derive(Clone)]
+pub struct SessionPool {
+    permits: Arc<tokio::sync::Semaphore>,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum AdmissionError {
+    #[error("session limit must be between 1 and 64")]
+    InvalidLimit,
+    #[error("session capacity exhausted or admission closed")]
+    Unavailable,
+    #[error(transparent)]
+    Session(#[from] SessionError),
+}
+
+pub struct AdmittedSession {
+    session: AudioSession,
+    _permit: tokio::sync::OwnedSemaphorePermit,
+}
+
+impl SessionPool {
+    pub fn new(limit: usize) -> Result<Self, AdmissionError> {
+        if !(1..=64).contains(&limit) { return Err(AdmissionError::InvalidLimit); }
+        Ok(Self { permits: Arc::new(tokio::sync::Semaphore::new(limit)) })
+    }
+
+    pub fn try_open(&self, threshold: u16) -> Result<AdmittedSession, AdmissionError> {
+        let permit = self.permits.clone().try_acquire_owned().map_err(|_| AdmissionError::Unavailable)?;
+        Ok(AdmittedSession { session: AudioSession::new(threshold)?, _permit: permit })
+    }
+
+    pub fn available(&self) -> usize { self.permits.available_permits() }
+
+    /// Reject new sessions; existing sessions remain owned by their transports.
+    pub fn stop_admission(&self) { self.permits.close(); }
+}
+
+impl AdmittedSession {
+    pub fn session(&mut self) -> &mut AudioSession { &mut self.session }
+}
+
+impl Drop for AdmittedSession {
+    fn drop(&mut self) { let _ = self.session.close(); }
+}
+
+#[cfg(test)]
+mod admission_tests {
+    use super::*;
+    #[test]
+    fn capacity_is_bounded_and_recovered() {
+        assert!(SessionPool::new(0).is_err());
+        let pool = SessionPool::new(1).unwrap();
+        assert!(pool.try_open(0).is_err());
+        assert_eq!(pool.available(), 1);
+        let mut session = pool.try_open(300).unwrap();
+        let clock = session.session().clock().clone();
+        assert!(matches!(pool.try_open(300), Err(AdmissionError::Unavailable)));
+        drop(session);
+        assert_eq!(clock.current(), 1);
+        assert_eq!(pool.available(), 1);
+        pool.stop_admission();
+        assert!(matches!(pool.try_open(300), Err(AdmissionError::Unavailable)));
+    }
+}
