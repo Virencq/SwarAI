@@ -3,6 +3,7 @@ from collections import defaultdict
 from copy import deepcopy
 import hashlib
 import json
+import os
 from pathlib import Path
 import random
 import sys
@@ -46,6 +47,58 @@ class VoiceMatchTests(unittest.TestCase):
         for secret in (*VOICES, *LINES, *LINES.values()):
             self.assertNotIn(secret, page)
         self.assertIn(key["pack"], page)
+
+    @unittest.skipUnless(os.environ.get("SWARAI_CHROMIUM"), "requires local Chromium and Playwright")
+    def test_browser_does_not_count_seeking_as_full_playback(self):
+        from playwright.sync_api import sync_playwright
+
+        def short_test_clip(data):
+            sample = hashlib.sha256(data).digest()[:2]
+            stream = io.BytesIO()
+            with wave.open(stream, "wb") as wav:
+                wav.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
+                wav.writeframes((sample + b"\x00\x00") * 1600)
+            return stream.getvalue()
+
+        with patch("pack_flash_voice_match.read_manifest", return_value=(self.wavs, DEFAULT_CORPUS)), \
+             patch("pack_flash_voice_match.phone_audio", side_effect=short_test_clip):
+            render(Path("."), self.out, random.Random(7))
+        with sync_playwright() as p:
+            browser = p.chromium.launch(executable_path=os.environ["SWARAI_CHROMIUM"])
+            page = browser.new_page(offline=True, viewport={"width": 320, "height": 720})
+            page.goto((self.out / "listen.html").as_uri())
+            for field in page.locator("select").all():
+                field.select_option("unsure")
+            page.evaluate("""async () => {
+                const clips = [...document.querySelectorAll('audio')];
+                for (const [index, clip] of clips.entries()) {
+                    const loaded = new Promise(resolve => clip.addEventListener('loadedmetadata', resolve, {once:true}));
+                    clip.preload = 'metadata';
+                    clip.load();
+                    await loaded;
+                    clip.currentTime = index === 0 ? clip.duration - .10 : 0;
+                    const ended = new Promise(resolve => clip.addEventListener('ended', resolve, {once:true}));
+                    await clip.play();
+                    await ended;
+                }
+            }""")
+            button = page.get_by_role("button", name="Download voice matches")
+            button.click()
+            self.assertIn("Finish listening to Round 1 clip A", page.locator("#status").inner_text())
+            self.assertTrue(page.locator("audio").first.evaluate("clip => clip === document.activeElement"))
+            page.locator("audio").first.evaluate("""async clip => {
+                clip.currentTime = 0;
+                const ended = new Promise(resolve => clip.addEventListener('ended', resolve, {once:true}));
+                await clip.play();
+                await ended;
+            }""")
+            with page.expect_download() as download:
+                button.click()
+            answers = json.loads(download.value.path().read_text(encoding="utf-8"))
+            key = json.loads((self.out / "key.json").read_text(encoding="utf-8"))
+            self.assertEqual(answers["pack"], key["pack"])
+            self.assertEqual([x["choice"] for x in answers["answers"]], ["unsure"] * 4)
+            browser.close()
 
     def test_reference_positions_are_balanced_within_each_gender(self):
         for seed in range(100):

@@ -52,6 +52,19 @@ const status = document.getElementById('status');
 for (const player of players) {
   player.onplay = () => players.filter(other => other !== player).forEach(other => other.pause());
   player.addEventListener('ended', () => {
+    // Seeking to the end also fires 'ended'. Count the recorded playback
+    // ranges instead, allowing only a short media-clock rounding gap.
+    let covered = 0;
+    for (let i = 0; i < player.played.length; i++) {
+      covered += player.played.end(i) - player.played.start(i);
+    }
+    const duration = player.duration;
+    if (!Number.isFinite(duration) || duration <= 0 || covered <= 0 || duration - covered > 0.05) {
+      if (!finished.has(player)) {
+        status.textContent = `Play all of ${player.getAttribute('aria-label')} before downloading.`;
+      }
+      return;
+    }
     finished.add(player);
     status.textContent = finished.size === players.length
       ? 'All clips finished. Complete any remaining answers and download.'
