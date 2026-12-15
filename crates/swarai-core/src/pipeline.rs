@@ -425,6 +425,7 @@ pub struct Exchange {
     pub assistant: String,
 }
 
+#[derive(Clone)]
 pub struct ConversationHistory {
     entries: std::collections::VecDeque<Exchange>,
     capacity: usize,
