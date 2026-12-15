@@ -60,3 +60,29 @@ environments generated [the same 12 WAVs byte for byte](evidence/tts_flash_depen
 on Linux. This does not establish native Windows readiness, naturalness,
 factory CPU performance or commercial voice provenance.
 
+
+## Newer CPU Torch candidate
+
+The scanner skipped the exact `2.8.0+cpu` wheel, so a follow-up looked up
+the base package versions separately. It returned nine advisory entries
+for `2.8.0` (including duplicate records) and none for `2.13.0` in this
+lookup. This does not determine whether an individual advisory applies
+to the pinned Flash workflow, nor does it clear the CPU wheel or its
+bundled libraries. Keep the preview on loopback with the pinned assets;
+do not load arbitrary models or make it a public service.
+
+[The CPU-only candidate wheel](https://download.pytorch.org/whl/cpu/torch/)
+ran all 12 reference prompts on Linux with no other packages changed.
+All WAV frame counts matched, but none of the WAVs were byte-identical;
+the largest difference was 31 on the signed 16-bit PCM scale. The local
+Chromium check passed. In this single replay the warm complete-WAV median
+rose from 2.479 s to 2.814 s. That is not live latency, an audibility result,
+or a factory benchmark. [Comparison data](evidence/tts_flash_cpu_torch_candidate.json).
+
+The reference pin remains unchanged pending comparison on the target CPU.
+For an isolated comparison only, follow the normal Flash setup in a fresh
+environment and replace its Torch install with
+`python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.13.0+cpu'`.
+Do not use the optional Linux constraints file for this alternate run:
+it pins the reference Torch build. Use the same model and prompts. A
+Windows x64 wheel exists for Python 3.12; native execution was not tested.
