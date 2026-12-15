@@ -410,7 +410,7 @@ async fn realtime_loop(
     let (reply_tx, mut reply_rx) = bounded_edge(&clock, 8).expect("valid queue capacity");
     let mut pending: Option<(u64, String, String)> = None;
     let mut segmenter = swarai_core::pipeline::SpeechSegmenter::new(180).expect("valid segment size");
-    let mut reply_task: Option<tokio::task::JoinHandle<()>> = None;
+    let mut reply_task: Option<AbortOnDrop> = None;
     let mut audio_sequence = 0u32;
     let mut muted_turn: Option<u64> = None;
     let (tts_tx, tts_rx) = tokio::sync::mpsc::channel(8);
@@ -486,7 +486,7 @@ async fn realtime_loop(
                     if event["type"] == "transcript_final" {
                         if let (Some(provider), Some(user)) = (state.llm.clone(), event.pointer("/transcript/text").and_then(|v| v.as_str())) {
                             if user.trim().is_empty() || user.len() > MAX_TEXT_BYTES { continue; }
-                            if let Some(task) = reply_task.take() { task.abort(); }
+                            drop(reply_task.take());
                             let user = user.to_owned();
                             segmenter.reset();
                             pending = Some((turn, user.clone(), String::new()));
@@ -494,11 +494,11 @@ async fn realtime_loop(
                             let output = reply_tx.clone();
                             let clock = clock.clone();
                             let tx = results_tx.clone();
-                            reply_task = Some(tokio::spawn(async move {
+                            reply_task = Some(AbortOnDrop(tokio::spawn(async move {
                                 if provider.stream_reply(turn, &user, &snapshot, clock.clone(), output).await.is_err() && clock.is_current(turn) {
                                     let _ = tx.send((turn, serde_json::json!({"type":"error","code":"llm_failed","turn":turn}))).await;
                                 }
-                            }));
+                            })));
                         }
                     }
                 }
@@ -551,11 +551,11 @@ async fn realtime_loop(
             audio_sequence = 0;
             muted_turn = None;
             segmenter.reset();
-            if let Some(task) = reply_task.take() { task.abort(); }
+            drop(reply_task.take());
         }
         if socket.send(Message::Text(event.to_string().into())).await.is_err() { break; }
     }
-    if let Some(task) = reply_task.take() { task.abort(); }
+    drop(reply_task.take());
 }
 
  
