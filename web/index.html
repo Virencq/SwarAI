@@ -324,7 +324,12 @@ async function refreshHealth() {
     const res = await fetch('/health', {cache:'no-store', signal:check.signal});
     if (!res.ok) throw Error('HTTP ' + res.status);
     const h = await res.json();
-    if (h.status !== 'ok') throw Error('Unexpected engine status');
+    if (h?.status !== 'ok' || h.service !== 'swarai-api' ||
+        typeof h.version !== 'string' || !h.version.trim() ||
+        !['tts_configured','tts_product_ready','tts_flash_preview_configured','stt_configured'].every(key => typeof h[key] === 'boolean') ||
+        (h.tts_product_ready && !h.tts_configured)) {
+      throw Error('The engine status response was incomplete or inconsistent.');
+    }
     apiOnline = true;
     ready = h.tts_product_ready === true;
     flashPreview = !ready && h.tts_flash_preview_configured === true;

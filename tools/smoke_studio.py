@@ -36,7 +36,16 @@ with sync_playwright() as pw:
   def health(r):
    if state.get('offline'):
     r.fulfill(status=503, json={'status':'not-ready'}); return
-   r.fulfill(json={'status':'ok','version':'0.1.0','tts_configured':True,'tts_product_ready':state['ready'],'tts_flash_preview_configured':state['flash'],'stt_configured':False})
+   payload={'status':'ok','service':'swarai-api','version':'0.1.0','tts_configured':True,'tts_product_ready':state['ready'],'tts_flash_preview_configured':state['flash'],'stt_configured':False}
+   if state.get('invalid_health') == 'partial':
+    del payload['tts_flash_preview_configured']
+   elif state.get('invalid_health') == 'wrong_service':
+    payload['service'] = 'another-local-api'
+   elif state.get('invalid_health') == 'wrong_type':
+    payload['tts_flash_preview_configured'] = 'true'
+   elif state.get('invalid_health') == 'inconsistent':
+    payload.update(tts_configured=False, tts_product_ready=True)
+   r.fulfill(json=payload)
   def speech(r):
    sends.append(r.request.post_data_json)
    if state['response']=='bad':r.fulfill(status=429,json={'message':'Engine busy. Retry shortly.'})
@@ -424,10 +433,22 @@ with sync_playwright() as pw:
   expect(page.get_by_text('Audio ready.')).to_be_visible()
   original=take.get_attribute('href')
   assert len(preview_sends)==count_before+2
-  state['offline']=True
   page.get_by_text('Engine information',exact=True).click()
   restart=page.get_by_role('button',name='Check engine again')
   draft='Please quotation भेज दीजिए।'
+  for invalid_health in ('partial','wrong_service','wrong_type','inconsistent'):
+   state['invalid_health']=invalid_health
+   restart.click()
+   expect(page.locator('#details')).to_contain_text('engine status response was incomplete or inconsistent')
+   expect(editor).to_have_value(draft)
+   expect(generate).to_be_disabled()
+   expect(take).to_have_attribute('href',original)
+   expect(page.get_by_role('radio',name='Ahana Female · Candidate',exact=True)).to_be_visible()
+  state.pop('invalid_health')
+  restart.click()
+  expect(generate).to_be_enabled()
+  expect(take).to_have_attribute('href',original)
+  state['offline']=True
   restart.click()
   expect(page.get_by_text('API unavailable',exact=True)).to_be_visible()
   expect(editor).to_have_value(draft)

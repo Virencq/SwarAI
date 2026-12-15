@@ -129,6 +129,34 @@ def check(port: int, width: int, all_voices: bool = False) -> None:
 
         editor = page.locator("#ttsText")
         hint = page.locator("#flashInputHint")
+        page.get_by_text("Engine information", exact=True).click()
+        recheck = page.get_by_role("button", name="Check engine again")
+        saved_url = download.get_attribute("href")
+        saved_script = editor.input_value()
+
+        def incomplete_status(route):
+            status = route.fetch(max_retries=0)
+            body = status.json()
+            assert status.ok and body["tts_flash_preview_configured"]
+            del body["tts_flash_preview_configured"]
+            route.fulfill(response=status, json=body)
+
+        health_url = base + "/health"
+        page.route(health_url, incomplete_status)
+        recheck.click()
+        expect(page.locator("#details")).to_contain_text("engine status response was incomplete or inconsistent")
+        expect(generate).to_be_disabled()
+        expect(editor).to_have_value(saved_script)
+        expect(download).to_have_attribute("href", saved_url)
+        with page.expect_download() as kept:
+            download.click()
+        assert kept.value.path().read_bytes() == original_download
+        page.unroute(health_url, incomplete_status)
+        recheck.click()
+        expect(generate).to_be_enabled()
+        expect(download).to_have_attribute("href", saved_url)
+        page.get_by_text("Engine information", exact=True).click()
+        print(f"{width}px incomplete engine status preserved actual audio and draft; complete status restored generation.", flush=True)
         # Stall one repeat in the browser. Aborting this wait must not change
         # the draft or previous WAV, claim server cancellation, or replay it.
         stop_wait = page.get_by_role("button", name="Stop waiting", exact=True)
