@@ -1,0 +1,201 @@
+{
+  "source_commit": "9da4da32113d447e633b6ef6949948ce2fb001a2",
+  "phone_conversion": "300–3400 Hz bandpass, G.711 mu-law, 8 kHz mono PCM",
+  "method": "Local CPU execution of the original pinned runner, matched scripts; no Studio slot changed.",
+  "clips": [
+    {
+      "name": "anirban-hindi",
+      "language": "hindi_in",
+      "text": "नमस्ते। आपका ऑर्डर तैयार है। भेजने से पहले हम बैटरी की जाँच करेंगे।",
+      "voice": "anirban",
+      "duration_seconds": 4.75,
+      "runner_seconds": 4.411,
+      "full_sha256": "99d6572fd15eea168c683f0604e146237518a1a5f8a6cf9d82e0e89a0840cffa",
+      "phone_sha256": "b18298152e8def8b5befb45a2cea70369d599b719aa56e737a307ef0e23b5e07",
+      "swift": "Namaste, aapka order taiyaar hai. Bhejne se pahle ham battery ki jaanch karenge.",
+      "whisper_tiny": "Namaste, your order is ready. We will change the battery first.",
+      "reviewed_full_battery_check_before_sending": {
+        "swift": true,
+        "whisper_tiny": false
+      }
+    },
+    {
+      "name": "siddhant-hindi",
+      "language": "hindi_in",
+      "text": "नमस्ते। आपका ऑर्डर तैयार है। भेजने से पहले हम बैटरी की जाँच करेंगे।",
+      "voice": "siddhant",
+      "duration_seconds": 4.825,
+      "runner_seconds": 3.318,
+      "full_sha256": "4f4e7cabcb1a2b6accbc1676518f449cf44e7ab7c5538a571e9c1b602ff9e635",
+      "phone_sha256": "fd1e0916b3dc5cecc81002aef17549831afd0c8cc881bffbb2ce742d12b81e25",
+      "swift": "Namaste, aapka order taiyaar hai. Bhejne se pahle ham battery ki jaanch karenge.",
+      "whisper_tiny": "Namaste, your order is ready. We will change our battery first.",
+      "reviewed_full_battery_check_before_sending": {
+        "swift": true,
+        "whisper_tiny": false
+      }
+    },
+    {
+      "name": "anirban-indian-english",
+      "language": "english_in",
+      "text": "Hello. Your order is ready. We will check the battery before dispatch.",
+      "voice": "anirban",
+      "duration_seconds": 4.25,
+      "runner_seconds": 2.476,
+      "full_sha256": "416ac41c69a6eb3c969fa0a43a2e89f19e9977069a7575345a823d82924b4dc5",
+      "phone_sha256": "6901fb5c37945c751c094d2e366e6807996c9d3d2a02623ef6d4a2ae669a99d0",
+      "swift": "Hello, your order is ready. We will check the battery before dispatch.",
+      "whisper_tiny": "Hello. Your order is ready. We will check the battery before dispatch.",
+      "reviewed_full_battery_check_before_sending": {
+        "swift": true,
+        "whisper_tiny": true
+      }
+    },
+    {
+      "name": "siddhant-indian-english",
+      "language": "english_in",
+      "text": "Hello. Your order is ready. We will check the battery before dispatch.",
+      "voice": "siddhant",
+      "duration_seconds": 4.325,
+      "runner_seconds": 2.423,
+      "full_sha256": "10e778ece1147da73b42b59187a96c6c1c79200cd02a5ce16daa836bd4a0e893",
+      "phone_sha256": "2d61a5da5e40fc6281d8569ed971476f8da2db4f9862b37083a4d97fbf8be72d",
+      "swift": "Hello, your order is ready. We will check the battery before dispatch.",
+      "whisper_tiny": "Hello, your order is ready. We will check the battery before dispatch.",
+      "reviewed_full_battery_check_before_sending": {
+        "swift": true,
+        "whisper_tiny": true
+      }
+    },
+    {
+      "name": "anirban-hinglish-latin",
+      "language": "hinglish_in",
+      "text": "नमस्ते। आपका order ready है। Dispatch से पहले हम battery check करेंगे।",
+      "voice": "anirban",
+      "duration_seconds": 4.4,
+      "runner_seconds": 3.145,
+      "full_sha256": "37d8f33f817d0e6c8955a6ac96a2288fdcf6ff12267e800e91c5f9f04bf8cb31",
+      "phone_sha256": "56017bb8fde49a85a1f51ecfbd9f42de84e8d4ed3c900398e1927cfbdfe619d2",
+      "swift": "Namaste, aapka order ready hai. This path se pahle ham battery check karenge.",
+      "whisper_tiny": "Namaste, your order ready is ready. Dispatch in the first batch, we will battery check.",
+      "reviewed_full_battery_check_before_sending": {
+        "swift": false,
+        "whisper_tiny": false
+      }
+    },
+    {
+      "name": "siddhant-hinglish-latin",
+      "language": "hinglish_in",
+      "text": "नमस्ते। आपका order ready है। Dispatch से पहले हम battery check करेंगे।",
+      "voice": "siddhant",
+      "duration_seconds": 4.55,
+      "runner_seconds": 2.854,
+      "full_sha256": "a2a5e86fbacd69789a9ca3f208c9e870cbc2841dcacb0b362a7f4bd88bcfba68",
+      "phone_sha256": "e91374bc81dfc3654e250ca328b42225b586f9087360bbacd5d20fbb8160ad2f",
+      "swift": "Namaste, aapka order ready hai, despite se pahle ham battery check karenge.",
+      "whisper_tiny": "Namaste, your order is ready. Dispatch in the first batch, we will check battery.",
+      "reviewed_full_battery_check_before_sending": {
+        "swift": false,
+        "whisper_tiny": false
+      }
+    },
+    {
+      "name": "anirban-hinglish-plain",
+      "language": "hinglish_in",
+      "text": "नमस्ते। आपका order ready है। भेजने से पहले हम battery check करेंगे।",
+      "voice": "anirban",
+      "duration_seconds": 4.5,
+      "runner_seconds": 2.936,
+      "full_sha256": "f487f219a2dc238184f255975ba4eafc95bd00917df784aec0f0530ba73f0d51",
+      "phone_sha256": "508c3d35a19bf903454903056d100652e857b563d8636b0a20b24dcd430e8b68",
+      "swift": "Namaste, aapka order ready hai. Bhejne se pahle ham battery check karenge.",
+      "whisper_tiny": "Namaste, your order is ready, we will talk about Bhijna.",
+      "reviewed_full_battery_check_before_sending": {
+        "swift": true,
+        "whisper_tiny": false
+      }
+    },
+    {
+      "name": "siddhant-hinglish-plain",
+      "language": "hinglish_in",
+      "text": "नमस्ते। आपका order ready है। भेजने से पहले हम battery check करेंगे।",
+      "voice": "siddhant",
+      "duration_seconds": 4.9,
+      "runner_seconds": 2.992,
+      "full_sha256": "5c2e6f605858ab260a002b7d03d066849dca31e22a17c0593c751f696eebbab0",
+      "phone_sha256": "61e524fa93acaf78c664dd316325c030cc4601282252800f18823ef1f7b6c97a",
+      "swift": "Namaste, aapka order ready hai. Bhejne se pahle ham battery check karenge.",
+      "whisper_tiny": "Namaste. Your order is ready. We will check the battery first.",
+      "reviewed_full_battery_check_before_sending": {
+        "swift": true,
+        "whisper_tiny": false
+      }
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "schema": 1,
+  "reference_checks": {
+    "distinct_phone_wavs": 8,
+    "known_anirban_source_wavs_reproduced_byte_for_byte": 3,
+    "speaker_conditioning": {
+      "writer_indices": {
+        "anirban": 6,
+        "siddhant": 9
+      },
+      "writer_rows_equal": false,
+      "identical_decoder_ref_rows": 0,
+      "decoder_ref_rows_compared": 510
+    }
+  },
+  "assessment": {
+    "full_instruction_in_both_readbacks": {
+      "anirban": 1,
+      "siddhant": 1,
+      "cases_per_voice": 4
+    },
+    "hinglish": "Plain भेजने wording preserved both action and timing in Swift for both voices. Tiny lost the dispatch relation for Siddhant and the instruction for Anirban. This is an offline recognition diagnostic, not a listener verdict.",
+    "decision": "Do not replace a Studio slot or approve a voice from this probe.",
+    "not_verified": [
+      "perceived speaker distinctness",
+      "human intelligibility and naturalness",
+      "voice usage and redistribution rights",
+      "factory CPU performance"
+    ]
+  }
+}
