@@ -404,6 +404,7 @@ async fn realtime_loop(
     let clock = admitted.session().clock().clone();
     let (reply_tx, mut reply_rx) = bounded_edge(&clock, 8).expect("valid queue capacity");
     let mut pending: Option<(u64, String, String)> = None;
+    let mut segmenter = swarai_core::pipeline::SpeechSegmenter::new(180).expect("valid segment size");
     let mut reply_task: Option<tokio::task::JoinHandle<()>> = None;
     let (results_tx, mut results_rx) = tokio::sync::mpsc::channel::<(u64, serde_json::Value)>(1);
     loop {
@@ -415,14 +416,20 @@ async fn realtime_loop(
             reply = reply_rx.recv() => {
                 if let Some(reply) = reply {
                     if !clock.is_current(reply.turn) { continue; }
+                    let mut segments = Vec::new();
                     let event = match reply.frame {
                         Frame::ReplyText(text) => {
                             if let Some((turn, _, full)) = pending.as_mut() {
                                 if *turn == reply.turn && full.len() + text.len() <= MAX_TEXT_BYTES { full.push_str(&text); }
                             }
+                            match segmenter.push(&text) {
+                                Ok(parts) => segments = parts,
+                                Err(_) => { segmenter.reset(); continue; }
+                            }
                             serde_json::json!({"type":"reply_delta","turn":reply.turn,"text":text})
                         },
                         Frame::EndTurn => {
+                            if let Some(tail) = segmenter.finish() { segments.push(tail); }
                             if let Some((turn, user, assistant)) = pending.take() {
                                 if turn == reply.turn { let _ = history.commit(&clock, turn, Exchange { user, assistant }); }
                             }
@@ -431,6 +438,11 @@ async fn realtime_loop(
                         _ => continue,
                     };
                     if socket.send(Message::Text(event.to_string().into())).await.is_err() { break; }
+                    for text in segments {
+                        if !clock.is_current(reply.turn) { break; }
+                        let event = serde_json::json!({"type":"speech_segment","turn":reply.turn,"text":text});
+                        if socket.send(Message::Text(event.to_string().into())).await.is_err() { return; }
+                    }
                 }
                 continue;
             },
@@ -443,6 +455,7 @@ async fn realtime_loop(
                             if user.trim().is_empty() || user.len() > MAX_TEXT_BYTES { continue; }
                             if let Some(task) = reply_task.take() { task.abort(); }
                             let user = user.to_owned();
+                            segmenter.reset();
                             pending = Some((turn, user.clone(), String::new()));
                             let snapshot = history.clone();
                             let output = reply_tx.clone();
@@ -502,6 +515,7 @@ async fn realtime_loop(
         };
         if event["type"] == "speech_started" || event["type"] == "interrupted" {
             pending = None;
+            segmenter.reset();
             if let Some(task) = reply_task.take() { task.abort(); }
         }
         if socket.send(Message::Text(event.to_string().into())).await.is_err() { break; }
