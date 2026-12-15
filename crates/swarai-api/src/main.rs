@@ -347,6 +347,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let app = Router::new()
         .route("/", get(studio))
+        .route("/admin/voices", get(|| async { Html(include_str!("../../../web/admin-voices.html")) }))
         .route("/realtime-capture.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript")], include_str!("../../../web/realtime-capture.js")) }))
         .route("/health", get(health))
         .route("/v1/voices", get(voices))
