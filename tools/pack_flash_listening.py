@@ -35,23 +35,36 @@ TEMPLATE = """<!doctype html>
 </style>
 <main>
 <h1>SwarAI listening check</h1>
-<p>Play each phone-quality clip at its normal speed. Before looking up any answer, write what you heard in either script. Note any words you’re unsure of. Rate how natural the delivery sounds for an Indian listener.</p>
+<p>Play each phone-quality clip through to the end at its normal speed. Before looking up any answer, write what you heard in either script. Note any words you’re unsure of. Rate how natural the delivery sounds for an Indian listener.</p>
 <p>__CORPUS_GUIDE__ No results are submitted automatically.</p>
 <form id="review">
 __GROUPS__
+<p id="playback-progress">Clips finished: 0 of 12</p>
 <button type="submit">Download listening results</button>
 <p id="status" role="status"></p>
 </form>
 </main>
 <script>
 const players = Array.from(document.querySelectorAll('audio'));
+const finished = new Set();
+const progress = document.getElementById('playback-progress');
+const status = document.getElementById('status');
 for (const player of players) {
   player.addEventListener('play', () => {
     for (const other of players) if (other !== player) other.pause();
   });
+  player.addEventListener('ended', () => {
+    finished.add(player);
+    progress.textContent = 'Clips finished: ' + finished.size + ' of ' + players.length;
+  });
 }
 document.getElementById('review').addEventListener('submit', event => {
   event.preventDefault();
+  const unfinished = players.find(player => !finished.has(player));
+  if (unfinished) {
+    status.textContent = 'Play ' + unfinished.getAttribute('aria-label') + ' to the end before downloading results.';
+    return;
+  }
   const form = new FormData(event.currentTarget);
   const responses = Array.from(document.querySelectorAll('fieldset[data-clip]'), el => {
     const id = el.dataset.clip;
@@ -62,7 +75,7 @@ document.getElementById('review').addEventListener('submit', event => {
     return {id, distinct: form.get(id+'-distinct'), notes: form.get(id+'-notes').trim()};
   });
   if (responses.some(row => !row.heard)) {
-    document.getElementById('status').textContent = 'Write what you heard for each clip, or enter “unclear”.';
+    status.textContent = 'Write what you heard for each clip, or enter “unclear”.';
     return;
   }
   const payload = {schema:1, pack: '__PACK__', responses, sets};
@@ -75,7 +88,7 @@ document.getElementById('review').addEventListener('submit', event => {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 3000);
-  document.getElementById('status').textContent = 'Results downloaded. Share the JSON with the person running this test.';
+  status.textContent = 'Results downloaded. Share the JSON with the person running this test.';
 });
 </script>
 </html>
