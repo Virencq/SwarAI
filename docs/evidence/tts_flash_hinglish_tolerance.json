@@ -1,0 +1,163 @@
+{
+  "source_commit": "d427cd90948302fc661aa0c134cb6e704b910410",
+  "phone_conversion": "300–3400 Hz bandpass, G.711 mu-law, 8 kHz mono PCM",
+  "clips": [
+    {
+      "name": "english-compact-ahana",
+      "case": "english-compact",
+      "language": "english_in",
+      "voice": "ahana",
+      "text": "The permitted variation is ±2 millimeters.",
+      "normalized": "The permitted variation is plus or minus two millimeters.",
+      "phonemes": "ðə pəɹmˈɪTᵻd vˌɛɹiˈAʃən ɪz plˈʌs ɔɹ mˈInəs tˈu mˈɪləmˌiTəɹz.",
+      "duration_seconds": 3.7,
+      "phone_sha256": "918870477f25056f4d54f55e2cd85cdc175465ed73a3e00faeead51130cb7040",
+      "full_sha256": "24584e9b53344f87b62c02ec45acd2953b69426c3f0b36276b00caa68c2e313c",
+      "swift": "The permitted variation is plus or minus 2 milimitar.",
+      "whisper_tiny": "the permitted variation is plus or minus 2 millimeters."
+    },
+    {
+      "name": "english-compact-nakul",
+      "case": "english-compact",
+      "language": "english_in",
+      "voice": "nakul",
+      "text": "The permitted variation is ±2 millimeters.",
+      "normalized": "The permitted variation is plus or minus two millimeters.",
+      "phonemes": "ðə pəɹmˈɪTᵻd vˌɛɹiˈAʃən ɪz plˈʌs ɔɹ mˈInəs tˈu mˈɪləmˌiTəɹz.",
+      "duration_seconds": 3.475,
+      "phone_sha256": "550289f0ece64e048f11d083eec5a64f5cc5aba6a7c469f8ac5641154d581526",
+      "full_sha256": "10f30f135722d9b3d944292482d94b618ecbaeeb2974d50d0983fab883739fbf",
+      "swift": "The permitted variation is plus or minus 2 milimitar.",
+      "whisper_tiny": "The permitted variation is plus or minus 2 millimeters."
+    },
+    {
+      "name": "english-expanded-ahana",
+      "case": "english-expanded",
+      "language": "english_in",
+      "voice": "ahana",
+      "text": "The permitted variation is plus or minus two millimeters.",
+      "normalized": "The permitted variation is plus or minus two millimeters.",
+      "phonemes": "ðə pəɹmˈɪTᵻd vˌɛɹiˈAʃən ɪz plˈʌs ɔɹ mˈInəs tˈu mˈɪləmˌiTəɹz.",
+      "duration_seconds": 3.7,
+      "phone_sha256": "918870477f25056f4d54f55e2cd85cdc175465ed73a3e00faeead51130cb7040",
+      "full_sha256": "24584e9b53344f87b62c02ec45acd2953b69426c3f0b36276b00caa68c2e313c",
+      "swift": "The permitted variation is plus or minus 2 milimitar.",
+      "whisper_tiny": "the permitted variation is plus or minus 2 millimeters."
+    },
+    {
+      "name": "english-expanded-nakul",
+      "case": "english-expanded",
+      "language": "english_in",
+      "voice": "nakul",
+      "text": "The permitted variation is plus or minus two millimeters.",
+      "normalized": "The permitted variation is plus or minus two millimeters.",
+      "phonemes": "ðə pəɹmˈɪTᵻd vˌɛɹiˈAʃən ɪz plˈʌs ɔɹ mˈInəs tˈu mˈɪləmˌiTəɹz.",
+      "duration_seconds": 3.475,
+      "phone_sha256": "550289f0ece64e048f11d083eec5a64f5cc5aba6a7c469f8ac5641154d581526",
+      "full_sha256": "10f30f135722d9b3d944292482d94b618ecbaeeb2974d50d0983fab883739fbf",
+      "swift": "The permitted variation is plus or minus 2 milimitar.",
+      "whisper_tiny": "The permitted variation is plus or minus 2 millimeters."
+    },
+    {
+      "name": "hinglish-compact-ahana",
+      "case": "hinglish-compact",
+      "language": "hinglish_in",
+      "voice": "ahana",
+      "text": "इस fixture की tolerance ±2 millimeters है।",
+      "normalized": "इस fixture की tolerance धन-ऋण दो millimeters है।",
+      "phonemes": "ˈɪs fˈɪksʧəɹ ki tˈɑləɹəns dʰˈʌn ɾˈɪɳ dˈoː mˈɪləmˌiTəɹz hɛː.",
+      "duration_seconds": 3.525,
+      "phone_sha256": "9dfea3cfa048b5350239b415cc6f98b267a90fe07d7e5239dcfd483d0f0d93e9",
+      "full_sha256": "2ce90915de61a4bc448351c6389433938e502f3e754a1d46bbc5318d4c730e8c",
+      "swift": "Is fixture ki tolerance dhan rahe do milimitar hain.",
+      "whisper_tiny": "This fixture key tolerance thundrin 2 millimetres."
+    },
+    {
+      "name": "hinglish-compact-nakul",
+      "case": "hinglish-compact",
+      "language": "hinglish_in",
+      "voice": "nakul",
+      "text": "इस fixture की tolerance ±2 millimeters है।",
+      "normalized": "इस fixture की tolerance धन-ऋण दो millimeters है।",
+      "phonemes": "ˈɪs fˈɪksʧəɹ ki tˈɑləɹəns dʰˈʌn ɾˈɪɳ dˈoː mˈɪləmˌiTəɹz hɛː.",
+      "duration_seconds": 3.275,
+      "phone_sha256": "6727e11d977f0420c4fc71f1cab02bca194aca20a46c07bcb726c2520222bd84",
+      "full_sha256": "b864ad833216ba2fb932fe100b52bab778e804d97a67b3010ea21e70d89688aa",
+      "swift": "Is fixture ki tolerance dhan rahn do milimitar hain.",
+      "whisper_tiny": "This fixture key tolerance hundred and two millimetres."
+    },
+    {
+      "name": "hinglish-expanded-ahana",
+      "case": "hinglish-expanded",
+      "language": "hinglish_in",
+      "voice": "ahana",
+      "text": "इस fixture की tolerance दो millimeters कम या ज़्यादा है।",
+      "normalized": "इस fixture की tolerance दो millimeters कम या ज्यादा है।",
+      "phonemes": "ˈɪs fˈɪksʧəɹ ki tˈɑləɹəns dˈoː mˈɪləmˌiTəɹz kˈʌm jˈaː zjˈaːdaː hɛː.",
+      "duration_seconds": 3.8,
+      "phone_sha256": "5728c1aca15cb8fbc6d2e8dfd8ba3feb695cc162f7b6b69e0672d48847ad90a9",
+      "full_sha256": "e7321583725f1cd567934e9e33851a42e7aa6711f2798659eb3abd84a5035a20",
+      "swift": "Is fixture ki tolerance do milimitar kaam ya zyaada hai.",
+      "whisper_tiny": "This fixture's tolerance 2 millimetres come yaziyada."
+    },
+    {
+      "name": "hinglish-expanded-nakul",
+      "case": "hinglish-expanded",
+      "language": "hinglish_in",
+      "voice": "nakul",
+      "text": "इस fixture की tolerance दो millimeters कम या ज़्यादा है।",
+      "normalized": "इस fixture की tolerance दो millimeters कम या ज्यादा है।",
+      "phonemes": "ˈɪs fˈɪksʧəɹ ki tˈɑləɹəns dˈoː mˈɪləmˌiTəɹz kˈʌm jˈaː zjˈaːdaː hɛː.",
+      "duration_seconds": 3.575,
+      "phone_sha256": "fc5340741cab8f07d5529dc7f75ca9fee22380ec24462fb4e9724bab6ddd78f1",
+      "full_sha256": "317732c84dc2f2a41369c427b2cdc43a23bcd5cd21f4515eb010a5f89ae3afc0",
+      "swift": "Is fixture ki tolerance do milmeter kam ya zyaada hai.",
+      "whisper_tiny": "is fixture's tolerance 2 millimetres come yaziyada hai."
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "schema": 1,
+  "conclusion": {
+    "english": "For both voices, writing ±2 produced the same source and phone WAV as spelling out plus or minus two.",
+    "hinglish": "The pinned normalizer turned ±2 into धन-ऋण दो. Neither transcript clearly read the two directions; Tiny read Nakul's sample as hundred and two. Plain कम या ज़्यादा made the two directions clearer in Swift, but Tiny still garbled the phrase.",
+    "studio": "Non-blocking advice for a numeric ± in mixed-script Hinglish only. It does not replace the text or change the model, voice, route, or WAV bytes.",
+    "human_listening": false,
+    "production_approval": false
+  }
+}

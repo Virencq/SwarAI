@@ -189,6 +189,9 @@ function flashInputProblem(text, language, tooLong) {
   return 'Choose Hindi, Indian English or Hinglish.';
 }
 function flashInputAdvice(text, language) {
+  if (language === 'hinglish_in' && /±\p{White_Space}*[0-9\u0966-\u096F]/u.test(text)) {
+    return 'Flash can make ± hard to understand in Hinglish. Write both directions in words, for example “दो millimeters कम या ज़्यादा”, and listen back.';
+  }
   if (language !== 'english_in') return '';
   const advice = [];
   // A standalone clock after "at"; not a ratio, seconds, or fractional time.

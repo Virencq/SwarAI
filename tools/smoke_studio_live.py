@@ -272,11 +272,33 @@ def check(port: int, width: int, all_voices: bool = False) -> None:
         editor.fill("Pickup आज at 16:05 होगा। Stock code O10 है। Sample bottle holds 50 L।")
         expect(hint).to_be_hidden()
         expect(generate).to_be_enabled()
+        # Advice is limited to compact Hinglish tolerances. Keep the script
+        # editable and send the original symbol when Generate is requested.
+        compact = "इस fixture की tolerance ±2 millimeters है।"
+        editor.fill(compact)
+        expect(hint).to_contain_text("कम या ज़्यादा")
+        expect(editor).to_have_value(compact)
+        expect(editor).not_to_have_attribute("aria-invalid", "true")
+        expect(generate).to_be_enabled()
+        with page.expect_response(lambda response: response.url == base + FLASH_PATH
+                                  and response.request.method == "POST", timeout=180_000) as receipt:
+            generate.click()
+        assert receipt.value.ok and receipt.value.request.post_data_json["text"] == compact
+        expect(page.get_by_text("Audio ready.", exact=True)).to_be_visible()
+        for text in ("इस fixture की tolerance दो millimeters कम या ज़्यादा है।", "इस manual में ± चिह्न है।"):
+            editor.fill(text)
+            expect(hint).to_be_hidden()
+            expect(generate).to_be_enabled()
+        page.select_option("#ttsLang", "english_in")
+        editor.fill("The permitted variation is ±2 millimeters.")
+        expect(hint).to_be_hidden()
+        expect(generate).to_be_enabled()
+        page.select_option("#ttsLang", "hinglish_in")
         editor.fill("Please dispatch se pehle battery backup check kar lijiye.")
         expect(output).to_be_hidden()
         expect(generate).to_be_disabled()
         expect(hint).to_contain_text("Use both scripts for Hinglish")
-        assert sum(urlsplit(url).path == FLASH_PATH for url in requests) == len(cases) + 5
+        assert sum(urlsplit(url).path == FLASH_PATH for url in requests) == len(cases) + 6
         assert not any(urlsplit(url).path == "/v1/audio/speech" for url in requests)
         assert not blocked and not errors, (blocked, errors)
         context.close()
