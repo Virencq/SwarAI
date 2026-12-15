@@ -24,6 +24,7 @@ struct AppState {
     recognizer: Option<Arc<dyn SpeechRecognizer>>,
     inference_slots: Arc<Semaphore>,
     sessions: swarai_core::pipeline::SessionPool,
+    llm: Option<Arc<dyn swarai_core::pipeline::ReplyProvider>>,
 }
 
 #[derive(Serialize)]
@@ -33,6 +34,7 @@ struct HealthResponse {
     version: &'static str,
     tts_configured: bool,
     stt_configured: bool,
+    llm_configured: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -99,6 +101,7 @@ async fn health(State(state): State<AppState>) -> Json<HealthResponse> {
         version: env!("CARGO_PKG_VERSION"),
         tts_configured: state.mithi.is_some(),
         stt_configured: state.recognizer.is_some(),
+        llm_configured: state.llm.is_some(),
     })
 }
 
@@ -301,7 +304,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             None
         };
 
+    let llm = HttpReplyProvider::from_env()?;
     let state = AppState {
+        llm,
         mithi: MithiTiny::from_env_checked()?,
         recognizer,
         // Keep CPU inference serialized on the factory i5/12 GB host initially.
@@ -577,5 +582,26 @@ impl swarai_core::pipeline::ReplyProvider for HttpReplyProvider {
                 }
             }
         })
+    }
+}
+
+
+impl HttpReplyProvider {
+    fn from_env() -> Result<Option<Arc<dyn swarai_core::pipeline::ReplyProvider>>, SwarError> {
+        fn optional(name: &str) -> Result<Option<String>, SwarError> {
+            match std::env::var(name) {
+                Ok(value) if !value.trim().is_empty() => Ok(Some(value)),
+                Ok(_) | Err(std::env::VarError::NotPresent) => Ok(None),
+                Err(_) => Err(SwarError::InvalidRequest(format!("{name} must be UTF-8"))),
+            }
+        }
+        let endpoint = optional("SWARAI_LLM_ENDPOINT")?;
+        let model = optional("SWARAI_LLM_MODEL")?;
+        let key = optional("SWARAI_LLM_API_KEY")?;
+        match (endpoint, model, key) {
+            (None, None, None) => Ok(None),
+            (Some(endpoint), Some(model), key) => Ok(Some(Arc::new(Self::new(&endpoint, model, key)?))),
+            _ => Err(SwarError::InvalidRequest("configure both SWARAI_LLM_ENDPOINT and SWARAI_LLM_MODEL".into())),
+        }
     }
 }
