@@ -412,6 +412,8 @@ async fn realtime_loop(
     let mut segmenter = swarai_core::pipeline::SpeechSegmenter::new(180).expect("valid segment size");
     let mut reply_task: Option<AbortOnDrop> = None;
     let mut audio_sequence = 0u32;
+    let mut utterance_ended: Option<(u64, std::time::Instant)> = None;
+    let mut first_reply = true;
     let mut muted_turn: Option<u64> = None;
     let (mut tts_tx, tts_rx) = tokio::sync::mpsc::channel(8);
     let (audio_tx, mut audio_rx) = tokio::sync::mpsc::channel(1);
@@ -428,6 +430,14 @@ async fn realtime_loop(
                 let event = match audio {
                     Ok(wav) => {
                         let mut packet = Vec::with_capacity(12 + wav.len());
+                        if audio_sequence == 0 {
+                            if let Some((id, started)) = utterance_ended {
+                                if id == turn {
+                                    let metric = serde_json::json!({"type":"latency","turn":turn,"stage":"endpoint_to_first_audio_ms","value":started.elapsed().as_millis() as u64});
+                                    if realtime_send(&mut socket, Message::Text(metric.to_string().into())).await.is_err() { break; }
+                                }
+                            }
+                        }
                         packet.extend_from_slice(&turn.to_le_bytes());
                         packet.extend_from_slice(&audio_sequence.to_le_bytes());
                         audio_sequence = audio_sequence.saturating_add(1);
@@ -446,6 +456,15 @@ async fn realtime_loop(
                     let mut segments = Vec::new();
                     let event = match reply.frame {
                         Frame::ReplyText(text) => {
+                            if first_reply {
+                                first_reply = false;
+                                if let Some((id, started)) = utterance_ended {
+                                    if id == reply.turn {
+                                        let metric = serde_json::json!({"type":"latency","turn":id,"stage":"endpoint_to_first_reply_ms","value":started.elapsed().as_millis() as u64});
+                                        if realtime_send(&mut socket, Message::Text(metric.to_string().into())).await.is_err() { break; }
+                                    }
+                                }
+                            }
                             if let Some((turn, _, full)) = pending.as_mut() {
                                 if *turn == reply.turn && full.len() + text.len() <= MAX_TEXT_BYTES { full.push_str(&text); }
                             }
@@ -510,6 +529,8 @@ async fn realtime_loop(
                 Ok(SessionEvent::None) => continue,
                 Ok(SessionEvent::SpeechStarted { turn }) => serde_json::json!({"type":"speech_started","turn":turn}),
                 Ok(SessionEvent::Utterance { turn, pcm, forced }) => {
+                    utterance_ended = Some((turn, std::time::Instant::now()));
+                    first_reply = true;
                     // Endpointed recognition baseline; not streaming partial STT.
                     let Some(recognizer) = state.recognizer.clone() else {
                         if realtime_send(&mut socket, Message::Text(serde_json::json!({"type":"error","code":"stt_not_configured","turn":turn}).to_string().into())).await.is_err() { break; }
@@ -523,13 +544,14 @@ async fn realtime_loop(
                     let tx = results_tx.clone();
                     let clock = admitted.session().clock().clone();
                     tokio::spawn(async move {
+                        let started = std::time::Instant::now();
                         let result = tokio::task::spawn_blocking(move || {
                             let _permit = permit;
                             recognizer.recognize(&wav, &RecognitionOptions::default())
                         }).await;
                         if !clock.is_current(turn) { return; }
                         let event = match result {
-                            Ok(Ok(transcript)) => serde_json::json!({"type":"transcript_final","turn":turn,"forced":forced,"transcript":transcript}),
+                            Ok(Ok(transcript)) => serde_json::json!({"type":"transcript_final","turn":turn,"forced":forced,"transcript":transcript,"stt_elapsed_ms":started.elapsed().as_millis() as u64}),
                             _ => serde_json::json!({"type":"error","code":"stt_failed","turn":turn}),
                         };
                         let _ = tx.send((turn, event)).await;
@@ -549,6 +571,8 @@ async fn realtime_loop(
         if event["type"] == "speech_started" || event["type"] == "interrupted" {
             pending = None;
             audio_sequence = 0;
+            utterance_ended = None;
+            first_reply = true;
             muted_turn = None;
             // Replace the entire queue on a new turn so obsolete segments cannot
             // occupy capacity while a previous blocking inference finishes.
