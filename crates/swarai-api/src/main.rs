@@ -133,6 +133,19 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
         );
     }
 
+    if let Some(db) = state.identity.clone() {
+        let voice = request.voice.clone();
+        let enabled = tokio::task::spawn_blocking(move || {
+            let db = db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+            Ok::<bool, rusqlite::Error>(identity::voice_settings(&db)?.iter().any(|v| v.voice_id == voice && v.enabled))
+        }).await;
+        match enabled {
+            Ok(Ok(true)) => (),
+            Ok(Ok(false)) => return error_response(StatusCode::BAD_REQUEST, "voice_disabled", "Select an enabled voice."),
+            _ => return error_response(StatusCode::SERVICE_UNAVAILABLE, "voice_registry_unavailable", "Voice registry unavailable."),
+        }
+    }
+
     let Some(engine) = state.mithi else {
         return error_response(
             StatusCode::SERVICE_UNAVAILABLE,
@@ -1018,9 +1031,30 @@ const VOICE_CATALOG: &[VoiceDefinition] = &[
     VoiceDefinition { id: "satvik", name: "Satvik", gender: "male", languages: &["hi","en"], quality_status: "preview" },
 ];
 
-async fn voices(State(state): State<AppState>) -> Json<serde_json::Value> {
-    let available = if state.mithi.is_some() { VOICE_CATALOG } else { &[] };
-    Json(serde_json::json!({"voices":available,"engine_configured":state.mithi.is_some(),"production_approved":false}))
+async fn voices(State(state): State<AppState>) -> Response {
+    let settings = if let Some(db) = state.identity.clone() {
+        match tokio::task::spawn_blocking(move || {
+            let db = db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+            identity::voice_settings(&db)
+        }).await {
+            Ok(Ok(settings)) => Some(settings),
+            _ => return error_response(StatusCode::SERVICE_UNAVAILABLE, "voice_registry_unavailable", "Voice registry unavailable."),
+        }
+    } else { None };
+    let mut available = Vec::new();
+    if state.mithi.is_some() {
+        for voice in VOICE_CATALOG {
+            let name = match &settings {
+                Some(settings) => match settings.iter().find(|v| v.voice_id == voice.id && v.enabled) {
+                    Some(setting) => setting.display_name.as_str(),
+                    None => continue,
+                },
+                None => voice.name,
+            };
+            available.push(serde_json::json!({"id":voice.id,"name":name,"gender":voice.gender,"languages":voice.languages,"quality_status":voice.quality_status}));
+        }
+    }
+    Json(serde_json::json!({"voices":available,"engine_configured":state.mithi.is_some(),"production_approved":false})).into_response()
 }
 
 #[test]
