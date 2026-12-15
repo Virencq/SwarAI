@@ -1,9 +1,13 @@
 """Make a private offline test of same-gender voice identity across languages."""
 import argparse
 import base64
+import io
 import json
+import math
 from pathlib import Path
 import random
+import struct
+import wave
 
 from pack_flash_listening import digest, phone_audio, read_manifest
 from smoke_flash_preview import DEFAULT_CORPUS, VOICES
@@ -115,10 +119,49 @@ def build_full_pairing(rng):
         yield str(index), *row
 
 
-def render(source, output, rng, *, full=False):
+def active_rms(samples):
+    # 20 ms at 8 kHz; ignore frames more than 20 dB below the peak frame.
+    # This reduces level clues, not all perceptual loudness differences.
+    frames = [samples[i:i + 160] for i in range(0, len(samples), 160)]
+    energies = [sum(sample * sample for sample in frame) / len(frame) for frame in frames]
+    peak = max(energies, default=0)
+    if not peak:
+        raise ValueError("Cannot match levels for empty or silent speech.")
+    active = [(energy, len(frame)) for frame, energy in zip(frames, energies, strict=True)
+              if energy >= peak / 100]
+    return math.sqrt(sum(energy * length for energy, length in active) / sum(length for _, length in active))
+
+
+def level_match(phone_wavs):
+    decoded = {}
+    for name, data in phone_wavs.items():
+        with wave.open(io.BytesIO(data), "rb") as stream:
+            if (stream.getnchannels(), stream.getsampwidth(), stream.getframerate()) != (1, 2, 8000):
+                raise ValueError("Expected mono 8 kHz PCM phone audio.")
+            frames = stream.getnframes()
+            pcm = stream.readframes(frames)
+        if len(pcm) != frames * 2:
+            raise ValueError("Incomplete PCM phone audio.")
+        samples = struct.unpack(f"<{frames}h", pcm)
+        decoded[name] = (samples, active_rms(samples))
+    # Reduce louder takes to the quietest one rather than boosting quiet audio.
+    target = min(rms for _, rms in decoded.values())
+    matched = {}
+    for name, (samples, rms) in decoded.items():
+        gain = target / rms
+        output = io.BytesIO()
+        with wave.open(output, "wb") as stream:
+            stream.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
+            stream.writeframes(struct.pack(f"<{len(samples)}h", *(round(sample * gain) for sample in samples)))
+        matched[name] = output.getvalue()
+    return matched
+
+
+def render(source, output, rng, *, full=False, match_levels=False):
     wavs, corpus = read_manifest(source)
     if corpus != DEFAULT_CORPUS:
         raise ValueError("Use the default comparison smoke set so references read the same script.")
+    matched = level_match({name: phone_audio(wav) for name, wav in wavs.items()}) if match_levels else None
     clips, rounds, converted = [], [], {}
     phone_owners = {}
     pairing = build_full_pairing(rng) if full else build_pairing(rng)
@@ -129,7 +172,7 @@ def render(source, output, rng, *, full=False):
         for label, lang, voice in zip("ABX", (ref_lang, ref_lang, query_lang), (*voices, target), strict=True):
             name = f"{lang}-{voice}.wav"
             if name not in converted:
-                phone = phone_audio(wavs[name])
+                phone = matched[name] if matched is not None else phone_audio(wavs[name])
                 phone_hash = digest(phone)
                 if phone_owners.setdefault(phone_hash, name) != name:
                     raise ValueError("Different voice/language clips produced identical phone audio.")
@@ -151,8 +194,10 @@ def render(source, output, rng, *, full=False):
     schema = 2 if full else 1
     page = PAGE.replace("__TRIALS__", "\n".join(clips)).replace("__PACK__", pack).replace("__SCHEMA__", str(schema))
     (output / "listen.html").write_text(page, encoding="utf-8")
-    (output / "key.json").write_text(json.dumps({"schema": schema, "pack": pack, "rounds": rounds}, indent=2) + "\n",
-                                     encoding="utf-8")
+    key = {"schema": schema, "pack": pack, "rounds": rounds}
+    if match_levels:
+        key["level_matching"] = "active-rms-20ms-relative-gate-attenuation-only"
+    (output / "key.json").write_text(json.dumps(key, indent=2) + "\n", encoding="utf-8")
 
 
 def main():
@@ -160,10 +205,11 @@ def main():
     parser.add_argument("--smoke", type=Path, required=True, help="Default comparison smoke output")
     parser.add_argument("--out", type=Path, required=True, help="New local matching-test directory")
     parser.add_argument("--full", action="store_true", help="All four voices in each of three language pairs (12 rounds)")
+    parser.add_argument("--match-levels", action="store_true", help="Reduce volume differences in the offline test only")
     args = parser.parse_args()
     try:
-        render(args.smoke, args.out, random.SystemRandom(), full=args.full)
-    except (OSError, ValueError, KeyError) as error:
+        render(args.smoke, args.out, random.SystemRandom(), full=args.full, match_levels=args.match_levels)
+    except (OSError, ValueError, KeyError, EOFError, wave.Error) as error:
         parser.exit(1, f"Voice matching: {error}\n")
 
 

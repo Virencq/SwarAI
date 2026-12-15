@@ -12,7 +12,11 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
-from pack_flash_voice_match import FULL_LANGUAGE_PAIRS, build_full_pairing, build_pairing, render
+import io
+import struct
+import wave
+
+from pack_flash_voice_match import FULL_LANGUAGE_PAIRS, active_rms, build_full_pairing, build_pairing, level_match, render
 from review_flash_listening import pair_voice_matches
 from smoke_flash_preview import DEFAULT_CORPUS, LINES, VOICES
 
@@ -172,3 +176,29 @@ class VoiceMatchTests(unittest.TestCase):
         damaged["pack"] = hashlib.sha256(json.dumps(damaged["rounds"], sort_keys=True).encode()).hexdigest()
         with self.assertRaisesRegex(ValueError, "inconsistent voice contrast"):
             pair_voice_matches(damaged, dict(results, pack=damaged["pack"]))
+
+class LevelMatchingTest(unittest.TestCase):
+    def make_phone(self, samples):
+        buffer = io.BytesIO()
+        with wave.open(buffer, "wb") as stream:
+            stream.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
+            stream.writeframes(struct.pack(f"<{len(samples)}h", *samples))
+        return buffer.getvalue()
+
+    def unpack(self, audio):
+        with wave.open(io.BytesIO(audio)) as stream:
+            frames = stream.getnframes()
+            return struct.unpack(f"<{frames}h", stream.readframes(frames))
+
+    def test_attenuation_reduces_level_clues_without_changing_duration_or_silence(self):
+        quiet = [0] * 160 + [400, -400] * 160
+        loud = [1600, -1600] * 160 + [0] * 320
+        levels = level_match({"quiet": self.make_phone(quiet), "loud": self.make_phone(loud)})
+        actual_quiet, actual_loud = self.unpack(levels["quiet"]), self.unpack(levels["loud"])
+        self.assertEqual(actual_quiet, tuple(quiet))
+        self.assertEqual(actual_loud, tuple([400, -400] * 160 + [0] * 320))
+        self.assertEqual(active_rms(actual_loud), active_rms(actual_quiet))
+
+    def test_silent_clip_does_not_make_all_clips_silent(self):
+        with self.assertRaisesRegex(ValueError, "silent"):
+            level_match({"silent": self.make_phone([0] * 320)})

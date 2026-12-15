@@ -92,7 +92,7 @@ python3 tools/smoke_flash_preview.py --port 8787 --out ./flash-match-smoke
 python3 tools/pack_flash_voice_match.py --smoke ./flash-match-smoke --out ./flash-voice-match
 ```
 
-Use the actual API port, or `py -3.12` in place of `python3` on Windows.
+Use the actual API port, or `py -3.12` in place of `python3` on Windows. To compare voice identity with fewer volume clues, add `--match-levels` to the second command and choose a new output directory. It reduces louder phone clips to the quietest active-frame level without boosting or changing pitch, playback speed or duration. This is a digital level control, not proof of equal perceived loudness. It affects only the offline comparison.
 Open `flash-voice-match/listen.html` locally. Play A, B and X through the end. Choose A, B or
 **Unsure** without opening `key.json`. The sheet only downloads answers after
 each player reaches the end; that is not evidence a human listened. Save the answers, then join the
