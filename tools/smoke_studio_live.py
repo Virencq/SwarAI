@@ -121,6 +121,9 @@ def check(port: int, width: int, all_voices: bool = False) -> None:
             ("hinglish_in", "इस order में cash on delivery available nahin hai।"),
             ("english_in", "Parcel nahi bhejna."),
             ("hinglish_in", "अभी parcel nahin bhejna।"),
+            ("english_in", "Parcel MAT BHEJNA."),
+            ("hinglish_in", "अभी parcel mat bhejna।"),
+            ("hinglish_in", "अभी parcel bhejna mat।"),
         ):
             page.select_option("#ttsLang", mode)
             editor.fill(text)
@@ -137,8 +140,11 @@ def check(port: int, width: int, all_voices: bool = False) -> None:
         expect(generate).to_be_enabled()
         editor.fill("इस order में cash on delivery available नहीं है।")
         expect(generate).to_be_enabled()
-        editor.fill("अभी parcel नहीं भेजना।")
-        expect(generate).to_be_enabled()
+        for text in ("अभी parcel नहीं भेजना।", "अभी parcel मत भेजना।",
+                     "अभी parcel भेजना मत।", "अभी parcel भेजना।"):
+            editor.fill(text)
+            expect(generate).to_be_enabled()
+            expect(editor).to_have_value(text)
         page.select_option("#ttsLang", "english_in")
         for text in ("Meet at 06:05.", "Arrive at 16:05, please."):
             editor.fill(text)

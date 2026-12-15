@@ -916,13 +916,14 @@ pub fn flash_preview_has_roman_prohibition(text: &str) -> bool {
         let mut previous: &str = "";
         span.split(GAPS).filter(|token| !token.is_empty()).any(|token| {
             let command = previous.eq_ignore_ascii_case("mat")
-                && ["kijiye", "keejiye", "kariye", "karo", "karna"]
+                && ["kijiye", "keejiye", "kariye", "karo", "karna", "bhejna"]
                     .iter().any(|verb| token.eq_ignore_ascii_case(verb));
             let negative = ["nahi", "nahin"].iter().any(|word| previous.eq_ignore_ascii_case(word))
                 && ["hai", "hain", "bhejna"]
                     .iter().any(|word| token.eq_ignore_ascii_case(word));
+            let dispatch_prohibition = previous.eq_ignore_ascii_case("bhejna") && token.eq_ignore_ascii_case("mat");
             previous = token;
-            command || negative
+            command || negative || dispatch_prohibition
         })
     })
 }
@@ -1153,6 +1154,8 @@ mod flash_preview_tests {
             "Items NAHIN hain.",
             "Parcel nahi bhejna.",
             "Parcel NAHIN\u{202F}BHEJNA.",
+            "Parcel MAT BHEJNA.",
+            "Parcel bhejna\u{202F}mat.",
         ] {
             assert!(flash_preview_has_roman_prohibition(text), "{text}");
             assert!(flash_preview_inputs(text, &options).is_err(), "{text}");
@@ -1168,6 +1171,9 @@ mod flash_preview_tests {
             "Reference NAHIN-BHEJNA-19.",
             "Nahi. Bhejna is a label.",
             "Send the floor mat with the parcel.",
+            "Part MAT-BHEJNA-19.",
+            "Part BHEJNA MAT-19.",
+            "Bhejna. Mat is a sample name.",
             "Nahi. Hai will collect it.",
         ] {
             assert!(!flash_preview_has_roman_prohibition(text), "{text}");
@@ -1180,7 +1186,12 @@ mod flash_preview_tests {
         assert!(flash_preview_inputs("इस order में available नहीं है।", &mixed).is_ok());
         assert!(flash_preview_inputs("अभी parcel nahin bhejna।", &mixed).is_err());
         assert!(flash_preview_inputs("अभी parcel नहीं भेजना।", &mixed).is_ok());
-        assert!(flash_preview_inputs("अभी parcel भेजना।", &mixed).is_ok());
+        for text in ["अभी parcel mat bhejna।", "अभी parcel bhejna mat।"] {
+            assert!(flash_preview_inputs(text, &mixed).is_err());
+        }
+        for text in ["अभी parcel मत भेजना।", "अभी parcel भेजना मत।", "अभी parcel भेजना।"] {
+            assert!(flash_preview_inputs(text, &mixed).is_ok());
+        }
     }
 
     #[test]

@@ -123,12 +123,13 @@ function flashInputProblem(text, language, tooLong) {
   const romanProhibition = text.split(/[\r\n.,!?;:()\[\]{}।॥"'‘’“”]/u).some(span => {
     const words = span.toLowerCase().split(/[ \t\u00A0\u2009\u202F]+/u).filter(Boolean);
     return words.some((word, i) => (
-      (word === 'mat' && ['kijiye', 'keejiye', 'kariye', 'karo', 'karna'].includes(words[i + 1])) ||
+      (word === 'mat' && ['kijiye', 'keejiye', 'kariye', 'karo', 'karna', 'bhejna'].includes(words[i + 1])) ||
+      (word === 'bhejna' && words[i + 1] === 'mat') ||
       (['nahi', 'nahin'].includes(word) && ['hai', 'hain', 'bhejna'].includes(words[i + 1]))
     ));
   });
   if (romanProhibition) {
-    return 'Flash can misread Roman Hindi instructions such as mat kijiye or nahi hai. Write the Hindi words in Devanagari (मत कीजिए or नहीं है) or restate the instruction in English.';
+    return 'Flash can misread Roman Hindi instructions such as mat bhejna or nahi hai. Write the Hindi words in Devanagari (मत भेजना or नहीं है) or restate the instruction in English.';
   }
   if (/(?:^|[\p{White_Space}([{\x22'‘“:+\-−±₹$×=])\.[0-9\u0966-\u096F]/u.test(text)) {
     return 'Write a zero before the decimal point, for example 0.5 instead of .5. Flash can read .5 as five.';
