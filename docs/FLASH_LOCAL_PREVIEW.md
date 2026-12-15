@@ -137,6 +137,13 @@ Studio shows this tip for Indian English phrases such as **at 16:05**. It stays
 advisory: the script and Generate speech button are unchanged. The wording is
 not a guarantee.
 
+For stock codes, distinguish **the letter O, as in orange** from **the digit zero**,
+then say each remaining digit. In a [15-clip Ahana check](evidence/tts_flash_letter_o_vs_zero.json),
+Flash read `O10` as **O ten** (or **ओ दस**) and automatic readback often lost the code.
+Both offline recognizers recovered the explicit Indian English examples; Hindi and
+Hinglish were less consistent. Listen back to critical codes. Studio does not
+rewrite them, and these clips are not a native listening pass.
+
 ## Repeatable evidence
 
 In a second terminal, run from the repository root:

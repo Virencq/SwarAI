@@ -1,0 +1,338 @@
+{
+  "route": "/v1/audio/speech/flash-preview",
+  "clips": [
+    {
+      "name": "english_in-letter-o-compact",
+      "language": "english_in",
+      "text": "The stock code is O10.",
+      "style": "compact",
+      "first_character_type": "letter-o",
+      "expected_code": "O10",
+      "voice": "Ahana",
+      "duration_s": 1.55,
+      "full_sha256": "f01432ee3c90b6d29dc0a8c54cf0c367961676b477f0e95013e054af5d50774b",
+      "phone_sha256": "2d7281019d4c5f98373db132307fd96d488d05d093b209b99b7981148536fb8d",
+      "swift": "The stock code is open.",
+      "whisper_tiny": "The stock hole is 0.10."
+    },
+    {
+      "name": "english_in-letter-o-spoken",
+      "language": "english_in",
+      "text": "The first character of the stock code is the letter O, as in orange. Then one, then zero.",
+      "style": "spoken",
+      "first_character_type": "letter-o",
+      "expected_code": "O10",
+      "voice": "Ahana",
+      "duration_s": 6.275,
+      "full_sha256": "7e700e4b7d2fc3423b47bbbb1ba7f9505a3262c6720758ed20d2ba30421399c4",
+      "phone_sha256": "9ddf5d7f3c0e7dec5e481e293d46b69e21ee1569e13327199e80644678daec89",
+      "swift": "The first character of the stock code is the letter o as in orange then 1, then 0.",
+      "whisper_tiny": "The first character of the stock code is the letter O as in orange, then 1, then 0."
+    },
+    {
+      "name": "english_in-digit-zero-compact",
+      "language": "english_in",
+      "text": "The stock code is 010.",
+      "style": "compact",
+      "first_character_type": "digit-zero",
+      "expected_code": "010",
+      "voice": "Ahana",
+      "duration_s": 2.85,
+      "full_sha256": "0b0f58135795974de4496eed8de6b28784428f3d8dee1d2ad2bc94583473bb87",
+      "phone_sha256": "b2c5d533867ca7f17a60410565944f672b1c1905460be2b03d9f1b2c641fdf63",
+      "swift": "The stock code is 0 1 0.",
+      "whisper_tiny": "The stock code is 0, 1, 0."
+    },
+    {
+      "name": "english_in-digit-zero-spoken",
+      "language": "english_in",
+      "text": "The first character of the stock code is the digit zero. Then one, then zero.",
+      "style": "spoken",
+      "first_character_type": "digit-zero",
+      "expected_code": "010",
+      "voice": "Ahana",
+      "duration_s": 5.1,
+      "full_sha256": "6c688f6ab6bb76d51845234b1de0a2e7f09bf687e9e9a79d862115c1d739e0f0",
+      "phone_sha256": "7450f1ed413c4e01e46010a55107f94b36f2ce49cdd7016cc7f0bf333660ab78",
+      "swift": "The first character of the stock code is the digit 0, then 1, then 0.",
+      "whisper_tiny": "The first character of the stock code is the digit 0, then 1, then 0."
+    },
+    {
+      "name": "hindi_in-letter-o-compact",
+      "language": "hindi_in",
+      "text": "स्टॉक कोड O10 है।",
+      "style": "compact",
+      "first_character_type": "letter-o",
+      "expected_code": "O10",
+      "voice": "Ahana",
+      "duration_s": 1.675,
+      "full_sha256": "fed363f661d9a44228789626c0504286926975325d8513f724fedd8f8008d400",
+      "phone_sha256": "a930a35eba6d0456cd04ae4606d0b92e11c72a7e295c7e95c5a4554ff5c0c734",
+      "swift": "Stock ko udas hai.",
+      "whisper_tiny": "stock would udase."
+    },
+    {
+      "name": "hindi_in-letter-o-spoken",
+      "language": "hindi_in",
+      "text": "स्टॉक कोड का पहला अक्षर अंग्रेज़ी का ओ है। फिर एक, फिर शून्य।",
+      "style": "spoken",
+      "first_character_type": "letter-o",
+      "expected_code": "O10",
+      "voice": "Ahana",
+      "duration_s": 4.8,
+      "full_sha256": "74757a635b056d2655599c95175d27c2c1511e3f6a25d92641cfad4d913ea6a4",
+      "phone_sha256": "b9c74aeb1336b27773215a8c72a0e4dde89483095572d12b3360fbb4ca3da41f",
+      "swift": "Stock code ka pahla akshar angrezi ka vah hai phir ek, phir shoony.",
+      "whisper_tiny": "stock called ka pehlaakshar angrizi kao hai, Ferik, Fershunya."
+    },
+    {
+      "name": "hindi_in-digit-zero-compact",
+      "language": "hindi_in",
+      "text": "स्टॉक कोड 010 है।",
+      "style": "compact",
+      "first_character_type": "digit-zero",
+      "expected_code": "010",
+      "voice": "Ahana",
+      "duration_s": 3.0,
+      "full_sha256": "bbd40d6e00fa001267ceea006eeca2715219a9788f181071dd462acedb915eb5",
+      "phone_sha256": "dc0c81064c6f4a8f107cec2a50217165b6c499ee6d38a84d0f17b50a2612eebe",
+      "swift": "Stock code shoony ek shoony hai.",
+      "whisper_tiny": "Stokku shunya ik shunya ek shunya ek"
+    },
+    {
+      "name": "hindi_in-digit-zero-spoken",
+      "language": "hindi_in",
+      "text": "स्टॉक कोड का पहला अंक शून्य है। फिर एक, फिर शून्य।",
+      "style": "spoken",
+      "first_character_type": "digit-zero",
+      "expected_code": "010",
+      "voice": "Ahana",
+      "duration_s": 4.15,
+      "full_sha256": "b0cdbd91e54b2f8c4f9d840bc3dcdf454be7a2d6ad03df61835283a1a1d95398",
+      "phone_sha256": "777744b4ecb08e8df528068a5c280b24162d65b2d715dd3ed768e085f3f80fff",
+      "swift": "Stock code ka pahla ank shoony hai, phir ek, phir shoony.",
+      "whisper_tiny": "Stock called ka pehlang shunya hai. Sirek, Sirek shunya."
+    },
+    {
+      "name": "hinglish_in-letter-o-compact",
+      "language": "hinglish_in",
+      "text": "Stock code O10 है।",
+      "style": "compact",
+      "first_character_type": "letter-o",
+      "expected_code": "O10",
+      "voice": "Ahana",
+      "duration_s": 1.575,
+      "full_sha256": "edf8a66700ea4f5c9a9724f46731f34b922070831d132153f028c65eb0a98f9a",
+      "phone_sha256": "9199935d70004cdbe0f1bf5117417c02fb6de05e963364d366805af0ee7de4f9",
+      "swift": "Stock konon das hai.",
+      "whisper_tiny": "Stalkuluddashe."
+    },
+    {
+      "name": "hinglish_in-letter-o-spoken",
+      "language": "hinglish_in",
+      "text": "Stock code का पहला अक्षर O है, जैसे Orange। फिर एक, फिर शून्य।",
+      "style": "spoken",
+      "first_character_type": "letter-o",
+      "expected_code": "O10",
+      "voice": "Ahana",
+      "duration_s": 5.5,
+      "full_sha256": "f177e60f2b7b9f56b6720be22c8830075b279f806c98ee43ef3092be67e1c064",
+      "phone_sha256": "49fa2e0bcf33bf3a908bb75b9c35d25042f0dfc0e07c5536f370191daeed8ce5",
+      "swift": "Stock code ka pahla akshar o hai jaise orange phir ek phir shoony.",
+      "whisper_tiny": "stokode ka pehlaakshar ohe, jesee orange, für ek, für shunya"
+    },
+    {
+      "name": "hinglish_in-digit-zero-compact",
+      "language": "hinglish_in",
+      "text": "Stock code 010 है।",
+      "style": "compact",
+      "first_character_type": "digit-zero",
+      "expected_code": "010",
+      "voice": "Ahana",
+      "duration_s": 3.05,
+      "full_sha256": "516b6a5c0f24b4a77870cdee04b71e2cff1774cc6da9c2ebdf826b596b73089e",
+      "phone_sha256": "b7ef84b1040b6276d281d0aed752fb964f660050e7af37e5c4a4cf85f98f6f40",
+      "swift": "Stock code shoony ek shoony hai.",
+      "whisper_tiny": "so called shunya iq shunya iq shunya iq"
+    },
+    {
+      "name": "hinglish_in-digit-zero-spoken",
+      "language": "hinglish_in",
+      "text": "Stock code का पहला अंक zero है। फिर एक, फिर शून्य।",
+      "style": "spoken",
+      "first_character_type": "digit-zero",
+      "expected_code": "010",
+      "voice": "Ahana",
+      "duration_s": 4.325,
+      "full_sha256": "bc410b861c52aea9b49b94257913e61e2752fa738495194b0ec2317e19fb94dc",
+      "phone_sha256": "468b6c7a1fd4c44724c2bb64c1897799a33122b9b117b9d05fbd330b9af9a593",
+      "swift": "Stock code ka pahla ank 0 hai, phir ek, phir shoony.",
+      "whisper_tiny": "stock gold ka behlang viru hai. Pheer i, Feshunya"
+    },
+    {
+      "name": "hindi_in-letter-o-revised",
+      "language": "hindi_in",
+      "text": "स्टॉक कोड ध्यान से सुनिए। अक्षर ओ, जैसे ऑरेंज। फिर एक। फिर शून्य।",
+      "style": "revised",
+      "first_character_type": "letter-o",
+      "expected_code": "O10",
+      "voice": "Ahana",
+      "duration_s": 5.875,
+      "full_sha256": "c57e6847cb511fcca3d724284decc2f95985931b39286bf835daebca8bd6910e",
+      "phone_sha256": "c75a700fbb9e8857b7321f92fa04078cef76419b084a9153875fbc07efbe75f1",
+      "swift": "Stock ko dhyaan se sunie. Aksharon jaise orange, phir ek, phir shoony.",
+      "whisper_tiny": "Stock called Dehansi Suniye, Aksharo, Jesse Orange, Firek, Fireshunya"
+    },
+    {
+      "name": "hindi_in-digit-zero-revised",
+      "language": "hindi_in",
+      "text": "स्टॉक कोड ध्यान से सुनिए। पहला अंक शून्य है। दूसरा अंक एक है। आख़िरी अंक शून्य है।",
+      "style": "revised",
+      "first_character_type": "digit-zero",
+      "expected_code": "010",
+      "voice": "Ahana",
+      "duration_s": 6.6,
+      "full_sha256": "e082c4b2221c3dc747ccaff1d2c236bf0de857520fbf297ba7cbb397061fe9f2",
+      "phone_sha256": "bb762646e110600d52a01ad2237beafbe01e3e8ab7d7ec9aaf2e1b05f165c982",
+      "swift": "Stock code dhyaan se sunie pahla ank shoony hai, doosra ank ek hai, aakhiri young shoony hai.",
+      "whisper_tiny": "Stalkor dihan sesunye, vehlang shunye hai, doslang ekhe, ahiliyang shunye hai."
+    },
+    {
+      "name": "hinglish_in-digit-zero-revised",
+      "language": "hinglish_in",
+      "text": "Stock code नोट करें। Digits zero, one, zero.",
+      "style": "revised",
+      "first_character_type": "digit-zero",
+      "expected_code": "010",
+      "voice": "Ahana",
+      "duration_s": 4.325,
+      "full_sha256": "ff4ef8a472c7351798a25f59cd8e9b11a578fde9f50b18ccf49249004b71314e",
+      "phone_sha256": "ecd2912dc047cc1b7b4c788a26447d2cb166be36f5b5f0a5800ee4bb1c6f32ef",
+      "swift": "Stock ko note karen. Digit 0 1 0.",
+      "whisper_tiny": "stocko node curry digits vlo 1 vlo"
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "development_source": "1fac6dd5f46da4a5e96550186154e62e0ddd078b",
+  "phone_conversion": "mono 8000 Hz; highpass 300 Hz, lowpass 3400 Hz; G.711 mu-law",
+  "frontend": [
+    {
+      "name": "english_in-letter-o-compact",
+      "normalized": "The stock code is O ten.",
+      "phonemes": "ðə stˈɑk kˈOd ɪz ˈO tˈɛn."
+    },
+    {
+      "name": "english_in-letter-o-spoken",
+      "normalized": "The first character of the stock code is the letter O, as in orange. Then one, then zero.",
+      "phonemes": "ðə fˈɜɹst kˈɛɹəktəɹ ʌv ðə stˈɑk kˈOd ɪz ðə lˈɛTəɹ ˈO, æz ɪn ˈɔɹᵊnʤ. ðˈɛn wˈʌn, ðˈɛn zˈɪɹO."
+    },
+    {
+      "name": "english_in-digit-zero-compact",
+      "normalized": "The stock code is zero, one, zero.",
+      "phonemes": "ðə stˈɑk kˈOd ɪz zˈɪɹO, wˈʌn, zˈɪɹO."
+    },
+    {
+      "name": "english_in-digit-zero-spoken",
+      "normalized": "The first character of the stock code is the digit zero. Then one, then zero.",
+      "phonemes": "ðə fˈɜɹst kˈɛɹəktəɹ ʌv ðə stˈɑk kˈOd ɪz ðə dˈɪʤət zˈɪɹO. ðˈɛn wˈʌn, ðˈɛn zˈɪɹO."
+    },
+    {
+      "name": "hindi_in-letter-o-compact",
+      "normalized": "स्टॉक कोड ओ दस है।",
+      "phonemes": "sʈˈɔk kˈoːɖ ˈoː dˈʌs hɛː."
+    },
+    {
+      "name": "hindi_in-letter-o-spoken",
+      "normalized": "स्टॉक कोड का पहला अक्षर अंग्रेजी का ओ है। फिर एक, फिर शून्य।",
+      "phonemes": "sʈˈɔk kˈoːɖ kaː pˈʌhəlˌaː ˈʌkʃəɾ ʌŋɡɾˈeːzi kaː ˈoː hɛː. pʰˈɪɾ ˈeːk, pʰˈɪɾ ʃˈuːnjə."
+    },
+    {
+      "name": "hindi_in-digit-zero-compact",
+      "normalized": "स्टॉक कोड शून्य, एक, शून्य है।",
+      "phonemes": "sʈˈɔk kˈoːɖ ʃˈuːnjə, ˈeːk, ʃˈuːnjə hɛː."
+    },
+    {
+      "name": "hindi_in-digit-zero-spoken",
+      "normalized": "स्टॉक कोड का पहला अंक शून्य है। फिर एक, फिर शून्य।",
+      "phonemes": "sʈˈɔk kˈoːɖ kaː pˈʌhəlˌaː ˈʌŋk ʃˈuːnjə hɛː. pʰˈɪɾ ˈeːk, pʰˈɪɾ ʃˈuːnjə."
+    },
+    {
+      "name": "hinglish_in-letter-o-compact",
+      "normalized": "Stock code ओ दस है।",
+      "phonemes": "stˈɑk kˈOd ˈoː dˈʌs hɛː."
+    },
+    {
+      "name": "hinglish_in-letter-o-spoken",
+      "normalized": "Stock code का पहला अक्षर O है, जैसे Orange। फिर एक, फिर शून्य।",
+      "phonemes": "stˈɑk kˈOd kaː pˈʌhəlˌaː ˈʌkʃəɾ ˈO hɛː, ɟˈɛːseː ˈɔɹənʤ. pʰˈɪɾ ˈeːk, pʰˈɪɾ ʃˈuːnjə."
+    },
+    {
+      "name": "hinglish_in-digit-zero-compact",
+      "normalized": "Stock code शून्य, एक, शून्य है।",
+      "phonemes": "stˈɑk kˈOd ʃˈuːnjə, ˈeːk, ʃˈuːnjə hɛː."
+    },
+    {
+      "name": "hinglish_in-digit-zero-spoken",
+      "normalized": "Stock code का पहला अंक zero है। फिर एक, फिर शून्य।",
+      "phonemes": "stˈɑk kˈOd kaː pˈʌhəlˌaː ˈʌŋk zˈɪɹO hɛː. pʰˈɪɾ ˈeːk, pʰˈɪɾ ʃˈuːnjə."
+    },
+    {
+      "name": "hindi_in-letter-o-revised",
+      "normalized": "स्टॉक कोड ध्यान से सुनिए। अक्षर ओ, जैसे ऑरेंज। फिर एक। फिर शून्य।",
+      "phonemes": "sʈˈɔk kˈoːɖ dʰjˈaːn seː sˈʊnɪˌeː. ˈʌkʃəɾ ˈoː, ɟˈɛːseː ɔɾˈẽːɟ. pʰˈɪɾ ˈeːk. pʰˈɪɾ ʃˈuːnjə."
+    },
+    {
+      "name": "hindi_in-digit-zero-revised",
+      "normalized": "स्टॉक कोड ध्यान से सुनिए। पहला अंक शून्य है। दूसरा अंक एक है। आखिरी अंक शून्य है।",
+      "phonemes": "sʈˈɔk kˈoːɖ dʰjˈaːn seː sˈʊnɪˌeː. pˈʌhəlˌaː ˈʌŋk ʃˈuːnjə hɛː. dˈuːsɾˌaː ˈʌŋk ˈeːk hɛː. ˈaːxɪɾˌi ˈʌŋk ʃˈuːnjə hɛː."
+    },
+    {
+      "name": "hinglish_in-digit-zero-revised",
+      "normalized": "Stock code नोट करें। Digits zero, one, zero.",
+      "phonemes": "stˈɑk kˈOd nˈoːʈ kˈʌɾẽː. dˈɪʤəts zˈɪɹO, wˈʌn, zˈɪɹO."
+    }
+  ],
+  "observations": {
+    "compact_letter_o": "The pinned frontend expands O10 as O ten (or ओ दस); none of the automatic transcripts preserves the compact letter-O code reliably.",
+    "compact_digit_zero": "The frontend expands 010 digit by digit in all three modes. Both decoders kept zero/one/zero in Indian English; Hindi and Hinglish readbacks were not consistently usable.",
+    "spoken_english": "Both decoders recover the explicit letter or digit cue and the following digits for both examples.",
+    "spoken_hindi_and_hinglish": "Naming Orange made the initial letter easier to identify in the observed transcripts. Positional Hindi digit wording recovered recognisable number words but did not eliminate transcription errors. The short Hinglish fallback was not reliable in both decoders.",
+    "limits": "One preview voice on fictional stock references, using cloud CPU and automatic recognizers. Not native listening, model or voice acceptance, or a factory CPU benchmark. No automatic rewrite or runtime change."
+  }
+}
