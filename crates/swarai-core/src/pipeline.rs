@@ -484,3 +484,68 @@ mod history_tests {
         assert_eq!(history.entries()[0].user, "next");
     }
 }
+
+
+/// Lightweight incremental speech segmentation. Punctuation is a heuristic,
+/// not linguistic sentence detection; providers may supply richer boundaries.
+pub struct SpeechSegmenter {
+    pending: String,
+    max_chars: usize,
+    chars: usize,
+}
+
+impl SpeechSegmenter {
+    pub fn new(max_chars: usize) -> Result<Self, PipelineError> {
+        if !(16..=1024).contains(&max_chars) { return Err(PipelineError::InvalidCapacity); }
+        Ok(Self { pending: String::new(), max_chars, chars: 0 })
+    }
+
+    pub fn push(&mut self, fragment: &str) -> Result<Vec<String>, PipelineError> {
+        if fragment.len() > MAX_TEXT_BYTES { return Err(PipelineError::InvalidFrame); }
+        let mut segments = Vec::new();
+        for ch in fragment.chars() {
+            self.pending.push(ch);
+            self.chars += 1;
+            if matches!(ch, '!' | '?' | '।' | '॥' | '\n') ||
+                (ch.is_whitespace() && self.pending.trim_end().ends_with('.')) ||
+                self.chars >= self.max_chars {
+                if let Some(segment) = self.finish() { segments.push(segment); }
+            }
+        }
+        Ok(segments)
+    }
+
+    pub fn finish(&mut self) -> Option<String> {
+        self.chars = 0;
+        let pending = std::mem::take(&mut self.pending);
+        let trimmed = pending.trim();
+        if trimmed.is_empty() { None } else { Some(trimmed.to_owned()) }
+    }
+
+    pub fn reset(&mut self) {
+        self.pending.clear();
+        self.chars = 0;
+    }
+}
+
+#[cfg(test)]
+mod segmentation_tests {
+    use super::*;
+    #[test]
+    fn handles_hindi_and_fragmented_english_without_splitting_decimal() {
+        let mut s = SpeechSegmenter::new(128).unwrap();
+        assert!(s.push("Price is 1.").unwrap().is_empty());
+        assert_eq!(s.push("5 lakh. नमस्ते।").unwrap(), vec!["Price is 1.5 lakh.", "नमस्ते।"]);
+        assert!(s.push("Thank").unwrap().is_empty());
+        assert_eq!(s.push(" you!").unwrap(), vec!["Thank you!"]);
+        assert!(s.finish().is_none());
+    }
+    #[test]
+    fn bounds_buffer_and_discards_cancelled_tail() {
+        let mut s = SpeechSegmenter::new(16).unwrap();
+        assert_eq!(s.push("abcdefghijklmnop").unwrap(), vec!["abcdefghijklmnop"]);
+        s.push("old").unwrap();
+        s.reset();
+        assert!(s.finish().is_none());
+    }
+}
