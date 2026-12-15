@@ -919,7 +919,8 @@ pub fn flash_preview_has_roman_prohibition(text: &str) -> bool {
                 && ["kijiye", "keejiye", "kariye", "karo", "karna"]
                     .iter().any(|verb| token.eq_ignore_ascii_case(verb));
             let negative = ["nahi", "nahin"].iter().any(|word| previous.eq_ignore_ascii_case(word))
-                && ["hai", "hain"].iter().any(|word| token.eq_ignore_ascii_case(word));
+                && ["hai", "hain", "bhejna"]
+                    .iter().any(|word| token.eq_ignore_ascii_case(word));
             previous = token;
             command || negative
         })
@@ -1150,6 +1151,8 @@ mod flash_preview_tests {
             "mat kariye",
             "Cash on delivery available nahi hai.",
             "Items NAHIN hain.",
+            "Parcel nahi bhejna.",
+            "Parcel NAHIN\u{202F}BHEJNA.",
         ] {
             assert!(flash_preview_has_roman_prohibition(text), "{text}");
             assert!(flash_preview_inputs(text, &options).is_err(), "{text}");
@@ -1162,6 +1165,9 @@ mod flash_preview_tests {
             "Do not turn on the main power before packing.",
             "Check brand Nahi for delivery.",
             "Reference NAHI-HAI-19.",
+            "Reference NAHIN-BHEJNA-19.",
+            "Nahi. Bhejna is a label.",
+            "Send the floor mat with the parcel.",
             "Nahi. Hai will collect it.",
         ] {
             assert!(!flash_preview_has_roman_prohibition(text), "{text}");
@@ -1172,6 +1178,9 @@ mod flash_preview_tests {
         assert!(flash_preview_inputs("Packing से पहले main power on मत कीजिए।", &mixed).is_ok());
         assert!(flash_preview_inputs("इस order में available nahin hai।", &mixed).is_err());
         assert!(flash_preview_inputs("इस order में available नहीं है।", &mixed).is_ok());
+        assert!(flash_preview_inputs("अभी parcel nahin bhejna।", &mixed).is_err());
+        assert!(flash_preview_inputs("अभी parcel नहीं भेजना।", &mixed).is_ok());
+        assert!(flash_preview_inputs("अभी parcel भेजना।", &mixed).is_ok());
     }
 
     #[test]

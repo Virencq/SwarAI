@@ -4,6 +4,13 @@ This is a **Milestone 1 evaluation build**, not the production speech engine. It
 
 Use Hindi in Devanagari, Indian English in Latin script, or Hinglish with both scripts. The preview does not rewrite scripts, detect language automatically or accept Roman-only Hinglish in Hinglish mode. It accepts up to 300 characters and default neutral speech only. Studio counts the text it actually sends, without leading or trailing spaces and newlines. For manually written Hinglish, keep English terms in Latin script and write the Hindi words in Devanagari (for example, `se pehle` → `से पहले`). Playback speed in Studio changes only browser playback, not the WAV. Changing the script, language or voice clears the old download; generate again to get the current version. **Check critical words, before/after, amounts and codes yourself.** See the [phone-band holdout](TTS_FLASH_FOUR_VOICE_PHONE_HOLDOUT.md) for known misreads. Do not route calls or production traffic to the preview.
 
+For dispatch instructions, write `नहीं भेजना` or use unambiguous English.
+The preview stops `nahi bhejna` and `nahin bhejna` without editing the
+draft. In a [phone-band check](evidence/tts_flash_dispatch_negation.json),
+the Roman spellings were read back inconsistently. The two offline
+recognizers agreed on the English controls, but not on all corrected
+Hinglish clips. This is a preview safeguard, not a listening sign-off.
+
 ## Setup on Ubuntu
 
 Start in the repository root on `feat/voice-id-api-boundary` with stable Rust and Python 3.12 (the baseline used to verify this build). The packages and weights are downloaded once. The English pronunciation pipeline is pinned to the [spaCy 3.8.0 wheel and its published checksum](https://github.com/explosion/spacy-models/releases/tag/en_core_web_sm-3.8.0). Use a new model directory; no model or executable is downloaded by the inference worker.

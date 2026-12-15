@@ -124,7 +124,7 @@ function flashInputProblem(text, language, tooLong) {
     const words = span.toLowerCase().split(/[ \t\u00A0\u2009\u202F]+/u).filter(Boolean);
     return words.some((word, i) => (
       (word === 'mat' && ['kijiye', 'keejiye', 'kariye', 'karo', 'karna'].includes(words[i + 1])) ||
-      (['nahi', 'nahin'].includes(word) && ['hai', 'hain'].includes(words[i + 1]))
+      (['nahi', 'nahin'].includes(word) && ['hai', 'hain', 'bhejna'].includes(words[i + 1]))
     ));
   });
   if (romanProhibition) {
