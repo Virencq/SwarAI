@@ -324,7 +324,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/v1/audio/transcriptions", post(transcriptions))
         .layer(DefaultBodyLimit::max(MAX_AUDIO_BYTES));
     // Experimental endpoint is disabled on non-loopback listeners.
-    let app = if address.ip().is_loopback() { app.route("/v1/realtime", get(realtime)).route("/v1/metrics/latency", get(latency_metrics)) } else { app };
+    let app = if address.ip().is_loopback() { app.route("/v1/realtime", get(realtime)).route("/v1/metrics/latency", get(latency_metrics)).route("/v1/metrics/resources", get(resource_metrics)) } else { app };
     let app = app.with_state(state);
     let listener = tokio::net::TcpListener::bind(address).await?;
 
@@ -852,4 +852,66 @@ async fn latency_metrics(State(state): State<AppState>) -> Json<serde_json::Valu
         metrics.insert(name.to_owned(), serde_json::json!(snapshot));
     }
     Json(serde_json::json!({"scope":"process_realtime_sessions","window_capacity":512,"metrics":metrics}))
+}
+
+
+/// Linux procfs counters describe this API process, not external model workers.
+#[derive(Serialize, Default)]
+struct ProcessResources {
+    resident_bytes: Option<u64>,
+    peak_resident_bytes: Option<u64>,
+    threads: Option<u64>,
+    cpu_user_ticks: Option<u64>,
+    cpu_system_ticks: Option<u64>,
+}
+
+fn parse_process_resources(status: &str, stat: &str) -> ProcessResources {
+    fn field(status: &str, key: &str) -> Option<u64> {
+        status.lines().find_map(|line| {
+            let (name, value) = line.split_once(':')?;
+            if name != key { return None; }
+            value.split_whitespace().next()?.parse().ok()
+        })
+    }
+    // The command name may contain spaces or parentheses; use the last ')'.
+    let tail: Vec<&str> = stat.rsplit_once(')').map(|(_, rest)| rest.split_whitespace().collect()).unwrap_or_default();
+    ProcessResources {
+        resident_bytes: field(status, "VmRSS").and_then(|v| v.checked_mul(1024)),
+        peak_resident_bytes: field(status, "VmHWM").and_then(|v| v.checked_mul(1024)),
+        threads: field(status, "Threads"),
+        cpu_user_ticks: tail.get(11).and_then(|v| v.parse().ok()),
+        cpu_system_ticks: tail.get(12).and_then(|v| v.parse().ok()),
+    }
+}
+
+async fn resource_metrics(State(state): State<AppState>) -> Json<serde_json::Value> {
+    let resources = tokio::task::spawn_blocking(|| {
+        #[cfg(target_os = "linux")]
+        {
+            let status = std::fs::read_to_string("/proc/self/status").unwrap_or_default();
+            let stat = std::fs::read_to_string("/proc/self/stat").unwrap_or_default();
+            parse_process_resources(&status, &stat)
+        }
+        #[cfg(not(target_os = "linux"))]
+        { ProcessResources::default() }
+    }).await.unwrap_or_default();
+    Json(serde_json::json!({
+        "scope":"api_process_only",
+        "platform":std::env::consts::OS,
+        "process":resources,
+        "available_session_slots":state.sessions.available(),
+        "available_inference_slots":state.inference_slots.available_permits()
+    }))
+}
+
+#[test]
+fn parses_procfs_resources() {
+    let status = "VmRSS: 1024 kB\nVmHWM: 2048 kB\nThreads: 4\n";
+    let stat = "123 (name with ) spaces) S 0 0 0 0 0 0 0 0 0 0 12 34";
+    let r = parse_process_resources(status, stat);
+    assert_eq!(r.resident_bytes, Some(1048576));
+    assert_eq!(r.peak_resident_bytes, Some(2097152));
+    assert_eq!(r.threads, Some(4));
+    assert_eq!(r.cpu_user_ticks, Some(12));
+    assert_eq!(r.cpu_system_ticks, Some(34));
 }
