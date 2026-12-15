@@ -367,3 +367,52 @@ mod admission_tests {
         assert!(matches!(pool.try_open(300), Err(AdmissionError::Unavailable)));
     }
 }
+
+ 
+/// Decode one transport message into a fixed-size 20 ms PCM16LE frame.
+/// Reject partial or oversized messages before modifying session state.
+pub fn decode_pcm_message(bytes: &[u8]) -> Result<[i16; crate::vad::FRAME_SAMPLES], PipelineError> {
+    if bytes.len() != crate::vad::FRAME_SAMPLES * 2 {
+        return Err(PipelineError::InvalidFrame);
+    }
+    let mut pcm = [0i16; crate::vad::FRAME_SAMPLES];
+    for (sample, pair) in pcm.iter_mut().zip(bytes.chunks_exact(2)) {
+        *sample = i16::from_le_bytes([pair[0], pair[1]]);
+    }
+    Ok(pcm)
+}
+
+impl AudioSession {
+    pub fn ingest_pcm_message(&mut self, bytes: &[u8]) -> Result<SessionEvent, SessionError> {
+        if self.closed { return Err(SessionError::Closed); }
+        let pcm = decode_pcm_message(bytes)?;
+        self.ingest(&pcm)
+    }
+}
+
+#[cfg(test)]
+mod transport_pcm_tests {
+    use super::*;
+    #[test]
+    fn validates_exact_length_and_signed_little_endian() {
+        let mut bytes = [0u8; crate::vad::FRAME_SAMPLES * 2];
+        bytes[..2].copy_from_slice(&i16::MIN.to_le_bytes());
+        bytes[2..4].copy_from_slice(&i16::MAX.to_le_bytes());
+        let pcm = decode_pcm_message(&bytes).unwrap();
+        assert_eq!(pcm[0], i16::MIN);
+        assert_eq!(pcm[1], i16::MAX);
+        assert_eq!(decode_pcm_message(&bytes[..639]), Err(PipelineError::InvalidFrame));
+        assert_eq!(decode_pcm_message(&[0; 641]), Err(PipelineError::InvalidFrame));
+    }
+    #[test]
+    fn malformed_message_does_not_advance_turn() {
+        let mut session = AudioSession::new(300).unwrap();
+        let bytes: Vec<u8> = (0..crate::vad::FRAME_SAMPLES).flat_map(|_| 1000i16.to_le_bytes()).collect();
+        for _ in 0..2 {
+            assert_eq!(session.ingest_pcm_message(&bytes).unwrap(), SessionEvent::None);
+        }
+        assert!(session.ingest_pcm_message(&[0]).is_err());
+        assert_eq!(session.clock().current(), 0);
+        assert_eq!(session.ingest_pcm_message(&bytes).unwrap(), SessionEvent::SpeechStarted { turn: 1 });
+    }
+}
