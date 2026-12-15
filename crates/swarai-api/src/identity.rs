@@ -156,3 +156,60 @@ mod registration_tests {
         assert_eq!(admins,0);
     }
 }
+
+use rusqlite::OptionalExtension;
+
+fn unix_now() -> rusqlite::Result<i64> {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64).map_err(|_| rusqlite::Error::InvalidQuery)
+}
+
+pub fn login(db: &Connection, email: &str, password: &str) -> rusqlite::Result<Option<String>> {
+    if email.len() > 254 || password.len() > 1024 { return Ok(None); }
+    let account: Option<(String,String,Option<i64>,Option<i64>)> = db.query_row(
+        "SELECT id,password_hash,email_verified_at,disabled_at FROM users WHERE email_normalized=?1",
+        [email.trim().to_ascii_lowercase()], |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?))
+    ).optional()?;
+    let Some((id,hash,verified,disabled)) = account else { return Ok(None); };
+    if !verify_password(password,&hash) || verified.is_none() || disabled.is_some() { return Ok(None); }
+    let token = new_token().map_err(|_| rusqlite::Error::InvalidQuery)?;
+    let digest = token_digest(&token);
+    let now = unix_now()?;
+    let inserted = db.execute(
+        "INSERT INTO sessions(token_hash,user_id,created_at,expires_at) SELECT ?1,id,?2,?3 FROM users WHERE id=?4 AND disabled_at IS NULL AND email_verified_at IS NOT NULL",
+        rusqlite::params![digest.as_slice(),now,now+43200,id])?;
+    Ok((inserted == 1).then_some(token))
+}
+
+pub fn session_user(db: &Connection, token: &str) -> rusqlite::Result<Option<String>> {
+    if token.len() != 64 || !token.bytes().all(|b| b.is_ascii_hexdigit()) { return Ok(None); }
+    let digest = token_digest(token);
+    db.query_row(
+        "SELECT u.id FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=?1 AND s.revoked_at IS NULL AND s.expires_at>?2 AND u.disabled_at IS NULL AND u.email_verified_at IS NOT NULL",
+        rusqlite::params![digest.as_slice(),unix_now()?], |r| r.get(0)).optional()
+}
+
+pub fn revoke_session(db: &Connection, token: &str) -> rusqlite::Result<()> {
+    if token.len() != 64 { return Ok(()); }
+    db.execute("UPDATE sessions SET revoked_at=?1 WHERE token_hash=?2 AND revoked_at IS NULL",
+        rusqlite::params![unix_now()?,token_digest(token).as_slice()])?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod session_tests {
+    use super::*;
+    #[test]
+    fn verified_login_and_revocation() {
+        let mut db = Connection::open_in_memory().unwrap();
+        initialize(&db).unwrap();
+        let account = register(&mut db,"user@example.com","a long test password","Example").unwrap();
+        assert!(login(&db,"user@example.com","a long test password").unwrap().is_none());
+        db.execute("UPDATE users SET email_verified_at=1 WHERE id=?1",[&account.user_id]).unwrap();
+        assert!(login(&db,"user@example.com","wrong").unwrap().is_none());
+        let token = login(&db,"user@example.com","a long test password").unwrap().unwrap();
+        assert_eq!(session_user(&db,&token).unwrap(),Some(account.user_id));
+        revoke_session(&db,&token).unwrap();
+        assert!(session_user(&db,&token).unwrap().is_none());
+    }
+}
