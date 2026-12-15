@@ -97,6 +97,7 @@ def render(source, output, rng, *, full=False):
     if corpus != DEFAULT_CORPUS:
         raise ValueError("Use the default comparison smoke set so references read the same script.")
     clips, rounds, converted = [], [], {}
+    phone_owners = {}
     pairing = build_full_pairing(rng) if full else build_pairing(rng)
     for trial, ref_lang, query_lang, target, other, side in pairing:
         voices = (target, other) if side == "A" else (other, target)
@@ -106,14 +107,15 @@ def render(source, output, rng, *, full=False):
             name = f"{lang}-{voice}.wav"
             if name not in converted:
                 phone = phone_audio(wavs[name])
-                converted[name] = (digest(phone), base64.b64encode(phone).decode("ascii"))
+                phone_hash = digest(phone)
+                if phone_owners.setdefault(phone_hash, name) != name:
+                    raise ValueError("Different voice/language clips produced identical phone audio.")
+                converted[name] = (phone_hash, base64.b64encode(phone).decode("ascii"))
             phone_hash, audio = converted[name]
             rows[label] = {"language": lang, "voice": voice, "source_sha256": digest(wavs[name]),
                            "phone_sha256": phone_hash}
             markup.append(f'<p>Clip {label}</p><audio controls preload="none" aria-label="Round {trial} clip {label}" '
                           f'src="data:audio/wav;base64,{audio}"></audio>')
-        if len({row["phone_sha256"] for row in rows.values()}) != 3:
-            raise ValueError(f"Round {trial} produced identical phone audio; do not present it as a voice match.")
         markup.append(f'<label for="round-{trial}">Who does X sound like?</label>'
                       f'<select id="round-{trial}" name="{trial}" required>'
                       '<option value="">Choose an answer</option><option>A</option><option>B</option>'

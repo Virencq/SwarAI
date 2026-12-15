@@ -99,6 +99,12 @@ The tool refuses the different-line corpus for this check because it would
 give A and B different lines. No files are uploaded. Four rounds screen for
 voice confusion; they don't establish naturalness, voice rights, or production acceptance.
 
+Both forms allow reuse of the same voice/language clip in different rounds,
+but reject identical phone audio assigned to different voice/language
+combinations, even if the clips never occur in the same round. A repeated
+clip must keep the same source and phone hashes in the key. These checks
+do not tell us whether two speakers sound distinct to a listener.
+
 For a longer check, add **`--full`** to `pack_flash_voice_match.py` and choose
 a new output directory. Its 12 shuffled rounds test all four voices in each
 of Hindi → Indian English, Indian English → Hinglish, and Hinglish → Hindi.

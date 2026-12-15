@@ -116,6 +116,7 @@ def pair_voice_matches(key, results):
         raise ValueError("Pack ID does not match. Use the key from the same voice-matching sheet.")
 
     targets, reference_sides, reviewed = set(), [], []
+    clip_hashes, phone_owners = {}, {}
     pair_sides = {pair: [] for pair in FULL_LANGUAGE_PAIRS}
     voice_sides = {voice: set() for voice in VOICES}
     for name in ids:
@@ -138,6 +139,13 @@ def pair_voice_matches(key, results):
                 or (full and pair not in pair_sides)
                 or len({clip["phone_sha256"] for clip in clips.values()}) != 3):
             raise ValueError(f"Round {name}: inconsistent voice contrast")
+        for clip in clips.values():
+            identity = (clip["language"], clip["voice"])
+            hashes = (clip["source_sha256"], clip["phone_sha256"])
+            if clip_hashes.setdefault(identity, hashes) != hashes:
+                raise ValueError(f"Round {name}: different hashes for the same clip")
+            if phone_owners.setdefault(hashes[1], identity) != identity:
+                raise ValueError(f"Round {name}: different voice/language clips have identical phone audio")
         targets.add(target)
         if full:
             pair_sides[pair].append(side)

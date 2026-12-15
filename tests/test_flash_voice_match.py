@@ -91,6 +91,41 @@ class VoiceMatchTests(unittest.TestCase):
         self.assertFalse(self.out.exists())
 
 
+    def test_builder_rejects_identical_phone_audio_across_unrelated_rounds(self):
+        # Every round stays within one gender. These two never share a round.
+        female = f"hindi_in:{VOICES[2]}".encode()
+        male = f"english_in:{VOICES[0]}".encode()
+        def convert(data):
+            return b"same phone bytes" if data in (female, male) else hashlib.sha256(data).digest()
+        with patch("pack_flash_voice_match.read_manifest", return_value=(self.wavs, DEFAULT_CORPUS)), \
+             patch("pack_flash_voice_match.phone_audio", side_effect=convert):
+            with self.assertRaisesRegex(ValueError, "identical phone audio"):
+                render(Path("."), self.out, random.Random(7), full=True)
+        self.assertFalse(self.out.exists())
+
+    def test_reviewer_rejects_cross_round_collision_even_with_recomputed_pack(self):
+        key, results = self.matched_key(full=True)
+        clips = [clip for row in key["rounds"] for clip in row["clips"].values()]
+        female_hash = next(c["phone_sha256"] for c in clips
+                           if (c["language"], c["voice"]) == ("hindi_in", VOICES[2]))
+        for clip in clips:
+            if (clip["language"], clip["voice"]) == ("english_in", VOICES[0]):
+                clip["phone_sha256"] = female_hash
+        for row in key["rounds"]:
+            self.assertEqual(len({c["phone_sha256"] for c in row["clips"].values()}), 3)
+        tag = hashlib.sha256(json.dumps(key["rounds"], sort_keys=True).encode()).hexdigest()
+        with self.assertRaisesRegex(ValueError, "identical phone audio"):
+            pair_voice_matches(dict(key, pack=tag), dict(results, pack=tag))
+
+    def test_reviewer_rejects_conflicting_hashes_for_one_repeated_clip(self):
+        for field in ("source_sha256", "phone_sha256"):
+            self.out = Path(self.temp.name) / field
+            key, results = self.matched_key(full=True)
+            key["rounds"][0]["clips"]["A"][field] = "0" * 64
+            tag = hashlib.sha256(json.dumps(key["rounds"], sort_keys=True).encode()).hexdigest()
+            with self.assertRaisesRegex(ValueError, "different hashes for the same clip"):
+                pair_voice_matches(dict(key, pack=tag), dict(results, pack=tag))
+
     def test_full_rounds_cover_every_voice_and_language_pair(self):
         key, results = self.matched_key(full=True)
         self.assertEqual(key["schema"], 2)
