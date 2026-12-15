@@ -459,6 +459,47 @@ with sync_playwright() as pw:
   expect(editor).to_have_value(draft)
   generate.click()
   expect(page.get_by_role('link',name='Download WAV')).to_be_visible()
+  # Hold the browser request before it reaches the fixture server.
+  page.evaluate("""() => {
+    const send = window.fetch.bind(window);
+    window.fetch = (url, options) => {
+      if (!window.testHoldSpeech || url !== '/v1/audio/speech/flash-preview') return send(url, options);
+      window.testHoldSpeech = false;
+      return new Promise((resolve, reject) => {
+        options.signal.addEventListener('abort', () => reject(options.signal.reason), { once: true });
+        window.testReleaseSpeech = () => resolve(send(url, options));
+      });
+    };
+  }""")
+  original=take.get_attribute('href')
+  key_sends=len(preview_sends)
+  wait=page.get_by_role('button',name='Stop waiting',exact=True)
+  page.evaluate("window.testHoldSpeech = true")
+  generate.focus()
+  page.keyboard.press('Enter')
+  expect(wait).to_be_focused()
+  page.keyboard.press('Enter')
+  expect(page.get_by_text('Stopped waiting in this browser.',exact=False)).to_be_visible()
+  expect(wait).to_be_hidden()
+  expect(generate).to_be_focused()
+  expect(editor).to_have_value(draft)
+  expect(take).to_have_attribute('href',original)
+  assert len(preview_sends)==key_sends
+  page.evaluate("window.testHoldSpeech = true")
+  page.keyboard.press('Enter')
+  expect(wait).to_be_focused()
+  page.evaluate("window.testReleaseSpeech()")
+  expect(page.get_by_text('Audio ready.',exact=True)).to_be_visible()
+  expect(generate).to_be_focused()
+  assert len(preview_sends)==key_sends+1
+  page.evaluate("window.testHoldSpeech = true")
+  page.keyboard.press('Enter')
+  expect(wait).to_be_focused()
+  editor.focus()
+  page.evaluate("window.testReleaseSpeech()")
+  expect(page.get_by_text('Audio ready.',exact=True)).to_be_visible()
+  expect(editor).to_be_focused()
+  assert len(preview_sends)==key_sends+2
   state.update(flash=False,ready=True)
   restart.click()
   expect(page.get_by_text('Four-voice engine configured.')).to_be_visible()

@@ -100,7 +100,7 @@ footer{padding:0 0 30px;color:var(--muted);font-size:12px}
 </main>
 <script>
 const $ = id => document.getElementById(id);
-let playerObjectUrl, outputRequestKey, speechWait, apiOnline = false, ready = false, flashPreview = false, generating = false, checkingEngine = false;
+let playerObjectUrl, outputRequestKey, speechWait, stoppedWithFocus = false, apiOnline = false, ready = false, flashPreview = false, generating = false, checkingEngine = false;
 const flashNames = {f1_female_natural:'Ahana', f2_female_professional:'Vaidehi', m1_male_natural:'Anirban', m2_male_professional:'Nakul'};
 const voiceLabels = Array.from(document.querySelectorAll('input[name=ttsVoice]'), radio => {
   const label = radio.labels[0].children[1];
@@ -391,16 +391,21 @@ async function checkSpeechWav(blob) {
 $('recheckSpeech').addEventListener('click', refreshHealth);
 $('stopSpeechWait').addEventListener('click', () => {
   if (!speechWait) return;
+  stoppedWithFocus = document.activeElement === $('stopSpeechWait');
   $('stopSpeechWait').disabled = true;
   speechWait.abort();
 });
-$('speak').addEventListener('click', async () => {
-  if ($('speak').disabled) return;
+$('speak').addEventListener('click', async event => {
+  const generate = $('speak'), stop = $('stopSpeechWait');
+  if (generate.disabled) return;
+  const keyboardStarted = event.detail === 0 && document.activeElement === generate;
   const out = $('ttsResult');
   const wait = new AbortController();
   speechWait = wait;
-  generating = true; count(); $('speak').textContent = 'Generating…';
-  $('stopSpeechWait').disabled = false; $('stopSpeechWait').hidden = false;
+  stoppedWithFocus = false;
+  generating = true; count(); generate.textContent = 'Generating…';
+  stop.disabled = false; stop.hidden = false;
+  if (keyboardStarted) stop.focus();
   $('previousTake').hidden = !outputRequestKey;
   out.dataset.error = 'false'; out.textContent = 'Generating audio on your server…';
   const data = currentSpeechRequest(), requestKey = JSON.stringify(data);
@@ -445,9 +450,17 @@ $('speak').addEventListener('click', async () => {
       out.textContent = unchanged ? e.message + (outputRequestKey ? ' Showing the last successful take.' : '') : staleSpeechMessage;
     }
   } finally {
+    const active = document.activeElement;
+    const restoreFocus = active === stop || (stoppedWithFocus && active === document.body);
     speechWait = undefined;
-    $('stopSpeechWait').hidden = true;
-    generating = false; $('speak').textContent = 'Generate speech'; count();
+    stoppedWithFocus = false;
+    stop.hidden = true;
+    generating = false; generate.textContent = 'Generate speech'; count();
+    if (restoreFocus && !$('tts').hidden) {
+      const recheck = $('recheckSpeech');
+      // Keep the keyboard on the next available action, not on the hidden button.
+      (generate.disabled ? (recheck.hidden || recheck.disabled ? $('ttsText') : recheck) : generate).focus();
+    }
   }
 });
 let recordedWav=null,mediaRecorder=null,recordedChunks=[],recordLimitTimer=null,activeMicrophoneStream=null,sttAudioUrl=null,sttPlaybackEnd=null;
