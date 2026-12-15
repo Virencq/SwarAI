@@ -385,12 +385,13 @@ async fn realtime(
         Ok(session) => session,
         Err(_) => return StatusCode::TOO_MANY_REQUESTS.into_response(),
     };
-    ws.max_message_size(640).max_frame_size(640).on_upgrade(move |socket| realtime_loop(socket, session))
+    ws.max_message_size(640).max_frame_size(640).on_upgrade(move |socket| realtime_loop(socket, session, state))
 }
 
 async fn realtime_loop(
     mut socket: axum::extract::ws::WebSocket,
     mut admitted: swarai_core::pipeline::AdmittedSession,
+    state: AppState,
 ) {
     use axum::extract::ws::Message;
     use swarai_core::pipeline::SessionEvent;
@@ -399,7 +400,27 @@ async fn realtime_loop(
             Message::Binary(bytes) => match admitted.session().ingest_pcm_message(&bytes) {
                 Ok(SessionEvent::None) => continue,
                 Ok(SessionEvent::SpeechStarted { turn }) => serde_json::json!({"type":"speech_started","turn":turn}),
-                Ok(SessionEvent::Utterance { turn, pcm, forced }) => serde_json::json!({"type":"utterance_ready","turn":turn,"samples":pcm.len(),"forced":forced}),
+                Ok(SessionEvent::Utterance { turn, pcm, forced }) => {
+                    // Endpointed recognition baseline; not streaming partial STT.
+                    let Some(recognizer) = state.recognizer.clone() else {
+                        if socket.send(Message::Text(serde_json::json!({"type":"error","code":"stt_not_configured","turn":turn}).to_string().into())).await.is_err() { break; }
+                        continue;
+                    };
+                    let Ok(permit) = state.inference_slots.clone().try_acquire_owned() else {
+                        if socket.send(Message::Text(serde_json::json!({"type":"error","code":"stt_busy","turn":turn}).to_string().into())).await.is_err() { break; }
+                        continue;
+                    };
+                    let wav = utterance_wav(&pcm);
+                    let result = tokio::task::spawn_blocking(move || {
+                        let _permit = permit;
+                        recognizer.recognize(&wav, &RecognitionOptions::default())
+                    }).await;
+                    if !admitted.session().clock().is_current(turn) { continue; }
+                    match result {
+                        Ok(Ok(transcript)) => serde_json::json!({"type":"transcript_final","turn":turn,"forced":forced,"transcript":transcript}),
+                        _ => serde_json::json!({"type":"error","code":"stt_failed","turn":turn}),
+                    }
+                },
                 Err(_) => serde_json::json!({"type":"error","code":"invalid_audio"}),
             },
             Message::Text(text) if text.as_str() == "interrupt" => match admitted.session().interrupt() {
@@ -412,4 +433,34 @@ async fn realtime_loop(
         };
         if socket.send(Message::Text(event.to_string().into())).await.is_err() { break; }
     }
+}
+
+ 
+/// Encode bounded VAD output as mono 16 kHz PCM16 WAV for the existing adapter.
+fn utterance_wav(pcm: &[i16]) -> Vec<u8> {
+    let len = (pcm.len() * 2) as u32;
+    let mut wav = Vec::with_capacity(44 + len as usize);
+    wav.extend_from_slice(b"RIFF");
+    wav.extend_from_slice(&(36 + len).to_le_bytes());
+    wav.extend_from_slice(b"WAVEfmt ");
+    wav.extend_from_slice(&16u32.to_le_bytes());
+    wav.extend_from_slice(&1u16.to_le_bytes());
+    wav.extend_from_slice(&1u16.to_le_bytes());
+    wav.extend_from_slice(&16000u32.to_le_bytes());
+    wav.extend_from_slice(&32000u32.to_le_bytes());
+    wav.extend_from_slice(&2u16.to_le_bytes());
+    wav.extend_from_slice(&16u16.to_le_bytes());
+    wav.extend_from_slice(b"data");
+    wav.extend_from_slice(&len.to_le_bytes());
+    for sample in pcm { wav.extend_from_slice(&sample.to_le_bytes()); }
+    wav
+}
+
+#[test]
+fn utterance_wav_matches_recognition_contract() {
+    let wav = utterance_wav(&[1000; 320]);
+    let meta = validate_pcm_wav(&wav, 1024, 100).unwrap();
+    assert_eq!(meta.duration_ms, 20);
+    assert_eq!(meta.sample_rate_hz, 16000);
+    assert_eq!(meta.channels, 1);
 }
