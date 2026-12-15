@@ -158,6 +158,13 @@ present. A correct state does not count as a correct city. Confirm both
 independently. These are automated readbacks, not human listening results.
 The preview does not rewrite place names.
 
+A [12-clip English follow-up](evidence/tts_flash_city_clarifier.json) added a
+manual cue such as “D as in Delta”. Both automatic readbacks recognized the
+cue word in four of four clips, but got the city right in only three. The
+median clip grew from 2.85 to 7.14 seconds. Do not add the cue to every prompt.
+Use it as a candidate for a blind listener to compare if the city is unclear;
+if name and cue disagree, confirm the destination rather than guessing.
+
 ## What the build does and does not prove
 
 | Status | Evidence and limit |
