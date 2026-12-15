@@ -37,6 +37,16 @@ On Windows substitute `py -3.12` for `python3`. Open `flash-dispatch-listen/list
 
 `python3 tools/pack_flash_dispatch_pair.py --pace --out ./flash-pace-listen` instead compares the same Ahana take at 1.00× and at a pitch-preserving 1.08× before phone conversion. This needs only one synthesis request. The listener sees A/B only; the key records the pace and source hash. This checks pace preference at phone quality, not inference latency or the browser's playback-rate algorithm. In the development replay, the two phone copies were 2.850 s and 2.652 s from the same source waveform, and both played in offline mobile Chromium. No human preference was recorded.
 
+That command defaults to Hinglish. Add `--pace-language hindi_in` or
+`--pace-language english_in` and use a new output folder for Hindi or Indian
+English. Each pack asks the listener to hear one instruction at two paces.
+Have them save the notes before checking `key.json`, and record pace preference
+separately from whether they heard that the battery check comes **before**
+dispatch. Do not combine answers across packs or treat a clearer pace as
+proof of faster generation.
+The [three-language development check](evidence/tts_flash_pace_locales.json)
+verified offline mobile playback and note downloads using synthetic answers.
+
 ### Check opposite shipment instructions
 
 To repeat the [seal instruction diagnostic](TTS_FLASH_SEAL_WORDING.md#accept-versus-do-not-accept-two-voice-phone-check) with a listener instead of a speech recognizer, generate a separate phone-quality Ahana pair:

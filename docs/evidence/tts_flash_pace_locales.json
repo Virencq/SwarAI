@@ -1,0 +1,42 @@
+{
+  "baseline_commit": "2116458c93d9aefbaa8928a9473e7072f6b19bf1",
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "voice": "Ahana",
+  "speeds": [
+    1.0,
+    1.08
+  ],
+  "scope": "Local synthetic notes and playback only; no human preference or latency result.",
+  "packs": {
+    "hindi_in": {
+      "normal_s": 3.1,
+      "faster_s": 2.88,
+      "source_sha256": "6b0f095142de93de3b96692ee01e51400a3a7609501b083696cef9c70e009939",
+      "phone_sha256": {
+        "faster": "4658d690aaf63de48c225b6432bafb622f9e874b295818246a76d80d9e321a5e",
+        "normal": "33e1c9ea957975b6d004dcb2ef37b279a14cd0c5148e458895fc3952bc5a4e0e"
+      },
+      "offline_chromium_play_and_notes": true
+    },
+    "english_in": {
+      "normal_s": 3.225,
+      "faster_s": 2.987,
+      "source_sha256": "ba624167e96f22d28935a062400f7172a51166cc327bd76c7aff92594d804f93",
+      "phone_sha256": {
+        "faster": "2603d583c76c2126763c7a375cf51b33a92870abfa7967e4a11efad1d92764ab",
+        "normal": "9cc081b16cf480cf6bd718bcbcc4025ba825f12570a8f7b10dbabd0996ca8110"
+      },
+      "offline_chromium_play_and_notes": true
+    },
+    "hinglish_in": {
+      "normal_s": 2.85,
+      "faster_s": 2.652,
+      "source_sha256": "634d51565c4c8db0384ed58ee3edd5ade84775cc729b7224991c036581750151",
+      "phone_sha256": {
+        "normal": "cbac9666c5247917d4a55217fcdde7f8ea26363308b295020358f2fbabb80a81",
+        "faster": "72553ed3f956fb1699c930b4f6b5486532c803395d0ebe6f79e3a24ea48b7251"
+      },
+      "offline_chromium_play_and_notes": true
+    }
+  }
+}

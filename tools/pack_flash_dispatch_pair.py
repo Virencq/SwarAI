@@ -20,6 +20,12 @@ DISPATCH_SCRIPTS = (
     ("devanagari", "Battery backup check से पहले डिस्पैच मत करिए।"),
 )
 
+PACE_SCRIPTS = {
+    "hindi_in": "बैटरी बैकअप की जाँच से पहले सामान मत भेजिए।",
+    "english_in": "Do not dispatch the goods before checking the battery backup.",
+    "hinglish_in": DISPATCH_SCRIPTS[1][1],
+}
+
 SEAL_SCRIPTS = (
     ("broken", "अगर seal टूटी है तो shipment स्वीकार मत कीजिए।"),
     ("intact", "अगर seal सही है तो shipment स्वीकार कीजिए।"),
@@ -59,14 +65,20 @@ CRORE_AMOUNTS = {"fractional": 25000000, "integer": 250000000}
 
 
 def pack(port, out, *, compare_pace=False, compare_seal=False, compare_gst=False,
-         compare_dimensions=False, compare_callback=False, compare_crore=False):
+         compare_dimensions=False, compare_callback=False, compare_crore=False,
+         pace_language=None):
     if out.exists():
         raise ValueError("Choose a new output directory")
     if sum((compare_pace, compare_seal, compare_gst, compare_dimensions, compare_callback, compare_crore)) > 1:
         raise ValueError("Choose either pace, seal, GST, dimensions, callback or crore, not a combination")
+    if pace_language is not None and (not compare_pace or pace_language not in PACE_SCRIPTS):
+        raise ValueError("Choose a supported pace language with --pace")
+    language = "english_in" if compare_gst or compare_callback else "hinglish_in"
     if compare_pace:
         # Reuse one generated waveform so the only intended difference is pace.
-        pairs = [("normal", DISPATCH_SCRIPTS[1][1]), ("faster", DISPATCH_SCRIPTS[1][1])]
+        language = pace_language or "hinglish_in"
+        script = PACE_SCRIPTS[language]
+        pairs = [("normal", script), ("faster", script)]
     elif compare_gst:
         pairs = list(GST_SCRIPTS)
     elif compare_dimensions:
@@ -77,7 +89,6 @@ def pack(port, out, *, compare_pace=False, compare_seal=False, compare_gst=False
         pairs = list(CRORE_SCRIPTS)
     else:
         pairs = list(SEAL_SCRIPTS if compare_seal else DISPATCH_SCRIPTS)
-    language = "english_in" if compare_gst or compare_callback else "hinglish_in"
     secrets.SystemRandom().shuffle(pairs)
     labels, key, rendered = [], [], {}
     for label, (variant, script) in zip("AB", pairs, strict=True):
@@ -180,6 +191,7 @@ document.getElementById("save").addEventListener("click", () => {
     (out / "listen.html").write_text(page.replace("__PAIR_ID__", pair_id), encoding="utf-8")
     (out / "key.json").write_text(json.dumps({
         "pair_id": pair_id, "voice": "Ahana", "scope": "manual listening only",
+        "language": language,
         "comparison": ("callback_digits" if compare_callback else
                        "crore_amount" if compare_crore else
                        "ordered_dimensions" if compare_dimensions else
@@ -205,16 +217,20 @@ def main():
     mode.add_argument("--callback", action="store_true", help="Check country code and full callback digits in two fictional numbers")
     mode.add_argument("--crore", action="store_true", help="Compare two easily confused rupee amounts in Hinglish")
     mode.add_argument("--pace", action="store_true", help="Compare one Ahana take at 1.00x and 1.08x")
+    parser.add_argument("--pace-language", choices=tuple(PACE_SCRIPTS),
+                        help="Language for --pace (default: hinglish_in)")
     parser.add_argument("--out", type=Path, required=True, help="New local output directory")
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("--port must be between 1 and 65535")
+    if args.pace_language and not args.pace:
+        parser.error("--pace-language requires --pace")
     if not shutil.which("ffmpeg"):
         parser.error("Install FFmpeg to make the phone-quality copies")
     try:
         pack(args.port, args.out, compare_pace=args.pace, compare_seal=args.seal,
              compare_gst=args.gst, compare_dimensions=args.dimensions, compare_callback=args.callback,
-             compare_crore=args.crore)
+             compare_crore=args.crore, pace_language=args.pace_language)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Listening pair failed: {error}\n")
     print(f"Open {args.out / 'listen.html'} locally. Keep the answer key separate.")
