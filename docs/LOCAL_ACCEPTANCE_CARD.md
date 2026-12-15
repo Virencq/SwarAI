@@ -83,8 +83,9 @@ python3 tools/pack_flash_voice_match.py --smoke ./flash-match-smoke --out ./flas
 ```
 
 Use the actual API port, or `py -3.12` in place of `python3` on Windows.
-Open `flash-voice-match/listen.html` locally. Play A, B and X. Choose A, B or
-**Unsure** without opening `key.json`. Save the answers, then join the
+Open `flash-voice-match/listen.html` locally. Play A, B and X through the end. Choose A, B or
+**Unsure** without opening `key.json`. The sheet only downloads answers after
+each player reaches the end; that is not evidence a human listened. Save the answers, then join the
 downloaded JSON to the private key locally:
 
 ```sh

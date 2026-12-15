@@ -34,7 +34,7 @@ button,select{font:inherit}button{padding:.6rem .85rem}
 </style>
 <main>
 <h1>Do these voices sound like the same person?</h1>
-<p>For each round, play A and B, then X. A and B say the same line. X says something different. Pick the reference that sounds like the speaker in X, or choose Unsure. Listen for the voice, not the words. No answers are sent anywhere.</p>
+<p>For each round, listen to all three clips through the end before downloading your answers. A and B say the same line. X says something different. Pick the reference that sounds like the speaker in X, or choose Unsure. Listen for the voice, not the words. No answers are sent anywhere.</p>
 <form id="review">
 __TRIALS__
 <button>Download voice matches</button>
@@ -43,11 +43,25 @@ __TRIALS__
 </main>
 <script>
 const players = [...document.querySelectorAll('audio')];
+const finished = new Set();
+const status = document.getElementById('status');
 for (const player of players) {
   player.onplay = () => players.filter(other => other !== player).forEach(other => other.pause());
+  player.addEventListener('ended', () => {
+    finished.add(player);
+    status.textContent = finished.size === players.length
+      ? 'All clips finished. Complete any remaining answers and download.'
+      : `${finished.size} of ${players.length} clips finished.`;
+  });
 }
 document.getElementById('review').addEventListener('submit', event => {
   event.preventDefault();
+  const missing = players.find(player => !finished.has(player));
+  if (missing) {
+    status.textContent = `Finish listening to ${missing.getAttribute('aria-label')} before downloading.`;
+    missing.focus();
+    return;
+  }
   const answers = [...new FormData(event.currentTarget)].map(([round, choice]) => ({round, choice}));
   const url = URL.createObjectURL(new Blob([JSON.stringify({schema: __SCHEMA__, pack: '__PACK__', answers}, null, 2)], {type:'application/json'}));
   const link = document.createElement('a');
@@ -57,7 +71,7 @@ document.getElementById('review').addEventListener('submit', event => {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 3000);
-  document.getElementById('status').textContent = 'Answers downloaded. Keep the file with the key for manual review.';
+  status.textContent = 'Answers downloaded. Keep the file with the key for manual review.';
 });
 </script>
 </html>
