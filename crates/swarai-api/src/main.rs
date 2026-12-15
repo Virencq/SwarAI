@@ -351,6 +351,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/realtime-capture.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript")], include_str!("../../../web/realtime-capture.js")) }))
         .route("/health", get(health))
         .route("/account/login", post(account_login))
+        .route("/account/register", post(account_register))
+        .route("/account/verification/issue", post(account_issue_verification))
+        .route("/account/verification/confirm", post(account_confirm_verification))
         .route("/account/logout", post(account_logout))
         .route("/account/me", get(account_me))
         .route("/v1/voices", get(voices))
@@ -1241,4 +1244,59 @@ fn account_bearer_rejects_duplicate_and_wrong_type() {
     assert!(account_bearer(&headers).is_none());
     headers.insert(header::AUTHORIZATION,"Bearer swk_invalid".parse().unwrap());
     assert!(account_bearer(&headers).is_none());
+}
+
+#[derive(Deserialize)]
+struct AccountRegistration { email: String, password: String, organization: String }
+#[derive(Deserialize)]
+struct VerificationIssue { user_id: String }
+#[derive(Deserialize)]
+struct VerificationConfirm { token: String }
+
+// Local provisioning only. The operator must deliver the verification token
+// to the actual mailbox owner; no public signup or email delivery is implied.
+async fn account_register(State(state): State<AppState>, headers: HeaderMap, Json(input): Json<AccountRegistration>) -> Response {
+    if headers.contains_key(header::ORIGIN) || !operator_authorized(&headers) {
+        return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Local operator required.");
+    }
+    let Some(db)=state.identity else { return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."); };
+    match tokio::task::spawn_blocking(move || {
+        let mut db=db.lock().map_err(|_| identity::RegistrationError::Database(rusqlite::Error::InvalidQuery))?;
+        identity::register(&mut db,&input.email,&input.password,&input.organization)
+    }).await {
+        Ok(Ok(account)) => (StatusCode::CREATED,Json(account)).into_response(),
+        Ok(Err(identity::RegistrationError::InvalidInput | identity::RegistrationError::Credentials)) => error_response(StatusCode::BAD_REQUEST,"invalid_registration","Invalid registration details."),
+        Ok(Err(identity::RegistrationError::Database(rusqlite::Error::SqliteFailure(e,_)))) if e.code == rusqlite::ErrorCode::ConstraintViolation => error_response(StatusCode::CONFLICT,"registration_conflict","Account could not be created."),
+        _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"registration_unavailable","Registration unavailable."),
+    }
+}
+
+async fn account_issue_verification(State(state): State<AppState>, headers: HeaderMap, Json(input): Json<VerificationIssue>) -> Response {
+    if headers.contains_key(header::ORIGIN) || !operator_authorized(&headers) {
+        return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Local operator required.");
+    }
+    let Some(db)=state.identity else { return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."); };
+    match tokio::task::spawn_blocking(move || {
+        let db=db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+        identity::issue_email_verification(&db,&input.user_id)
+    }).await {
+        Ok(Ok(Some(token))) => Json(serde_json::json!({"verification_token":token,"expires_in":3600})).into_response(),
+        Ok(Ok(None)) => error_response(StatusCode::NOT_FOUND,"verification_unavailable","Account unavailable for verification."),
+        _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."),
+    }
+}
+
+async fn account_confirm_verification(State(state): State<AppState>, headers: HeaderMap, Json(input): Json<VerificationConfirm>) -> Response {
+    if headers.contains_key(header::ORIGIN) || !operator_authorized(&headers) {
+        return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Local operator required.");
+    }
+    let Some(db)=state.identity else { return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."); };
+    match tokio::task::spawn_blocking(move || {
+        let mut db=db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+        identity::verify_email(&mut db,&input.token)
+    }).await {
+        Ok(Ok(true)) => StatusCode::NO_CONTENT.into_response(),
+        Ok(Ok(false)) => error_response(StatusCode::BAD_REQUEST,"invalid_verification","Invalid or expired verification token."),
+        _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."),
+    }
 }
