@@ -42,3 +42,21 @@ python tools/inventory_flash_runtime.py --out flash-python-inventory.json
 ```
 
 **Remaining release work:** line up speaker provenance review for the selected presets, identify the precise customer-facing distribution (source-only plus separate acquisition, or a bundled installer), and review its exact dependency/licence/source deliverables. Do not publish an installer, advertise commercial clearance or select the production roster from this audit.
+
+## Preview dependency update
+
+A registry audit of the earlier Linux preview flagged Transformers 5.0.0,
+filelock 4.2.4 and setuptools 78.1.0. The setup now pins
+[Transformers 5.10.1](https://pypi.org/project/transformers/5.10.1/) (the
+5.10.0 wheel was yanked), [filelock 4.6.0](https://pypi.org/project/filelock/4.6.0/)
+and [setuptools 84.2.1](https://pypi.org/project/setuptools/84.2.1/).
+The rescan returned no known advisories for the 94 installed packages it
+could check. It skipped the CPU Torch build and the direct spaCy model wheel;
+neither is cleared by this result. This does not audit Rust, OS packages,
+bundled native libraries or licensing.
+
+With the model files, CPU Torch and prompts unchanged, the old and new
+environments generated [the same 12 WAVs byte for byte](evidence/tts_flash_dependency_update.json)
+on Linux. This does not establish native Windows readiness, naturalness,
+factory CPU performance or commercial voice provenance.
+

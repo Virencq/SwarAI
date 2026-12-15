@@ -1,0 +1,154 @@
+{
+  "repository_baseline": "6837c04450ddce31de5df240411f6a12ae7d7f81",
+  "flash_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "platform": "Linux x86-64 Python 3.12.16",
+  "cpu_torch": "2.8.0+cpu",
+  "flash_threads": 2,
+  "baseline": {
+    "transformers": "5.0.0",
+    "filelock": "4.2.4",
+    "setuptools": "78.1.0"
+  },
+  "candidate": {
+    "transformers": "5.10.1",
+    "filelock": "4.6.0",
+    "setuptools": "84.2.1"
+  },
+  "identical": 12,
+  "samples": [
+    {
+      "file": "hindi_in-f1_female_natural.wav",
+      "baseline_sha256": "48d9958e2a30e950f40c52d0371c21705f944e5e48b836140d5ccaf70faf1642",
+      "candidate_sha256": "48d9958e2a30e950f40c52d0371c21705f944e5e48b836140d5ccaf70faf1642",
+      "byte_identical": true,
+      "frames_before": 62400,
+      "frames_after": 62400,
+      "changed_pcm_samples": 0,
+      "max_abs_delta_pcm16": 0
+    },
+    {
+      "file": "hindi_in-f2_female_professional.wav",
+      "baseline_sha256": "58741700febb92194a8df58db98df4db62e7ffb62e9da2b78e8e8c26d315de88",
+      "candidate_sha256": "58741700febb92194a8df58db98df4db62e7ffb62e9da2b78e8e8c26d315de88",
+      "byte_identical": true,
+      "frames_before": 62400,
+      "frames_after": 62400,
+      "changed_pcm_samples": 0,
+      "max_abs_delta_pcm16": 0
+    },
+    {
+      "file": "hindi_in-m1_male_natural.wav",
+      "baseline_sha256": "9a9848e7a82e54da3b12abc2535b21836d1a4800f04e816e525f6dc3273aa353",
+      "candidate_sha256": "9a9848e7a82e54da3b12abc2535b21836d1a4800f04e816e525f6dc3273aa353",
+      "byte_identical": true,
+      "frames_before": 60000,
+      "frames_after": 60000,
+      "changed_pcm_samples": 0,
+      "max_abs_delta_pcm16": 0
+    },
+    {
+      "file": "hindi_in-m2_male_professional.wav",
+      "baseline_sha256": "ebeed839b1fe89447932b1d5d5ddab2cc6f5df92675cc05302fc644dd44e2f83",
+      "candidate_sha256": "ebeed839b1fe89447932b1d5d5ddab2cc6f5df92675cc05302fc644dd44e2f83",
+      "byte_identical": true,
+      "frames_before": 61200,
+      "frames_after": 61200,
+      "changed_pcm_samples": 0,
+      "max_abs_delta_pcm16": 0
+    },
+    {
+      "file": "english_in-f1_female_natural.wav",
+      "baseline_sha256": "d3ab0f3aef0cd802dc906268f2b81be5c651f1fe11697a7cf33aa504453ea891",
+      "candidate_sha256": "d3ab0f3aef0cd802dc906268f2b81be5c651f1fe11697a7cf33aa504453ea891",
+      "byte_identical": true,
+      "frames_before": 89400,
+      "frames_after": 89400,
+      "changed_pcm_samples": 0,
+      "max_abs_delta_pcm16": 0
+    },
+    {
+      "file": "english_in-f2_female_professional.wav",
+      "baseline_sha256": "857dcfa34cc5e66173f9cd461ff0d55344260cdcba560dd98098e025df97e512",
+      "candidate_sha256": "857dcfa34cc5e66173f9cd461ff0d55344260cdcba560dd98098e025df97e512",
+      "byte_identical": true,
+      "frames_before": 87000,
+      "frames_after": 87000,
+      "changed_pcm_samples": 0,
+      "max_abs_delta_pcm16": 0
+    },
+    {
+      "file": "english_in-m1_male_natural.wav",
+      "baseline_sha256": "52b7b807406f77feb4477a8423fd32a7b61bd86214fa5df520f31745d88bcb40",
+      "candidate_sha256": "52b7b807406f77feb4477a8423fd32a7b61bd86214fa5df520f31745d88bcb40",
+      "byte_identical": true,
+      "frames_before": 83400,
+      "frames_after": 83400,
+      "changed_pcm_samples": 0,
+      "max_abs_delta_pcm16": 0
+    },
+    {
+      "file": "english_in-m2_male_professional.wav",
+      "baseline_sha256": "20ffefd9c53f717dd978c1f9ff2b028870ee41b5ae5766840bcdff2f64ccf2d6",
+      "candidate_sha256": "20ffefd9c53f717dd978c1f9ff2b028870ee41b5ae5766840bcdff2f64ccf2d6",
+      "byte_identical": true,
+      "frames_before": 84000,
+      "frames_after": 84000,
+      "changed_pcm_samples": 0,
+      "max_abs_delta_pcm16": 0
+    },
+    {
+      "file": "hinglish_in-f1_female_natural.wav",
+      "baseline_sha256": "c0cf74c8918501f812ffb5dfa59cf7ffad3403ba179203d4cb5ca4ea8db7c777",
+      "candidate_sha256": "c0cf74c8918501f812ffb5dfa59cf7ffad3403ba179203d4cb5ca4ea8db7c777",
+      "byte_identical": true,
+      "frames_before": 75600,
+      "frames_after": 75600,
+      "changed_pcm_samples": 0,
+      "max_abs_delta_pcm16": 0
+    },
+    {
+      "file": "hinglish_in-f2_female_professional.wav",
+      "baseline_sha256": "f0f7af1742f18d57d0f8fe6cbc0b8bac9e094373a541af771d98c541314a9c26",
+      "candidate_sha256": "f0f7af1742f18d57d0f8fe6cbc0b8bac9e094373a541af771d98c541314a9c26",
+      "byte_identical": true,
+      "frames_before": 73200,
+      "frames_after": 73200,
+      "changed_pcm_samples": 0,
+      "max_abs_delta_pcm16": 0
+    },
+    {
+      "file": "hinglish_in-m1_male_natural.wav",
+      "baseline_sha256": "27d7a76dc892cece61fd1aadb1894e2019a02bf8e95edece64b2dbd168fc69a8",
+      "candidate_sha256": "27d7a76dc892cece61fd1aadb1894e2019a02bf8e95edece64b2dbd168fc69a8",
+      "byte_identical": true,
+      "frames_before": 69600,
+      "frames_after": 69600,
+      "changed_pcm_samples": 0,
+      "max_abs_delta_pcm16": 0
+    },
+    {
+      "file": "hinglish_in-m2_male_professional.wav",
+      "baseline_sha256": "9a3864f87befa1506a58f100d8947c9b6aafc23efd44448805098bb20f9fdbfa",
+      "candidate_sha256": "9a3864f87befa1506a58f100d8947c9b6aafc23efd44448805098bb20f9fdbfa",
+      "byte_identical": true,
+      "frames_before": 70800,
+      "frames_after": 70800,
+      "changed_pcm_samples": 0,
+      "max_abs_delta_pcm16": 0
+    }
+  ],
+  "limits": "Pinned local Flash, fixed scripts, no human listening. This is not a native Windows, factory CPU or production acceptance check.",
+  "dependency_scan": {
+    "baseline_flagged": [
+      "filelock",
+      "setuptools",
+      "transformers"
+    ],
+    "candidate_packages_audited": 94,
+    "candidate_known_advisories_returned": 0,
+    "not_audited": {
+      "torch": "2.8.0+cpu",
+      "en-core-web-sm": "3.8.0"
+    }
+  }
+}

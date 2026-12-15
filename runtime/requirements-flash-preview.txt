@@ -1,6 +1,9 @@
 # CPU Torch is installed separately from PyTorch's CPU wheel index.
 huggingface_hub==1.33.0
-transformers==5.0.0
+transformers==5.10.1
+# Keep patched versions of the runtime dependencies from Torch and spaCy.
+filelock==4.6.0
+setuptools==84.2.1
 numpy==2.3.5
 safetensors==0.6.2
 sentencepiece==0.2.1
