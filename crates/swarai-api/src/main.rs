@@ -357,6 +357,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .layer(DefaultBodyLimit::max(MAX_AUDIO_BYTES));
     // Experimental endpoint is disabled on non-loopback listeners.
     let app = if address.ip().is_loopback() { app.route("/v1/realtime", get(realtime)).route("/v1/metrics/latency", get(latency_metrics)).route("/v1/metrics/resources", get(resource_metrics)) } else { app };
+    let identity_auth = state.identity.clone();
     let app = app.with_state(state);
     // Fail closed until authenticated remote deployment is implemented.
     if !address.ip().is_loopback() {
@@ -371,7 +372,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput,
                 "SWARAI_OPERATOR_API_KEY must contain 32–256 URL-safe characters").into());
         }
-        app = app.layer(axum::middleware::from_fn_with_state(Arc::new(key), operator_auth));
+        if identity_auth.is_none() {
+            app = app.layer(axum::middleware::from_fn_with_state(Arc::new(key), operator_auth));
+        }
+    }
+    if let Some(db) = identity_auth {
+        app = app.layer(axum::middleware::from_fn_with_state(db, tenant_auth));
     }
     let listener = tokio::net::TcpListener::bind(address).await?;
 
@@ -1115,4 +1121,58 @@ async fn admin_update_voice(State(state): State<AppState>, headers: HeaderMap, J
         Ok(Ok(false)) => error_response(StatusCode::BAD_REQUEST,"invalid_voice_settings","Invalid voice settings."),
         _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"voice_registry_unavailable","Voice registry unavailable."),
     }
+}
+
+fn required_scope(method: &axum::http::Method, path: &str) -> Option<&'static str> {
+    match (method.as_str(), path) {
+        ("POST", "/v1/audio/speech") => Some("speech:write"),
+        ("POST", "/v1/audio/transcriptions") => Some("transcription:write"),
+        ("GET", "/v1/realtime") => Some("realtime:connect"),
+        ("GET", "/v1/voices") => Some("speech:write"),
+        _ => None,
+    }
+}
+
+#[derive(Clone)]
+struct TenantPrincipal { organization_id: String }
+
+async fn tenant_auth(
+    State(db): State<Arc<std::sync::Mutex<rusqlite::Connection>>>,
+    mut request: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> Response {
+    if !request.uri().path().starts_with("/v1/") || operator_authorized(request.headers()) {
+        return next.run(request).await;
+    }
+    let Some(scope) = required_scope(request.method(), request.uri().path()) else {
+        return error_response(StatusCode::FORBIDDEN,"access_denied","Operator authorization required.");
+    };
+    let token = {
+        let mut values = request.headers().get_all(header::AUTHORIZATION).iter();
+        let token = values.next().and_then(|v| v.to_str().ok()).and_then(|v| v.strip_prefix("Bearer "));
+        if values.next().is_some() { None } else { token.map(str::to_owned) }
+    };
+    let Some(token) = token else {
+        return error_response(StatusCode::UNAUTHORIZED,"authentication_required","API key required.");
+    };
+    match tokio::task::spawn_blocking(move || {
+        let db = db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+        identity::authorize_api_key(&db, &token, scope)
+    }).await {
+        Ok(Ok(Some(organization_id))) => {
+            request.extensions_mut().insert(TenantPrincipal { organization_id });
+            next.run(request).await
+        }
+        Ok(Ok(None)) => error_response(StatusCode::UNAUTHORIZED,"invalid_api_key","Invalid or unauthorized API key."),
+        _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Authorization service unavailable."),
+    }
+}
+
+#[test]
+fn tenant_scope_mapping_is_explicit() {
+    use axum::http::Method;
+    assert_eq!(required_scope(&Method::POST,"/v1/audio/speech"),Some("speech:write"));
+    assert_eq!(required_scope(&Method::GET,"/v1/realtime"),Some("realtime:connect"));
+    assert_eq!(required_scope(&Method::POST,"/v1/admin/voices"),None);
+    assert_eq!(required_scope(&Method::GET,"/v1/metrics/resources"),None);
 }
