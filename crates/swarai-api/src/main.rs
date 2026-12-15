@@ -25,6 +25,7 @@ struct AppState {
     inference_slots: Arc<Semaphore>,
     sessions: swarai_core::pipeline::SessionPool,
     llm: Option<Arc<dyn swarai_core::pipeline::ReplyProvider>>,
+    metrics: Arc<RuntimeMetrics>,
 }
 
 #[derive(Serialize)]
@@ -307,6 +308,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let llm = HttpReplyProvider::from_env()?;
     let state = AppState {
         llm,
+        metrics: Arc::new(RuntimeMetrics::new()),
         mithi: MithiTiny::from_env_checked()?,
         recognizer,
         // Keep CPU inference serialized on the factory i5/12 GB host initially.
@@ -322,7 +324,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/v1/audio/transcriptions", post(transcriptions))
         .layer(DefaultBodyLimit::max(MAX_AUDIO_BYTES));
     // Experimental endpoint is disabled on non-loopback listeners.
-    let app = if address.ip().is_loopback() { app.route("/v1/realtime", get(realtime)) } else { app };
+    let app = if address.ip().is_loopback() { app.route("/v1/realtime", get(realtime)).route("/v1/metrics/latency", get(latency_metrics)) } else { app };
     let app = app.with_state(state);
     let listener = tokio::net::TcpListener::bind(address).await?;
 
@@ -427,6 +429,10 @@ async fn realtime_loop(
             },
             Some((turn, audio, queue_ms, synthesis_ms)) = audio_rx.recv() => {
                 if !clock.is_current(turn) || muted_turn == Some(turn) { continue; }
+                if audio.is_ok() {
+                    state.metrics.observe(3, queue_ms);
+                    state.metrics.observe(4, synthesis_ms);
+                }
                 let timing = serde_json::json!({"type":"tts_latency","turn":turn,"queue_ms":queue_ms,"synthesis_ms":synthesis_ms,"ok":audio.is_ok()});
                 if realtime_send(&mut socket, Message::Text(timing.to_string().into())).await.is_err() { break; }
                 let event = match audio {
@@ -435,7 +441,9 @@ async fn realtime_loop(
                         if audio_sequence == 0 {
                             if let Some((id, started)) = utterance_ended {
                                 if id == turn {
-                                    let metric = serde_json::json!({"type":"latency","turn":turn,"stage":"endpoint_to_first_audio_ms","value":started.elapsed().as_millis() as u64});
+                                    let elapsed = started.elapsed().as_millis() as u64;
+                                    state.metrics.observe(2, elapsed);
+                                    let metric = serde_json::json!({"type":"latency","turn":turn,"stage":"endpoint_to_first_audio_ms","value":elapsed});
                                     if realtime_send(&mut socket, Message::Text(metric.to_string().into())).await.is_err() { break; }
                                 }
                             }
@@ -462,7 +470,9 @@ async fn realtime_loop(
                                 first_reply = false;
                                 if let Some((id, started)) = utterance_ended {
                                     if id == reply.turn {
-                                        let metric = serde_json::json!({"type":"latency","turn":id,"stage":"endpoint_to_first_reply_ms","value":started.elapsed().as_millis() as u64});
+                                        let elapsed = started.elapsed().as_millis() as u64;
+                                        state.metrics.observe(1, elapsed);
+                                        let metric = serde_json::json!({"type":"latency","turn":id,"stage":"endpoint_to_first_reply_ms","value":elapsed});
                                         if realtime_send(&mut socket, Message::Text(metric.to_string().into())).await.is_err() { break; }
                                     }
                                 }
@@ -505,6 +515,7 @@ async fn realtime_loop(
                     if !clock.is_current(turn) { continue; }
                     if realtime_send(&mut socket, Message::Text(event.to_string().into())).await.is_err() { break; }
                     if event["type"] == "transcript_final" {
+                        if let Some(ms) = event["stt_elapsed_ms"].as_u64() { state.metrics.observe(0, ms); }
                         if let (Some(provider), Some(user)) = (state.llm.clone(), event.pointer("/transcript/text").and_then(|v| v.as_str())) {
                             if user.trim().is_empty() || user.len() > MAX_TEXT_BYTES { continue; }
                             drop(reply_task.take());
@@ -815,4 +826,30 @@ async fn realtime_send(
         Ok(Ok(())) => Ok(()),
         _ => Err(()),
     }
+}
+
+
+struct RuntimeMetrics {
+    windows: [std::sync::Mutex<swarai_core::pipeline::LatencyWindow>; 5],
+}
+impl RuntimeMetrics {
+    fn new() -> Self {
+        Self { windows: std::array::from_fn(|_| std::sync::Mutex::new(
+            swarai_core::pipeline::LatencyWindow::new(512).expect("valid metrics capacity")
+        )) }
+    }
+    fn observe(&self, index: usize, ms: u64) {
+        if let Some(window) = self.windows.get(index) {
+            if let Ok(mut window) = window.lock() { window.observe(ms); }
+        }
+    }
+}
+async fn latency_metrics(State(state): State<AppState>) -> Json<serde_json::Value> {
+    let names = ["stt_elapsed_ms", "endpoint_to_first_reply_ms", "endpoint_to_first_audio_ms", "tts_queue_ms", "tts_synthesis_ms"];
+    let mut metrics = serde_json::Map::new();
+    for (name, window) in names.into_iter().zip(state.metrics.windows.iter()) {
+        let snapshot = window.lock().ok().and_then(|w| w.snapshot());
+        metrics.insert(name.to_owned(), serde_json::json!(snapshot));
+    }
+    Json(serde_json::json!({"scope":"process_realtime_sessions","window_capacity":512,"metrics":metrics}))
 }
