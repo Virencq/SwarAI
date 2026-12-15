@@ -599,3 +599,82 @@ mod reply_delta_tests {
         assert!(decode_reply_delta("broken").is_err());
     }
 }
+
+
+/// Incremental SSE parser for LF/CRLF streams. UTF-8 is validated only after
+/// a complete line arrives, allowing multibyte characters across chunks.
+#[derive(Default)]
+pub struct SseAssembler {
+    line: Vec<u8>,
+    data: String,
+    has_data: bool,
+}
+
+impl SseAssembler {
+    pub fn push(&mut self, bytes: &[u8]) -> Result<Vec<ReplyDelta>, crate::SwarError> {
+        if bytes.len() > 65536 {
+            return Err(crate::SwarError::InvalidRequest("SSE chunk too large".into()));
+        }
+        let mut events = Vec::new();
+        for &byte in bytes {
+            if byte != b'\n' {
+                if self.line.len() >= MAX_TEXT_BYTES {
+                    return Err(crate::SwarError::Inference("SSE line too large".into()));
+                }
+                self.line.push(byte);
+                continue;
+            }
+            let raw = std::mem::take(&mut self.line);
+            let line = std::str::from_utf8(&raw)
+                .map_err(|_| crate::SwarError::Inference("invalid SSE UTF-8".into()))?;
+            let line = line.strip_suffix('\r').unwrap_or(line);
+            if line.is_empty() {
+                if self.has_data {
+                    events.push(decode_reply_delta(&self.data)?);
+                    self.data.clear();
+                    self.has_data = false;
+                }
+            } else if line == "data" || line.starts_with("data:") {
+                let value = line.strip_prefix("data:").unwrap_or("");
+                let value = value.strip_prefix(' ').unwrap_or(value);
+                if self.data.len() + value.len() + usize::from(self.has_data) > MAX_TEXT_BYTES {
+                    return Err(crate::SwarError::Inference("SSE event too large".into()));
+                }
+                if self.has_data { self.data.push('\n'); }
+                self.data.push_str(value);
+                self.has_data = true;
+            }
+        }
+        Ok(events)
+    }
+
+    /// EOF with an unfinished event is a transport failure, not completion.
+    pub fn finish(&self) -> Result<(), crate::SwarError> {
+        if !self.line.is_empty() || self.has_data {
+            return Err(crate::SwarError::Inference("truncated SSE event".into()));
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod sse_assembly_tests {
+    use super::*;
+    #[test]
+    fn handles_bytewise_utf8_and_crlf() {
+        let mut parser = SseAssembler::default();
+        let input = "data: {\"choices\":[{\"index\":0,\"delta\":{\"content\":\"नमस्ते\"}}]}\r\n\r\ndata: [DONE]\n\n";
+        let mut events = Vec::new();
+        for byte in input.bytes() { events.extend(parser.push(&[byte]).unwrap()); }
+        assert_eq!(events, vec![ReplyDelta::Text("नमस्ते".into()), ReplyDelta::Done]);
+        parser.finish().unwrap();
+    }
+    #[test]
+    fn rejects_truncated_and_oversized_events() {
+        let mut parser = SseAssembler::default();
+        parser.push(b"data: [DONE]\n").unwrap();
+        assert!(parser.finish().is_err());
+        let mut parser = SseAssembler::default();
+        assert!(parser.push(&vec![b'x'; MAX_TEXT_BYTES + 1]).is_err());
+    }
+}
