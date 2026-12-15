@@ -1,0 +1,156 @@
+{
+  "clips": [
+    {
+      "name": "fifty-final",
+      "language": "english_in",
+      "text": "The sample contains fifty millilitres.",
+      "voice": "Ahana",
+      "expected_quantity": 50,
+      "expected_unit": "millilitres",
+      "duration_s": 2.525,
+      "full_sha256": "77981180dbc9f9d6bbf0251b82fb3b1bb5eca2078b8afcb0f2bac78decb9849c",
+      "phone_sha256": "da48d47c72c6936e060d1179a19823d65949cbfcdef27c3e8d7179b4b7958b8e",
+      "swift": "The sample contains 15 milliliters.",
+      "whisper_tiny": "the sample contains 50 milliliters.",
+      "both_first_quantity_and_unit": false
+    },
+    {
+      "name": "fifteen-final",
+      "language": "english_in",
+      "text": "The sample contains fifteen millilitres.",
+      "voice": "Ahana",
+      "expected_quantity": 15,
+      "expected_unit": "millilitres",
+      "duration_s": 2.575,
+      "full_sha256": "b25378bee9daf07178155dbbb601a8ac4aa710aa65f6e7aafd11942e477e67ff",
+      "phone_sha256": "524c9b0b375203abd3ce8551bca37ffed9cf73cc41f27553b52c8d6d026fe5b1",
+      "swift": "The sample contains 15 milliliters.",
+      "whisper_tiny": "the sample contains 15 milliliters.",
+      "both_first_quantity_and_unit": true
+    },
+    {
+      "name": "fifty-first",
+      "language": "english_in",
+      "text": "Fifty millilitres is the volume of the sample.",
+      "voice": "Ahana",
+      "expected_quantity": 50,
+      "expected_unit": "millilitres",
+      "duration_s": 2.8,
+      "full_sha256": "76567758c0635771c343e5b0a7451b4f0c915aaef465bfb7a57e80c740461745",
+      "phone_sha256": "f30cba17fcb3ee8cf89fb6d2d7d6e96c5d84059006931a78db996b9ae7ccaa7a",
+      "swift": "15 milliliters is the volume of the sample.",
+      "whisper_tiny": "15 milliliters is the volume of the sample.",
+      "both_first_quantity_and_unit": false
+    },
+    {
+      "name": "fifteen-first",
+      "language": "english_in",
+      "text": "Fifteen millilitres is the volume of the sample.",
+      "voice": "Ahana",
+      "expected_quantity": 15,
+      "expected_unit": "millilitres",
+      "duration_s": 2.825,
+      "full_sha256": "dc7f23f1218d8c0e904aa766a28115d84aadb2e1324eb3db911f7467e0281c51",
+      "phone_sha256": "8c7c345c76e0a1f55e70cd86cc9fdbfed409eded0e8810f7d785e2cdc00838e0",
+      "swift": "15 milliliters is the volume of the sample.",
+      "whisper_tiny": "15 milliliters is the volume of the sample.",
+      "both_first_quantity_and_unit": true
+    },
+    {
+      "name": "fifty-digits",
+      "language": "english_in",
+      "text": "The sample volume is fifty millilitres. The number is five, zero.",
+      "voice": "Ahana",
+      "expected_quantity": 50,
+      "expected_unit": "millilitres",
+      "duration_s": 4.75,
+      "full_sha256": "081033cf0f59a26b8ef30b79aa15f8a8475ba97551a541d4a30b084409ad727d",
+      "phone_sha256": "e36f1abf964c99d0d51e61cbaa24e3139969c66adcee122de54e75cc446bb759",
+      "swift": "The sample volume is 50 milliliters, the number is 05.",
+      "whisper_tiny": "the sample volume is 50 milliliters, the number is 5 0.",
+      "both_first_quantity_and_unit": true
+    },
+    {
+      "name": "fifteen-digits",
+      "language": "english_in",
+      "text": "The sample volume is fifteen millilitres. The number is one, five.",
+      "voice": "Ahana",
+      "expected_quantity": 15,
+      "expected_unit": "millilitres",
+      "duration_s": 4.775,
+      "full_sha256": "35e4f22a824e106bb1df083250aee581d35e904b2950bc103c81aeb22da6bd2f",
+      "phone_sha256": "73d5c81089cc19e8623878ebff41376bad7a109d96fec59ef35df06421afe155",
+      "swift": "The sample volume is 15 milliliters. The number is 1 5.",
+      "whisper_tiny": "The sample volume is 15 milliliters. The number is 1, 5.",
+      "both_first_quantity_and_unit": true
+    },
+    {
+      "name": "fifty-line",
+      "language": "english_in",
+      "text": "The sample is filled to the fifty millilitre line.",
+      "voice": "Ahana",
+      "expected_quantity": 50,
+      "expected_unit": "millilitres",
+      "duration_s": 2.675,
+      "full_sha256": "e46fff825812d3862ca6dfaa6200089e8b6195f45a52bc84cca736f691d39c77",
+      "phone_sha256": "746c34394dab2ff45977cfc5395d7c121f2bbc3c2e2d7bdcabe56483012a8ae5",
+      "swift": "The sample is filled to the 50 millilitre line.",
+      "whisper_tiny": "the sample is filled to the 50 milliliter line.",
+      "both_first_quantity_and_unit": true
+    },
+    {
+      "name": "fifteen-line",
+      "language": "english_in",
+      "text": "The sample is filled to the fifteen millilitre line.",
+      "voice": "Ahana",
+      "expected_quantity": 15,
+      "expected_unit": "millilitres",
+      "duration_s": 2.775,
+      "full_sha256": "6bd9673f48874dd07acabd4f17cf47e37a908f804c7c5624d814fbe2a623ae54",
+      "phone_sha256": "b82b1e8f4866bb82ce24368e63d101d7f675e1f248ba0c752ad8732859af6550",
+      "swift": "The sample is filled to the 15 millilitre line.",
+      "whisper_tiny": "The sample is filled to the 15 milliliters line.",
+      "both_first_quantity_and_unit": true
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "baseline": "b84e614959b09a77d531acf64ecfabd5e4067145",
+  "route": "/v1/audio/speech/flash-preview",
+  "codec": "8 kHz G.711 mu-law, mono; 300–3400 Hz",
+  "assessment": "One candidate, one language, synthetic sample-container phrases. The marked-line pair preserved quantity and unit for both offline decoders. Use that wording only when a marked fill line exists. Repeated digits are not a safe fallback: Swift reversed five-zero while recovering the first quantity. No automatic rewrite, real-call proof, or human verdict."
+}

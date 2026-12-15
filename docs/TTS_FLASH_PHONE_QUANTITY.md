@@ -46,3 +46,18 @@ codes, the en dash, Hindi mode and other number patterns are outside this
 guard; that does not approve their pronunciation. Use short, explicitly
 worded ranges and listen before use. This check does not select a production
 voice or validate the factory CPU.
+
+## Fifty versus fifteen millilitres in Indian English
+
+Eight real Ahana Flash previews tested a fictional sample container at the
+same phone-band settings. Moving the amount to the start did not fix the
+fifty/fifteen confusion. Both offline decoders recovered the amount and unit
+from “filled to the fifty millilitre line” and its fifteen counterpart. That
+wording is a listening candidate **only when the container has a marked fill
+line**; it is not a substitute for a statement about capacity. Repeating the
+digits is not reliable: one decoder recovered “50 millilitres” but then
+transcribed “five, zero” as “05”.
+
+[Prompts, phone WAV hashes and both readbacks](evidence/tts_flash_volume_quantity_context.json).
+There is no automatic rewrite, human sign-off, approval for measurement-critical
+use, or proof for the other voices and languages.
