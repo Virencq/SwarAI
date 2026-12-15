@@ -14,8 +14,9 @@ fn initialize(db: &Connection) -> rusqlite::Result<()> {
     db.pragma_update(None, "foreign_keys", true)?;
     let version: i64 = db.pragma_query_value(None, "user_version", |r| r.get(0))?;
     match version {
-        0 => db.execute_batch(MIGRATION)?,
-        1 => (),
+        0 => { db.execute_batch(MIGRATION)?; db.execute_batch(include_str!("../migrations/0002_verification.sql"))?; },
+        1 => db.execute_batch(include_str!("../migrations/0002_verification.sql"))?,
+        2 => (),
         _ => return Err(rusqlite::Error::InvalidQuery),
     }
     Ok(())
@@ -30,7 +31,7 @@ mod tests {
         initialize(&db).unwrap();
         initialize(&db).unwrap();
         let version: i64 = db.pragma_query_value(None, "user_version", |r| r.get(0)).unwrap();
-        assert_eq!(version, 1);
+        assert_eq!(version, 2);
         assert!(db.execute("INSERT INTO memberships VALUES ('missing','missing','owner')", []).is_err());
     }
     #[test]
@@ -211,5 +212,44 @@ mod session_tests {
         assert_eq!(session_user(&db,&token).unwrap(),Some(account.user_id));
         revoke_session(&db,&token).unwrap();
         assert!(session_user(&db,&token).unwrap().is_none());
+    }
+}
+
+pub fn issue_email_verification(db: &Connection, user_id: &str) -> rusqlite::Result<Option<String>> {
+    let token = new_token().map_err(|_| rusqlite::Error::InvalidQuery)?;
+    let digest = token_digest(&token);
+    let count = db.execute(
+        "INSERT INTO email_verifications(token_hash,user_id,expires_at) SELECT ?1,id,?2 FROM users WHERE id=?3 AND email_verified_at IS NULL AND disabled_at IS NULL ON CONFLICT(user_id) DO UPDATE SET token_hash=excluded.token_hash,expires_at=excluded.expires_at",
+        rusqlite::params![digest.as_slice(),unix_now()?+3600,user_id])?;
+    Ok((count == 1).then_some(token))
+}
+
+pub fn verify_email(db: &mut Connection, token: &str) -> rusqlite::Result<bool> {
+    if token.len()!=64 || !token.bytes().all(|b| b.is_ascii_hexdigit()) { return Ok(false); }
+    let digest = token_digest(token);
+    let now = unix_now()?;
+    let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    let count = tx.execute(
+        "UPDATE users SET email_verified_at=?1 WHERE disabled_at IS NULL AND email_verified_at IS NULL AND id IN (SELECT user_id FROM email_verifications WHERE token_hash=?2 AND expires_at>?1)",
+        rusqlite::params![now,digest.as_slice()])?;
+    tx.execute("DELETE FROM email_verifications WHERE token_hash=?1",[digest.as_slice()])?;
+    tx.commit()?;
+    Ok(count==1)
+}
+
+#[cfg(test)]
+mod verification_tests {
+    use super::*;
+    #[test]
+    fn verification_is_single_use_and_rotates() {
+        let mut db=Connection::open_in_memory().unwrap();
+        initialize(&db).unwrap();
+        let account=register(&mut db,"verify@example.com","a long test password","Example").unwrap();
+        let old=issue_email_verification(&db,&account.user_id).unwrap().unwrap();
+        let new=issue_email_verification(&db,&account.user_id).unwrap().unwrap();
+        assert!(!verify_email(&mut db,&old).unwrap());
+        assert!(verify_email(&mut db,&new).unwrap());
+        assert!(!verify_email(&mut db,&new).unwrap());
+        assert!(issue_email_verification(&db,&account.user_id).unwrap().is_none());
     }
 }
