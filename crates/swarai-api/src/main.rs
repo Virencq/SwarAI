@@ -331,7 +331,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied,
             "Unauthenticated SwarAI preview must bind to loopback").into());
     }
-    let app = app.layer(axum::middleware::from_fn(security_headers));
+    let mut app = app.layer(axum::middleware::from_fn(security_headers));
+    // Optional single-operator protection for native API clients. This is
+    // not tenant authentication and deliberately does not enable public bind.
+    if let Ok(key) = env::var("SWARAI_OPERATOR_API_KEY") {
+        if key.len() < 32 || key.len() > 256 || !key.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_') {
+            return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput,
+                "SWARAI_OPERATOR_API_KEY must contain 32–256 URL-safe characters").into());
+        }
+        app = app.layer(axum::middleware::from_fn_with_state(Arc::new(key), operator_auth));
+    }
     let listener = tokio::net::TcpListener::bind(address).await?;
 
     println!("SwarAI API listening on http://{address}");
@@ -942,4 +951,39 @@ async fn security_headers(
         headers.insert(axum::http::HeaderName::from_static(name), axum::http::HeaderValue::from_static(value));
     }
     response
+}
+
+
+async fn operator_auth(
+    State(key): State<Arc<String>>,
+    request: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> axum::response::Response {
+    use axum::response::IntoResponse;
+    if request.uri().path().starts_with("/v1/") {
+        let mut values = request.headers().get_all(header::AUTHORIZATION).iter();
+        let supplied = values.next().and_then(|v| v.to_str().ok())
+            .and_then(|v| v.strip_prefix("Bearer "));
+        let valid = values.next().is_none() && supplied.is_some_and(|v| operator_key_matches(key.as_bytes(), v.as_bytes()));
+        if !valid {
+            return (axum::http::StatusCode::UNAUTHORIZED,
+                [(header::WWW_AUTHENTICATE, "Bearer")],
+                "Authentication required").into_response();
+        }
+    }
+    next.run(request).await
+}
+
+fn operator_key_matches(expected: &[u8], supplied: &[u8]) -> bool {
+    if expected.len() != supplied.len() { return false; }
+    let mut difference = 0u8;
+    for (&a, &b) in expected.iter().zip(supplied) { difference |= a ^ b; }
+    std::hint::black_box(difference) == 0
+}
+
+#[test]
+fn operator_key_comparison() {
+    assert!(operator_key_matches(b"secret", b"secret"));
+    assert!(!operator_key_matches(b"secret", b"secreT"));
+    assert!(!operator_key_matches(b"secret", b"short"));
 }
