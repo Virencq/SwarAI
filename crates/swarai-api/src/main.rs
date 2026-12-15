@@ -425,8 +425,10 @@ async fn realtime_loop(
                 Some(Ok(message)) => message,
                 _ => break,
             },
-            Some((turn, audio)) = audio_rx.recv() => {
+            Some((turn, audio, queue_ms, synthesis_ms)) = audio_rx.recv() => {
                 if !clock.is_current(turn) || muted_turn == Some(turn) { continue; }
+                let timing = serde_json::json!({"type":"tts_latency","turn":turn,"queue_ms":queue_ms,"synthesis_ms":synthesis_ms,"ok":audio.is_ok()});
+                if realtime_send(&mut socket, Message::Text(timing.to_string().into())).await.is_err() { break; }
                 let event = match audio {
                     Ok(wav) => {
                         let mut packet = Vec::with_capacity(12 + wav.len());
@@ -486,7 +488,7 @@ async fn realtime_loop(
                     if realtime_send(&mut socket, Message::Text(event.to_string().into())).await.is_err() { break; }
                     for text in segments {
                         if !clock.is_current(reply.turn) { break; }
-                        let queued = muted_turn != Some(reply.turn) && tts_tx.try_send((reply.turn, text.clone())).is_ok();
+                        let queued = muted_turn != Some(reply.turn) && tts_tx.try_send((reply.turn, text.clone(), std::time::Instant::now())).is_ok();
                         if !queued && muted_turn != Some(reply.turn) {
                             muted_turn = Some(reply.turn);
                             let failure = serde_json::json!({"type":"audio_cancelled","turn":reply.turn,"reason":"tts_queue_full"});
@@ -743,11 +745,13 @@ impl Drop for AbortOnDrop {
 async fn session_tts_worker(
     state: AppState,
     clock: swarai_core::pipeline::TurnClock,
-    mut jobs: tokio::sync::mpsc::Receiver<(u64, String)>,
-    output: tokio::sync::mpsc::Sender<(u64, Result<Vec<u8>, &'static str>)>,
+    mut jobs: tokio::sync::mpsc::Receiver<(u64, String, std::time::Instant)>,
+    output: tokio::sync::mpsc::Sender<(u64, Result<Vec<u8>, &'static str>, u64, u64)>,
 ) {
-    while let Some((turn, text)) = jobs.recv().await {
+    while let Some((turn, text, queued_at)) = jobs.recv().await {
         if !clock.is_current(turn) { continue; }
+        let mut queue_ms = queued_at.elapsed().as_millis() as u64;
+        let mut synthesis_ms = 0;
         let audio = if let Some(engine) = state.mithi.clone() {
             let mut changes = clock.subscribe();
             if *changes.borrow_and_update() != turn { continue; }
@@ -760,15 +764,19 @@ async fn session_tts_worker(
                 },
             };
             let language = if text.chars().any(|c| ('\u{0900}'..='\u{097f}').contains(&c)) { "hi" } else { "en" };
-            match tokio::task::spawn_blocking(move || {
+            queue_ms = queued_at.elapsed().as_millis() as u64;
+            let started = std::time::Instant::now();
+            let result = tokio::task::spawn_blocking(move || {
                 let _permit = permit;
                 engine.synthesize_wav(&text, language, "charvi")
-            }).await {
+            }).await;
+            synthesis_ms = started.elapsed().as_millis() as u64;
+            match result {
                 Ok(Ok(wav)) if wav.len() <= 4 * 1024 * 1024 => Ok(wav),
                 _ => Err("tts_failed"),
             }
         } else { Err("tts_not_configured") };
-        if clock.is_current(turn) && output.send((turn, audio)).await.is_err() { break; }
+        if clock.is_current(turn) && output.send((turn, audio, queue_ms, synthesis_ms)).await.is_err() { break; }
     }
 }
 
