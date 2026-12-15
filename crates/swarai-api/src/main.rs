@@ -382,9 +382,13 @@ async fn realtime(
     headers: HeaderMap,
     ws: axum::extract::ws::WebSocketUpgrade,
 ) -> Response {
-    // Browser cross-origin access is denied; native clients omit Origin.
+    // Explicit opt-in for a trusted local browser origin. This is CSRF
+    // protection, not user authentication; the route remains loopback-only.
     if headers.contains_key(header::ORIGIN) {
-        return StatusCode::FORBIDDEN.into_response();
+        let allowed = env::var("SWARAI_REALTIME_BROWSER_ORIGIN").ok();
+        if !browser_origin_allowed(&headers, allowed.as_deref()) {
+            return StatusCode::FORBIDDEN.into_response();
+        }
     }
     let session = match state.sessions.try_open(300) {
         Ok(session) => session,
@@ -735,4 +739,28 @@ async fn session_tts_worker(
         } else { Err("tts_not_configured") };
         if clock.is_current(turn) && output.send((turn, audio)).await.is_err() { break; }
     }
+}
+
+
+fn browser_origin_allowed(headers: &HeaderMap, allowed: Option<&str>) -> bool {
+    let Some(allowed) = allowed else { return false; };
+    let Ok(url) = reqwest::Url::parse(allowed) else { return false; };
+    if !matches!(url.scheme(), "http" | "https") ||
+        !matches!(url.host_str(), Some("localhost" | "127.0.0.1" | "[::1]")) ||
+        url.origin().ascii_serialization() != allowed {
+        return false;
+    }
+    let mut origins = headers.get_all(header::ORIGIN).iter();
+    origins.next().and_then(|v| v.to_str().ok()) == Some(allowed) && origins.next().is_none()
+}
+
+#[test]
+fn realtime_browser_origin_is_explicit_and_local() {
+    let mut headers = HeaderMap::new();
+    headers.insert(header::ORIGIN, "http://localhost:8000".parse().unwrap());
+    assert!(browser_origin_allowed(&headers, Some("http://localhost:8000")));
+    assert!(!browser_origin_allowed(&headers, None));
+    assert!(!browser_origin_allowed(&headers, Some("http://localhost:8001")));
+    headers.insert(header::ORIGIN, "https://example.com".parse().unwrap());
+    assert!(!browser_origin_allowed(&headers, Some("https://example.com")));
 }
