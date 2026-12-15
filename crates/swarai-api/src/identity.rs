@@ -93,3 +93,66 @@ mod credential_tests {
         assert_ne!(token_digest(&a),token_digest(&b));
     }
 }
+
+#[derive(Debug)]
+pub enum RegistrationError {
+    InvalidInput,
+    Credentials,
+    Database(rusqlite::Error),
+}
+impl From<rusqlite::Error> for RegistrationError {
+    fn from(error: rusqlite::Error) -> Self { Self::Database(error) }
+}
+
+#[derive(serde::Serialize)]
+pub struct RegisteredAccount {
+    pub user_id: String,
+    pub organization_id: String,
+}
+
+pub fn register(db: &mut Connection, email: &str, password: &str, organization: &str) -> Result<RegisteredAccount, RegistrationError> {
+    let email = email.trim().to_ascii_lowercase();
+    let organization = organization.trim();
+    let valid_email = email.split_once('@').is_some_and(|(local, domain)|
+        !local.is_empty() && !domain.is_empty() && domain.contains('.') && !domain.contains('@'));
+    if !valid_email || email.len() > 254 || !email.is_ascii() ||
+        email.bytes().any(|b| b.is_ascii_whitespace() || b.is_ascii_control()) ||
+        organization.is_empty() || organization.len() > 200 || organization.chars().any(char::is_control) {
+        return Err(RegistrationError::InvalidInput);
+    }
+    let password_hash = hash_password(password).map_err(|_| RegistrationError::Credentials)?;
+    let user_id = new_token().map_err(|_| RegistrationError::Credentials)?;
+    let organization_id = new_token().map_err(|_| RegistrationError::Credentials)?;
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
+        .map_err(|_| RegistrationError::Credentials)?.as_secs() as i64;
+    let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    tx.execute("INSERT INTO users (id,email_normalized,password_hash,created_at) VALUES (?1,?2,?3,?4)",
+        rusqlite::params![user_id,email,password_hash,now])?;
+    tx.execute("INSERT INTO organizations (id,name,created_at) VALUES (?1,?2,?3)",
+        rusqlite::params![organization_id,organization,now])?;
+    tx.execute("INSERT INTO memberships (organization_id,user_id,role) VALUES (?1,?2,'owner')",
+        rusqlite::params![organization_id,user_id])?;
+    tx.commit()?;
+    Ok(RegisteredAccount { user_id, organization_id })
+}
+
+#[cfg(test)]
+mod registration_tests {
+    use super::*;
+    #[test]
+    fn registration_is_atomic_and_not_privileged() {
+        let mut db = Connection::open_in_memory().unwrap();
+        initialize(&db).unwrap();
+        let account = register(&mut db," Owner@example.com ","a long test password","Example").unwrap();
+        let role: String = db.query_row("SELECT role FROM memberships WHERE user_id=?1 AND organization_id=?2",
+            rusqlite::params![account.user_id,account.organization_id], |r| r.get(0)).unwrap();
+        assert_eq!(role,"owner");
+        assert!(register(&mut db,"owner@example.com","another long password","Duplicate").is_err());
+        for table in ["users","organizations","memberships"] {
+            let count: i64 = db.query_row(&format!("SELECT count(*) FROM {table}"),[],|r| r.get(0)).unwrap();
+            assert_eq!(count,1);
+        }
+        let admins: i64 = db.query_row("SELECT count(*) FROM platform_admins",[],|r| r.get(0)).unwrap();
+        assert_eq!(admins,0);
+    }
+}
