@@ -189,6 +189,9 @@ function flashInputProblem(text, language, tooLong) {
   return 'Choose Hindi, Indian English or Hinglish.';
 }
 function flashInputAdvice(text, language) {
+  if (['english_in', 'hinglish_in'].includes(language) && /(?:^|[^\p{L}\p{N}_./-])[0-9]+(?:\.[0-9]+)?\p{White_Space}*[x×*]\p{White_Space}*[0-9]+(?:\.[0-9]+)?\p{White_Space}+inch(?:es)?\b/iu.test(text)) {
+    return 'If these are dimensions, name the length and width in inches. For example: “two inches long and three inches wide”. Flash may drop the separator or read it as multiplication.';
+  }
   if (language === 'hinglish_in' && /±\p{White_Space}*[0-9\u0966-\u096F]/u.test(text)) {
     return 'Flash can make ± hard to understand in Hinglish. Write both directions in words, for example “दो millimeters कम या ज़्यादा”, and listen back.';
   }

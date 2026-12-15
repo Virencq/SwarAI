@@ -272,6 +272,18 @@ def check(port: int, width: int, all_voices: bool = False) -> None:
         editor.fill("Pickup आज at 16:05 होगा। Stock code O10 है। Sample bottle holds 50 L।")
         expect(hint).to_be_hidden()
         expect(generate).to_be_enabled()
+        for mode, text in (
+            ("hinglish_in", "Plate का size 2*3 inches है।"),
+            ("english_in", "The plate is 2 × 3 inches."),
+        ):
+            page.select_option("#ttsLang", mode)
+            editor.fill(text)
+            expect(hint).to_contain_text("name the length and width")
+            expect(editor).to_have_value(text)
+            expect(generate).to_be_enabled()
+        editor.fill("The plate is two inches long and three inches wide.")
+        expect(hint).to_be_hidden()
+        page.select_option("#ttsLang", "hinglish_in")
         # Advice is limited to compact Hinglish tolerances. Keep the script
         # editable and send the original symbol when Generate is requested.
         compact = "इस fixture की tolerance ±2 millimeters है।"

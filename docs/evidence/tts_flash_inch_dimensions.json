@@ -1,0 +1,116 @@
+{
+  "clips": [
+    {
+      "name": "en-star",
+      "language": "english_in",
+      "text": "The plate is 2*3 inches.",
+      "normalized": "The plate is two three inches.",
+      "phonemes": "ðə plˈAt ɪz tˈu θɹˈi ˈɪnʧᵻz.",
+      "phone_sha256": "89259fec5f67c254b11d0f842f92113b402229e2e2f9aefe6b367b2ac0eab102",
+      "full_sha256": "cd7e52fb273c589d0eed854d65c82574cf13bdf6181bc46936f28825ab16c64f",
+      "swift": "The plate is 2 3 inches.",
+      "whisper_tiny": "The plate is 2-3 inches."
+    },
+    {
+      "name": "en-times",
+      "language": "english_in",
+      "text": "The plate is 2 × 3 inches.",
+      "normalized": "The plate is two times three inches.",
+      "phonemes": "ðə plˈAt ɪz tˈu tˈImz θɹˈi ˈɪnʧᵻz.",
+      "phone_sha256": "f037dc85b64682a57956ad7d0c44e780cf4798f95510666162f419d184cc969f",
+      "full_sha256": "7f011d20dcb79cbf429bcac68bf38521416c22aa7366a1a336a5e673e52d4be3",
+      "swift": "The plate is 2 times 3 inches.",
+      "whisper_tiny": "The plate is 2 times 3 inches."
+    },
+    {
+      "name": "en-explicit",
+      "language": "english_in",
+      "text": "The plate is two inches long and three inches wide.",
+      "normalized": "The plate is two inches long and three inches wide.",
+      "phonemes": "ðə plˈAt ɪz tˈu ˈɪnʧᵻz lˈɔŋ ænd θɹˈi ˈɪnʧᵻz wˈId.",
+      "phone_sha256": "9658328adef2e45c3ce09d542cb496390c84a003bd6fca103e68e69f1f0c02ef",
+      "full_sha256": "434700378bd409a7c2d3bcb04cedbba3721ae2064ec033d469ff2a2418fc35dd",
+      "swift": "The plate is 2 inches long and 3 inches wide.",
+      "whisper_tiny": "The plate is 2 inches long and 3 inches wide."
+    },
+    {
+      "name": "mix-star",
+      "language": "hinglish_in",
+      "text": "Plate का size 2*3 inches है।",
+      "normalized": "Plate का size दो तीन inches है।",
+      "phonemes": "plˈAt kaː sˈIz dˈoː tˈiːn ˈɪnʧᵻz hɛː.",
+      "phone_sha256": "04f940a4f6e761d51cce2802f79cc4345dead7b1117e67a7b386b234716c1939",
+      "full_sha256": "68c3072e2bf5603f1de38f9ffe53238bbda0a9f389a5fed99d4ecd7fb4aea9ef",
+      "swift": "Plate ka size do tin inches hai.",
+      "whisper_tiny": "plate of size 2-3 inches."
+    },
+    {
+      "name": "mix-times",
+      "language": "hinglish_in",
+      "text": "Plate का size 2 × 3 inches है।",
+      "normalized": "Plate का size दो गुणा तीन inches है।",
+      "phonemes": "plˈAt kaː sˈIz dˈoː ɡˈʊɳaː tˈiːn ˈɪnʧᵻz hɛː.",
+      "phone_sha256": "8c543dd5d7a3ff4df9635ebeb1e49f019f0ca3a5de176ac5acfa82578d17c31c",
+      "full_sha256": "3c345637ca286b687a90581c3d0fadb430ec5e0bdb1efc520514a0ce01d92dea",
+      "swift": "Plate ka size do guna tin inches hai.",
+      "whisper_tiny": "plate of size 2 guna 3 ninjas."
+    },
+    {
+      "name": "mix-explicit",
+      "language": "hinglish_in",
+      "text": "Plate की लंबाई दो इंच और चौड़ाई तीन इंच है।",
+      "normalized": "Plate की लंबाई दो इंच और चौडाई तीन इंच है।",
+      "phonemes": "plˈAt ki ləmbˈaːi dˈoː ˈĩc ɔːɾ cɔːɽˈaːi tˈiːn ˈĩc hɛː.",
+      "phone_sha256": "91b88ede24cf1165a70189704eca906e7acd7b3fc491c21c42e27d3224a080c6",
+      "full_sha256": "f6e01db68ffe5d17ad921554f16354a3395b20e5d810a4c3e904e76b767767a6",
+      "swift": "Plate ki lambai do inch aur chaudai tin inch hai.",
+      "whisper_tiny": "Plate key lambi 2 inch or charti 3 inch."
+    }
+  ],
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "voice": "ahana",
+  "method": "CPU, two threads, seed 101. 300–3400 Hz bandpass and 8 kHz G.711 mu-law round trip.",
+  "source_commit": "98f437c2fb6989309315732d37f97988a2367d77",
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "threads": 2,
+  "seed": 101,
+  "assessment": {
+    "star": "The pinned frontend drops the separator in both languages; offline readers heard a range or adjacent numbers.",
+    "times": "The frontend reads multiplication rather than identifying length and width.",
+    "named_dimensions": "Both offline readers recovered the two inch values attached to length and width in all four readbacks. Hinglish transcription spelling varied.",
+    "decision": "Nonblocking writing tip only. No script rewriting, voice selection or human sign-off."
+  }
+}
