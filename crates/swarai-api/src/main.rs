@@ -406,12 +406,30 @@ async fn realtime_loop(
     let mut pending: Option<(u64, String, String)> = None;
     let mut segmenter = swarai_core::pipeline::SpeechSegmenter::new(180).expect("valid segment size");
     let mut reply_task: Option<tokio::task::JoinHandle<()>> = None;
+    let (tts_tx, tts_rx) = tokio::sync::mpsc::channel(8);
+    let (audio_tx, mut audio_rx) = tokio::sync::mpsc::channel(1);
+    let _tts_worker = AbortOnDrop(tokio::spawn(session_tts_worker(state.clone(), clock.clone(), tts_rx, audio_tx)));
     let (results_tx, mut results_rx) = tokio::sync::mpsc::channel::<(u64, serde_json::Value)>(1);
     loop {
         let message = tokio::select! {
             incoming = socket.recv() => match incoming {
                 Some(Ok(message)) => message,
                 _ => break,
+            },
+            Some((turn, audio)) = audio_rx.recv() => {
+                if !clock.is_current(turn) { continue; }
+                let event = match audio {
+                    Ok(wav) => {
+                        let mut packet = Vec::with_capacity(8 + wav.len());
+                        packet.extend_from_slice(&turn.to_le_bytes());
+                        packet.extend_from_slice(&wav);
+                        if socket.send(Message::Binary(packet.into())).await.is_err() { break; }
+                        continue;
+                    },
+                    Err(code) => serde_json::json!({"type":"error","code":code,"turn":turn}),
+                };
+                if socket.send(Message::Text(event.to_string().into())).await.is_err() { break; }
+                continue;
             },
             reply = reply_rx.recv() => {
                 if let Some(reply) = reply {
@@ -440,7 +458,8 @@ async fn realtime_loop(
                     if socket.send(Message::Text(event.to_string().into())).await.is_err() { break; }
                     for text in segments {
                         if !clock.is_current(reply.turn) { break; }
-                        let event = serde_json::json!({"type":"speech_segment","turn":reply.turn,"text":text});
+                        let queued = tts_tx.try_send((reply.turn, text.clone())).is_ok();
+                        let event = serde_json::json!({"type":"speech_segment","turn":reply.turn,"text":text,"tts_queued":queued});
                         if socket.send(Message::Text(event.to_string().into())).await.is_err() { return; }
                     }
                 }
@@ -666,5 +685,43 @@ impl HttpReplyProvider {
             (Some(endpoint), Some(model), key) => Ok(Some(Arc::new(Self::new(&endpoint, model, key)?))),
             _ => Err(SwarError::InvalidRequest("configure both SWARAI_LLM_ENDPOINT and SWARAI_LLM_MODEL".into())),
         }
+    }
+}
+
+
+struct AbortOnDrop(tokio::task::JoinHandle<()>);
+impl Drop for AbortOnDrop {
+    fn drop(&mut self) { self.0.abort(); }
+}
+
+async fn session_tts_worker(
+    state: AppState,
+    clock: swarai_core::pipeline::TurnClock,
+    mut jobs: tokio::sync::mpsc::Receiver<(u64, String)>,
+    output: tokio::sync::mpsc::Sender<(u64, Result<Vec<u8>, &'static str>)>,
+) {
+    while let Some((turn, text)) = jobs.recv().await {
+        if !clock.is_current(turn) { continue; }
+        let audio = if let Some(engine) = state.mithi.clone() {
+            let mut changes = clock.subscribe();
+            if *changes.borrow_and_update() != turn { continue; }
+            let permit = tokio::select! {
+                biased;
+                _ = changes.changed() => continue,
+                result = state.inference_slots.clone().acquire_owned() => match result {
+                    Ok(permit) => permit,
+                    Err(_) => break,
+                },
+            };
+            let language = if text.chars().any(|c| ('\u{0900}'..='\u{097f}').contains(&c)) { "hi" } else { "en" };
+            match tokio::task::spawn_blocking(move || {
+                let _permit = permit;
+                engine.synthesize_wav(&text, language, "charvi")
+            }).await {
+                Ok(Ok(wav)) if wav.len() <= 4 * 1024 * 1024 => Ok(wav),
+                _ => Err("tts_failed"),
+            }
+        } else { Err("tts_not_configured") };
+        if clock.is_current(turn) && output.send((turn, audio)).await.is_err() { break; }
     }
 }
