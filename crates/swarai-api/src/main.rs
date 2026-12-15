@@ -350,6 +350,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/admin/voices", get(|| async { Html(include_str!("../../../web/admin-voices.html")) }))
         .route("/realtime-capture.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript")], include_str!("../../../web/realtime-capture.js")) }))
         .route("/health", get(health))
+        .route("/account/login", post(account_login))
+        .route("/account/logout", post(account_logout))
+        .route("/account/me", get(account_me))
         .route("/v1/voices", get(voices))
         .route("/v1/admin/voices", get(admin_voices).post(admin_update_voice))
         .route("/v1/audio/speech", post(speech))
@@ -1175,4 +1178,67 @@ fn tenant_scope_mapping_is_explicit() {
     assert_eq!(required_scope(&Method::GET,"/v1/realtime"),Some("realtime:connect"));
     assert_eq!(required_scope(&Method::POST,"/v1/admin/voices"),None);
     assert_eq!(required_scope(&Method::GET,"/v1/metrics/resources"),None);
+}
+
+#[derive(Deserialize)]
+struct AccountLogin { email: String, password: String }
+
+fn account_bearer(headers: &HeaderMap) -> Option<String> {
+    let mut values = headers.get_all(header::AUTHORIZATION).iter();
+    let token = values.next()?.to_str().ok()?.strip_prefix("Bearer ")?;
+    if values.next().is_some() || token.len()!=64 || !token.bytes().all(|b| b.is_ascii_hexdigit()) { return None; }
+    Some(token.to_owned())
+}
+
+async fn account_login(State(state): State<AppState>, headers: HeaderMap, Json(input): Json<AccountLogin>) -> Response {
+    // Native local clients only until secure browser sessions and rate limits are available.
+    if headers.contains_key(header::ORIGIN) || !operator_authorized(&headers) {
+        return error_response(StatusCode::FORBIDDEN,"local_operator_required","Local operator authorization required.");
+    }
+    let Some(db)=state.identity else { return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."); };
+    match tokio::task::spawn_blocking(move || {
+        let db=db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+        identity::login(&db,&input.email,&input.password)
+    }).await {
+        Ok(Ok(Some(token))) => Json(serde_json::json!({"session_token":token,"expires_in":43200})).into_response(),
+        Ok(Ok(None)) => error_response(StatusCode::UNAUTHORIZED,"invalid_credentials","Invalid credentials."),
+        _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."),
+    }
+}
+
+async fn account_me(State(state): State<AppState>, headers: HeaderMap) -> Response {
+    let Some(token)=account_bearer(&headers) else { return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Session required."); };
+    let Some(db)=state.identity else { return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."); };
+    match tokio::task::spawn_blocking(move || {
+        let db=db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+        identity::session_user(&db,&token)
+    }).await {
+        Ok(Ok(Some(user_id))) => Json(serde_json::json!({"user_id":user_id})).into_response(),
+        Ok(Ok(None)) => error_response(StatusCode::UNAUTHORIZED,"invalid_session","Invalid session."),
+        _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."),
+    }
+}
+
+async fn account_logout(State(state): State<AppState>, headers: HeaderMap) -> Response {
+    let Some(token)=account_bearer(&headers) else { return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Session required."); };
+    let Some(db)=state.identity else { return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."); };
+    match tokio::task::spawn_blocking(move || {
+        let db=db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+        identity::revoke_session(&db,&token)
+    }).await {
+        Ok(Ok(())) => StatusCode::NO_CONTENT.into_response(),
+        _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."),
+    }
+}
+
+#[test]
+fn account_bearer_rejects_duplicate_and_wrong_type() {
+    let mut headers=HeaderMap::new();
+    let value=format!("Bearer {}", "a".repeat(64));
+    headers.insert(header::AUTHORIZATION,value.parse().unwrap());
+    assert!(account_bearer(&headers).is_some());
+    headers.append(header::AUTHORIZATION,value.parse().unwrap());
+    assert!(account_bearer(&headers).is_none());
+    headers.insert(header::AUTHORIZATION,"Bearer swk_invalid".parse().unwrap());
+    assert!(account_bearer(&headers).is_none());
 }
