@@ -275,6 +275,20 @@ for (const [button, other, panel, hidden] of [['openTts','openStt','tts','stt'],
 $('previewPace').addEventListener('change', () => {
   $('player').playbackRate = Number($('previewPace').value);
 });
+$('player').addEventListener('ratechange', event => {
+  if (!playerObjectUrl) return;
+  // The browser's built-in audio menu can also change playback speed.
+  const control = $('previewPace'), rate = event.currentTarget.playbackRate;
+  const previousBrowserRate = control.querySelector('[data-browser-rate]');
+  if (previousBrowserRate) previousBrowserRate.remove();
+  const value = String(rate);
+  if (![...control.options].some(option => option.value === value)) {
+    const option = new Option(rate.toFixed(2) + '× (browser)', value);
+    option.dataset.browserRate = 'true';
+    control.add(option);
+  }
+  control.value = value;
+});
 function showVoiceLabels() {
   $('ttsLang').querySelector('[value=auto]').disabled = flashPreview;
   if (flashPreview && $('ttsLang').value === 'auto') $('ttsLang').value = 'hindi_in';

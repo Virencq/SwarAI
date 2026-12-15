@@ -84,7 +84,15 @@ def check(port: int, width: int, all_voices: bool = False) -> None:
             assert response.request.post_data_json == {"text": script, "language": mode, "voice": slot}
             assert response.headers["content-type"].split(";")[0] == "audio/wav"
             expect(page.get_by_text("Audio ready.", exact=True)).to_be_visible()
-            page.locator("#previewPace").select_option("1.08")
+            pace = page.locator("#previewPace")
+            pace.select_option("1.08")
+            if index == 1:
+                # Native audio controls change the same browser property.
+                player.evaluate("audio => { audio.playbackRate = 1.5; }")
+                expect(pace).to_have_value("1.5")
+                expect(pace.locator("option:checked")).to_have_text("1.50× (browser)")
+                pace.select_option("1.08")
+                expect(pace.locator("[data-browser-rate]")).to_have_count(0)
             assert player.evaluate("""async audio => {
                 await audio.play();
                 await new Promise(resolve => setTimeout(resolve, 200));
