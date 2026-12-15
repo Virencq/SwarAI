@@ -679,3 +679,65 @@ mod sse_assembly_tests {
         assert!(parser.push(&vec![b'x'; MAX_TEXT_BYTES + 1]).is_err());
     }
 }
+
+
+/// Fixed-capacity rolling latency window; no allocations on observation
+/// after construction. Percentiles use the nearest-rank definition.
+pub struct LatencyWindow {
+    samples: std::collections::VecDeque<u64>,
+    capacity: usize,
+    observed: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct LatencySnapshot {
+    pub samples: usize,
+    pub observed: u64,
+    pub p50_ms: u64,
+    pub p95_ms: u64,
+    pub p99_ms: u64,
+    pub max_ms: u64,
+}
+
+impl LatencyWindow {
+    pub fn new(capacity: usize) -> Result<Self, PipelineError> {
+        if !(1..=4096).contains(&capacity) {
+            return Err(PipelineError::InvalidCapacity);
+        }
+        Ok(Self { samples: std::collections::VecDeque::with_capacity(capacity), capacity, observed: 0 })
+    }
+    pub fn observe(&mut self, milliseconds: u64) {
+        if self.samples.len() == self.capacity { self.samples.pop_front(); }
+        self.samples.push_back(milliseconds);
+        self.observed = self.observed.saturating_add(1);
+    }
+    pub fn snapshot(&self) -> Option<LatencySnapshot> {
+        if self.samples.is_empty() { return None; }
+        let mut sorted: Vec<u64> = self.samples.iter().copied().collect();
+        sorted.sort_unstable();
+        let n = sorted.len();
+        let rank = |p: usize| sorted[(p * n).div_ceil(100) - 1];
+        Some(LatencySnapshot {
+            samples: n, observed: self.observed,
+            p50_ms: rank(50), p95_ms: rank(95), p99_ms: rank(99), max_ms: sorted[n - 1],
+        })
+    }
+}
+
+#[cfg(test)]
+mod latency_window_tests {
+    use super::*;
+    #[test]
+    fn nearest_rank_and_eviction() {
+        let mut window = LatencyWindow::new(100).unwrap();
+        assert!(window.snapshot().is_none());
+        for ms in 1..=100 { window.observe(ms); }
+        let s = window.snapshot().unwrap();
+        assert_eq!((s.p50_ms,s.p95_ms,s.p99_ms,s.max_ms),(50,95,99,100));
+        window.observe(101);
+        let s = window.snapshot().unwrap();
+        assert_eq!((s.samples,s.observed,s.p50_ms,s.max_ms),(100,101,51,101));
+        assert!(LatencyWindow::new(0).is_err());
+        assert!(LatencyWindow::new(4097).is_err());
+    }
+}
