@@ -350,6 +350,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/realtime-capture.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript")], include_str!("../../../web/realtime-capture.js")) }))
         .route("/health", get(health))
         .route("/v1/voices", get(voices))
+        .route("/v1/admin/voices", get(admin_voices).post(admin_update_voice))
         .route("/v1/audio/speech", post(speech))
         .route("/v1/audio/transcriptions", post(transcriptions))
         .layer(DefaultBodyLimit::max(MAX_AUDIO_BYTES));
@@ -1067,3 +1068,50 @@ fn voice_catalog_has_unique_ids_and_default() {
     assert!(ids.contains(default_voice().as_str()));
 }
 
+
+fn operator_authorized(headers: &HeaderMap) -> bool {
+    let Ok(key) = env::var("SWARAI_OPERATOR_API_KEY") else { return false; };
+    if key.len() < 32 || key.len() > 256 { return false; }
+    let mut values = headers.get_all(header::AUTHORIZATION).iter();
+    let supplied = values.next().and_then(|v| v.to_str().ok()).and_then(|v| v.strip_prefix("Bearer "));
+    values.next().is_none() && supplied.is_some_and(|v| operator_key_matches(key.as_bytes(),v.as_bytes()))
+}
+
+async fn admin_voices(State(state): State<AppState>, headers: HeaderMap) -> Response {
+    if !operator_authorized(&headers) {
+        return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Operator credentials required.");
+    }
+    let Some(db) = state.identity else {
+        return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Configure persistent identity storage.");
+    };
+    match tokio::task::spawn_blocking(move || {
+        let db = db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+        identity::voice_settings(&db)
+    }).await {
+        Ok(Ok(settings)) => Json(serde_json::json!({"voices":settings})).into_response(),
+        _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"voice_registry_unavailable","Voice registry unavailable."),
+    }
+}
+
+#[derive(Deserialize)]
+struct VoiceUpdate { voice_id: String, display_name: String, enabled: bool }
+
+async fn admin_update_voice(State(state): State<AppState>, headers: HeaderMap, Json(update): Json<VoiceUpdate>) -> Response {
+    if !operator_authorized(&headers) {
+        return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Operator credentials required.");
+    }
+    if !VOICE_CATALOG.iter().any(|v| v.id == update.voice_id) {
+        return error_response(StatusCode::BAD_REQUEST,"invalid_voice","Unknown voice.");
+    }
+    let Some(db) = state.identity else {
+        return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Configure persistent identity storage.");
+    };
+    match tokio::task::spawn_blocking(move || {
+        let db = db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+        identity::update_voice_setting(&db,&update.voice_id,&update.display_name,update.enabled)
+    }).await {
+        Ok(Ok(true)) => StatusCode::NO_CONTENT.into_response(),
+        Ok(Ok(false)) => error_response(StatusCode::BAD_REQUEST,"invalid_voice_settings","Invalid voice settings."),
+        _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"voice_registry_unavailable","Voice registry unavailable."),
+    }
+}
