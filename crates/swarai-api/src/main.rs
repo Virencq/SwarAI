@@ -1,3 +1,4 @@
+mod identity;
 use axum::{
     body::Bytes,
     extract::{DefaultBodyLimit, State},
@@ -26,6 +27,7 @@ struct AppState {
     sessions: swarai_core::pipeline::SessionPool,
     llm: Option<Arc<dyn swarai_core::pipeline::ReplyProvider>>,
     metrics: Arc<RuntimeMetrics>,
+    identity: Option<Arc<std::sync::Mutex<rusqlite::Connection>>>,
 }
 
 #[derive(Serialize)]
@@ -36,6 +38,7 @@ struct HealthResponse {
     tts_configured: bool,
     stt_configured: bool,
     llm_configured: bool,
+    identity_configured: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -103,6 +106,7 @@ async fn health(State(state): State<AppState>) -> Json<HealthResponse> {
         tts_configured: state.mithi.is_some(),
         stt_configured: state.recognizer.is_some(),
         llm_configured: state.llm.is_some(),
+        identity_configured: state.identity.is_some(),
     })
 }
 
@@ -305,8 +309,20 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             None
         };
 
+    let identity = match env::var_os("SWARAI_IDENTITY_DB") {
+        Some(path) => {
+            let path = std::path::PathBuf::from(path);
+            if path.as_os_str().is_empty() || path == std::path::Path::new(":memory:") {
+                return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, "Identity database requires a persistent path").into());
+            }
+            let db = tokio::task::spawn_blocking(move || identity::open(&path)).await??;
+            Some(Arc::new(std::sync::Mutex::new(db)))
+        }
+        None => None,
+    };
     let llm = HttpReplyProvider::from_env()?;
     let state = AppState {
+        identity,
         llm,
         metrics: Arc::new(RuntimeMetrics::new()),
         mithi: MithiTiny::from_env_checked()?,
