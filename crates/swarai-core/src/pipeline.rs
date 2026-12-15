@@ -549,3 +549,53 @@ mod segmentation_tests {
         assert!(s.finish().is_none());
     }
 }
+
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum ReplyDelta {
+    Text(String),
+    Done,
+    Ignore,
+}
+
+/// Decode a complete SSE data payload (after transport-level event assembly).
+/// Reject provider errors and malformed payloads instead of treating them as text.
+pub fn decode_reply_delta(data: &str) -> Result<ReplyDelta, crate::SwarError> {
+    if data.len() > MAX_TEXT_BYTES {
+        return Err(crate::SwarError::InvalidRequest("SSE payload too large".into()));
+    }
+    if data.trim() == "[DONE]" { return Ok(ReplyDelta::Done); }
+    let value: serde_json::Value = serde_json::from_str(data)
+        .map_err(|_| crate::SwarError::Inference("invalid SSE JSON".into()))?;
+    if value.get("error").is_some_and(|e| !e.is_null()) {
+        return Err(crate::SwarError::Inference("LLM provider returned an error".into()));
+    }
+    let choices = value.get("choices").and_then(|v| v.as_array())
+        .ok_or_else(|| crate::SwarError::Inference("missing SSE choices".into()))?;
+    if choices.is_empty() { return Ok(ReplyDelta::Ignore); }
+    if choices.len() != 1 {
+        return Err(crate::SwarError::Inference("expected a single streamed choice".into()));
+    }
+    let choice = &choices[0];
+    if choice.get("index").and_then(|v| v.as_u64()) != Some(0) {
+        return Err(crate::SwarError::Inference("unexpected choice index".into()));
+    }
+    match choice.pointer("/delta/content") {
+        Some(serde_json::Value::String(text)) if !text.is_empty() => Ok(ReplyDelta::Text(text.clone())),
+        Some(serde_json::Value::String(_)) | Some(serde_json::Value::Null) | None => Ok(ReplyDelta::Ignore),
+        _ => Err(crate::SwarError::Inference("unsupported delta content".into())),
+    }
+}
+
+#[cfg(test)]
+mod reply_delta_tests {
+    use super::*;
+    #[test]
+    fn decodes_text_done_and_metadata() {
+        assert_eq!(decode_reply_delta(r#"{"choices":[{"index":0,"delta":{"content":"नमस्ते"}}]}"#).unwrap(), ReplyDelta::Text("नमस्ते".into()));
+        assert_eq!(decode_reply_delta("[DONE]").unwrap(), ReplyDelta::Done);
+        assert_eq!(decode_reply_delta(r#"{"choices":[]}"#).unwrap(), ReplyDelta::Ignore);
+        assert!(decode_reply_delta(r#"{"error":{"message":"failed"}}"#).is_err());
+        assert!(decode_reply_delta("broken").is_err());
+    }
+}
