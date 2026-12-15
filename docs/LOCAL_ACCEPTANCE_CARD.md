@@ -147,6 +147,17 @@ The development rehearsal generated both through the local Flash API, verified
 their 8 kHz phone-quality playback in offline mobile Chromium, and downloaded
 notes tied to the same pair ID. The test entries were fixtures, not human answers.
 
+### Check similar-sounding place names
+
+Without showing the text, ask a listener to write the city and state they hear.
+Use fictional shipment lines, not a customer address. In a
+[30-clip phone-band check](evidence/tts_flash_city_pairs.json), both automatic
+readbacks recovered the stated region when Ahana also spoke it, but read
+**Bhiwandi** as **Bhiwani** in the English example even with “Maharashtra”
+present. A correct state does not count as a correct city. Confirm both
+independently. These are automated readbacks, not human listening results.
+The preview does not rewrite place names.
+
 ## What the build does and does not prove
 
 | Status | Evidence and limit |
