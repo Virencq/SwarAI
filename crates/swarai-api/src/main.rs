@@ -23,6 +23,7 @@ struct AppState {
     mithi: Option<MithiTiny>,
     recognizer: Option<Arc<dyn SpeechRecognizer>>,
     inference_slots: Arc<Semaphore>,
+    sessions: swarai_core::pipeline::SessionPool,
 }
 
 #[derive(Serialize)]
@@ -305,6 +306,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         recognizer,
         // Keep CPU inference serialized on the factory i5/12 GB host initially.
         inference_slots: Arc::new(Semaphore::new(1)),
+        sessions: swarai_core::pipeline::SessionPool::new(bounded_seconds_from_env("SWARAI_MAX_SESSIONS", 3, 1, 64)? as usize)?,
     };
 
     let app = Router::new()
@@ -312,8 +314,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/health", get(health))
         .route("/v1/audio/speech", post(speech))
         .route("/v1/audio/transcriptions", post(transcriptions))
-        .layer(DefaultBodyLimit::max(MAX_AUDIO_BYTES))
-        .with_state(state);
+        .layer(DefaultBodyLimit::max(MAX_AUDIO_BYTES));
+    // Experimental endpoint is disabled on non-loopback listeners.
+    let app = if address.ip().is_loopback() { app.route("/v1/realtime", get(realtime)) } else { app };
+    let app = app.with_state(state);
     let listener = tokio::net::TcpListener::bind(address).await?;
 
     println!("SwarAI API listening on http://{address}");
@@ -364,5 +368,48 @@ mod startup_config_tests {
         let value = raw.parse::<u64>().map_err(|_| ())?;
         if !(minimum..=maximum).contains(&value) { return Err(()); }
         Ok(value)
+    }
+}
+
+ 
+async fn realtime(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    ws: axum::extract::ws::WebSocketUpgrade,
+) -> Response {
+    // Browser cross-origin access is denied; native clients omit Origin.
+    if headers.contains_key(header::ORIGIN) {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let session = match state.sessions.try_open(300) {
+        Ok(session) => session,
+        Err(_) => return StatusCode::TOO_MANY_REQUESTS.into_response(),
+    };
+    ws.max_message_size(640).max_frame_size(640).on_upgrade(move |socket| realtime_loop(socket, session))
+}
+
+async fn realtime_loop(
+    mut socket: axum::extract::ws::WebSocket,
+    mut admitted: swarai_core::pipeline::AdmittedSession,
+) {
+    use axum::extract::ws::Message;
+    use swarai_core::pipeline::SessionEvent;
+    while let Some(Ok(message)) = socket.recv().await {
+        let event = match message {
+            Message::Binary(bytes) => match admitted.session().ingest_pcm_message(&bytes) {
+                Ok(SessionEvent::None) => continue,
+                Ok(SessionEvent::SpeechStarted { turn }) => serde_json::json!({"type":"speech_started","turn":turn}),
+                Ok(SessionEvent::Utterance { turn, pcm, forced }) => serde_json::json!({"type":"utterance_ready","turn":turn,"samples":pcm.len(),"forced":forced}),
+                Err(_) => serde_json::json!({"type":"error","code":"invalid_audio"}),
+            },
+            Message::Text(text) if text.as_str() == "interrupt" => match admitted.session().interrupt() {
+                Ok(turn) => serde_json::json!({"type":"interrupted","turn":turn}),
+                Err(_) => break,
+            },
+            Message::Close(_) => break,
+            Message::Ping(_) | Message::Pong(_) => continue,
+            _ => serde_json::json!({"type":"error","code":"unsupported_message"}),
+        };
+        if socket.send(Message::Text(event.to_string().into())).await.is_err() { break; }
     }
 }
