@@ -123,9 +123,25 @@ def pcm_has_variation(pcm):
 
 
 def wav_seconds(body):
-    # wave reports the claimed frame count even if the response ends early.
     if len(body) < 12 or body[:4] != b"RIFF" or int.from_bytes(body[4:8], "little") + 8 != len(body):
         raise ValueError("WAV RIFF length did not match the response")
+    # wave rounds an odd data length down to whole frames and stops at the first
+    # data chunk. Check the complete container before qualifying a listening take.
+    offset, seen = 12, set()
+    while offset < len(body):
+        if offset + 8 > len(body):
+            raise ValueError("Incomplete WAV chunk header")
+        kind = body[offset:offset + 4]
+        size = int.from_bytes(body[offset + 4:offset + 8], "little")
+        offset += 8 + size + size % 2
+        if offset > len(body):
+            raise ValueError("Expected complete PCM frames and WAV chunks")
+        if kind in (b"fmt ", b"data"):
+            if kind in seen:
+                raise ValueError("Duplicate WAV format or data chunk")
+            seen.add(kind)
+        if kind == b"data" and size % 2:
+            raise ValueError("Expected complete PCM frames, not a partial sample")
     try:
         with wave.open(io.BytesIO(body), "rb") as sound:
             if (sound.getnchannels(), sound.getsampwidth(), sound.getframerate()) != (1, 2, 24000):

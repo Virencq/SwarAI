@@ -56,6 +56,15 @@ class FlashListeningInputTests(unittest.TestCase):
                     read_manifest(self.root)
 
 
+    def test_rejects_odd_data_size_even_with_matching_hash_and_riff_size(self):
+        wav = fixture_wav()
+        pcm_size = int.from_bytes(wav[40:44], "little")
+        wav = wav[:40] + (pcm_size + 1).to_bytes(4, "little") + wav[44:] + bytes(2)
+        wav = wav[:4] + (len(wav) - 8).to_bytes(4, "little") + wav[8:]
+        self.make_manifest(wav)
+        with self.assertRaisesRegex(ValueError, "not suitable for listening: .*partial sample"):
+            read_manifest(self.root)
+
     def test_pace_pair_generates_one_utterance_and_keeps_the_key_private(self):
         full = fixture_wav()
         with patch("pack_flash_dispatch_pair.validated_preview_wav", return_value=(full, .005, 1)) as synth:

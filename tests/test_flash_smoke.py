@@ -86,6 +86,18 @@ def fixture_server(fault=None, received=None):
             elif n == 2 and fault == "constant":
                 # Complete WAV framing with a constant nonzero digital signal.
                 audio = audio[:44] + b"\x2a\x00" * ((len(audio) - 44) // 2)
+            elif n == 2 and fault in ("partial-frame", "duplicate-data", "trailing-chunk"):
+                if fault == "partial-frame":
+                    audio = audio[:40] + (481).to_bytes(4, "little") + audio[44:] + bytes(2)
+                elif fault == "duplicate-data":
+                    audio += b"data" + (2).to_bytes(4, "little") + bytes(2)
+                else:
+                    audio += b"JUNK"
+                audio = audio[:4] + (len(audio) - 8).to_bytes(4, "little") + audio[8:]
+            elif n == 2 and fault is None:
+                junk = b"JUNK" + (1).to_bytes(4, "little") + bytes(2)
+                audio = audio[:12] + junk + audio[12:]
+                audio = audio[:4] + (len(audio) - 8).to_bytes(4, "little") + audio[8:]
             self.send(200, "audio/wav", audio)
 
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
@@ -188,6 +200,9 @@ class FlashSmokeTest(unittest.TestCase):
     def test_bad_pcm_is_rejected_without_success_manifest(self):
         self.assertIn("RIFF length", self.run_case("truncated"))
         self.assertIn("complete PCM", self.run_case("invalid-data-size"))
+        self.assertIn("partial sample", self.run_case("partial-frame"))
+        self.assertIn("Duplicate WAV", self.run_case("duplicate-data"))
+        self.assertIn("Incomplete WAV chunk header", self.run_case("trailing-chunk"))
         self.assertIn("no varying PCM", self.run_case("constant"))
         self.assertIn("identical WAVs", self.run_case("identical"))
 
