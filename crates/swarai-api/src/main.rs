@@ -336,6 +336,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/", get(studio))
         .route("/realtime-capture.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript")], include_str!("../../../web/realtime-capture.js")) }))
         .route("/health", get(health))
+        .route("/v1/voices", get(voices))
         .route("/v1/audio/speech", post(speech))
         .route("/v1/audio/transcriptions", post(transcriptions))
         .layer(DefaultBodyLimit::max(MAX_AUDIO_BYTES));
@@ -1002,4 +1003,14 @@ fn operator_key_comparison() {
     assert!(operator_key_matches(b"secret", b"secret"));
     assert!(!operator_key_matches(b"secret", b"secreT"));
     assert!(!operator_key_matches(b"secret", b"short"));
+}
+
+async fn voices(State(state): State<AppState>) -> Json<serde_json::Value> {
+    let available = if state.mithi.is_some() {
+        serde_json::json!([
+            {"id":"charvi","name":"Charvi","gender":"female","languages":["hi","en"],"quality_status":"preview"},
+            {"id":"satvik","name":"Satvik","gender":"male","languages":["hi","en"],"quality_status":"preview"}
+        ])
+    } else { serde_json::json!([]) };
+    Json(serde_json::json!({"voices":available,"engine_configured":state.mithi.is_some(),"production_approved":false}))
 }
