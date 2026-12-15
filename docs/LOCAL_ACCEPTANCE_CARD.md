@@ -76,11 +76,12 @@ Use the same local preview and FFmpeg. Ask the listener to write the exact rupee
 
 The [12-clip naturalness form](FLASH_LOCAL_PREVIEW.md#different-line-meaning-check)
 asks whether the four candidates sound distinct within each language. Its
-playback counter shows how many clips reached the end; play all 12 before
-downloading notes. The counter does not prove that anyone listened or understood.
-The local mobile Chromium check blocked export before playback and with one clip
-remaining. It exported and paired the notes after all 12 clips finished, using
-synthetic answers only. This shorter matching check asks whether a listener recognizes
+playback counter shows how many clips played from start to finish. If you
+skipped ahead on a clip, replay it from the start before saving notes. The
+counter checks browser playback coverage, not whether anyone listened or
+understood. Offline mobile Chromium blocked export after seeking to the end
+of each clip, then exported and paired synthetic notes after all 12 real
+clips played in full. This shorter matching check asks whether a listener recognizes
 the same voice in a **different** language. In each of four rounds, A and B
 are two same-gender candidates reading the same line, and X is one of those
 voices reading another line in Hindi, Indian English or mixed-script Hinglish.

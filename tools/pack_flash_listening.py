@@ -54,6 +54,19 @@ for (const player of players) {
     for (const other of players) if (other !== player) other.pause();
   });
   player.addEventListener('ended', () => {
+    // 'ended' also fires after seeking into the last few seconds.
+    // Count playback coverage, allowing 50 ms for browser timing granularity.
+    let covered = 0;
+    for (let i = 0; i < player.played.length; i++) {
+      covered += player.played.end(i) - player.played.start(i);
+    }
+    const duration = player.duration;
+    if (!Number.isFinite(duration) || duration <= 0 || covered <= 0 || duration - covered > 0.05) {
+      if (!finished.has(player)) {
+        status.textContent = 'Replay ' + player.getAttribute('aria-label') + ' from start to finish.';
+      }
+      return;
+    }
     finished.add(player);
     progress.textContent = 'Clips finished: ' + finished.size + ' of ' + players.length;
   });
@@ -62,7 +75,7 @@ document.getElementById('review').addEventListener('submit', event => {
   event.preventDefault();
   const unfinished = players.find(player => !finished.has(player));
   if (unfinished) {
-    status.textContent = 'Play ' + unfinished.getAttribute('aria-label') + ' to the end before downloading results.';
+    status.textContent = 'Play ' + unfinished.getAttribute('aria-label') + ' from start to finish before downloading results.';
     return;
   }
   const form = new FormData(event.currentTarget);
