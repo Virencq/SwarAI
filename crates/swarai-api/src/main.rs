@@ -432,12 +432,12 @@ async fn realtime_loop(
                         packet.extend_from_slice(&audio_sequence.to_le_bytes());
                         audio_sequence = audio_sequence.saturating_add(1);
                         packet.extend_from_slice(&wav);
-                        if socket.send(Message::Binary(packet.into())).await.is_err() { break; }
+                        if realtime_send(&mut socket, Message::Binary(packet.into())).await.is_err() { break; }
                         continue;
                     },
                     Err(code) => serde_json::json!({"type":"error","code":code,"turn":turn}),
                 };
-                if socket.send(Message::Text(event.to_string().into())).await.is_err() { break; }
+                if realtime_send(&mut socket, Message::Text(event.to_string().into())).await.is_err() { break; }
                 continue;
             },
             reply = reply_rx.recv() => {
@@ -464,17 +464,17 @@ async fn realtime_loop(
                         },
                         _ => continue,
                     };
-                    if socket.send(Message::Text(event.to_string().into())).await.is_err() { break; }
+                    if realtime_send(&mut socket, Message::Text(event.to_string().into())).await.is_err() { break; }
                     for text in segments {
                         if !clock.is_current(reply.turn) { break; }
                         let queued = muted_turn != Some(reply.turn) && tts_tx.try_send((reply.turn, text.clone())).is_ok();
                         if !queued && muted_turn != Some(reply.turn) {
                             muted_turn = Some(reply.turn);
                             let failure = serde_json::json!({"type":"audio_cancelled","turn":reply.turn,"reason":"tts_queue_full"});
-                            if socket.send(Message::Text(failure.to_string().into())).await.is_err() { return; }
+                            if realtime_send(&mut socket, Message::Text(failure.to_string().into())).await.is_err() { return; }
                         }
                         let event = serde_json::json!({"type":"speech_segment","turn":reply.turn,"text":text,"tts_queued":queued});
-                        if socket.send(Message::Text(event.to_string().into())).await.is_err() { return; }
+                        if realtime_send(&mut socket, Message::Text(event.to_string().into())).await.is_err() { return; }
                     }
                 }
                 continue;
@@ -482,7 +482,7 @@ async fn realtime_loop(
             result = results_rx.recv() => {
                 if let Some((turn, event)) = result {
                     if !clock.is_current(turn) { continue; }
-                    if socket.send(Message::Text(event.to_string().into())).await.is_err() { break; }
+                    if realtime_send(&mut socket, Message::Text(event.to_string().into())).await.is_err() { break; }
                     if event["type"] == "transcript_final" {
                         if let (Some(provider), Some(user)) = (state.llm.clone(), event.pointer("/transcript/text").and_then(|v| v.as_str())) {
                             if user.trim().is_empty() || user.len() > MAX_TEXT_BYTES { continue; }
@@ -512,11 +512,11 @@ async fn realtime_loop(
                 Ok(SessionEvent::Utterance { turn, pcm, forced }) => {
                     // Endpointed recognition baseline; not streaming partial STT.
                     let Some(recognizer) = state.recognizer.clone() else {
-                        if socket.send(Message::Text(serde_json::json!({"type":"error","code":"stt_not_configured","turn":turn}).to_string().into())).await.is_err() { break; }
+                        if realtime_send(&mut socket, Message::Text(serde_json::json!({"type":"error","code":"stt_not_configured","turn":turn}).to_string().into())).await.is_err() { break; }
                         continue;
                     };
                     let Ok(permit) = state.inference_slots.clone().try_acquire_owned() else {
-                        if socket.send(Message::Text(serde_json::json!({"type":"error","code":"stt_busy","turn":turn}).to_string().into())).await.is_err() { break; }
+                        if realtime_send(&mut socket, Message::Text(serde_json::json!({"type":"error","code":"stt_busy","turn":turn}).to_string().into())).await.is_err() { break; }
                         continue;
                     };
                     let wav = utterance_wav(&pcm);
@@ -553,7 +553,7 @@ async fn realtime_loop(
             segmenter.reset();
             drop(reply_task.take());
         }
-        if socket.send(Message::Text(event.to_string().into())).await.is_err() { break; }
+        if realtime_send(&mut socket, Message::Text(event.to_string().into())).await.is_err() { break; }
     }
     drop(reply_task.take());
 }
@@ -764,4 +764,17 @@ fn realtime_browser_origin_is_explicit_and_local() {
     assert!(!browser_origin_allowed(&headers, Some("http://localhost:8001")));
     headers.insert(header::ORIGIN, "https://example.com".parse().unwrap());
     assert!(!browser_origin_allowed(&headers, Some("https://example.com")));
+}
+
+
+/// Bound socket write stalls so a non-reading peer cannot retain a session
+/// indefinitely. On timeout callers must terminate the socket, not retry.
+async fn realtime_send(
+    socket: &mut axum::extract::ws::WebSocket,
+    message: axum::extract::ws::Message,
+) -> Result<(), ()> {
+    match tokio::time::timeout(Duration::from_secs(2), socket.send(message)).await {
+        Ok(Ok(())) => Ok(()),
+        _ => Err(()),
+    }
 }
