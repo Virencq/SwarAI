@@ -16,7 +16,7 @@ def wav():
     buf = io.BytesIO()
     with wave.open(buf, "wb") as sound:
         sound.setparams((1, 2, 24000, 0, "NONE", "not compressed"))
-        sound.writeframes(b"\x01\x00" * 120)
+        sound.writeframes(b"\x01\x00\x02\x00" * 60)
     return buf.getvalue()
 
 

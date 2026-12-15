@@ -6,6 +6,7 @@ import io
 import json
 from pathlib import Path
 import platform
+import re
 import socket
 import statistics
 import sys
@@ -149,6 +150,18 @@ def proc_stat(folder):
     return (folder / "stat").read_text().rsplit(")", 1)[1].split()
 
 
+def affinity_count(mask):
+    if mask is None:
+        return None
+    groups = mask.strip().split(",")
+    if not all(re.fullmatch(r"[0-9a-fA-F]{1,8}", group) for group in groups):
+        raise ValueError("Unexpected Linux CPU affinity mask")
+    count = sum(int(group, 16).bit_count() for group in groups)
+    if not count:
+        raise ValueError("Linux process has an empty CPU affinity mask")
+    return count
+
+
 def proc_snapshot(pid, proc=Path("/proc")):
     folder = proc / str(pid)
     status = dict(line.split(":", 1) for line in (folder / "status").read_text().splitlines() if ":" in line)
@@ -158,7 +171,7 @@ def proc_snapshot(pid, proc=Path("/proc")):
         raise ValueError("Unexpected Linux peak memory unit")
     # After comm, field 3 is index 0. Fields 14 and 15 are user/system ticks.
     return {"started_ticks": int(stat[19]), "cpu_ticks": int(stat[11]) + int(stat[12]),
-            "peak_rss_kib": int(peak)}
+            "peak_rss_kib": int(peak), "allowed_logical_cpus": affinity_count(status.get("Cpus_allowed"))}
 
 
 def preview_listener(api_pid, base, proc=Path("/proc")):
@@ -222,11 +235,16 @@ def linux_footprint(api_pid, api_before, worker_pid, worker_first):
     if (api_after["started_ticks"] != api_before["started_ticks"] or
             worker_after["started_ticks"] != worker_first["started_ticks"]):
         raise ValueError("API or Flash worker restarted during the run")
+    if (api_after["allowed_logical_cpus"] != api_before["allowed_logical_cpus"]
+            or worker_after["allowed_logical_cpus"] != worker_first["allowed_logical_cpus"]):
+        raise ValueError("API or Flash worker allowed CPU count changed during the run")
     hz = os.sysconf("SC_CLK_TCK")
     return {
         "scope": "Linux process lifetime peak resident memory; not combined peak memory",
         "api_peak_rss_kib": api_after["peak_rss_kib"],
         "worker_peak_rss_kib": worker_after["peak_rss_kib"],
+        "api_allowed_logical_cpus": api_after["allowed_logical_cpus"],
+        "worker_allowed_logical_cpus": worker_after["allowed_logical_cpus"],
         "api_suite_cpu_s": round((api_after["cpu_ticks"] - api_before["cpu_ticks"]) / hz, 3),
         "worker_since_start_cpu_s": round(worker_after["cpu_ticks"] / hz, 3),
         "worker_after_first_wav_cpu_s": round((worker_after["cpu_ticks"] - worker_first["cpu_ticks"]) / hz, 3),

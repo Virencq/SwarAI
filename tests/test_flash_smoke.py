@@ -14,6 +14,7 @@ import struct
 import sys
 from threading import Thread
 import unittest
+from unittest import mock
 import wave
 
 
@@ -237,15 +238,31 @@ class FlashSmokeTest(unittest.TestCase):
                 stat[0], stat[1], stat[11], stat[12], stat[19] = "S", str(parent), "24", "6", "890"
                 (child / "stat").write_text(f"{pid} (weird) child) " + " ".join(stat))
             folder = proc / "102"
-            (folder / "status").write_text("Name: python\nVmHWM: 1234 kB\n")
+            (folder / "status").write_text("Name: python\nVmHWM: 1234 kB\nCpus_allowed:\t00000001,00000003\n")
             self.assertIsNone(smoke.flash_worker(999, proc, allow_idle=True))
             self.assertEqual(smoke.flash_worker(100, proc), 102)
             self.assertEqual(smoke.proc_snapshot(102, proc), {
-                "started_ticks": 890, "cpu_ticks": 30, "peak_rss_kib": 1234,
+                "started_ticks": 890, "cpu_ticks": 30, "peak_rss_kib": 1234, "allowed_logical_cpus": 3,
             })
             (proc / "103/cmdline").write_bytes(b"python\0/tmp/mithi_flash_worker.py\0")
             with self.assertRaisesRegex(ValueError, "Expected one Flash worker"):
                 smoke.flash_worker(100, proc)
+
+    def test_affinity_mask_is_counted_without_publishing_processor_ids(self):
+        smoke = module_from_spec(spec := spec_from_file_location("smoke_flash_preview", CLI))
+        spec.loader.exec_module(smoke)
+        self.assertIsNone(smoke.affinity_count(None))
+        self.assertEqual(smoke.affinity_count(" 00000000,80000001 "), 2)
+        self.assertEqual(smoke.affinity_count("FFFFFFFF,00000001"), 33)
+        for value in ("", "00000000", "0x04", "1,,3", "f" * 9):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "affinity mask"):
+                smoke.affinity_count(value)
+        api_before = {"started_ticks": 10, "cpu_ticks": 4, "peak_rss_kib": 5000, "allowed_logical_cpus": 2}
+        worker_first = {"started_ticks": 20, "cpu_ticks": 8, "peak_rss_kib": 6000, "allowed_logical_cpus": 1}
+        with mock.patch.object(smoke, "flash_worker", return_value=102), \
+             mock.patch.object(smoke, "proc_snapshot", side_effect=[api_before, dict(worker_first, allowed_logical_cpus=2)]):
+            with self.assertRaisesRegex(ValueError, "allowed CPU count changed"):
+                smoke.linux_footprint(100, api_before, 102, worker_first)
 
     @unittest.skipUnless(sys.platform.startswith("linux"), "optional Linux counters")
     def test_linux_listener_requires_owned_listening_socket_on_exact_port(self):
