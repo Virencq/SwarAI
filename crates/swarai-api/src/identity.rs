@@ -16,9 +16,10 @@ fn initialize(db: &Connection) -> rusqlite::Result<()> {
     match version {
         0 => { db.execute_batch(MIGRATION)?; db.execute_batch(include_str!("../migrations/0002_verification.sql"))?; },
         1 => db.execute_batch(include_str!("../migrations/0002_verification.sql"))?,
-        2 => (),
+        2 | 3 => (),
         _ => return Err(rusqlite::Error::InvalidQuery),
     }
+    if version < 3 { db.execute_batch(include_str!("../migrations/0003_voice_settings.sql"))?; }
     Ok(())
 }
 
@@ -31,7 +32,7 @@ mod tests {
         initialize(&db).unwrap();
         initialize(&db).unwrap();
         let version: i64 = db.pragma_query_value(None, "user_version", |r| r.get(0)).unwrap();
-        assert_eq!(version, 2);
+        assert_eq!(version, 3);
         assert!(db.execute("INSERT INTO memberships VALUES ('missing','missing','owner')", []).is_err());
     }
     #[test]
@@ -252,4 +253,24 @@ mod verification_tests {
         assert!(!verify_email(&mut db,&new).unwrap());
         assert!(issue_email_verification(&db,&account.user_id).unwrap().is_none());
     }
+}
+
+#[derive(serde::Serialize)]
+pub struct VoiceSetting {
+    pub voice_id: String,
+    pub display_name: String,
+    pub enabled: bool,
+}
+
+pub fn voice_settings(db: &Connection) -> rusqlite::Result<Vec<VoiceSetting>> {
+    let mut stmt = db.prepare("SELECT voice_id,display_name,enabled FROM voice_settings ORDER BY voice_id")?;
+    let rows = stmt.query_map([], |r| Ok(VoiceSetting { voice_id:r.get(0)?,display_name:r.get(1)?,enabled:r.get(2)? }))?;
+    rows.collect()
+}
+
+pub fn update_voice_setting(db: &Connection, id: &str, name: &str, enabled: bool) -> rusqlite::Result<bool> {
+    let name = name.trim();
+    if name.is_empty() || name.chars().count()>100 || name.chars().any(char::is_control) { return Ok(false); }
+    Ok(db.execute("UPDATE voice_settings SET display_name=?1,enabled=?2 WHERE voice_id=?3",
+        rusqlite::params![name,enabled,id])? == 1)
 }
