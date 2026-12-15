@@ -406,6 +406,8 @@ async fn realtime_loop(
     let mut pending: Option<(u64, String, String)> = None;
     let mut segmenter = swarai_core::pipeline::SpeechSegmenter::new(180).expect("valid segment size");
     let mut reply_task: Option<tokio::task::JoinHandle<()>> = None;
+    let mut audio_sequence = 0u32;
+    let mut muted_turn: Option<u64> = None;
     let (tts_tx, tts_rx) = tokio::sync::mpsc::channel(8);
     let (audio_tx, mut audio_rx) = tokio::sync::mpsc::channel(1);
     let _tts_worker = AbortOnDrop(tokio::spawn(session_tts_worker(state.clone(), clock.clone(), tts_rx, audio_tx)));
@@ -417,11 +419,13 @@ async fn realtime_loop(
                 _ => break,
             },
             Some((turn, audio)) = audio_rx.recv() => {
-                if !clock.is_current(turn) { continue; }
+                if !clock.is_current(turn) || muted_turn == Some(turn) { continue; }
                 let event = match audio {
                     Ok(wav) => {
-                        let mut packet = Vec::with_capacity(8 + wav.len());
+                        let mut packet = Vec::with_capacity(12 + wav.len());
                         packet.extend_from_slice(&turn.to_le_bytes());
+                        packet.extend_from_slice(&audio_sequence.to_le_bytes());
+                        audio_sequence = audio_sequence.saturating_add(1);
                         packet.extend_from_slice(&wav);
                         if socket.send(Message::Binary(packet.into())).await.is_err() { break; }
                         continue;
@@ -458,7 +462,12 @@ async fn realtime_loop(
                     if socket.send(Message::Text(event.to_string().into())).await.is_err() { break; }
                     for text in segments {
                         if !clock.is_current(reply.turn) { break; }
-                        let queued = tts_tx.try_send((reply.turn, text.clone())).is_ok();
+                        let queued = muted_turn != Some(reply.turn) && tts_tx.try_send((reply.turn, text.clone())).is_ok();
+                        if !queued && muted_turn != Some(reply.turn) {
+                            muted_turn = Some(reply.turn);
+                            let failure = serde_json::json!({"type":"audio_cancelled","turn":reply.turn,"reason":"tts_queue_full"});
+                            if socket.send(Message::Text(failure.to_string().into())).await.is_err() { return; }
+                        }
                         let event = serde_json::json!({"type":"speech_segment","turn":reply.turn,"text":text,"tts_queued":queued});
                         if socket.send(Message::Text(event.to_string().into())).await.is_err() { return; }
                     }
@@ -534,6 +543,8 @@ async fn realtime_loop(
         };
         if event["type"] == "speech_started" || event["type"] == "interrupted" {
             pending = None;
+            audio_sequence = 0;
+            muted_turn = None;
             segmenter.reset();
             if let Some(task) = reply_task.take() { task.abort(); }
         }
