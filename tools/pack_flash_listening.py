@@ -10,7 +10,9 @@ import random
 import subprocess
 import wave
 
-from smoke_flash_preview import CORPORA, DEFAULT_CORPUS, LINES, VOICES, prompt_for, wav_seconds
+from smoke_flash_preview import (
+    CORPORA, DEFAULT_CORPUS, LINES, VOICES, pcm_has_variation, prompt_for, wav_seconds,
+)
 
 TEMPLATE = """<!doctype html>
 <html lang="en">
@@ -120,8 +122,10 @@ def phone_audio(source_wav, *, faster=False):
         "ffmpeg", "-nostdin", "-v", "error", "-f", "mulaw", "-ar", "8000", "-ac", "1", "-i", "-",
         "-c:a", "pcm_s16le", "-f", "s16le", "-",
     ], input=ulaw)
-    if not raw or len(raw) % 2 or not any(raw):
-        raise ValueError("Phone conversion produced empty, incomplete or silent PCM")
+    if not raw or len(raw) % 2:
+        raise ValueError("Phone conversion produced empty or incomplete PCM")
+    if not pcm_has_variation(raw):
+        raise ValueError("Phone conversion produced no varying PCM samples")
     output = io.BytesIO()
     with wave.open(output, "wb") as wav:
         wav.setparams((1, 2, 8000, 0, "NONE", "not compressed"))

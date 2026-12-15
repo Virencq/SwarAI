@@ -112,6 +112,15 @@ def request(base, path, payload=None):
             return error.code, error.headers.get_content_type(), bounded_body(error)
 
 
+def pcm_has_variation(pcm):
+    """Check mono 16-bit PCM for signal, not loudness or intelligibility."""
+    if len(pcm) < 4 or len(pcm) % 2:
+        return False
+    samples = iter(memoryview(pcm).cast("H"))
+    first = next(samples)
+    return any(sample != first for sample in samples)
+
+
 def wav_seconds(body):
     # wave reports the claimed frame count even if the response ends early.
     if len(body) < 12 or body[:4] != b"RIFF" or int.from_bytes(body[4:8], "little") + 8 != len(body):
@@ -122,8 +131,10 @@ def wav_seconds(body):
                 raise ValueError("Expected a 24 kHz mono 16-bit PCM WAV")
             count = sound.getnframes()
             frames = sound.readframes(count)
-            if count <= 0 or len(frames) != count * 2 or not any(frames):
-                raise ValueError("Expected complete non-silent PCM frames")
+            if count <= 0 or len(frames) != count * 2:
+                raise ValueError("Expected complete PCM frames")
+            if not pcm_has_variation(frames):
+                raise ValueError("Generated WAV has no varying PCM samples")
     except (wave.Error, EOFError) as error:
         raise ValueError("Invalid WAV payload") from error
     return count / 24000

@@ -18,7 +18,7 @@ from review_flash_listening import pair_review
 from smoke_flash_preview import LINES, VOICES
 
 
-def fixture_wav(samples=b"\x01\x00" * 120):
+def fixture_wav(samples=b"\x01\x00\x02\x00" * 60):
     output = io.BytesIO()
     with wave.open(output, "wb") as wav:
         wav.setparams((1, 2, 24000, 0, "NONE", "not compressed"))
@@ -47,9 +47,9 @@ class FlashListeningInputTests(unittest.TestCase):
         self.assertEqual(set(wavs), set(self.files))
         self.assertTrue(all(data == fixture_wav() for data in wavs.values()))
 
-    def test_rejects_truncated_silent_or_extra_bytes_even_with_matching_hash(self):
+    def test_rejects_truncated_constant_or_extra_bytes_even_with_matching_hash(self):
         valid = fixture_wav()
-        for sample in (valid[:-2], fixture_wav(bytes(240)), valid + b"unexpected"):
+        for sample in (valid[:-2], fixture_wav(bytes(240)), fixture_wav(b"\x2a\x00" * 120), valid + b"unexpected"):
             with self.subTest(sha256=hashlib.sha256(sample).hexdigest()):
                 self.make_manifest(sample)
                 with self.assertRaisesRegex(ValueError, "not suitable for listening"):
@@ -191,13 +191,15 @@ class FlashListeningInputTests(unittest.TestCase):
             pack(8787, self.root / "invalid", compare_pace=True, compare_seal=True)
         self.assertFalse((self.root / "invalid").exists())
 
-    def test_phone_conversion_rejects_silence_even_when_ffmpeg_returns_frames(self):
-        with patch("pack_flash_listening.subprocess.check_output",
-                   side_effect=[b"mulaw", bytes(240)]) as ffmpeg:
-            with self.assertRaisesRegex(ValueError, "silent PCM"):
-                phone_audio(fixture_wav())
-        self.assertEqual(ffmpeg.call_args_list[0].kwargs["input"], fixture_wav())
-        self.assertIn("pipe:0", ffmpeg.call_args_list[0].args[0])
+    def test_phone_conversion_rejects_constant_pcm_even_when_ffmpeg_returns_frames(self):
+        for pcm in (bytes(240), b"\x2a\x00" * 120, b"\xff\xff" * 120, b"\x01\x00"):
+            with self.subTest(first_sample=pcm[:2], size=len(pcm)):
+                with patch("pack_flash_listening.subprocess.check_output",
+                           side_effect=[b"mulaw", pcm]) as ffmpeg:
+                    with self.assertRaisesRegex(ValueError, "no varying PCM"):
+                        phone_audio(fixture_wav())
+                self.assertEqual(ffmpeg.call_args_list[0].kwargs["input"], fixture_wav())
+                self.assertIn("pipe:0", ffmpeg.call_args_list[0].args[0])
 
     def test_pack_converts_the_snapshotted_inputs_if_files_change_after_validation(self):
         self.make_manifest(fixture_wav())

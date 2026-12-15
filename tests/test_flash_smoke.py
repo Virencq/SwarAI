@@ -82,6 +82,9 @@ def fixture_server(fault=None, received=None):
             elif n == 2 and fault == "invalid-data-size":
                 # Valid RIFF size, but the data chunk claims more frames than are present.
                 audio = audio[:40] + (500).to_bytes(4, "little") + audio[44:]
+            elif n == 2 and fault == "constant":
+                # Complete WAV framing with a constant nonzero digital signal.
+                audio = audio[:44] + b"\x2a\x00" * ((len(audio) - 44) // 2)
             self.send(200, "audio/wav", audio)
 
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
@@ -144,7 +147,7 @@ class FlashSmokeTest(unittest.TestCase):
 
     def test_timing_only_checks_two_identical_requests_without_a_listening_pack(self):
         from tempfile import TemporaryDirectory
-        for fault in (None, "truncated"):
+        for fault in (None, "truncated", "constant"):
             received = []
             with self.subTest(fault=fault), TemporaryDirectory() as temp, fixture_server(fault, received) as port:
                 out = Path(temp) / "evidence"
@@ -183,7 +186,8 @@ class FlashSmokeTest(unittest.TestCase):
 
     def test_bad_pcm_is_rejected_without_success_manifest(self):
         self.assertIn("RIFF length", self.run_case("truncated"))
-        self.assertIn("complete non-silent PCM", self.run_case("invalid-data-size"))
+        self.assertIn("complete PCM", self.run_case("invalid-data-size"))
+        self.assertIn("no varying PCM", self.run_case("constant"))
         self.assertIn("identical WAVs", self.run_case("identical"))
 
     def test_timing_host_records_exact_linux_model_or_unknown(self):
