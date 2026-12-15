@@ -395,7 +395,21 @@ async fn realtime_loop(
 ) {
     use axum::extract::ws::Message;
     use swarai_core::pipeline::SessionEvent;
-    while let Some(Ok(message)) = socket.recv().await {
+    let (results_tx, mut results_rx) = tokio::sync::mpsc::channel::<(u64, serde_json::Value)>(1);
+    loop {
+        let message = tokio::select! {
+            incoming = socket.recv() => match incoming {
+                Some(Ok(message)) => message,
+                _ => break,
+            },
+            result = results_rx.recv() => {
+                if let Some((turn, event)) = result {
+                    if admitted.session().clock().is_current(turn) &&
+                        socket.send(Message::Text(event.to_string().into())).await.is_err() { break; }
+                }
+                continue;
+            }
+        };
         let event = match message {
             Message::Binary(bytes) => match admitted.session().ingest_pcm_message(&bytes) {
                 Ok(SessionEvent::None) => continue,
@@ -411,15 +425,21 @@ async fn realtime_loop(
                         continue;
                     };
                     let wav = utterance_wav(&pcm);
-                    let result = tokio::task::spawn_blocking(move || {
-                        let _permit = permit;
-                        recognizer.recognize(&wav, &RecognitionOptions::default())
-                    }).await;
-                    if !admitted.session().clock().is_current(turn) { continue; }
-                    match result {
-                        Ok(Ok(transcript)) => serde_json::json!({"type":"transcript_final","turn":turn,"forced":forced,"transcript":transcript}),
-                        _ => serde_json::json!({"type":"error","code":"stt_failed","turn":turn}),
-                    }
+                    let tx = results_tx.clone();
+                    let clock = admitted.session().clock().clone();
+                    tokio::spawn(async move {
+                        let result = tokio::task::spawn_blocking(move || {
+                            let _permit = permit;
+                            recognizer.recognize(&wav, &RecognitionOptions::default())
+                        }).await;
+                        if !clock.is_current(turn) { return; }
+                        let event = match result {
+                            Ok(Ok(transcript)) => serde_json::json!({"type":"transcript_final","turn":turn,"forced":forced,"transcript":transcript}),
+                            _ => serde_json::json!({"type":"error","code":"stt_failed","turn":turn}),
+                        };
+                        let _ = tx.send((turn, event)).await;
+                    });
+                    continue;
                 },
                 Err(_) => serde_json::json!({"type":"error","code":"invalid_audio"}),
             },
