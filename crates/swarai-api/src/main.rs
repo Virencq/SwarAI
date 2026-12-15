@@ -413,9 +413,9 @@ async fn realtime_loop(
     let mut reply_task: Option<AbortOnDrop> = None;
     let mut audio_sequence = 0u32;
     let mut muted_turn: Option<u64> = None;
-    let (tts_tx, tts_rx) = tokio::sync::mpsc::channel(8);
+    let (mut tts_tx, tts_rx) = tokio::sync::mpsc::channel(8);
     let (audio_tx, mut audio_rx) = tokio::sync::mpsc::channel(1);
-    let _tts_worker = AbortOnDrop(tokio::spawn(session_tts_worker(state.clone(), clock.clone(), tts_rx, audio_tx)));
+    let mut tts_worker = AbortOnDrop(tokio::spawn(session_tts_worker(state.clone(), clock.clone(), tts_rx, audio_tx.clone())));
     let (results_tx, mut results_rx) = tokio::sync::mpsc::channel::<(u64, serde_json::Value)>(1);
     loop {
         let message = tokio::select! {
@@ -550,6 +550,12 @@ async fn realtime_loop(
             pending = None;
             audio_sequence = 0;
             muted_turn = None;
+            // Replace the entire queue on a new turn so obsolete segments cannot
+            // occupy capacity while a previous blocking inference finishes.
+            let (new_tx, new_rx) = tokio::sync::mpsc::channel(8);
+            tts_tx = new_tx;
+            tts_worker.0.abort();
+            tts_worker = AbortOnDrop(tokio::spawn(session_tts_worker(state.clone(), clock.clone(), new_rx, audio_tx.clone())));
             segmenter.reset();
             drop(reply_task.take());
         }
