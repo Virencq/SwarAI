@@ -484,3 +484,98 @@ fn utterance_wav_matches_recognition_contract() {
     assert_eq!(meta.sample_rate_hz, 16000);
     assert_eq!(meta.channels, 1);
 }
+
+
+/// Optional LLM adapter. Configuration is supplied by the trusted server owner.
+struct HttpReplyProvider {
+    client: reqwest::Client,
+    endpoint: reqwest::Url,
+    model: String,
+    api_key: Option<String>,
+}
+
+impl HttpReplyProvider {
+    fn new(endpoint: &str, model: String, api_key: Option<String>) -> Result<Self, SwarError> {
+        let endpoint = reqwest::Url::parse(endpoint)
+            .map_err(|_| SwarError::InvalidRequest("invalid LLM endpoint".into()))?;
+        let local = matches!(endpoint.host_str(), Some("localhost" | "127.0.0.1" | "[::1]"));
+        if !(endpoint.scheme() == "https" || (local && endpoint.scheme() == "http")) ||
+            !endpoint.username().is_empty() || endpoint.password().is_some() ||
+            model.trim().is_empty() || model.len() > 256 {
+            return Err(SwarError::InvalidRequest("invalid LLM configuration".into()));
+        }
+        let client = reqwest::Client::builder()
+            .redirect(reqwest::redirect::Policy::none())
+            .connect_timeout(Duration::from_secs(10))
+            .timeout(Duration::from_secs(90))
+            .build().map_err(|_| SwarError::Inference("LLM client initialization failed".into()))?;
+        Ok(Self { client, endpoint, model, api_key })
+    }
+}
+
+impl swarai_core::pipeline::ReplyProvider for HttpReplyProvider {
+    fn stream_reply<'a>(
+        &'a self, turn: u64, user: &'a str,
+        history: &'a swarai_core::pipeline::ConversationHistory,
+        clock: swarai_core::pipeline::TurnClock,
+        output: swarai_core::pipeline::FrameSender,
+    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<(), SwarError>> + Send + 'a>> {
+        Box::pin(async move {
+            use swarai_core::pipeline::{Envelope, Frame, ReplyDelta, SseAssembler, MAX_TEXT_BYTES};
+            if user.trim().is_empty() || user.len() > MAX_TEXT_BYTES {
+                return Err(SwarError::InvalidRequest("invalid LLM input".into()));
+            }
+            let mut changes = clock.subscribe();
+            if *changes.borrow_and_update() != turn { return Ok(()); }
+            let mut messages = Vec::new();
+            for entry in history.entries() {
+                messages.push(serde_json::json!({"role":"user","content":entry.user}));
+                messages.push(serde_json::json!({"role":"assistant","content":entry.assistant}));
+            }
+            messages.push(serde_json::json!({"role":"user","content":user}));
+            let mut request = self.client.post(self.endpoint.clone())
+                .json(&serde_json::json!({"model":self.model,"messages":messages,"stream":true,"n":1,"max_tokens":512}));
+            if let Some(key) = &self.api_key { request = request.bearer_auth(key); }
+            let mut response = tokio::select! {
+                biased;
+                _ = changes.changed() => return Ok(()),
+                result = request.send() => result.map_err(|_| SwarError::Inference("LLM request failed".into()))?,
+            };
+            if !response.status().is_success() {
+                return Err(SwarError::Inference(format!("LLM HTTP status {}", response.status().as_u16())));
+            }
+            let mut parser = SseAssembler::default();
+            let mut total = 0usize;
+            loop {
+                let chunk = tokio::select! {
+                    biased;
+                    _ = changes.changed() => return Ok(()),
+                    result = response.chunk() => result.map_err(|_| SwarError::Inference("LLM stream failed".into()))?,
+                };
+                let Some(chunk) = chunk else {
+                    parser.finish()?;
+                    return Err(SwarError::Inference("LLM stream ended without completion".into()));
+                };
+                for part in chunk.chunks(65536) {
+                    for delta in parser.push(part)? {
+                        let frame = match delta {
+                            ReplyDelta::Ignore => continue,
+                            ReplyDelta::Done => Frame::EndTurn,
+                            ReplyDelta::Text(text) => {
+                                total += text.len();
+                                if total > MAX_TEXT_BYTES { return Err(SwarError::Inference("LLM reply exceeds limit".into())); }
+                                Frame::ReplyText(text)
+                            }
+                        };
+                        let done = matches!(frame, Frame::EndTurn);
+                        if let Err(error) = output.send(Envelope { turn, frame }).await {
+                            if !clock.is_current(turn) { return Ok(()); }
+                            return Err(SwarError::Inference(error.to_string()));
+                        }
+                        if done { return Ok(()); }
+                    }
+                }
+            }
+        })
+    }
+}
