@@ -141,8 +141,10 @@ For stock codes, distinguish **the letter O, as in orange** from **the digit zer
 then say each remaining digit. In a [15-clip Ahana check](evidence/tts_flash_letter_o_vs_zero.json),
 Flash read `O10` as **O ten** (or **ओ दस**) and automatic readback often lost the code.
 Both offline recognizers recovered the explicit Indian English examples; Hindi and
-Hinglish were less consistent. Listen back to critical codes. Studio does not
-rewrite them, and these clips are not a native listening pass.
+Hinglish were less consistent. The Indian English Studio suggests spelling out a
+short code beginning with O or 0 after **stock code**. This is a tip only: the
+script and Generate speech stay unchanged, and ordinary numbers are not flagged.
+Listen back to critical codes. These clips are not a native listening pass.
 
 ## Repeatable evidence
 

@@ -188,13 +188,23 @@ function flashInputProblem(text, language, tooLong) {
   return 'Choose Hindi, Indian English or Hinglish.';
 }
 function flashInputAdvice(text, language) {
-  // Only suggest clearer wording for a standalone clock after "at".
-  // Ratios, seconds and fractional times are not part of the tested case.
+  if (language !== 'english_in') return '';
+  const advice = [];
+  // A standalone clock after "at"; not a ratio, seconds, or fractional time.
   const shortMinutesAt = /(?:^|[^\p{L}\p{N}_-])at[ \t\u00A0\u2009\u202F]+(?:[01]?[0-9]|2[0-3]):0[1-9](?=$|\.(?![0-9])|[\p{White_Space},!?;)\]}。।"'’”])/iu;
-  if (language === 'english_in' && shortMinutesAt.test(text)) {
-    return 'Flash can blur minutes below ten. Try wording like “five minutes past four in the afternoon” for 16:05, and listen back.';
+  if (shortMinutesAt.test(text)) {
+    advice.push('Flash can blur minutes below ten. Try wording like “five minutes past four in the afternoon” for 16:05, and listen back.');
   }
-  return '';
+  // A short O/zero-led token explicitly labelled as a stock code.
+  // Do not infer codes from ordinary numbers or longer/hyphenated strings.
+  const stockCode = /(?:^|[^\p{L}\p{N}_-])stock[ \t]+code(?:(?:[ \t]+is)?[ \t]*:[ \t]*|(?:[ \t]+is)?[ \t]+)([O0])[0-9]{2}(?=$|\.(?![\p{L}\p{N}])|[\p{White_Space},!?;)\]}"'’”])/giu;
+  const prefixes = new Set(Array.from(text.matchAll(stockCode), match => match[1].toUpperCase()));
+  if (prefixes.size) {
+    const first = prefixes.size > 1 ? '“letter O as in orange” or “digit zero”, as appropriate'
+      : prefixes.has('O') ? '“letter O as in orange”' : '“digit zero”';
+    advice.push('For the stock code, say ' + first + ', then say each remaining digit. Listen back.');
+  }
+  return advice.join(' ');
 }
 function count() {
   const field = $('ttsText'), hint = $('flashInputHint'), text = field.value.trim();

@@ -153,19 +153,46 @@ def check(port: int, width: int, all_voices: bool = False) -> None:
             editor.fill(text)
             expect(hint).to_be_hidden()
             expect(generate).to_be_enabled()
+        for text, cue in (
+            ("The stock code is O10.", "letter O as in orange"),
+            ("Stock code: 010, please.", "digit zero"),
+        ):
+            editor.fill(text)
+            expect(hint).to_contain_text(cue)
+            expect(editor).to_have_value(text)
+            expect(editor).not_to_have_attribute("aria-invalid", "true")
+            expect(generate).to_be_enabled()
+            with page.expect_response(lambda response: response.url == base + FLASH_PATH
+                                      and response.request.method == "POST", timeout=180_000) as receipt:
+                generate.click()
+            assert receipt.value.ok
+            assert receipt.value.request.post_data_json["text"] == text
+            expect(page.get_by_text("Audio ready.", exact=True)).to_be_visible()
+        editor.fill("Meet at 16:05. Stock code O10. Stock code is 010.")
+        expect(hint).to_contain_text("minutes below ten")
+        expect(hint).to_contain_text("letter O as in orange")
+        expect(hint).to_contain_text("digit zero")
+        for text in (
+            "Room O10. Quantity 010.", "Stock code is 010.5.", "Stock code O10.5.",
+            "Stock code 010-X.", "Stock code O10A.", "Stock code O100.",
+            "The stock code starts with the letter O.", "Restock code O10.",
+        ):
+            editor.fill(text)
+            expect(hint).to_be_hidden()
+            expect(generate).to_be_enabled()
         page.select_option("#ttsLang", "hindi_in")
         editor.fill("तकनीशियन आज 16:05 पर आएगा।")
         expect(hint).to_be_hidden()
         expect(generate).to_be_enabled()
         page.select_option("#ttsLang", "hinglish_in")
-        editor.fill("Pickup आज at 16:05 होगा।")
+        editor.fill("Pickup आज at 16:05 होगा। Stock code O10 है।")
         expect(hint).to_be_hidden()
         expect(generate).to_be_enabled()
         editor.fill("Please dispatch se pehle battery backup check kar lijiye.")
         expect(output).to_be_hidden()
         expect(generate).to_be_disabled()
         expect(hint).to_contain_text("Use both scripts for Hinglish")
-        assert sum(urlsplit(url).path == FLASH_PATH for url in requests) == len(cases)
+        assert sum(urlsplit(url).path == FLASH_PATH for url in requests) == len(cases) + 2
         assert not any(urlsplit(url).path == "/v1/audio/speech" for url in requests)
         assert not blocked and not errors, (blocked, errors)
         context.close()
