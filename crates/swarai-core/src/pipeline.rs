@@ -416,3 +416,71 @@ mod transport_pcm_tests {
         assert_eq!(session.ingest_pcm_message(&bytes).unwrap(), SessionEvent::SpeechStarted { turn: 1 });
     }
 }
+
+
+/// Provider-neutral conversation context; only completed turns are retained.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Exchange {
+    pub user: String,
+    pub assistant: String,
+}
+
+pub struct ConversationHistory {
+    entries: std::collections::VecDeque<Exchange>,
+    capacity: usize,
+    last_turn: Option<u64>,
+}
+
+impl ConversationHistory {
+    pub fn new(capacity: usize) -> Result<Self, PipelineError> {
+        if !(1..=32).contains(&capacity) { return Err(PipelineError::InvalidCapacity); }
+        Ok(Self { entries: std::collections::VecDeque::with_capacity(capacity), capacity, last_turn: None })
+    }
+
+    pub fn entries(&self) -> &std::collections::VecDeque<Exchange> { &self.entries }
+
+    pub fn commit(&mut self, clock: &TurnClock, turn: u64, exchange: Exchange) -> Result<(), PipelineError> {
+        if !clock.is_current(turn) || self.last_turn.is_some_and(|last| turn <= last) {
+            return Err(PipelineError::StaleTurn);
+        }
+        if exchange.user.trim().is_empty() || exchange.assistant.trim().is_empty() ||
+            exchange.user.len() > MAX_TEXT_BYTES || exchange.assistant.len() > MAX_TEXT_BYTES {
+            return Err(PipelineError::InvalidFrame);
+        }
+        if self.entries.len() == self.capacity { self.entries.pop_front(); }
+        self.entries.push_back(exchange);
+        self.last_turn = Some(turn);
+        Ok(())
+    }
+}
+
+/// Async provider boundary. Implementations stream reply frames through the
+/// bounded sender and observe turn changes before performing external effects.
+pub trait ReplyProvider: Send + Sync {
+    fn stream_reply<'a>(
+        &'a self,
+        turn: u64,
+        user: &'a str,
+        history: &'a ConversationHistory,
+        clock: TurnClock,
+        output: FrameSender,
+    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<(), crate::SwarError>> + Send + 'a>>;
+}
+
+#[cfg(test)]
+mod history_tests {
+    use super::*;
+    fn exchange() -> Exchange { Exchange { user: "hello".into(), assistant: "namaste".into() } }
+    #[test]
+    fn history_rejects_stale_duplicate_and_evicts_oldest() {
+        let clock = TurnClock::default();
+        let mut history = ConversationHistory::new(1).unwrap();
+        history.commit(&clock, 0, exchange()).unwrap();
+        assert_eq!(history.commit(&clock, 0, exchange()), Err(PipelineError::StaleTurn));
+        clock.interrupt().unwrap();
+        assert_eq!(history.commit(&clock, 0, exchange()), Err(PipelineError::StaleTurn));
+        history.commit(&clock, 1, Exchange { user: "next".into(), assistant: "yes".into() }).unwrap();
+        assert_eq!(history.entries().len(), 1);
+        assert_eq!(history.entries()[0].user, "next");
+    }
+}
