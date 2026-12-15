@@ -326,6 +326,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Experimental endpoint is disabled on non-loopback listeners.
     let app = if address.ip().is_loopback() { app.route("/v1/realtime", get(realtime)).route("/v1/metrics/latency", get(latency_metrics)).route("/v1/metrics/resources", get(resource_metrics)) } else { app };
     let app = app.with_state(state);
+    // Fail closed until authenticated remote deployment is implemented.
+    if !address.ip().is_loopback() {
+        return Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied,
+            "Unauthenticated SwarAI preview must bind to loopback").into());
+    }
+    let app = app.layer(axum::middleware::from_fn(security_headers));
     let listener = tokio::net::TcpListener::bind(address).await?;
 
     println!("SwarAI API listening on http://{address}");
@@ -914,4 +920,26 @@ fn parses_procfs_resources() {
     assert_eq!(r.threads, Some(4));
     assert_eq!(r.cpu_user_ticks, Some(12));
     assert_eq!(r.cpu_system_ticks, Some(34));
+}
+
+
+/// Baseline browser hardening for the local preview. Inline script/style
+/// allowances are temporary until the Studio assets are externalized.
+async fn security_headers(
+    request: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> axum::response::Response {
+    let mut response = next.run(request).await;
+    let headers = response.headers_mut();
+    for (name, value) in [
+        ("x-content-type-options", "nosniff"),
+        ("x-frame-options", "DENY"),
+        ("referrer-policy", "no-referrer"),
+        ("permissions-policy", "camera=(), geolocation=(), microphone=(self)"),
+        ("cache-control", "no-store"),
+        ("content-security-policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; media-src 'self' blob:; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"),
+    ] {
+        headers.insert(axum::http::HeaderName::from_static(name), axum::http::HeaderValue::from_static(value));
+    }
+    response
 }
