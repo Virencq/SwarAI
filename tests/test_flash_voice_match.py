@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
-from pack_flash_voice_match import render
+from pack_flash_voice_match import FULL_LANGUAGE_PAIRS, render
 from review_flash_listening import pair_voice_matches
 from smoke_flash_preview import DEFAULT_CORPUS, LINES, VOICES
 
@@ -42,13 +42,13 @@ class VoiceMatchTests(unittest.TestCase):
             self.assertNotIn(secret, page)
         self.assertIn(key["pack"], page)
 
-    def matched_key(self):
+    def matched_key(self, *, full=False):
         with patch("pack_flash_voice_match.read_manifest", return_value=(self.wavs, DEFAULT_CORPUS)), \
              patch("pack_flash_voice_match.phone_audio", side_effect=lambda src: hashlib.sha256(src).digest()):
-            render(Path("."), self.out, random.Random(7))
+            render(Path("."), self.out, random.Random(7), full=full)
         key = json.loads((self.out / "key.json").read_text(encoding="utf-8"))
         answers = [{"round": r["round"], "choice": r["correct"]} for r in key["rounds"]]
-        return key, {"schema": 1, "pack": key["pack"], "answers": answers}
+        return key, {"schema": key["schema"], "pack": key["pack"], "answers": answers}
 
     def test_review_keeps_unsure_and_does_not_approve_a_voice(self):
         key, results = self.matched_key()
@@ -89,3 +89,34 @@ class VoiceMatchTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "identical phone audio"):
                 render(Path("."), self.out, random.Random(7))
         self.assertFalse(self.out.exists())
+
+
+    def test_full_rounds_cover_every_voice_and_language_pair(self):
+        key, results = self.matched_key(full=True)
+        self.assertEqual(key["schema"], 2)
+        results["answers"][0]["choice"] = "unsure"
+        report = pair_voice_matches(key, results)
+        self.assertEqual(report["assessment"], "human_review_required")
+        self.assertEqual(report["rounds"][0]["result"], "unsure")
+        for ref, target in FULL_LANGUAGE_PAIRS:
+            subset = [r for r in report["rounds"] if (r["reference_language"], r["target_language"]) == (ref, target)]
+            self.assertCountEqual([r["target_voice"] for r in subset], VOICES)
+            self.assertEqual(sorted(r["correct_reference"] for r in subset), ["A", "A", "B", "B"])
+        for voice in VOICES:
+            self.assertEqual({r["correct_reference"] for r in report["rounds"] if r["target_voice"] == voice}, {"A", "B"})
+        page = (self.out / "listen.html").read_text(encoding="utf-8")
+        self.assertEqual(page.count("<fieldset>"), 12)
+        self.assertIn("schema: 2", page)
+        for secret in (*VOICES, *LINES, *LINES.values()):
+            self.assertNotIn(secret, page)
+
+    def test_full_review_rejects_incomplete_version_mismatch_and_duplicated_pair(self):
+        key, results = self.matched_key(full=True)
+        for bad in (dict(results, schema=1), dict(results, answers=results["answers"][:-1])):
+            with self.assertRaises(ValueError):
+                pair_voice_matches(key, bad)
+        damaged = deepcopy(key)
+        damaged["rounds"][1] = dict(damaged["rounds"][0], round="2")
+        damaged["pack"] = hashlib.sha256(json.dumps(damaged["rounds"], sort_keys=True).encode()).hexdigest()
+        with self.assertRaisesRegex(ValueError, "inconsistent voice contrast"):
+            pair_voice_matches(damaged, dict(results, pack=damaged["pack"]))

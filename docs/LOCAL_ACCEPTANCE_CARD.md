@@ -99,6 +99,14 @@ The tool refuses the different-line corpus for this check because it would
 give A and B different lines. No files are uploaded. Four rounds screen for
 voice confusion; they don't establish naturalness, voice rights, or production acceptance.
 
+For a longer check, add **`--full`** to `pack_flash_voice_match.py` and choose
+a new output directory. Its 12 shuffled rounds test all four voices in each
+of Hindi → Indian English, Indian English → Hinglish, and Hinglish → Hindi.
+Each pair has two correct A and two correct B choices. The same review
+command supports both versions; use only the key that came with the listener's
+sheet. Repeated clips are part of the comparison, not independent listening
+samples. Check each pairing separately instead of using the total as approval.
+
 ### Check that length and width stay in order
 
 In the pinned preview, compact dimension pairs such as `1.5 × 2.5 mm` and

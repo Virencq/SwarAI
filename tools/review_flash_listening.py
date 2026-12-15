@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 
 from pack_flash_listening import digest
+from pack_flash_voice_match import FULL_LANGUAGE_PAIRS
 from smoke_flash_preview import CORPORA, DEFAULT_CORPUS, LINES, VOICES, prompt_for
 
 CLIP_IDS = tuple(f"{group}{number}" for group in "ABC" for number in range(1, 5))
@@ -101,9 +102,13 @@ def pair_review(key, results):
 
 def pair_voice_matches(key, results):
     for payload in (key, results):
-        if not isinstance(payload, dict) or type(payload.get("schema")) is not int or payload["schema"] != 1:
-            raise ValueError("Expected schema 1 voice-match key and results")
-    ids = ("1", "2", "3", "4")
+        if not isinstance(payload, dict) or type(payload.get("schema")) is not int or payload["schema"] not in (1, 2):
+            raise ValueError("Expected schema 1 or 2 voice-match key and results")
+    schema = key["schema"]
+    if results["schema"] != schema:
+        raise ValueError("Voice-match key and results must have the same version")
+    full = schema == 2
+    ids = tuple(str(i) for i in range(1, 13 if full else 5))
     rounds = index_rows(key.get("rounds"), ids, "voice-match key rounds", field="round")
     answers = index_rows(results.get("answers"), ids, "voice-match answers", field="round")
     pack = digest(json.dumps(key["rounds"], sort_keys=True).encode("utf-8"))
@@ -111,6 +116,8 @@ def pair_voice_matches(key, results):
         raise ValueError("Pack ID does not match. Use the key from the same voice-matching sheet.")
 
     targets, reference_sides, reviewed = set(), [], []
+    pair_sides = {pair: [] for pair in FULL_LANGUAGE_PAIRS}
+    voice_sides = {voice: set() for voice in VOICES}
     for name in ids:
         row = rounds[name]
         side, clips = row.get("correct"), row.get("clips")
@@ -124,11 +131,17 @@ def pair_voice_matches(key, results):
                 if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value):
                     raise ValueError(f"Round {name}: invalid {field}")
         a, b, x = (clips[label] for label in ("A", "B", "X"))
+        pair = (a["language"], x["language"])
+        target = (x["voice"], pair) if full else x["voice"]
         if (a["voice"] == b["voice"] or a["voice"][0] != b["voice"][0] or a["language"] != b["language"]
-                or x["language"] == a["language"] or x["voice"] != clips[side]["voice"] or x["voice"] in targets
+                or x["language"] == a["language"] or x["voice"] != clips[side]["voice"] or target in targets
+                or (full and pair not in pair_sides)
                 or len({clip["phone_sha256"] for clip in clips.values()}) != 3):
             raise ValueError(f"Round {name}: inconsistent voice contrast")
-        targets.add(x["voice"])
+        targets.add(target)
+        if full:
+            pair_sides[pair].append(side)
+            voice_sides[x["voice"]].add(side)
         reference_sides.append(side)
         choice = answers[name].get("choice")
         if choice not in ("A", "B", "unsure"):
@@ -140,16 +153,19 @@ def pair_voice_matches(key, results):
             "target_voice": x["voice"],
             "result": "unsure" if choice == "unsure" else "match" if choice == side else "different",
         })
-    if sorted(reference_sides) != ["A", "A", "B", "B"]:
+    groups = pair_sides.values() if full else (reference_sides,)
+    if any(sorted(sides) != ["A", "A", "B", "B"] for sides in groups):
         raise ValueError("Voice-match key is not balanced across references")
-    return {"schema": 1, "pack": pack, "assessment": "human_review_required", "rounds": reviewed}
+    if full and any(sides != {"A", "B"} for sides in voice_sides.values()):
+        raise ValueError("A voice always uses the same answer position")
+    return {"schema": schema, "pack": pack, "assessment": "human_review_required", "rounds": reviewed}
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--key", required=True, type=Path)
     parser.add_argument("--results", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path, help="New private JSON report")
-    parser.add_argument("--voice-match", action="store_true", help="Review the four-round A/B/X voice-match form")
+    parser.add_argument("--voice-match", action="store_true", help="Review either local A/B/X voice-match form")
     args = parser.parse_args()
     try:
         review = pair_voice_matches if args.voice_match else pair_review

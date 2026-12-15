@@ -17,6 +17,8 @@ LANGUAGE_PAIRS = (
     ("hindi_in", "english_in"),
 )
 
+FULL_LANGUAGE_PAIRS = LANGUAGE_PAIRS[:3]
+
 PAGE = """<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
@@ -47,7 +49,7 @@ for (const player of players) {
 document.getElementById('review').addEventListener('submit', event => {
   event.preventDefault();
   const answers = [...new FormData(event.currentTarget)].map(([round, choice]) => ({round, choice}));
-  const url = URL.createObjectURL(new Blob([JSON.stringify({schema: 1, pack: '__PACK__', answers}, null, 2)], {type:'application/json'}));
+  const url = URL.createObjectURL(new Blob([JSON.stringify({schema: __SCHEMA__, pack: '__PACK__', answers}, null, 2)], {type:'application/json'}));
   const link = document.createElement('a');
   link.href = url;
   link.download = 'flash-voice-matches.json';
@@ -73,12 +75,30 @@ def build_pairing(rng):
         yield str(index), ref_lang, query_lang, target, other, side
 
 
-def render(source, output, rng):
+def build_full_pairing(rng):
+    # Every voice is heard as X in each language; every language pair has
+    # two A and two B answers. Reverse one order so no target is always A or B.
+    ordered = list(VOICES)
+    rng.shuffle(ordered)
+    sides = dict(zip(ordered, ("A", "A", "B", "B"), strict=True))
+    rows = []
+    for direction, (reference, query) in enumerate(FULL_LANGUAGE_PAIRS):
+        for target in VOICES:
+            slot = VOICES.index(target)
+            side = sides[target] if direction != 1 else ("B" if sides[target] == "A" else "A")
+            rows.append((reference, query, target, VOICES[slot ^ 1], side))
+    rng.shuffle(rows)
+    for index, row in enumerate(rows, 1):
+        yield str(index), *row
+
+
+def render(source, output, rng, *, full=False):
     wavs, corpus = read_manifest(source)
     if corpus != DEFAULT_CORPUS:
         raise ValueError("Use the default comparison smoke set so references read the same script.")
     clips, rounds, converted = [], [], {}
-    for trial, ref_lang, query_lang, target, other, side in build_pairing(rng):
+    pairing = build_full_pairing(rng) if full else build_pairing(rng)
+    for trial, ref_lang, query_lang, target, other, side in pairing:
         voices = (target, other) if side == "A" else (other, target)
         rows = {}
         markup = [f'<fieldset><legend>Round {trial}</legend>']
@@ -103,9 +123,10 @@ def render(source, output, rng):
 
     pack = digest(json.dumps(rounds, sort_keys=True).encode("utf-8"))
     output.mkdir(parents=True, exist_ok=False)
-    (output / "listen.html").write_text(PAGE.replace("__TRIALS__", "\n".join(clips)).replace("__PACK__", pack),
-                                       encoding="utf-8")
-    (output / "key.json").write_text(json.dumps({"schema": 1, "pack": pack, "rounds": rounds}, indent=2) + "\n",
+    schema = 2 if full else 1
+    page = PAGE.replace("__TRIALS__", "\n".join(clips)).replace("__PACK__", pack).replace("__SCHEMA__", str(schema))
+    (output / "listen.html").write_text(page, encoding="utf-8")
+    (output / "key.json").write_text(json.dumps({"schema": schema, "pack": pack, "rounds": rounds}, indent=2) + "\n",
                                      encoding="utf-8")
 
 
@@ -113,9 +134,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--smoke", type=Path, required=True, help="Default comparison smoke output")
     parser.add_argument("--out", type=Path, required=True, help="New local matching-test directory")
+    parser.add_argument("--full", action="store_true", help="All four voices in each of three language pairs (12 rounds)")
     args = parser.parse_args()
     try:
-        render(args.smoke, args.out, random.SystemRandom())
+        render(args.smoke, args.out, random.SystemRandom(), full=args.full)
     except (OSError, ValueError, KeyError) as error:
         parser.exit(1, f"Voice matching: {error}\n")
 
