@@ -189,6 +189,9 @@ function flashInputProblem(text, language, tooLong) {
   return 'Choose Hindi, Indian English or Hinglish.';
 }
 function flashInputAdvice(text, language) {
+  if (language === 'hinglish_in' && /(?:^|[^\p{L}\p{N}_./-])[0-9]+\p{Zs}+V\p{Zs}+(?:AC|DC)(?![\p{L}\p{N}_])/u.test(text)) {
+    return 'For a voltage rating in Hinglish, try saying the number and unit as English words, for example “twenty-four volts DC”. Play the result and confirm the number and current type.';
+  }
   if (['english_in', 'hinglish_in'].includes(language) && /(?:^|[^\p{L}\p{N}_./-])[0-9]+(?:\.[0-9]+)?\p{White_Space}*[x×*]\p{White_Space}*[0-9]+(?:\.[0-9]+)?\p{White_Space}+inch(?:es)?\b/iu.test(text)) {
     return 'If these are dimensions, name the length and width in inches. For example: “two inches long and three inches wide”. Flash may drop the separator or read it as multiplication.';
   }

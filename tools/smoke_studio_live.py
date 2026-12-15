@@ -284,6 +284,18 @@ def check(port: int, width: int, all_voices: bool = False) -> None:
         editor.fill("The plate is two inches long and three inches wide.")
         expect(hint).to_be_hidden()
         page.select_option("#ttsLang", "hinglish_in")
+        rating = "इस label पर 24 V DC लिखा है।"
+        editor.fill(rating)
+        expect(hint).to_contain_text("number and unit as English words")
+        expect(editor).to_have_value(rating)
+        expect(generate).to_be_enabled()
+        for text in ("इस label पर twenty-four volts DC लिखा है।", "इस shop में AC लिखा है।"):
+            editor.fill(text)
+            expect(hint).to_be_hidden()
+        page.select_option("#ttsLang", "english_in")
+        editor.fill("The label says 24 V DC.")
+        expect(hint).to_be_hidden()
+        page.select_option("#ttsLang", "hinglish_in")
         # Advice is limited to compact Hinglish tolerances. Keep the script
         # editable and send the original symbol when Generate is requested.
         compact = "इस fixture की tolerance ±2 millimeters है।"
