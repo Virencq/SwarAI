@@ -186,19 +186,46 @@ def check(port: int, width: int, all_voices: bool = False) -> None:
             editor.fill(text)
             expect(hint).to_be_hidden()
             expect(generate).to_be_enabled()
+        for text in (
+            "The sample bottle holds 50 L.", "Tank capacity is 50 L.",
+            "The volume of 50 L was confirmed.",
+        ):
+            editor.fill(text)
+            expect(hint).to_contain_text('“litre” or “litres”')
+            expect(editor).to_have_value(text)
+            expect(editor).not_to_have_attribute("aria-invalid", "true")
+            expect(generate).to_be_enabled()
+        for text in (
+            "The sample bottle holds 50 mL.", "The sample bottle holds 50 litres.",
+            "The pipe is model 50 L.", "Tank capacity is 50 LX.",
+            "The sample bottle holds 50.5 L.", "The sample bottle holds 50-L part.",
+            "Restock holds-50 L.",
+        ):
+            editor.fill(text)
+            expect(hint).to_be_hidden()
+            expect(generate).to_be_enabled()
+        for text in ("The sample bottle holds 50 L.", "The sample bottle holds fifty litres."):
+            editor.fill(text)
+            with page.expect_response(lambda response: response.url == base + FLASH_PATH
+                                      and response.request.method == "POST", timeout=180_000) as receipt:
+                generate.click()
+            assert receipt.value.ok
+            assert receipt.value.request.post_data_json["text"] == text
+            expect(page.get_by_text("Audio ready.", exact=True)).to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         page.select_option("#ttsLang", "hindi_in")
         editor.fill("तकनीशियन आज 16:05 पर आएगा।")
         expect(hint).to_be_hidden()
         expect(generate).to_be_enabled()
         page.select_option("#ttsLang", "hinglish_in")
-        editor.fill("Pickup आज at 16:05 होगा। Stock code O10 है।")
+        editor.fill("Pickup आज at 16:05 होगा। Stock code O10 है। Sample bottle holds 50 L।")
         expect(hint).to_be_hidden()
         expect(generate).to_be_enabled()
         editor.fill("Please dispatch se pehle battery backup check kar lijiye.")
         expect(output).to_be_hidden()
         expect(generate).to_be_disabled()
         expect(hint).to_contain_text("Use both scripts for Hinglish")
-        assert sum(urlsplit(url).path == FLASH_PATH for url in requests) == len(cases) + 2
+        assert sum(urlsplit(url).path == FLASH_PATH for url in requests) == len(cases) + 4
         assert not any(urlsplit(url).path == "/v1/audio/speech" for url in requests)
         assert not blocked and not errors, (blocked, errors)
         context.close()
@@ -208,7 +235,7 @@ def check(port: int, width: int, all_voices: bool = False) -> None:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8787)
-    parser.add_argument("--width", type=int, choices=(390, 1440), default=390)
+    parser.add_argument("--width", type=int, choices=(320, 390, 1440), default=390)
     parser.add_argument("--all-voices", action="store_true", help="play and download all 12 preset/language pairs")
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:

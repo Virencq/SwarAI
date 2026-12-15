@@ -1,0 +1,224 @@
+{
+  "clips": [
+    {
+      "name": "english_in-compact-small",
+      "language": "english_in",
+      "text": "The sample bottle holds 50 mL.",
+      "voice": "Ahana",
+      "expected_quantity": 50,
+      "expected_unit": "millilitre",
+      "duration_s": 2.775,
+      "full_sha256": "f3a68afa5930f57dbf509d4a89b1c0f2f8a6e4d7295711215b4a47b1f9ecf780",
+      "phone_sha256": "c522bf0196c72014e31e85edf526cf9ce34c4e81ebcc85adbe2216f41acfc636",
+      "swift": "The sample bottle holds 15 milliliters.",
+      "whisper_tiny": "The sample bottle holds 15 milliliters.",
+      "normalized": "The sample bottle holds fifty millilitres.",
+      "phonemes": "ðə sˈæmpᵊl bˈɑTəl hˈOldz fˈɪfti mˈɪləlˌiTəɹz."
+    },
+    {
+      "name": "english_in-compact-large",
+      "language": "english_in",
+      "text": "The sample bottle holds 50 L.",
+      "voice": "Ahana",
+      "expected_quantity": 50,
+      "expected_unit": "litre",
+      "duration_s": 2.3,
+      "full_sha256": "fdc8044cb47537f20c4a40359488d23f83acf6081dc45f3b15b4cd8aaf8e5f3d",
+      "phone_sha256": "80535eb3a9cbca30213be3a231430060f2bf0807f5c4b594fda04da9570cdb72",
+      "swift": "The sample bottle holds 50 year.",
+      "whisper_tiny": "The sample bottle holds 50 L.",
+      "normalized": "The sample bottle holds fifty L.",
+      "phonemes": "ðə sˈæmpᵊl bˈɑTəl hˈOldz fˈɪfti ˈɛl."
+    },
+    {
+      "name": "english_in-spoken-small",
+      "language": "english_in",
+      "text": "The sample bottle holds fifty millilitres.",
+      "voice": "Ahana",
+      "expected_quantity": 50,
+      "expected_unit": "millilitre",
+      "duration_s": 2.775,
+      "full_sha256": "f3a68afa5930f57dbf509d4a89b1c0f2f8a6e4d7295711215b4a47b1f9ecf780",
+      "phone_sha256": "c522bf0196c72014e31e85edf526cf9ce34c4e81ebcc85adbe2216f41acfc636",
+      "swift": "The sample bottle holds 15 milliliters.",
+      "whisper_tiny": "The sample bottle holds 15 milliliters.",
+      "normalized": "The sample bottle holds fifty millilitres.",
+      "phonemes": "ðə sˈæmpᵊl bˈɑTəl hˈOldz fˈɪfti mˈɪləlˌiTəɹz."
+    },
+    {
+      "name": "english_in-spoken-large",
+      "language": "english_in",
+      "text": "The sample bottle holds fifty litres.",
+      "voice": "Ahana",
+      "expected_quantity": 50,
+      "expected_unit": "litre",
+      "duration_s": 2.5,
+      "full_sha256": "48d2a565c0f484a3738f1efee52a84b02a0b3f840b824b6156c0ee54810fc19c",
+      "phone_sha256": "c09f12082ae1dd6423802534c6fb3c68848ab0833820f80d21a148d79a9f85d9",
+      "swift": "The sample bottle holds 50 liters.",
+      "whisper_tiny": "The sample bottle holds 50 liters.",
+      "normalized": "The sample bottle holds fifty litres.",
+      "phonemes": "ðə sˈæmpᵊl bˈɑTəl hˈOldz fˈɪfti lˈiTəɹz."
+    },
+    {
+      "name": "hindi_in-compact-small",
+      "language": "hindi_in",
+      "text": "इस नमूने की बोतल में 50 mL आता है।",
+      "voice": "Ahana",
+      "expected_quantity": 50,
+      "expected_unit": "millilitre",
+      "duration_s": 3.025,
+      "full_sha256": "e06b5b48bb61333768abdc354b6e6494f55e54f16f8819e0c47d812c48b68702",
+      "phone_sha256": "0b8f01bcc29f756a676362182cd36239f6f932bf8f13a2b5cc968ce27044001f",
+      "swift": "Is namoone ki botal mein pachaas ahmad laata hai.",
+      "whisper_tiny": "اس Namuni's bottle 5-6 mln.",
+      "normalized": "इस नमूने की बोतल में पचास एम एल आता है।",
+      "phonemes": "ˈɪs nəmˈuːneː ki bˈoːtəl mẽː pəcˈaːs ˈeːm ˈeːl ˈaːtaː hɛː."
+    },
+    {
+      "name": "hindi_in-compact-large",
+      "language": "hindi_in",
+      "text": "इस नमूने की बोतल में 50 L आता है।",
+      "voice": "Ahana",
+      "expected_quantity": 50,
+      "expected_unit": "litre",
+      "duration_s": 2.875,
+      "full_sha256": "6ad0a6dc183e94ef5ea7698bcea577faf8da9cbbeacd05fad436d834644ed461",
+      "phone_sha256": "9a93c86192da6e9a6faeb9acf2b9257d3d48fd454690f751043fc4d6dad82d20",
+      "swift": "Is namoone ki botal mein pachaas sahlaata hai.",
+      "whisper_tiny": "اس Namuni's bootal mein 5-4 sellatahi.",
+      "normalized": "इस नमूने की बोतल में पचास L आता है।",
+      "phonemes": "ˈɪs nəmˈuːneː ki bˈoːtəl mẽː pəcˈaːs ˈɛl ˈaːtaː hɛː."
+    },
+    {
+      "name": "hindi_in-spoken-small",
+      "language": "hindi_in",
+      "text": "इस नमूने की बोतल में पचास मिलीलीटर आता है।",
+      "voice": "Ahana",
+      "expected_quantity": 50,
+      "expected_unit": "millilitre",
+      "duration_s": 3.325,
+      "full_sha256": "413f8587b4b45102ed8ad372c28e2d20a5a695bca415cb088bb9c47812cb4c12",
+      "phone_sha256": "5e535c1831766d37e70342356e86e4ddf65a9d7bddad084d64bad13d031978c6",
+      "swift": "Is namoone ki botal mein pachaas mili litra aata hai.",
+      "whisper_tiny": "اس Namune's bottle 5-5 milliliters at 5-5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters at 5 milliliters",
+      "normalized": "इस नमूने की बोतल में पचास मिलीलीटर आता है।",
+      "phonemes": "ˈɪs nəmˈuːneː ki bˈoːtəl mẽː pəcˈaːs mˌɪlilˈiːʈəɾ ˈaːtaː hɛː."
+    },
+    {
+      "name": "hindi_in-spoken-large",
+      "language": "hindi_in",
+      "text": "इस नमूने की बोतल में पचास लीटर आता है।",
+      "voice": "Ahana",
+      "expected_quantity": 50,
+      "expected_unit": "litre",
+      "duration_s": 2.9,
+      "full_sha256": "df5b1cb41bcdc44391cc3825e29b22af5342904cdb0c00114bfee519a046d991",
+      "phone_sha256": "a263d348ab579556155749648611024829788e8e92d054bd810cf20f9eb5a1d9",
+      "swift": "Is namoone ki botal mein pachaas liter aata hai.",
+      "whisper_tiny": "اس Namune's bottle 5-5 litre atahe.",
+      "normalized": "इस नमूने की बोतल में पचास लीटर आता है।",
+      "phonemes": "ˈɪs nəmˈuːneː ki bˈoːtəl mẽː pəcˈaːs lˈiːʈəɾ ˈaːtaː hɛː."
+    },
+    {
+      "name": "hinglish_in-compact-small",
+      "language": "hinglish_in",
+      "text": "इस sample bottle में 50 mL आता है।",
+      "voice": "Ahana",
+      "expected_quantity": 50,
+      "expected_unit": "millilitre",
+      "duration_s": 2.725,
+      "full_sha256": "ea199abb4bf22df236af30527d550a8dc50444cc17aad3dbc645ea377b4d5044",
+      "phone_sha256": "cc8cb06b21515df16628243507f58b8feea624688b40532089956ddb97a4146a",
+      "swift": "Is sample bottle mein pachaas hamen laata hai.",
+      "whisper_tiny": "This sample bottle is made in 5-6 years.",
+      "normalized": "इस sample bottle में पचास एम एल आता है।",
+      "phonemes": "ˈɪs sˈæmpᵊl bˈɑTəl mẽː pəcˈaːs ˈeːm ˈeːl ˈaːtaː hɛː."
+    },
+    {
+      "name": "hinglish_in-compact-large",
+      "language": "hinglish_in",
+      "text": "इस sample bottle में 50 L आता है।",
+      "voice": "Ahana",
+      "expected_quantity": 50,
+      "expected_unit": "litre",
+      "duration_s": 2.55,
+      "full_sha256": "7ca2fe93889c3a2b584b6aba523be56245ea74485a56368f926aaf786af385e3",
+      "phone_sha256": "e582ffac6399f65fc603111ac2acf470ba18fe0d8fcf80477ca7549311551793",
+      "swift": "Is sample bottle mein pachaas ailaata hai.",
+      "whisper_tiny": "This sample bottle is saved in the 50th century.",
+      "normalized": "इस sample bottle में पचास L आता है।",
+      "phonemes": "ˈɪs sˈæmpᵊl bˈɑTəl mẽː pəcˈaːs ˈɛl ˈaːtaː hɛː."
+    },
+    {
+      "name": "hinglish_in-spoken-small",
+      "language": "hinglish_in",
+      "text": "इस sample bottle में पचास मिलीलीटर आता है।",
+      "voice": "Ahana",
+      "expected_quantity": 50,
+      "expected_unit": "millilitre",
+      "duration_s": 2.95,
+      "full_sha256": "6445f1a246d3f8592accfc51b6d86e25a913b43111bc3940200a9d34cb4ef8c9",
+      "phone_sha256": "d3683a37c71c2de0c6d3cc95a0e862821565290962ff2e32dcd5f653146645f1",
+      "swift": "Is sample bottle mein pachaas millimeter aata hai.",
+      "whisper_tiny": "..is sample bottle 5-6 milliliters at 5-6 milliliters.",
+      "normalized": "इस sample bottle में पचास मिलीलीटर आता है।",
+      "phonemes": "ˈɪs sˈæmpᵊl bˈɑTəl mẽː pəcˈaːs mˌɪlilˈiːʈəɾ ˈaːtaː hɛː."
+    },
+    {
+      "name": "hinglish_in-spoken-large",
+      "language": "hinglish_in",
+      "text": "इस sample bottle में पचास लीटर आता है।",
+      "voice": "Ahana",
+      "expected_quantity": 50,
+      "expected_unit": "litre",
+      "duration_s": 2.75,
+      "full_sha256": "bce246e7b92b895bdbad154816f3349227ca657347518aef943b71e0d4111073",
+      "phone_sha256": "3b149240ecddc354a1408998e5d447e3a096faa4f7a83e7fd7dcdcaa1688422f",
+      "swift": "Is sample bottle mein pachaas liter aata hai.",
+      "whisper_tiny": "1.5 lb.",
+      "normalized": "इस sample bottle में पचास लीटर आता है।",
+      "phonemes": "ˈɪs sˈæmpᵊl bˈɑTəl mẽː pəcˈaːs lˈiːʈəɾ ˈaːtaː hɛː."
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "baseline": "15b62efc8e3cbdc69abe6c02e7d95832d8e8a9ad",
+  "route": "/v1/audio/speech/flash-preview",
+  "codec": "8 kHz mono G.711 mu-law; 300–3400 Hz.",
+  "interpretation": "Offline diagnostics only. Both judges recovered 50 litres from the explicit Indian English phrase; compact L was routed to the letter name. Both judged English 50 mL and fifty millilitres as 15; those two WAVs are byte-identical. Hindi and Hinglish did not meet a strict two-decoder quantity and unit check. No rewriting, model selection or human approval."
+}

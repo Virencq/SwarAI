@@ -205,6 +205,11 @@ function flashInputAdvice(text, language) {
       : prefixes.has('O') ? '“letter O as in orange”' : '“digit zero”';
     advice.push('For the stock code, say ' + first + ', then say each remaining digit. Listen back.');
   }
+  // Only an explicit capacity phrase followed by a whole number and uppercase L.
+  const litreCapacity = /(?:^|[^\p{L}\p{N}_-])(?:holds|capacity(?:[ \t]+(?:is|of))?|volume[ \t]+(?:is|of))[ \t]+[1-9][0-9]{0,3}[ \t\u00A0\u2009\u202F]+L(?=$|\.(?![\p{L}\p{N}])|[\p{White_Space},!?;)\]}"'’”])/u;
+  if (litreCapacity.test(text)) {
+    advice.push('Flash can pronounce “L” as a letter. Write “litre” or “litres” in full for capacity, and listen back.');
+  }
   return advice.join(' ');
 }
 function count() {
