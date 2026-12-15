@@ -39,6 +39,13 @@ def check(port: int, width: int, all_voices: bool = False) -> None:
           const fetchOriginal = window.fetch.bind(window);
           window.flashSmokeDigests = [];
           window.fetch = async (url, options) => {
+            if (url === '/v1/audio/speech/flash-preview' && window.flashSmokeHoldNext) {
+              window.flashSmokeHoldNext = false;
+              window.flashSmokeStalled = JSON.parse(options.body);
+              return new Promise((_, reject) => {
+                options.signal?.addEventListener('abort', () => reject(options.signal.reason), {once: true});
+              });
+            }
             const response = await fetchOriginal(url, options);
             if (url === '/v1/audio/speech/flash-preview' && response.ok) {
               const data = await response.clone().arrayBuffer();
@@ -122,6 +129,37 @@ def check(port: int, width: int, all_voices: bool = False) -> None:
 
         editor = page.locator("#ttsText")
         hint = page.locator("#flashInputHint")
+        # Stall one repeat in the browser. Aborting this wait must not change
+        # the draft or previous WAV, claim server cancellation, or replay it.
+        stop_wait = page.get_by_role("button", name="Stop waiting", exact=True)
+        expect(stop_wait).to_be_hidden()
+        previous_url = download.get_attribute("href")
+        previous_script = editor.input_value()
+        page.evaluate("window.flashSmokeHoldNext = true")
+        generate.click()
+        expect(stop_wait).to_be_visible()
+        expect(page.locator("#speak")).to_be_disabled()
+        stop_wait.click()
+        expect(page.locator("#ttsResult")).to_contain_text("The server may still finish this request.")
+        expect(stop_wait).to_be_hidden()
+        expect(generate).to_be_enabled()
+        expect(editor).to_have_value(previous_script)
+        expect(download).to_have_attribute("href", previous_url)
+        expect(page.locator("#previousTake")).to_be_visible()
+        attempted = page.evaluate("window.flashSmokeStalled")
+        assert attempted["text"] == previous_script
+        assert sum(urlsplit(url).path == FLASH_PATH for url in requests) == len(cases)
+        with page.expect_response(lambda response: response.url == base + FLASH_PATH
+                                  and response.request.method == "POST", timeout=180_000) as receipt:
+            generate.click()
+        assert receipt.value.ok and receipt.value.request.post_data_json == attempted
+        expect(page.get_by_text("Audio ready.", exact=True)).to_be_visible()
+        expect(page.locator("#previousTake")).to_be_hidden()
+        with page.expect_download() as saved:
+            download.click()
+        assert saved.value.path().read_bytes() == original_download
+        print(f"{width}px stopped waiting; script and previous take kept; one explicit retry returned identical WAV.", flush=True)
+
         for mode, text in (
             ("english_in", "Main power on mat kijiye."),
             ("hinglish_in", "Packing से पहले main power on mat kijiye।"),
@@ -233,7 +271,7 @@ def check(port: int, width: int, all_voices: bool = False) -> None:
         expect(output).to_be_hidden()
         expect(generate).to_be_disabled()
         expect(hint).to_contain_text("Use both scripts for Hinglish")
-        assert sum(urlsplit(url).path == FLASH_PATH for url in requests) == len(cases) + 4
+        assert sum(urlsplit(url).path == FLASH_PATH for url in requests) == len(cases) + 5
         assert not any(urlsplit(url).path == "/v1/audio/speech" for url in requests)
         assert not blocked and not errors, (blocked, errors)
         context.close()

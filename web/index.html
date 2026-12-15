@@ -76,7 +76,7 @@ footer{padding:0 0 30px;color:var(--muted);font-size:12px}
 </fieldset>
 <label for="ttsLang">Language</label><select id="ttsLang"><option value="auto">Automatic</option><option value="hindi_in">Hindi</option><option value="english_in">Indian English</option><option value="hinglish_in">Hinglish</option></select>
 <p id="ttsAvailability" class="hint" role="status">Checking voice availability…</p>
-<div class="actions"><button type="button" class="primary" id="speak" disabled>Generate speech</button><button type="button" class="secondary" id="recheckSpeech" hidden>Recheck speech connection</button></div>
+<div class="actions"><button type="button" class="primary" id="speak" disabled>Generate speech</button><button type="button" class="secondary" id="stopSpeechWait" hidden>Stop waiting</button><button type="button" class="secondary" id="recheckSpeech" hidden>Recheck speech connection</button></div>
 <p class="result hint" id="ttsResult" role="status"></p>
 </aside>
 <div id="output" class="panel output" hidden>
@@ -100,7 +100,7 @@ footer{padding:0 0 30px;color:var(--muted);font-size:12px}
 </main>
 <script>
 const $ = id => document.getElementById(id);
-let playerObjectUrl, outputRequestKey, apiOnline = false, ready = false, flashPreview = false, generating = false, checkingEngine = false;
+let playerObjectUrl, outputRequestKey, speechWait, apiOnline = false, ready = false, flashPreview = false, generating = false, checkingEngine = false;
 const flashNames = {f1_female_natural:'Ahana', f2_female_professional:'Vaidehi', m1_male_natural:'Anirban', m2_male_professional:'Nakul'};
 const voiceLabels = Array.from(document.querySelectorAll('input[name=ttsVoice]'), radio => {
   const label = radio.labels[0].children[1];
@@ -389,25 +389,40 @@ async function checkSpeechWav(blob) {
   }
 }
 $('recheckSpeech').addEventListener('click', refreshHealth);
+$('stopSpeechWait').addEventListener('click', () => {
+  if (!speechWait) return;
+  $('stopSpeechWait').disabled = true;
+  speechWait.abort();
+});
 $('speak').addEventListener('click', async () => {
   if ($('speak').disabled) return;
   const out = $('ttsResult');
+  const wait = new AbortController();
+  speechWait = wait;
   generating = true; count(); $('speak').textContent = 'Generating…';
+  $('stopSpeechWait').disabled = false; $('stopSpeechWait').hidden = false;
   $('previousTake').hidden = !outputRequestKey;
   out.dataset.error = 'false'; out.textContent = 'Generating audio on your server…';
   const data = currentSpeechRequest(), requestKey = JSON.stringify(data);
   const requestedAt = performance.now();
   const inputsUnchanged = () => requestKey === JSON.stringify(currentSpeechRequest());
   try {
-    const response = await fetch(flashPreview ? '/v1/audio/speech/flash-preview' : '/v1/audio/speech',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).catch(() => { throw speechConnectionLost(); });
+    const response = await fetch(flashPreview ? '/v1/audio/speech/flash-preview' : '/v1/audio/speech',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:wait.signal}).catch(error => {
+      if (wait.signal.aborted) throw error;
+      throw speechConnectionLost();
+    });
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
       throw Error(error.message || 'Request failed (HTTP ' + response.status + ').');
     }
     const mime = (response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
     if (!['audio/wav','audio/x-wav'].includes(mime)) throw Error('Server did not return WAV audio.');
-    const blob = await response.blob().catch(() => { throw speechConnectionLost(); });
+    const blob = await response.blob().catch(error => {
+      if (wait.signal.aborted) throw error;
+      throw speechConnectionLost();
+    });
     await checkSpeechWav(blob);
+    wait.signal.throwIfAborted();
     if (!inputsUnchanged()) { out.textContent = staleSpeechMessage; return; }
     const player = $('player'); player.pause();
     if (playerObjectUrl) URL.revokeObjectURL(playerObjectUrl);
@@ -422,10 +437,18 @@ $('speak').addEventListener('click', async () => {
     out.textContent = 'Audio ready.';
   } catch (e) {
     const unchanged = inputsUnchanged();
-    out.dataset.error = unchanged ? 'true' : 'false';
-    out.textContent = unchanged ? e.message + (outputRequestKey ? ' Showing the last successful take.' : '') : staleSpeechMessage;
+    out.dataset.error = unchanged && !wait.signal.aborted ? 'true' : 'false';
+    if (wait.signal.aborted) {
+      out.textContent = 'Stopped waiting in this browser. The server may still finish this request.'
+        + (outputRequestKey ? ' Showing the last successful take.' : '');
+    } else {
+      out.textContent = unchanged ? e.message + (outputRequestKey ? ' Showing the last successful take.' : '') : staleSpeechMessage;
+    }
+  } finally {
+    speechWait = undefined;
+    $('stopSpeechWait').hidden = true;
+    generating = false; $('speak').textContent = 'Generate speech'; count();
   }
-  finally { generating = false; $('speak').textContent = 'Generate speech'; count(); }
 });
 let recordedWav=null,mediaRecorder=null,recordedChunks=[],recordLimitTimer=null,activeMicrophoneStream=null,sttAudioUrl=null,sttPlaybackEnd=null;
 $('audioFile').addEventListener('change',()=>{recordedWav=null;if($('audioFile').files[0])$('recordStatus').textContent='Using selected WAV file.'});
