@@ -274,3 +274,64 @@ pub fn update_voice_setting(db: &Connection, id: &str, name: &str, enabled: bool
     Ok(db.execute("UPDATE voice_settings SET display_name=?1,enabled=?2 WHERE voice_id=?3",
         rusqlite::params![name,enabled,id])? == 1)
 }
+
+const KEY_SCOPES: &[&str] = &["speech:write","transcription:write","realtime:connect","usage:read"];
+
+#[derive(serde::Serialize)]
+pub struct IssuedKey { pub id: String, pub token: String }
+
+fn can_manage_keys(db: &Connection, user: &str, org: &str) -> rusqlite::Result<bool> {
+    db.query_row("SELECT EXISTS(SELECT 1 FROM memberships m JOIN users u ON u.id=m.user_id JOIN organizations o ON o.id=m.organization_id WHERE m.user_id=?1 AND m.organization_id=?2 AND m.role IN ('owner','admin') AND u.disabled_at IS NULL AND u.email_verified_at IS NOT NULL AND o.disabled_at IS NULL)", rusqlite::params![user,org], |r| r.get(0))
+}
+
+pub fn issue_api_key(db: &mut Connection, session: &str, org: &str, label: &str, scopes: &[String], ttl_seconds: i64) -> rusqlite::Result<Option<IssuedKey>> {
+    let label=label.trim();
+    if label.is_empty() || label.len()>100 || label.chars().any(char::is_control) || scopes.is_empty() || scopes.len()>4 || scopes.iter().any(|s| !KEY_SCOPES.contains(&s.as_str())) || !(60..=31536000).contains(&ttl_seconds) { return Ok(None); }
+    let tx=db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    let Some(user)=session_user(&tx,session)? else { return Ok(None); };
+    if !can_manage_keys(&tx,&user,org)? { return Ok(None); }
+    let id=new_token().map_err(|_| rusqlite::Error::InvalidQuery)?;
+    let token=format!("swk_{}",new_token().map_err(|_| rusqlite::Error::InvalidQuery)?);
+    let now=unix_now()?;
+    tx.execute("INSERT INTO api_keys(id,organization_id,created_by,token_hash,label,created_at,expires_at) VALUES (?1,?2,?3,?4,?5,?6,?7)",rusqlite::params![id,org,user,token_digest(&token).as_slice(),label,now,now+ttl_seconds])?;
+    for scope in scopes { tx.execute("INSERT OR IGNORE INTO api_key_scopes(key_id,scope) VALUES (?1,?2)",rusqlite::params![id,scope])?; }
+    tx.commit()?;
+    Ok(Some(IssuedKey{id,token}))
+}
+
+pub fn authorize_api_key(db: &Connection, token: &str, scope: &str) -> rusqlite::Result<Option<String>> {
+    if token.len()!=68 || !token.starts_with("swk_") || !token.as_bytes()[4..].iter().all(|b| b.is_ascii_hexdigit()) || !KEY_SCOPES.contains(&scope) { return Ok(None); }
+    db.query_row("SELECT k.organization_id FROM api_keys k JOIN organizations o ON o.id=k.organization_id JOIN api_key_scopes s ON s.key_id=k.id WHERE k.token_hash=?1 AND s.scope=?2 AND k.revoked_at IS NULL AND (k.expires_at IS NULL OR k.expires_at>?3) AND o.disabled_at IS NULL",rusqlite::params![token_digest(token).as_slice(),scope,unix_now()?],|r|r.get(0)).optional()
+}
+
+pub fn revoke_api_key(db: &mut Connection, session: &str, org: &str, id: &str) -> rusqlite::Result<bool> {
+    let tx=db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    let Some(user)=session_user(&tx,session)? else { return Ok(false); };
+    if !can_manage_keys(&tx,&user,org)? { return Ok(false); }
+    let changed=tx.execute("UPDATE api_keys SET revoked_at=?1 WHERE id=?2 AND organization_id=?3 AND revoked_at IS NULL",rusqlite::params![unix_now()?,id,org])?;
+    tx.commit()?;
+    Ok(changed==1)
+}
+
+#[cfg(test)]
+mod api_key_tests {
+    use super::*;
+    #[test]
+    fn scoped_keys_and_cross_tenant_revocation() {
+        let mut db=Connection::open_in_memory().unwrap();
+        initialize(&db).unwrap();
+        let a=register(&mut db,"a@example.com","a long test password","A").unwrap();
+        let b=register(&mut db,"b@example.com","a long test password","B").unwrap();
+        db.execute("UPDATE users SET email_verified_at=1",[]).unwrap();
+        let sa=login(&db,"a@example.com","a long test password").unwrap().unwrap();
+        let sb=login(&db,"b@example.com","a long test password").unwrap().unwrap();
+        let scopes=vec!["speech:write".to_string()];
+        assert!(issue_api_key(&mut db,&sb,&a.organization_id,"bad",&scopes,3600).unwrap().is_none());
+        let key=issue_api_key(&mut db,&sa,&a.organization_id,"test",&scopes,3600).unwrap().unwrap();
+        assert_eq!(authorize_api_key(&db,&key.token,"speech:write").unwrap(),Some(a.organization_id.clone()));
+        assert!(authorize_api_key(&db,&key.token,"usage:read").unwrap().is_none());
+        assert!(!revoke_api_key(&mut db,&sb,&b.organization_id,&key.id).unwrap());
+        assert!(revoke_api_key(&mut db,&sa,&a.organization_id,&key.id).unwrap());
+        assert!(authorize_api_key(&db,&key.token,"speech:write").unwrap().is_none());
+    }
+}
