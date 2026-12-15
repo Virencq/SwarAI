@@ -42,15 +42,40 @@ $('recordStop').addEventListener('click',()=>{if(mediaRecorder&&mediaRecorder.st
 $('transcribe').addEventListener('click',async()=>{const b=$('transcribe'),out=$('sttResult'),file=recordedWav||$('audioFile').files[0];if(!file){out.textContent='Choose a WAV file or record from the microphone first.';return}if(file.size>25*1024*1024){out.textContent='File exceeds the 25 MiB limit.';return}b.disabled=true;out.textContent='Transcribing…';try{if(sttAudioUrl){URL.revokeObjectURL(sttAudioUrl);sttAudioUrl=null}sttPlaybackEnd=null;const sttPlayer=$('sttPlayer');sttPlayer.pause();sttPlayer.removeAttribute('src');sttPlayer.hidden=true;sttAudioUrl=URL.createObjectURL(file);sttPlayer.src=sttAudioUrl;sttPlayer.hidden=false;sttPlayer.ontimeupdate=()=>{if(sttPlaybackEnd!==null&&sttPlayer.currentTime>=sttPlaybackEnd){sttPlayer.pause();sttPlaybackEnd=null}};const headers={'Content-Type':'audio/wav','X-SwarAI-Language':$('sttLang').value};const hint=$('prompt').value.trim();if(hint)headers['X-SwarAI-Prompt']=hint;const r=await fetch('/v1/audio/transcriptions',{method:'POST',headers,body:file});const responseType=(r.headers.get('content-type')||'').toLowerCase();if(!responseType.includes('application/json'))throw Error('Server returned a non-JSON transcription response (HTTP '+r.status+').');const data=await r.json().catch(()=>({message:'Invalid server response'}));if(!r.ok)throw Error(data.message||data.error||r.statusText);renderTranscription(data)}catch(e){out.textContent='STT error: '+e.message}finally{b.disabled=false}});
 function renderTranscription(data){const out=$('sttResult');out.textContent='';const summary=document.createElement('div');summary.textContent=data.text||'No speech recognized.';out.appendChild(summary);const metadata=[];if(data.language)metadata.push('Language: '+data.language);if(data.model)metadata.push('Model: '+data.model);if(Number.isFinite(data.duration_ms))metadata.push('Duration: '+(data.duration_ms/1000).toFixed(2)+' s');if(metadata.length){const meta=document.createElement('div');meta.className='hint';meta.textContent=metadata.join(' · ');out.appendChild(meta)}if(Array.isArray(data.segments)&&data.segments.length){const heading=document.createElement('div');heading.style.marginTop='12px';heading.style.fontWeight='700';heading.textContent='Recognized segments';out.appendChild(heading);for(const segment of data.segments){const row=document.createElement('div');row.style.borderTop='1px solid var(--line)';row.style.padding='8px 0';const time=document.createElement('span');time.className='hint';const start=Number(segment.start_ms),finish=Number(segment.end_ms);time.textContent=(Number.isFinite(start)?(start/1000).toFixed(2):'—')+'–'+(Number.isFinite(finish)?(finish/1000).toFixed(2):'—')+' s';const content=document.createElement('div');content.textContent=segment.text||'';row.append(time,content);if(sttAudioUrl&&Number.isFinite(start)&&Number.isFinite(finish)&&finish>start){const play=document.createElement('button');play.type='button';play.className='secondary';play.textContent='Play segment';play.addEventListener('click',async()=>{const player=$('sttPlayer');try{sttPlaybackEnd=finish/1000;player.currentTime=Math.max(0,start/1000);await player.play()}catch(e){sttPlaybackEnd=null;out.appendChild(document.createTextNode(' Audio playback error: '+e.message))}});row.appendChild(play)}const details=[];if(segment.language)details.push(segment.language);if(Number.isFinite(segment.confidence))details.push('Confidence '+Math.round(segment.confidence*100)+'%');if(details.length){const detail=document.createElement('div');detail.className='hint';detail.textContent=details.join(' · ');row.appendChild(detail)}out.appendChild(row)}}}
 refreshHealth();
-</script><section style="padding:20px"><h2>Realtime voice preview</h2><button id="rtStart">Start microphone</button> <button id="rtStop">Stop</button><p id="rtStatus" role="status">Disconnected</p><pre id="rtEvents" style="white-space:pre-wrap;max-height:240px;overflow:auto"></pre></section>
+</script><section style="padding:20px"><h2>Realtime voice preview</h2><button id="rtStart">Start microphone</button> <button id="rtStop">Stop</button> <button id="rtInterrupt">Interrupt</button><p id="rtStatus" role="status">Disconnected</p><pre id="rtEvents" style="white-space:pre-wrap;max-height:240px;overflow:auto"></pre></section>
 <script>
 (() => {
   let active = null;
   const status = document.getElementById("rtStatus");
   const events = document.getElementById("rtEvents");
+  function cancelAudio(s) {
+    s.epoch = (s.epoch || 0) + 1;
+    s.queue = [];
+    if (s.playing) { try { s.playing.stop(); } catch {} s.playing = null; }
+  }
+  async function playNext(s) {
+    if (s.draining) return;
+    s.draining = true;
+    try {
+      while (active === s && s.queue.length) {
+        const item = s.queue.shift(), epoch = s.epoch;
+        const audio = await s.ctx.decodeAudioData(item);
+        if (active !== s || epoch !== s.epoch) continue;
+        await new Promise(resolve => {
+          const source = s.ctx.createBufferSource();
+          source.buffer = audio; source.connect(s.ctx.destination);
+          s.playing = source;
+          source.onended = () => { if(s.playing === source) s.playing = null; source.disconnect(); resolve(); };
+          source.start();
+        });
+      }
+    } catch(e) { if(active === s) stop('Playback failed: ' + e.message); }
+    finally { s.draining = false; }
+  }
   function stop(message = "Disconnected") {
     const s = active; active = null;
     if (s) {
+      cancelAudio(s);
       s.stream?.getTracks().forEach(t => t.stop());
       s.node?.disconnect();
       s.source?.disconnect();
@@ -60,9 +85,14 @@ refreshHealth();
     status.textContent = message;
   }
   document.getElementById("rtStop").onclick = () => stop();
+  document.getElementById("rtInterrupt").onclick = () => {
+    const s = active; if (!s) return;
+    cancelAudio(s); s.turn = null;
+    if(s.ws?.readyState === WebSocket.OPEN) s.ws.send("interrupt");
+  };
   document.getElementById("rtStart").onclick = async () => {
     if (active) return;
-    const s = {}; active = s;
+    const s = {queue:[],epoch:0,turn:null,sequence:0}; active = s;
     try {
       status.textContent = "Requesting microphone";
       s.ctx = new AudioContext({sampleRate:16000});
@@ -77,7 +107,26 @@ refreshHealth();
       s.ws.onclose = () => { if (active === s) stop("Connection closed"); };
       s.ws.onerror = () => { if (active === s) stop("WebSocket connection failed"); };
       s.ws.onmessage = e => {
-        if (typeof e.data === "string") events.textContent = (events.textContent + "\n" + e.data).slice(-12000);
+        if (active !== s) return;
+        if (typeof e.data === "string") {
+          events.textContent = (events.textContent + "\n" + e.data).slice(-12000);
+          let event; try { event = JSON.parse(e.data); } catch { return; }
+          if (event.type === "speech_started" || event.type === "interrupted") {
+            cancelAudio(s); s.turn = event.type === "speech_started" ? BigInt(event.turn) : null; s.sequence = 0;
+          } else if (event.type === "audio_cancelled") {
+            if (s.turn === BigInt(event.turn)) { cancelAudio(s); s.turn = null; }
+          }
+          return;
+        }
+        if (!(e.data instanceof ArrayBuffer) || e.data.byteLength < 56 || e.data.byteLength > 4194316) return;
+        const view = new DataView(e.data);
+        if (view.getBigUint64(0,true) !== s.turn) return;
+        if (view.getUint32(8,true) !== s.sequence || s.queue.length >= 8) {
+          cancelAudio(s); s.turn = null; s.ws.send("interrupt"); status.textContent = "Playback interrupted: sequence or queue limit"; return;
+        }
+        s.sequence++;
+        s.queue.push(e.data.slice(12));
+        void playNext(s);
       };
       s.ws.onopen = () => {
         if (active !== s) return;
