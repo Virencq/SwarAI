@@ -125,11 +125,11 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
             "language must be hi or en.",
         );
     }
-    if !matches!(request.voice.as_str(), "charvi" | "satvik") {
+    if !VOICE_CATALOG.iter().any(|voice| voice.id == request.voice) {
         return error_response(
             StatusCode::BAD_REQUEST,
             "invalid_voice",
-            "voice must be charvi or satvik.",
+            "Select a supported voice from /v1/voices.",
         );
     }
 
@@ -1005,12 +1005,31 @@ fn operator_key_comparison() {
     assert!(!operator_key_matches(b"secret", b"short"));
 }
 
+#[derive(Serialize)]
+struct VoiceDefinition {
+    id: &'static str,
+    name: &'static str,
+    gender: &'static str,
+    languages: &'static [&'static str],
+    quality_status: &'static str,
+}
+const VOICE_CATALOG: &[VoiceDefinition] = &[
+    VoiceDefinition { id: "charvi", name: "Charvi", gender: "female", languages: &["hi","en"], quality_status: "preview" },
+    VoiceDefinition { id: "satvik", name: "Satvik", gender: "male", languages: &["hi","en"], quality_status: "preview" },
+];
+
 async fn voices(State(state): State<AppState>) -> Json<serde_json::Value> {
-    let available = if state.mithi.is_some() {
-        serde_json::json!([
-            {"id":"charvi","name":"Charvi","gender":"female","languages":["hi","en"],"quality_status":"preview"},
-            {"id":"satvik","name":"Satvik","gender":"male","languages":["hi","en"],"quality_status":"preview"}
-        ])
-    } else { serde_json::json!([]) };
+    let available = if state.mithi.is_some() { VOICE_CATALOG } else { &[] };
     Json(serde_json::json!({"voices":available,"engine_configured":state.mithi.is_some(),"production_approved":false}))
 }
+
+#[test]
+fn voice_catalog_has_unique_ids_and_default() {
+    let mut ids = std::collections::HashSet::new();
+    for voice in VOICE_CATALOG {
+        assert!(ids.insert(voice.id));
+        assert!(!voice.languages.is_empty());
+    }
+    assert!(ids.contains(default_voice().as_str()));
+}
+
