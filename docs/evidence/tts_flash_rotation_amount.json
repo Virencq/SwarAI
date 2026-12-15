@@ -1,0 +1,205 @@
+{
+  "clips": [
+    {
+      "name": "english_in-fraction-180",
+      "language": "english_in",
+      "voice": "ahana",
+      "text": "For the practice exercise, rotate the knob half a turn.",
+      "expected_degrees": 180,
+      "formulation": "fraction",
+      "full_sha256": "d1e80f342eeb6a0ccabdf3b51885c80321318aa9fa48dcb14350da7ad0cee41a",
+      "phone_sha256": "74c5fdd7f83ccb14f3540d2721f8decf8c8e797c333a81f48823128e13fb1e61",
+      "duration_s": 3.65,
+      "swift": "Phone of practice exercise rotate the norm half a turn.",
+      "whisper_tiny": "For the practice exercise, rotate the norm half a turn."
+    },
+    {
+      "name": "english_in-fraction-360",
+      "language": "english_in",
+      "voice": "ahana",
+      "text": "For the practice exercise, rotate the knob one full turn.",
+      "expected_degrees": 360,
+      "formulation": "fraction",
+      "full_sha256": "45a9e840c7536542164ec5d6487f06a7aba99dcfa3568532c20253e86098ded2",
+      "phone_sha256": "823e5c7575c48b6d5d9774409718e8e796a7e906f64ba888e4ce32c443d50444",
+      "duration_s": 3.7,
+      "swift": "For the practice exercise, rotate the knob 1 full turn.",
+      "whisper_tiny": "For the practice exercise, rotate the knob one full turn."
+    },
+    {
+      "name": "english_in-degrees-180",
+      "language": "english_in",
+      "voice": "ahana",
+      "text": "For the practice exercise, rotate the knob by one hundred and eighty degrees.",
+      "expected_degrees": 180,
+      "formulation": "degrees",
+      "full_sha256": "9a47b3c2a66e795a75cb08202b8ffca3f98d0bf3c8f382c0e83f3b4075eaac2f",
+      "phone_sha256": "a0c2cc674ba02a07cb50ade1b09cc5b1ba113d6953ee9c6b1a4db2207350d91b",
+      "duration_s": 4.95,
+      "swift": "For the practice exercise rotate the knob by one hundred and 80 degrees.",
+      "whisper_tiny": "For the practice exercise, rotate the knob by 180 degrees."
+    },
+    {
+      "name": "english_in-degrees-360",
+      "language": "english_in",
+      "voice": "ahana",
+      "text": "For the practice exercise, rotate the knob by three hundred and sixty degrees.",
+      "expected_degrees": 360,
+      "formulation": "degrees",
+      "full_sha256": "fce64cf55d3203dc82d3c7449ad23a10526df1a9287bab5cef1f1f92c66411ce",
+      "phone_sha256": "92d8ea4e5122490fcfbdce0ad1b304dfb577d7474470d9456566e815e2f6760d",
+      "duration_s": 4.95,
+      "swift": "For the practice exercise rotate the norm by 360 degrees.",
+      "whisper_tiny": "For the practice exercise, rotate the norm by 360 degrees."
+    },
+    {
+      "name": "hindi_in-fraction-180",
+      "language": "hindi_in",
+      "voice": "ahana",
+      "text": "अभ्यास में घुंडी को आधा चक्कर घुमाइए।",
+      "expected_degrees": 180,
+      "formulation": "fraction",
+      "full_sha256": "bb57a15eed2e78cc5bab32890305055071b0e387c8425327ceba0ad497607f22",
+      "phone_sha256": "729868ee04f2e5b19c64d4e05c0180b222149ba659617471d579c27e8d5ed08b",
+      "duration_s": 2.825,
+      "swift": "Abhyaas mein ghuni ko aadha chakkar ghumaie.",
+      "whisper_tiny": "Now, let's take a closer look at the atmosphere."
+    },
+    {
+      "name": "hindi_in-fraction-360",
+      "language": "hindi_in",
+      "voice": "ahana",
+      "text": "अभ्यास में घुंडी को एक पूरा चक्कर घुमाइए।",
+      "expected_degrees": 360,
+      "formulation": "fraction",
+      "full_sha256": "331d977351735b109116f57be8d3688ee727e5e57b125f1c2d4653af2c10d823",
+      "phone_sha256": "72c223e37e62801207f11438f07f05f8c7bf1eccee1ca54eeab4d0ce489944cf",
+      "duration_s": 2.975,
+      "swift": "Abhyaas mein ghoomi ko ek poora chakkar ghumaie.",
+      "whisper_tiny": "Now, we will have a full chakra in the world."
+    },
+    {
+      "name": "hindi_in-degrees-180",
+      "language": "hindi_in",
+      "voice": "ahana",
+      "text": "अभ्यास में घुंडी को एक सौ अस्सी डिग्री घुमाइए।",
+      "expected_degrees": 180,
+      "formulation": "degrees",
+      "full_sha256": "d3745fe36f8b9a6239633eb0ce382961e7bacd78f5d2fd1acebeac9263f83193",
+      "phone_sha256": "4f486b4b3dea271e46e99e24199100c30ad9558ede9052eeaa0361c31526f899",
+      "duration_s": 3.2,
+      "swift": "Abhyaas mein ghooni ko ek sau assi degree ghumaie.",
+      "whisper_tiny": "Now, let's take a closer look at a single one."
+    },
+    {
+      "name": "hindi_in-degrees-360",
+      "language": "hindi_in",
+      "voice": "ahana",
+      "text": "अभ्यास में घुंडी को तीन सौ साठ डिग्री घुमाइए।",
+      "expected_degrees": 360,
+      "formulation": "degrees",
+      "full_sha256": "afb5e0aab0153715d5bed9b146fd8889623213a1adfb0fb26de189cf290eaa2d",
+      "phone_sha256": "3286a2629b2361b9a9cf3167ae1e86cbd64e580fe7d28d08a348d3f93632b768",
+      "duration_s": 3.2,
+      "swift": "Abhyaas mein ghoondhi ko tin sau saath degree ghumaie.",
+      "whisper_tiny": "Now, we will have 30-70 degree centigrade."
+    },
+    {
+      "name": "hinglish_in-fraction-180",
+      "language": "hinglish_in",
+      "voice": "ahana",
+      "text": "Practice में knob को आधा चक्कर घुमाइए।",
+      "expected_degrees": 180,
+      "formulation": "fraction",
+      "full_sha256": "4d61ff1b41c737c4558ce7916c3a9fe3654ce3715bd7546dbc7350a1ebf3d234",
+      "phone_sha256": "288a11bc06f3297b7d0285abf640eca0b5e841c764628e9efb9a5ee5b0144125",
+      "duration_s": 2.675,
+      "swift": "Practice mein nauk ko aadha chakkar ghumaie.",
+      "whisper_tiny": "Praktif main knob coo adha chakkar gho majhe."
+    },
+    {
+      "name": "hinglish_in-fraction-360",
+      "language": "hinglish_in",
+      "voice": "ahana",
+      "text": "Practice में knob को एक पूरा चक्कर घुमाइए।",
+      "expected_degrees": 360,
+      "formulation": "fraction",
+      "full_sha256": "2e84721850291abbad9eefd47238f9c3e57f0630eaae6bbf50a36c27ae40df0e",
+      "phone_sha256": "964f16c2bab951de43205a5ef31db98ada9ef240f0259e4066eef2c1825d9d71",
+      "duration_s": 3.025,
+      "swift": "Practice mein naub ko ek poora chakkar ghumaie.",
+      "whisper_tiny": "Practice may knobko 1 poora chuckkar ghoomaye."
+    },
+    {
+      "name": "hinglish_in-degrees-180",
+      "language": "hinglish_in",
+      "voice": "ahana",
+      "text": "Practice में knob को one hundred and eighty degrees घुमाइए।",
+      "expected_degrees": 180,
+      "formulation": "degrees",
+      "full_sha256": "423b90a4be708636f7b0c5a5eebb74df7e5527330e2d19271c21d04465fb9da9",
+      "phone_sha256": "b2d06d444b0aab0f1a4a99d8298c6d890e26cd1154b89b0ec3c6e497c5c0f7b6",
+      "duration_s": 3.875,
+      "swift": "Practice mein naukho 100 and 80 degree ghumaie.",
+      "whisper_tiny": "Practice may knobko 180°C."
+    },
+    {
+      "name": "hinglish_in-degrees-360",
+      "language": "hinglish_in",
+      "voice": "ahana",
+      "text": "Practice में knob को three hundred and sixty degrees घुमाइए।",
+      "expected_degrees": 360,
+      "formulation": "degrees",
+      "full_sha256": "27c24d79ca71743ce099862c068fdbef8eddd97f52b53c6d6d2f7267286e838a",
+      "phone_sha256": "991fa5ebdc5696c135cbffc7afdec81e1cae7a6adc6ea91aedfcc81516f488c4",
+      "duration_s": 4.05,
+      "swift": "Practice mein naukot 360 degree ghumaie.",
+      "whisper_tiny": "Praktis may knob go 360°C."
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "scope": "Development CPU. One pinned Ahana preset, 12 fictional instructions; stock offline worker, no API or phone carrier.",
+  "phone_filter": "8 kHz mono, 300–3400 Hz bandpass and G.711 mu-law round trip",
+  "findings": {
+    "english_in": "Both recognizers distinguished half from full and 180 from 360 in all four clips, but both sometimes rendered knob as norm. The object was not consistently verified.",
+    "hindi_in": "Swift retained the amount in all four clips, while Tiny lost or changed it in all four. Do not interpret this as a successful Hindi comparison.",
+    "hinglish_in": "Both distinguished half from full in the two mixed-script fraction clips. With written-out English numerical phrasing, Tiny rendered both results as Celsius rather than rotation. Swift was inconsistent about the word knob.",
+    "interpretation": "These are independently decoded transcripts, not human listening ratings. Listen for the rotation amount and the named part separately. Do not treat a number, without the intended physical quantity, as correct. No generalization beyond Ahana, no automatic rewrite, no release acceptance."
+  }
+}
