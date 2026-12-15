@@ -1,4 +1,5 @@
 """Voice identity rounds keep the answers private and avoid obvious cues."""
+from collections import defaultdict
 from copy import deepcopy
 import hashlib
 import json
@@ -11,7 +12,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
-from pack_flash_voice_match import FULL_LANGUAGE_PAIRS, render
+from pack_flash_voice_match import FULL_LANGUAGE_PAIRS, build_full_pairing, build_pairing, render
 from review_flash_listening import pair_voice_matches
 from smoke_flash_preview import DEFAULT_CORPUS, LINES, VOICES
 
@@ -41,6 +42,22 @@ class VoiceMatchTests(unittest.TestCase):
         for secret in (*VOICES, *LINES, *LINES.values()):
             self.assertNotIn(secret, page)
         self.assertIn(key["pack"], page)
+
+    def test_reference_positions_are_balanced_within_each_gender(self):
+        for seed in range(100):
+            for full in (False, True):
+                with self.subTest(seed=seed, full=full):
+                    build = build_full_pairing if full else build_pairing
+                    groups = defaultdict(list)
+                    targets = defaultdict(set)
+                    for _, reference, query, voice, _, side in build(random.Random(seed)):
+                        groups[(voice[0], reference if full else None, query if full else None)].append(side)
+                        targets[voice].add(side)
+                    self.assertEqual(len(groups), 6 if full else 2)
+                    for sides in groups.values():
+                        self.assertCountEqual(sides, ["A", "B"])
+                    if full:
+                        self.assertTrue(all(sides == {"A", "B"} for sides in targets.values()))
 
     def matched_key(self, *, full=False):
         with patch("pack_flash_voice_match.read_manifest", return_value=(self.wavs, DEFAULT_CORPUS)), \

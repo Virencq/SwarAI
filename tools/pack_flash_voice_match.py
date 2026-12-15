@@ -78,23 +78,32 @@ document.getElementById('review').addEventListener('submit', event => {
 """
 
 
+def balanced_reference_sides(rng):
+    # Each listening decision compares two voices of the same gender. Give
+    # that pair one A and one B so always choosing a side cannot look like
+    # distinguishing one gender's voices.
+    result = {}
+    for first, second in zip(VOICES[::2], VOICES[1::2], strict=True):
+        sides = ["A", "B"]
+        rng.shuffle(sides)
+        result[first], result[second] = sides
+    return result
+
+
 def build_pairing(rng):
     choices = list(zip(VOICES, LANGUAGE_PAIRS, strict=True))
     rng.shuffle(choices)
-    sides = ["A", "A", "B", "B"]
-    rng.shuffle(sides)
-    for index, ((target, (ref_lang, query_lang)), side) in enumerate(zip(choices, sides, strict=True), 1):
+    sides = balanced_reference_sides(rng)
+    for index, (target, (ref_lang, query_lang)) in enumerate(choices, 1):
         slot = VOICES.index(target)
         other = VOICES[slot ^ 1]
-        yield str(index), ref_lang, query_lang, target, other, side
+        yield str(index), ref_lang, query_lang, target, other, sides[target]
 
 
 def build_full_pairing(rng):
     # Every voice is heard as X in each language; every language pair has
     # two A and two B answers. Reverse one order so no target is always A or B.
-    ordered = list(VOICES)
-    rng.shuffle(ordered)
-    sides = dict(zip(ordered, ("A", "A", "B", "B"), strict=True))
+    sides = balanced_reference_sides(rng)
     rows = []
     for direction, (reference, query) in enumerate(FULL_LANGUAGE_PAIRS):
         for target in VOICES:

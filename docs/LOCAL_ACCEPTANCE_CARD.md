@@ -119,7 +119,10 @@ do not tell us whether two speakers sound distinct to a listener.
 For a longer check, add **`--full`** to `pack_flash_voice_match.py` and choose
 a new output directory. Its 12 shuffled rounds test all four voices in each
 of Hindi → Indian English, Indian English → Hinglish, and Hinglish → Hindi.
-Each pair has two correct A and two correct B choices. The same review
+In newly generated sheets, the correct answers are split equally between A
+and B within each gender. The full sheet also balances them within each
+language pair, so always choosing one side cannot look like distinguishing
+either pair of voices. The same review
 command supports both versions; use only the key that came with the listener's
 sheet. Repeated clips are part of the comparison, not independent listening
 samples. Check each pairing separately instead of using the total as approval.
