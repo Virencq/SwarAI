@@ -1,0 +1,305 @@
+{
+  "route": "/v1/audio/speech/flash-preview",
+  "clips": [
+    {
+      "name": "hindi_in-am-digits",
+      "language": "hindi_in",
+      "text": "तकनीशियन आज 06:05 पर आएगा।",
+      "style": "digits",
+      "expected_local_time_24h": "06:05",
+      "voice": "Ahana",
+      "duration_s": 3.275,
+      "full_sha256": "99b91c398aa4a51c758ed31d30e0ba37c91c366a3112b7e50cc8a5c0280554f4",
+      "phone_sha256": "58070333d1a086f220e3b42e371ef0c3884b11d95e1cd8d006bba59259a3efae",
+      "swift": "Technician aaj chhah baj kar paanch minute par aaega.",
+      "whisper_tiny": "Till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till now, till"
+    },
+    {
+      "name": "hindi_in-am-spoken",
+      "language": "hindi_in",
+      "text": "तकनीशियन आज सुबह छह बजकर पाँच मिनट पर आएगा।",
+      "style": "spoken",
+      "expected_local_time_24h": "06:05",
+      "voice": "Ahana",
+      "duration_s": 3.5,
+      "full_sha256": "8fff93e418680ac9e9f05ceb5991ffbfa8ee5ef33d0fac9392ea8180aee3679e",
+      "phone_sha256": "fc901bb7178ee514db2a59cb76d93942fb6ce235b70dcc03e5f20645c1656e95",
+      "swift": "Technician aaj subah chhah baj kar paanch minute par aaega.",
+      "whisper_tiny": "Technician today Subha Chheba Chkar 5 minutes paraya ga."
+    },
+    {
+      "name": "hindi_in-pm-digits",
+      "language": "hindi_in",
+      "text": "तकनीशियन आज 16:05 पर आएगा।",
+      "style": "digits",
+      "expected_local_time_24h": "16:05",
+      "voice": "Ahana",
+      "duration_s": 3.275,
+      "full_sha256": "4f3e90123e257220f772daf83653ebf37071b7e83b188299758907c187cab5fe",
+      "phone_sha256": "63c3744ac183421dae5ea38eda65e61e68126389a0408510470072765c50b827",
+      "swift": "Technician aaj solah bajkar paanch minute par aaega.",
+      "whisper_tiny": "Technician Aaj Sola bajkar 5 minutes parahi ga."
+    },
+    {
+      "name": "hindi_in-pm-spoken",
+      "language": "hindi_in",
+      "text": "तकनीशियन आज शाम चार बजकर पाँच मिनट पर आएगा।",
+      "style": "spoken",
+      "expected_local_time_24h": "16:05",
+      "voice": "Ahana",
+      "duration_s": 3.625,
+      "full_sha256": "b28e2ce345fe41268fc9cb209ac74a5b3016d14d350e17417d04fa14c4b31b8f",
+      "phone_sha256": "74d00f08932334e110a2e2b823e18de7e44fc8061b60c4ae8f957beea3516d7c",
+      "swift": "Technician aaj shaam chaar baj kar paanch minute par aaega.",
+      "whisper_tiny": "Technician today Shaham 4-5 minutes paraya."
+    },
+    {
+      "name": "english_in-am-digits",
+      "language": "english_in",
+      "text": "The technician will arrive at 06:05 today.",
+      "style": "digits",
+      "expected_local_time_24h": "06:05",
+      "voice": "Ahana",
+      "duration_s": 2.475,
+      "full_sha256": "438cda0d8dff678bd9072ed97ba7b785eadfd202cc6cc311a36c0b1f3a0b251b",
+      "phone_sha256": "3b8a0a433d4710a4740058246de64d6da189fdf31ce0686213cf54dbb81eafb5",
+      "swift": "The technician will arrive at 6 5 today.",
+      "whisper_tiny": "The technician will arrive at 6.5 today."
+    },
+    {
+      "name": "english_in-am-spoken",
+      "language": "english_in",
+      "text": "The technician will arrive at six oh five in the morning today.",
+      "style": "spoken",
+      "expected_local_time_24h": "06:05",
+      "voice": "Ahana",
+      "duration_s": 3.4,
+      "full_sha256": "745a487f4f7f619534bf16a5f1a296b6859bf0d5a5df763db51e3f87ec424561",
+      "phone_sha256": "43298b7c78c66f0eef2cac82624f29b4a7a8dc679105ba89a9069f07ab57160c",
+      "swift": "The technician will arrive at 06 05 in the morning today.",
+      "whisper_tiny": "The technician will arrive at 645 in the morning today."
+    },
+    {
+      "name": "english_in-pm-digits",
+      "language": "english_in",
+      "text": "The technician will arrive at 16:05 today.",
+      "style": "digits",
+      "expected_local_time_24h": "16:05",
+      "voice": "Ahana",
+      "duration_s": 2.725,
+      "full_sha256": "c7c35e2d4b0f413a0528030fb7739a8413b9f65102a530c0fd9231030a69707e",
+      "phone_sha256": "959d94f2674be739cf13e1b573538d366d6002113feb46f06c611aae87c629fb",
+      "swift": "The technician will arrive at 16 5 today.",
+      "whisper_tiny": "The technician will arrive at 165 today."
+    },
+    {
+      "name": "english_in-pm-spoken",
+      "language": "english_in",
+      "text": "The technician will arrive at four oh five in the afternoon today.",
+      "style": "spoken",
+      "expected_local_time_24h": "16:05",
+      "voice": "Ahana",
+      "duration_s": 3.425,
+      "full_sha256": "79236cf429ac572aa4ff78ccd339a48d6f24bac40d10d791d791b264b04f3d61",
+      "phone_sha256": "3e407d088b859f99e7c3bccde0c68ccca73e27456fc2c20405fc77e87100aebe",
+      "swift": "Technician will arrive at 045 in the afternoon today.",
+      "whisper_tiny": "The technician will arrive at 4 or 5 in the afternoon today."
+    },
+    {
+      "name": "hinglish_in-am-digits",
+      "language": "hinglish_in",
+      "text": "Technician आज 06:05 पर आएगा।",
+      "style": "digits",
+      "expected_local_time_24h": "06:05",
+      "voice": "Ahana",
+      "duration_s": 3.15,
+      "full_sha256": "e273ba3dfe5b4d013bffee682f3950b1ab589c75d21ecd3c1253a5638e6c0cf2",
+      "phone_sha256": "9b43331d9e630b6a84e947ca25b6ac0302085378d1c1afd4e34d39aa6a13e862",
+      "swift": "Technician aaj chhah baj kar paanch minute par aaega.",
+      "whisper_tiny": "Technician today chae bajkar 5 minute paraya ga."
+    },
+    {
+      "name": "hinglish_in-am-spoken",
+      "language": "hinglish_in",
+      "text": "Technician आज सुबह छह बजकर पाँच मिनट पर आएगा।",
+      "style": "spoken",
+      "expected_local_time_24h": "06:05",
+      "voice": "Ahana",
+      "duration_s": 3.45,
+      "full_sha256": "52092d5b27597ce49f6cb802e2d52c581c1b1eee42a46d38fbc48c43a32b2d75",
+      "phone_sha256": "d14b7982db114d33d44571323b27dd009d0fd6e1a27bdfb488b194f309a46920",
+      "swift": "Technician aaj subah chhah baj kar paanch minute par aaega.",
+      "whisper_tiny": "Technician Today Subha Chhebajkar Pachminat paraya ga."
+    },
+    {
+      "name": "hinglish_in-pm-digits",
+      "language": "hinglish_in",
+      "text": "Technician आज 16:05 पर आएगा।",
+      "style": "digits",
+      "expected_local_time_24h": "16:05",
+      "voice": "Ahana",
+      "duration_s": 3.175,
+      "full_sha256": "137903b9fcc0f6ef9f429fb9c357be9f47846a47014241aad14ca867723e6a72",
+      "phone_sha256": "e66ecc8e283e13f075ea0a65faf2b66852db0c55f915569fee2c039823f6cd9d",
+      "swift": "Technician aaj solah baj kar paanch minute par aaega.",
+      "whisper_tiny": "Technician, today soulabajkar 5 minute paraya ga."
+    },
+    {
+      "name": "hinglish_in-pm-spoken",
+      "language": "hinglish_in",
+      "text": "Technician आज शाम चार बजकर पाँच मिनट पर आएगा।",
+      "style": "spoken",
+      "expected_local_time_24h": "16:05",
+      "voice": "Ahana",
+      "duration_s": 3.475,
+      "full_sha256": "87be94ad23db1145f6ad64f027f20127afebfe667c7b2ebc216b9e3619df1dc0",
+      "phone_sha256": "e436ac5440bb10599c147f12f0c4fc915ba08645a43562adc88a92bc717a58c7",
+      "swift": "Technician aaj shaam chaar baj kar paanch minute par aaega.",
+      "whisper_tiny": "Technician, today Shambh Chaur Bachkar 5 minute paraya ga."
+    },
+    {
+      "name": "english_in-am-relative",
+      "language": "english_in",
+      "text": "The technician will arrive at five minutes past six in the morning today.",
+      "style": "relative",
+      "expected_local_time_24h": "06:05",
+      "voice": "Ahana",
+      "duration_s": 3.9,
+      "full_sha256": "21dc19caa05351ed82d2ede1b6939814817a3ab4b6ccd313ef8e022ce5714ec0",
+      "phone_sha256": "c5af8326ade9ada9170f7fc7138ee979bcd91e38c7f5779bfe9cac61d18108c8",
+      "swift": "The technician will arrive at 5 minutes past 6 in the morning today.",
+      "whisper_tiny": "The technician will arrive at 5 minutes past 6 in the morning today."
+    },
+    {
+      "name": "english_in-pm-relative",
+      "language": "english_in",
+      "text": "The technician will arrive at five minutes past four in the afternoon today.",
+      "style": "relative",
+      "expected_local_time_24h": "16:05",
+      "voice": "Ahana",
+      "duration_s": 4.2,
+      "full_sha256": "e072800a4df1a50f387c0a7738e668094231daaddf768230e613fa17f7663b07",
+      "phone_sha256": "9d1f512fc2cd66a30d35a2a5c1e2dfca5b410b6ed5f5181fc9fb64b4bf97738a",
+      "swift": "Technician will arrive at 5 minutes past 4 in the afternoon today.",
+      "whisper_tiny": "The technician will arrive at 5 minutes past 4 in the afternoon today."
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "development_source": "861557a76ee7b51465519a6147d7e749de7b763d",
+  "phone_conversion": "mono 8000 Hz; highpass 300 Hz, lowpass 3400 Hz; G.711 mu-law",
+  "frontend": [
+    {
+      "name": "hindi_in-am-digits",
+      "normalized": "तकनीशियन आज छह बजकर पाँच मिनट पर आएगा।",
+      "phonemes": "tˌəknˈiːʃɪjˌən ˈaːɟ cʰˈʌh bˈʌɟəkˌəɾ pˈãnc mˈɪnəʈ pˈʌɾ aːˈeːɡaː."
+    },
+    {
+      "name": "hindi_in-am-spoken",
+      "normalized": "तकनीशियन आज सुबह छह बजकर पाँच मिनट पर आएगा।",
+      "phonemes": "tˌəknˈiːʃɪjˌən ˈaːɟ sˈʊbəh cʰˈʌh bˈʌɟəkˌəɾ pˈãnc mˈɪnəʈ pˈʌɾ aːˈeːɡaː."
+    },
+    {
+      "name": "hindi_in-pm-digits",
+      "normalized": "तकनीशियन आज सोलह बजकर पाँच मिनट पर आएगा।",
+      "phonemes": "tˌəknˈiːʃɪjˌən ˈaːɟ sˈoːləh bˈʌɟəkˌəɾ pˈãnc mˈɪnəʈ pˈʌɾ aːˈeːɡaː."
+    },
+    {
+      "name": "hindi_in-pm-spoken",
+      "normalized": "तकनीशियन आज शाम चार बजकर पाँच मिनट पर आएगा।",
+      "phonemes": "tˌəknˈiːʃɪjˌən ˈaːɟ ʃˈaːm cˈaːɾ bˈʌɟəkˌəɾ pˈãnc mˈɪnəʈ pˈʌɾ aːˈeːɡaː."
+    },
+    {
+      "name": "english_in-am-digits",
+      "normalized": "The technician will arrive at six five today.",
+      "phonemes": "ðə tɛknˈɪʃən wɪl əɹˈIv æt sˈɪks fˈIv tədˈA."
+    },
+    {
+      "name": "english_in-am-spoken",
+      "normalized": "The technician will arrive at six oh five in the morning today.",
+      "phonemes": "ðə tɛknˈɪʃən wɪl əɹˈIv æt sˈɪks ˈO fˈIv ɪn ðə mˈɔɹnɪŋ tədˈA."
+    },
+    {
+      "name": "english_in-pm-digits",
+      "normalized": "The technician will arrive at sixteen five today.",
+      "phonemes": "ðə tɛknˈɪʃən wɪl əɹˈIv æt sˌɪkstˈin fˈIv tədˈA."
+    },
+    {
+      "name": "english_in-pm-spoken",
+      "normalized": "The technician will arrive at four oh five in the afternoon today.",
+      "phonemes": "ðə tɛknˈɪʃən wɪl əɹˈIv æt fˈɔɹ ˈO fˈIv ɪn ði ˌæftəɹnˈun tədˈA."
+    },
+    {
+      "name": "hinglish_in-am-digits",
+      "normalized": "Technician आज छह बजकर पाँच मिनट पर आएगा।",
+      "phonemes": "tɛknˈɪʃən ˈaːɟ cʰˈʌh bˈʌɟəkˌəɾ pˈãnc mˈɪnəʈ pˈʌɾ aːˈeːɡaː."
+    },
+    {
+      "name": "hinglish_in-am-spoken",
+      "normalized": "Technician आज सुबह छह बजकर पाँच मिनट पर आएगा।",
+      "phonemes": "tɛknˈɪʃən ˈaːɟ sˈʊbəh cʰˈʌh bˈʌɟəkˌəɾ pˈãnc mˈɪnəʈ pˈʌɾ aːˈeːɡaː."
+    },
+    {
+      "name": "hinglish_in-pm-digits",
+      "normalized": "Technician आज सोलह बजकर पाँच मिनट पर आएगा।",
+      "phonemes": "tɛknˈɪʃən ˈaːɟ sˈoːləh bˈʌɟəkˌəɾ pˈãnc mˈɪnəʈ pˈʌɾ aːˈeːɡaː."
+    },
+    {
+      "name": "hinglish_in-pm-spoken",
+      "normalized": "Technician आज शाम चार बजकर पाँच मिनट पर आएगा।",
+      "phonemes": "tɛknˈɪʃən ˈaːɟ ʃˈaːm cˈaːɾ bˈʌɟəkˌəɾ pˈãnc mˈɪnəʈ pˈʌɾ aːˈeːɡaː."
+    },
+    {
+      "name": "english_in-am-relative",
+      "normalized": "The technician will arrive at five minutes past six in the morning today.",
+      "phonemes": "ðə tɛknˈɪʃən wɪl əɹˈIv æt fˈIv mˈɪnəts pˈæst sˈɪks ɪn ðə mˈɔɹnɪŋ tədˈA."
+    },
+    {
+      "name": "english_in-pm-relative",
+      "normalized": "The technician will arrive at five minutes past four in the afternoon today.",
+      "phonemes": "ðə tɛknˈɪʃən wɪl əɹˈIv æt fˈIv mˈɪnəts pˈæst fˈɔɹ ɪn ði ˌæftəɹnˈun tədˈA."
+    }
+  ],
+  "observations": {
+    "english_digits": "Pinned frontend expands 06:05 to six five and 16:05 to sixteen five, without an explicit daypart. Readback was not a reliable clock representation.",
+    "english_oh": "The frontend retained oh and the named daypart, but the offline recognizers still disagreed on exact clock times.",
+    "english_minutes_past": "Both offline recognizers recovered the requested clock time and the named daypart for both five-minutes-past controls.",
+    "hindi_and_hinglish": "The frontend retained the hour and minutes for both digit forms, but 06:05 omitted the daypart and recognizer readbacks varied.",
+    "limits": "One preview voice on fictional lines, using a cloud CPU and automatic recognizers. No native listening, production voice rights, factory performance, or release acceptance. No runtime or automatic wording change."
+  }
+}

@@ -127,6 +127,14 @@ If Studio says **Could not start the Flash preview** (HTTP 503, `flash_preview_s
 
 If Studio reports a local synthesis error, that request does not create a new WAV download. A retained WAV for the same unchanged inputs is labelled **Previous take**; changing the script, language or voice removes it. An incomplete or invalid worker response retires that worker; retrying starts a fresh one without restarting the browser or Rust server. If the error repeats, check the server log and the pinned Python/model setup rather than repeatedly retrying.
 
+For exact appointment times in Indian English, try **five minutes past six in the morning**
+rather than `06:05` or **six oh five**. On Ahana, the Flash text normalizer read `06:05`
+as **six five** and `16:05` as **sixteen five**. Two offline recognizers agreed on both
+tested **minutes past** examples, but disagreed on the **oh** wording. For Hindi and
+Hinglish, state the daypart explicitly and listen back before using a time.
+[See the 14-clip phone-band check](evidence/tts_flash_clock_minutes.json).
+This is wording to try, not a guarantee; Studio does not rewrite the time.
+
 ## Repeatable evidence
 
 In a second terminal, run from the repository root:
