@@ -246,7 +246,11 @@ pub enum SessionEvent {
 
 impl AudioSession {
     pub fn new(threshold: u16) -> Result<Self, SessionError> {
-        Ok(Self { clock: TurnClock::default(), detector: crate::vad::EndpointDetector::new(threshold)?, closed: false })
+        Self::with_vad_config(crate::vad::VadConfig::baseline(threshold))
+    }
+
+    pub fn with_vad_config(config: crate::vad::VadConfig) -> Result<Self, SessionError> {
+        Ok(Self { clock: TurnClock::default(), detector: crate::vad::EndpointDetector::with_config(config)?, closed: false })
     }
 
     pub fn clock(&self) -> &TurnClock { &self.clock }
@@ -333,8 +337,12 @@ impl SessionPool {
     }
 
     pub fn try_open(&self, threshold: u16) -> Result<AdmittedSession, AdmissionError> {
+        self.try_open_with_vad(crate::vad::VadConfig::baseline(threshold))
+    }
+
+    pub fn try_open_with_vad(&self, config: crate::vad::VadConfig) -> Result<AdmittedSession, AdmissionError> {
         let permit = self.permits.clone().try_acquire_owned().map_err(|_| AdmissionError::Unavailable)?;
-        Ok(AdmittedSession { session: AudioSession::new(threshold)?, _permit: permit })
+        Ok(AdmittedSession { session: AudioSession::with_vad_config(config)?, _permit: permit })
     }
 
     pub fn available(&self) -> usize { self.permits.available_permits() }
