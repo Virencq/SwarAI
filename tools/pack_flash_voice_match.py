@@ -10,6 +10,8 @@ import struct
 import wave
 
 from pack_flash_listening import digest, phone_audio, read_manifest
+
+LEVEL_MATCH_METHOD = "active-rms-20ms-relative-gate-attenuation-only"
 from smoke_flash_preview import DEFAULT_CORPUS, VOICES
 
 # The two references use the same sentence; the target says a different
@@ -209,7 +211,7 @@ def render(source, output, rng, *, full=False, match_levels=False):
     (output / "listen.html").write_text(page, encoding="utf-8")
     key = {"schema": schema, "pack": pack, "rounds": rounds}
     if match_levels:
-        key["level_matching"] = "active-rms-20ms-relative-gate-attenuation-only"
+        key["level_matching"] = LEVEL_MATCH_METHOD
     (output / "key.json").write_text(json.dumps(key, indent=2) + "\n", encoding="utf-8")
 
 

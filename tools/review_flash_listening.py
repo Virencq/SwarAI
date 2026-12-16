@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 from pack_flash_listening import digest
-from pack_flash_voice_match import FULL_LANGUAGE_PAIRS
+from pack_flash_voice_match import FULL_LANGUAGE_PAIRS, LEVEL_MATCH_METHOD
 from smoke_flash_preview import CORPORA, DEFAULT_CORPUS, LINES, VOICES, prompt_for
 
 CLIP_IDS = tuple(f"{group}{number}" for group in "ABC" for number in range(1, 5))
@@ -166,7 +166,23 @@ def pair_voice_matches(key, results):
         raise ValueError("Voice-match key is not balanced across references")
     if full and any(sides != {"A", "B"} for sides in voice_sides.values()):
         raise ValueError("A voice always uses the same answer position")
-    return {"schema": schema, "pack": pack, "assessment": "human_review_required", "rounds": reviewed}
+    # Never use an overall score to hide a confusing same-gender pair.
+    # These are descriptive counts only; rounds can reuse the same clips.
+    by_voice_pair = {}
+    for row in reviewed:
+        voices = tuple(sorted(row["reference_voices"].values()))
+        counts = by_voice_pair.setdefault(voices, {"match": 0, "different": 0, "unsure": 0})
+        counts[row["result"]] += 1
+    mode = key.get("level_matching")
+    if mode is not None and mode != LEVEL_MATCH_METHOD:
+        raise ValueError("Unrecognized level-matching method in the key")
+    return {
+        "schema": schema, "pack": pack, "assessment": "human_review_required",
+        "key_level_matching": mode,
+        "by_voice_pair": [{"voices": list(voices), **counts}
+                          for voices, counts in sorted(by_voice_pair.items())],
+        "rounds": reviewed,
+    }
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

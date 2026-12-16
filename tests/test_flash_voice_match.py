@@ -134,6 +134,23 @@ class VoiceMatchTests(unittest.TestCase):
         self.assertEqual(report["assessment"], "human_review_required")
         self.assertEqual([row["result"] for row in report["rounds"]], ["unsure", "different", "match", "match"])
 
+    def test_review_keeps_male_confusion_separate_from_female_matches(self):
+        key, results = self.matched_key(full=True)
+        for row, answer in zip(key["rounds"], results["answers"], strict=True):
+            if not row["clips"]["X"]["voice"].startswith("m"):
+                continue
+            if row["clips"]["X"]["voice"] == VOICES[2]:
+                answer["choice"] = "unsure"
+            else:
+                answer["choice"] = "B" if row["correct"] == "A" else "A"
+        report = pair_voice_matches(key, results)
+        self.assertEqual(report["by_voice_pair"], [
+            {"voices": list(VOICES[:2]), "match": 6, "different": 0, "unsure": 0},
+            {"voices": list(VOICES[2:]), "match": 0, "different": 3, "unsure": 3},
+        ])
+        self.assertIsNone(report["key_level_matching"])
+        self.assertEqual(report["assessment"], "human_review_required")
+
     def test_review_rejects_wrong_pack_and_duplicate_incomplete_or_invalid_answers(self):
         key, results = self.matched_key()
         for bad in (

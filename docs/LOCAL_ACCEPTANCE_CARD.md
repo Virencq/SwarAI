@@ -104,8 +104,12 @@ python3 tools/review_flash_listening.py --voice-match --key ./flash-voice-match/
 ```
 
 Use the actual download path for `--results`. The tool rejects a different
-pack or missing rounds, and keeps **Unsure** separate from a mismatch. It
-does not approve a voice. A guess or an unsure answer is not evidence that
+pack or missing rounds, and keeps **Unsure** separate from a mismatch. Start
+with `by_voice_pair` in the private report: it lists the two male and two
+female candidates separately, so successful matches on one pair don't hide
+confusion on the other. `key_level_matching` records the optional setting
+declared by the key, not a measurement of perceived loudness. The report does
+not approve a voice. A guess or an unsure answer is not evidence that
 the voices can be distinguished.
 The tool refuses the different-line corpus for this check because it would
 give A and B different lines. No files are uploaded. Four rounds screen for
