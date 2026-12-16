@@ -1,6 +1,11 @@
 "use strict";
 const $=id=>document.getElementById(id);
 let session="",generation=0, busy=false;
+const sessionKey="swarai.customer.session",viewKey="swarai.customer.view",orgKey="swarai.customer.org";
+function stored(key){try{return sessionStorage.getItem(key)||"";}catch{return "";}}
+function remember(key,value){try{if(value)sessionStorage.setItem(key,value);else sessionStorage.removeItem(key);}catch{}}
+function validSession(value){return typeof value==="string"&&/^[a-f0-9]{64}$/i.test(value);}
+
 const status=message=>$("notice").textContent=message;
 const settings="Base URL: "+location.origin+"/v1\nProvider: Speaches\nTTS model: swarai-tts\nSTT model: swarai-stt\nVoice: charvi or satvik\nSTT language: auto\nSpeed: 1.0\nAPI key: your generated key";
 $("configuration").textContent=settings;
@@ -21,6 +26,7 @@ function authView(view){
 }
 function workspaceView(view){
  if(!["overview","keys","docs"].includes(view)||!session)return;
+ remember(viewKey,view);
  for(const name of ["overview","keys","docs"])$("view-"+name).hidden=name!==view;
  for(const button of document.querySelectorAll(".navitem[data-view]")){
   if(button.dataset.view===view)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
@@ -47,7 +53,7 @@ for(const button of document.querySelectorAll("[data-auth]"))button.addEventList
 for(const button of document.querySelectorAll("[data-view]"))button.addEventListener("click",()=>workspaceView(button.dataset.view));
 $("refreshHealth").onclick=()=>void run(refreshHealth);
 function clearSecret(){$("secret").value="";if($("newKey").open)$("newKey").close();}
-function reset(){generation++;session="";clearSecret();$("workspace").hidden=true;$("studioLink").hidden=true;$("logout").hidden=true;$("access").hidden=false;$("keys").replaceChildren();$("org").replaceChildren();$("keyCount").textContent="—";$("orgName").textContent="Workspace";$("ttsStatus").textContent="Checking…";$("sttStatus").textContent="Checking…";$("engineStatus").textContent="Checking local API configuration.";authView("login");}
+function reset(){generation++;session="";for(const key of [sessionKey,viewKey,orgKey])remember(key,"");clearSecret();$("workspace").hidden=true;$("studioLink").hidden=true;$("logout").hidden=true;$("access").hidden=false;$("keys").replaceChildren();$("org").replaceChildren();$("keyCount").textContent="—";$("orgName").textContent="Workspace";$("ttsStatus").textContent="Checking…";$("sttStatus").textContent="Checking…";$("engineStatus").textContent="Checking local API configuration.";authView("login");}
 function setBusy(value){busy=value;for(const el of document.querySelectorAll("button,select,input"))el.disabled=value;}
 async function run(action){if(busy)return;setBusy(true);try{await action();}catch(e){status(e.message);}finally{setBusy(false);}}
 function bindForm(id,action){$(id).addEventListener("submit",e=>{e.preventDefault();void run(action);});}
@@ -75,16 +81,25 @@ async function refreshKeys(){
   $("keys").append(row);
  }
 }
+async function enterWorkspace(restore=false){
+ try{
+  const me=await api("/account/me",{authenticated:true});
+  $("org").replaceChildren();
+  for(const org of me.organizations||[]){if(!["owner","admin"].includes(org.role))continue;$("org").append(new Option(org.name,org.id));}
+  if(!$("org").options.length)throw Error("No organization with API key management permissions.");
+  const preferred=restore?stored(orgKey):"";
+  if(Array.from($("org").options).some(option=>option.value===preferred))$("org").value=preferred;
+  remember(orgKey,$("org").value);
+  $("access").hidden=true;$("workspace").hidden=false;$("studioLink").hidden=false;$("logout").hidden=false;
+  updateOrg();const previous=restore?stored(viewKey):"";workspaceView(["overview","keys","docs"].includes(previous)?previous:"overview");
+  await refreshKeys();await refreshHealth();remember(sessionKey,session);status(restore?"":"Signed in.");
+ }catch(e){reset();throw e;}
+}
 bindForm("login",async()=>{
  const password=$("password").value;$("password").value="";
  const result=await api("/account/login",{method:"POST",body:{email:$("email").value,password}});
- session=result.session_token;
- try{const me=await api("/account/me",{authenticated:true});
- $("org").replaceChildren();
- for(const org of me.organizations||[]){if(!["owner","admin"].includes(org.role))continue;const option=new Option(org.name,org.id);$("org").append(option);}
- if(!$("org").options.length)throw Error("No organization with API key management permissions.");
- $("access").hidden=true;$("workspace").hidden=false;$("studioLink").hidden=false;$("logout").hidden=false;updateOrg();workspaceView("overview");await refreshKeys();await refreshHealth();status("Signed in. Session credentials stay in this tab only.");
- }catch(e){reset();throw e;}
+ if(!validSession(result.session_token))throw Error("Invalid session response.");
+ session=result.session_token;await enterWorkspace();
 });
 bindForm("signup",async()=>{
  const password=$("signupPassword").value;$("signupPassword").value="";
@@ -101,7 +116,7 @@ bindForm("issue",async()=>{
  $("secret").value=result.token;$("newKey").showModal();$("secret").focus();$("secret").select();$("label").value="";status("Key created. Copy it now.");
  await refreshKeys();
 });
-$("org").onchange=()=>void run(async()=>{clearSecret();updateOrg();await refreshKeys();});
+$("org").onchange=()=>void run(async()=>{clearSecret();remember(orgKey,$("org").value);updateOrg();await refreshKeys();});
 $("refresh").onclick=()=>void run(refreshKeys);
 $("logout").onclick=()=>void run(async()=>{try{await api("/account/logout",{method:"POST",authenticated:true});reset();status("Signed out.");}catch(e){reset();throw Error("Local session cleared; server logout not confirmed. "+e.message);}});
 $("dismissKey").onclick=()=>{if(confirm("Have you saved this key? It cannot be retrieved after closing."))clearSecret();};
@@ -109,5 +124,9 @@ $("newKey").addEventListener("cancel",e=>e.preventDefault());
 async function copy(value){try{await navigator.clipboard.writeText(value);status("Copied.");}catch{status("Clipboard unavailable. Select and copy the text manually.");}}
 $("copyKey").onclick=()=>{const value=$("secret").value;if(!value)return;void copy(value);};
 $("copyConfig").onclick=()=>void copy(settings);
-window.addEventListener("pagehide",reset);
+window.addEventListener("pagehide",clearSecret);
+window.addEventListener("pageshow",event=>{if(event.persisted)location.reload();});
+const restored=stored(sessionKey);
+if(validSession(restored)){session=restored;status("Restoring your workspace…");void run(()=>enterWorkspace(true));}
+else if(restored)remember(sessionKey,"");
 void api("/account/browser-config").then(config=>{$("signupPanel").hidden=!config.registration_enabled;if(!config.browser_login_enabled)status("Browser account access is not configured. Contact your administrator.");if(config.registration_enabled===false&&$("login").hidden&&$("verify").hidden)authView("login");}).catch(e=>status(e.message));
