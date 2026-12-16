@@ -79,9 +79,19 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
 The launcher binds only to `127.0.0.1:8787`, enables browser registration and scoped API authorization, and creates a persistent identity database under `%LOCALAPPDATA%\SwarAI` by default. It generates a random operator key and protects it using Windows DPAPI for the current Windows user. Do not commit, publish, or share this key. To retrieve it locally, run `.\tools\start-saas.ps1 -OperatorKeyOnly` in another terminal.
 
 - Customer sign-in and registration: http://127.0.0.1:8787/ (or /developers).
-- Admin dashboard: http://127.0.0.1:8787/admin (operator key, not a customer password).
+- Admin dashboard: http://127.0.0.1:8787/admin (separate administrator email and password; operator key remains available for local recovery).
 - Studio: http://127.0.0.1:8787/studio (apply a scoped customer API key to make speech requests).
 - Voice administration: http://127.0.0.1:8787/admin/voices.
+
+Create a separate administrator account once, with the server stopped:
+
+```powershell
+.\tools\start-saas.ps1 -ConfigureAdmin
+```
+
+Use a new administrator email (not an existing customer email) and a password of at least 12 characters. The CLI creates a privileged account in the configured identity database; public registration never grants administrator privileges. Then start the server normally and sign in at /admin. The administrator workspace includes customer records, organization and key management, activation, voice settings and runtime diagnostics.
+
+Customer and administrator password sessions now survive a reload of the same browser tab. Each is stored separately in browser sessionStorage and validated against the server when restored; the server's existing 12-hour expiration and explicit logout still apply. The selected customer workspace and dashboard section are restored. Operator recovery keys, generated API key secrets and verification codes are not persisted in browser storage. This is a local preview session design; production hardening (including HttpOnly cookie sessions or equivalent) remains a release gate.
 
 Register an email, organization and password (12 characters minimum). In Admin, issue a verification code for the pending account and securely deliver it to the mailbox owner. Confirm the code on the customer page, sign in, and create a scoped API key. Copy the key when shown; it cannot be recovered later. For a local test, the same operator may verify their own account. No automatic email sending or password reset is provided yet.
 
