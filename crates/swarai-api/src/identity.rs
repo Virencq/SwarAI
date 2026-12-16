@@ -338,14 +338,63 @@ pub fn authorize_studio_session(db: &Connection, session: &str, org: &str) -> ru
     can_manage_keys(db,&user,org)
 }
 
+// Optional server-held recovery secret, independent of operator authentication.
+// New keys are HMAC-derived from a random record ID; only their hash is stored.
+pub fn recovery_secret() -> rusqlite::Result<Option<[u8;32]>> {
+    let value=match std::env::var("SWARAI_KEY_RECOVERY_SECRET") {
+        Ok(value)=>value,
+        Err(std::env::VarError::NotPresent)=>return Ok(None),
+        Err(_)=>return Err(rusqlite::Error::InvalidQuery),
+    };
+    if value.len()!=64 || !value.bytes().all(|b|b.is_ascii_hexdigit()) { return Err(rusqlite::Error::InvalidQuery); }
+    let mut key=[0u8;32];
+    for (i,byte) in key.iter_mut().enumerate() {
+        *byte=u8::from_str_radix(&value[i*2..i*2+2],16).map_err(|_|rusqlite::Error::InvalidQuery)?;
+    }
+    Ok(Some(key))
+}
+
+fn derived_api_key(secret: &[u8;32], org: &str, id: &str) -> String {
+    use hmac::{Hmac,Mac};
+    let mut mac=Hmac::<Sha256>::new_from_slice(secret).expect("HMAC accepts a 32-byte key");
+    mac.update(b"swarai/api-key/v1\0");
+    mac.update(org.as_bytes());
+    mac.update(b"\0");
+    mac.update(id.as_bytes());
+    let bytes=mac.finalize().into_bytes();
+    let hex:String=bytes.iter().map(|b|format!("{b:02x}")).collect();
+    format!("swk_{hex}")
+}
+
+pub fn recoverable_api_key(secret: Option<&[u8;32]>, org: &str, id: &str, digest: &[u8]) -> Option<String> {
+    let candidate=derived_api_key(secret?,org,id);
+    // Legacy random tokens, and tokens from a different recovery secret,
+    // cannot be reconstructed. Verify against the original stored hash.
+    let expected=token_digest(&candidate);
+    if digest.len()!=expected.len() { return None; }
+    let difference=expected.iter().zip(digest).fold(0u8,|acc,(a,b)|acc|(*a^*b));
+    (std::hint::black_box(difference)==0).then_some(candidate)
+}
+
+pub fn copy_api_key(db: &Connection, session: &str, org: &str, id: &str, secret: Option<&[u8;32]>) -> rusqlite::Result<Option<String>> {
+    let Some(user)=session_user(db,session)? else { return Ok(None); };
+    if !can_manage_keys(db,&user,org)? { return Ok(None); }
+    let digest:Option<Vec<u8>>=db.query_row("SELECT token_hash FROM api_keys WHERE id=?1 AND organization_id=?2 AND revoked_at IS NULL AND deleted_at IS NULL AND (expires_at IS NULL OR expires_at>?3)",rusqlite::params![id,org,unix_now()?],|r|r.get(0)).optional()?;
+    Ok(digest.and_then(|digest|recoverable_api_key(secret,org,id,&digest)))
+}
+
 pub fn issue_api_key(db: &mut Connection, session: &str, org: &str, label: &str, scopes: &[String], ttl_seconds: i64) -> rusqlite::Result<Option<IssuedKey>> {
+    issue_api_key_with_recovery(db,session,org,label,scopes,ttl_seconds,recovery_secret()?.as_ref())
+}
+
+fn issue_api_key_with_recovery(db: &mut Connection, session: &str, org: &str, label: &str, scopes: &[String], ttl_seconds: i64, recovery: Option<&[u8;32]>) -> rusqlite::Result<Option<IssuedKey>> {
     let label=label.trim();
     if label.is_empty() || label.len()>100 || label.chars().any(char::is_control) || scopes.is_empty() || scopes.len()>4 || scopes.iter().any(|s| !KEY_SCOPES.contains(&s.as_str())) || !(60..=31536000).contains(&ttl_seconds) { return Ok(None); }
     let tx=db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
     let Some(user)=session_user(&tx,session)? else { return Ok(None); };
     if !can_manage_keys(&tx,&user,org)? { return Ok(None); }
     let id=new_token().map_err(|_| rusqlite::Error::InvalidQuery)?;
-    let token=format!("swk_{}",new_token().map_err(|_| rusqlite::Error::InvalidQuery)?);
+    let token=match recovery { Some(secret)=>derived_api_key(secret,org,&id), None=>format!("swk_{}",new_token().map_err(|_| rusqlite::Error::InvalidQuery)?) };
     let now=unix_now()?;
     tx.execute("INSERT INTO api_keys(id,organization_id,created_by,token_hash,label,created_at,expires_at) VALUES (?1,?2,?3,?4,?5,?6,?7)",rusqlite::params![id,org,user,token_digest(&token).as_slice(),label,now,now+ttl_seconds])?;
     for scope in scopes { tx.execute("INSERT OR IGNORE INTO api_key_scopes(key_id,scope) VALUES (?1,?2)",rusqlite::params![id,scope])?; }
@@ -410,4 +459,27 @@ mod api_key_tests {
         let remaining:i64=db.query_row("SELECT COUNT(*) FROM api_keys WHERE organization_id=?1 AND deleted_at IS NULL",[&a.organization_id],|r|r.get(0)).unwrap();
         assert_eq!(remaining,0);
     }
+}
+
+
+#[test]
+fn recovered_key_matches_original_and_respects_tenant_and_revocation() {
+    let mut db=Connection::open_in_memory().unwrap();
+    initialize(&db).unwrap();
+    let a=register(&mut db,"copy@example.com","long test password","A").unwrap();
+    let b=register(&mut db,"other@example.com","long test password","B").unwrap();
+    db.execute("UPDATE users SET email_verified_at=1",[]).unwrap();
+    let sa=login(&db,"copy@example.com","long test password").unwrap().unwrap();
+    let sb=login(&db,"other@example.com","long test password").unwrap().unwrap();
+    let scopes=vec!["speech:write".to_owned()];
+    let secret=[42u8;32];
+    let key=issue_api_key_with_recovery(&mut db,&sa,&a.organization_id,"copy",&scopes,3600,Some(&secret)).unwrap().unwrap();
+    let legacy=issue_api_key_with_recovery(&mut db,&sa,&a.organization_id,"legacy",&scopes,3600,None).unwrap().unwrap();
+    assert_eq!(copy_api_key(&db,&sa,&a.organization_id,&key.id,Some(&secret)).unwrap(),Some(key.token.clone()));
+    assert!(copy_api_key(&db,&sa,&a.organization_id,&legacy.id,Some(&secret)).unwrap().is_none());
+    assert!(copy_api_key(&db,&sb,&a.organization_id,&key.id,Some(&secret)).unwrap().is_none());
+    assert!(copy_api_key(&db,&sa,&a.organization_id,&key.id,Some(&[43u8;32])).unwrap().is_none());
+    assert!(copy_api_key(&db,&sa,&a.organization_id,&key.id,None).unwrap().is_none());
+    assert!(revoke_api_key(&mut db,&sa,&a.organization_id,&key.id).unwrap());
+    assert!(copy_api_key(&db,&sa,&a.organization_id,&key.id,Some(&secret)).unwrap().is_none());
 }
