@@ -18,7 +18,7 @@ main{max-width:1050px;margin:0 auto;padding:36px 22px 70px}.top{display:flex;ali
 <section class="panel"><h2>Text to speech</h2><p>Generate a WAV voice sample from text.</p>
 <label for="ttsText">Text</label><textarea id="ttsText" maxlength="4000" placeholder="नमस्ते! आज आप कैसे हैं?"></textarea>
 <div class="row"><div><label for="ttsLang">Language</label><select id="ttsLang"><option value="hi">Hindi</option><option value="en">English</option></select></div><div><label for="ttsVoice">Voice</label><select id="ttsVoice"><option value="">Loading voices…</option></select></div></div>
-<button id="speak">Generate speech</button><div id="ttsResult" class="result" role="status"></div><audio id="player" controls hidden></audio>
+<button id="speak">Generate speech</button><div id="ttsResult" class="result" role="status"></div><audio id="player" controls preload="auto" hidden></audio><div id="ttsActions" class="row" hidden><button id="playSpeech" type="button" class="secondary">Play / replay</button><button id="downloadSpeech" type="button" class="secondary">Download WAV</button></div><div id="playbackStatus" class="hint" role="status" aria-live="polite"></div>
 </section>
 <section class="panel"><h2>Speech to text</h2><p>Transcribe an uncompressed PCM WAV recording.</p>
 <label for="audioFile">Choose WAV audio</label><input id="audioFile" type="file" accept=".wav,audio/wav">
@@ -38,7 +38,66 @@ function authHeaders(headers={}){return studioKey?{...headers,Authorization:'Bea
 $('applyKey').onclick=()=>{studioKey=$('studioKey').value.trim();$('studioKey').value='';$('keyStatus').textContent=studioKey?'Key applied for this page only':'Local preview mode';void loadVoiceCatalog();};
 $('clearKey').onclick=()=>{studioKey='';$('studioKey').value='';$('keyStatus').textContent='Local preview mode';$('rtStop').click();void loadVoiceCatalog();};
 async function refreshHealth(){try{const r=await fetch('/health',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const h=await r.json();$('dot').className='dot ok';$('health').textContent='API online';$('details').textContent='API: '+h.status+'\nVersion: '+h.version+'\nTTS configured: '+(h.tts_configured?'Yes':'No')+'\nSTT configured: '+(h.stt_configured?'Yes':'No');}catch(e){$('dot').className='dot';$('health').textContent='API unavailable';$('details').textContent='Could not reach /health. '+e.message;}}
-$('speak').addEventListener('click',async()=>{const b=$('speak'),out=$('ttsResult'),text=$('ttsText').value.trim();$('player').hidden=true;if(!text){out.textContent='Enter text first.';return}b.disabled=true;out.textContent='Generating audio…';try{const r=await fetch('/v1/audio/speech',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({text,language:$('ttsLang').value,voice:$('ttsVoice').value})});if(!r.ok){const e=await r.json().catch(()=>({message:'Request failed'}));throw Error(e.message||r.statusText)}const contentType=(r.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();if(contentType!=='audio/wav'&&contentType!=='audio/x-wav')throw Error('Server returned '+(contentType||'an unknown content type')+' instead of WAV audio.');const blob=await r.blob();if(!blob.size)throw Error('Server returned an empty WAV response.');if(playerObjectUrl)URL.revokeObjectURL(playerObjectUrl);playerObjectUrl=URL.createObjectURL(blob);$('player').src=playerObjectUrl;$('player').hidden=false;out.textContent='Audio generated · '+Math.round(blob.size/1024)+' KB';}catch(e){out.textContent='TTS error: '+e.message}finally{b.disabled=false}});
+const player=$('player'),playbackStatus=$('playbackStatus');
+function clearSpeechAudio(){
+ player.pause();player.removeAttribute('src');player.load();player.hidden=true;$('ttsActions').hidden=true;
+ if(playerObjectUrl){URL.revokeObjectURL(playerObjectUrl);playerObjectUrl=null;}
+ playbackStatus.textContent='';
+}
+function wavSignal(buffer){
+ const view=new DataView(buffer);
+ const tag=offset=>String.fromCharCode(...new Uint8Array(buffer,offset,4));
+ if(view.byteLength<12||tag(0)!=='RIFF'||tag(8)!=='WAVE')throw Error('Invalid WAV header.');
+ let format=null,data=null;
+ for(let offset=12;offset+8<=view.byteLength;){
+  const type=tag(offset),length=view.getUint32(offset+4,true),start=offset+8,end=start+length;
+  if(end>view.byteLength)throw Error('Truncated WAV audio.');
+  if(type==='fmt '&&length>=16)format={encoding:view.getUint16(start,true),channels:view.getUint16(start+2,true),rate:view.getUint32(start+4,true),bits:view.getUint16(start+14,true)};
+  if(type==='data')data={start,end,length};
+  offset=end+(length%2);
+ }
+ if(!format||!data||format.encoding!==1||format.bits!==16||!format.channels||!format.rate||data.length<2||data.length%(format.channels*2)!==0)throw Error('No valid 16-bit PCM audio samples.');
+ let peak=0;
+ for(let i=data.start;i+1<data.end;i+=2)peak=Math.max(peak,Math.abs(view.getInt16(i,true)));
+ return {peak,duration:data.length/(format.channels*2*format.rate)};
+}
+async function playSpeech(){
+ const url=playerObjectUrl;
+ if(!url)return;
+ try{
+  player.muted=false;player.volume=1;
+  if(player.ended)player.currentTime=0;
+  await player.play();
+  if(url===playerObjectUrl)playbackStatus.textContent='Playing generated speech.';
+ }catch(e){
+  if(url===playerObjectUrl)playbackStatus.textContent=e.name==='NotAllowedError'?'Browser blocked automatic playback. Click Play / replay.':'Playback failed: '+e.message+'. Download the WAV to test it outside the browser.';
+ }
+}
+player.addEventListener('error',()=>{if(playerObjectUrl)playbackStatus.textContent='Browser could not decode or play the WAV (media error '+(player.error?.code||'unknown')+'). Download the file to test it.';});
+player.addEventListener('ended',()=>{if(playerObjectUrl)playbackStatus.textContent='Playback finished. Select Play / replay to listen again.';});
+$('playSpeech').onclick=()=>{if(playerObjectUrl){player.currentTime=0;void playSpeech();}};
+$('downloadSpeech').onclick=()=>{if(!playerObjectUrl)return;const link=document.createElement('a');link.href=playerObjectUrl;link.download='swarai-speech.wav';document.body.append(link);link.click();link.remove();};
+$('speak').addEventListener('click',async()=>{
+ const b=$('speak'),out=$('ttsResult'),text=$('ttsText').value.trim();
+ clearSpeechAudio();
+ if(!text){out.textContent='Enter text first.';return;}
+ b.disabled=true;out.textContent='Generating audio…';
+ try{
+  const r=await fetch('/v1/audio/speech',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({text,language:$('ttsLang').value,voice:$('ttsVoice').value,response_format:'wav'}),cache:'no-store'});
+  if(!r.ok){const e=await r.json().catch(()=>({message:'Request failed'}));throw Error(e.message||r.statusText);}
+  const contentType=(r.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
+  if(contentType!=='audio/wav'&&contentType!=='audio/x-wav')throw Error('Server returned '+(contentType||'an unknown content type')+' instead of WAV audio.');
+  const buffer=await r.arrayBuffer(),signal=wavSignal(buffer);
+  const blob=new Blob([buffer],{type:'audio/wav'});
+  playerObjectUrl=URL.createObjectURL(blob);player.src=playerObjectUrl;player.hidden=false;$('ttsActions').hidden=false;player.load();
+  const summary=signal.duration.toFixed(2)+' s · '+Math.round(blob.size/1024)+' KB';
+  if(signal.peak===0){out.textContent='Model returned silent audio · '+summary;playbackStatus.textContent='The WAV contains only zero-valued samples. Test the model runtime independently.';return;}
+  out.textContent='Audio generated · '+summary+' · peak '+(20*Math.log10(signal.peak/32768)).toFixed(1)+' dBFS';
+  if(signal.peak<32){playbackStatus.textContent='The generated audio level is extremely low. Download the WAV to inspect the model output.';return;}
+  void playSpeech();
+ }catch(e){out.textContent='TTS error: '+e.message;}finally{b.disabled=false;}
+});
+window.addEventListener('pagehide',clearSpeechAudio);
 let recordedWav=null,mediaRecorder=null,recordedChunks=[],recordLimitTimer=null,activeMicrophoneStream=null,sttAudioUrl=null,sttPlaybackEnd=null;
 $('audioFile').addEventListener('change',()=>{recordedWav=null;if($('audioFile').files[0])$('recordStatus').textContent='Using selected WAV file.'});
 $('recordStart').addEventListener('click',async()=>{const start=$('recordStart'),stop=$('recordStop'),status=$('recordStatus');try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error('Microphone recording is not supported by this browser.');recordedWav=null;$('audioFile').value='';const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});activeMicrophoneStream=stream;recordedChunks=[];mediaRecorder=new MediaRecorder(stream);mediaRecorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data)};mediaRecorder.onstop=async()=>{try{const sourceBlob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||'audio/webm'});const context=new AudioContext();try{const decoded=await context.decodeAudioData(await sourceBlob.arrayBuffer());const samples=decoded.getChannelData(0);const targetRate=16000,targetLength=Math.ceil(samples.length*targetRate/decoded.sampleRate),pcm=new Int16Array(targetLength);for(let i=0;i<targetLength;i++){const position=i*decoded.sampleRate/targetRate,left=Math.floor(position),fraction=position-left,a=samples[Math.min(left,samples.length-1)],b=samples[Math.min(left+1,samples.length-1)],value=a+(b-a)*fraction;pcm[i]=Math.max(-1,Math.min(1,value))*(value<0?32768:32767)}const wav=new ArrayBuffer(44+pcm.length*2),view=new DataView(wav);const write=(offset,value)=>{for(let i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i))};write(0,'RIFF');view.setUint32(4,36+pcm.length*2,true);write(8,'WAVE');write(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,targetRate,true);view.setUint32(28,targetRate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);write(36,'data');view.setUint32(40,pcm.length*2,true);for(let i=0;i<pcm.length;i++)view.setInt16(44+i*2,pcm[i],true);recordedWav=new Blob([wav],{type:'audio/wav'});$('audioFile').value='';status.textContent='Microphone recording ready · '+Math.round(recordedWav.size/1024)+' KB WAV';}finally{await context.close()}}catch(e){recordedWav=null;status.textContent='Recording conversion error: '+e.message}finally{$('transcribe').disabled=false;$('recordStart').disabled=false;$('recordStop').disabled=false;mediaRecorder=null;recordedChunks=[];activeMicrophoneStream=null}};mediaRecorder.start();start.disabled=true;stop.disabled=false;$('transcribe').disabled=true;status.textContent='Recording… maximum 10 minutes. Speak clearly, then select Stop recording.';recordLimitTimer=setTimeout(()=>{if(mediaRecorder&&mediaRecorder.state!=='inactive')$('recordStop').click()},10*60*1000);}catch(e){if(activeMicrophoneStream){activeMicrophoneStream.getTracks().forEach(track=>track.stop());activeMicrophoneStream=null}status.textContent='Microphone error: '+e.message}});
