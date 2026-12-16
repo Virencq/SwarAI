@@ -27,6 +27,7 @@ struct AppState {
     sessions: swarai_core::pipeline::SessionPool,
     session_max_age: Duration,
     session_idle_timeout: Duration,
+    vad_config: swarai_core::vad::VadConfig,
     browser_tickets: Arc<std::sync::Mutex<BrowserTickets>>,
     llm: Option<Arc<dyn swarai_core::pipeline::ReplyProvider>>,
     metrics: Arc<RuntimeMetrics>,
@@ -388,6 +389,20 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             "Authenticated deployment requires an operator key and persistent identity database").into());
     }
 
+    let adaptive_noise = match env::var("SWARAI_VAD_ADAPTIVE") {
+        Ok(value) if value == "true" => true,
+        Ok(value) if value == "false" => false,
+        Err(env::VarError::NotPresent) => true,
+        _ => return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, "SWARAI_VAD_ADAPTIVE must be true or false").into()),
+    };
+    let vad_config = swarai_core::vad::VadConfig {
+        rms_threshold: bounded_seconds_from_env("SWARAI_VAD_RMS", 300, 1, 32767)? as u16,
+        onset_frames: bounded_seconds_from_env("SWARAI_VAD_ONSET_FRAMES", 3, 2, 10)? as usize,
+        end_silence_frames: bounded_seconds_from_env("SWARAI_VAD_END_FRAMES", 25, 10, 75)? as usize,
+        adaptive_noise,
+    };
+    // Validate once before model initialization and fail fast on bad settings.
+    swarai_core::vad::EndpointDetector::with_config(vad_config)?;
     let recognizer: Option<Arc<dyn SpeechRecognizer>> =
         if let Some(config) = WhisperServerConfig::from_env_checked()? {
             let startup_secs = bounded_seconds_from_env("SWARAI_WHISPER_STARTUP_TIMEOUT_SECS", 120, 1, 600)?;
@@ -422,6 +437,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let state = AppState {
         identity,
         llm,
+        vad_config,
         browser_tickets: Arc::new(std::sync::Mutex::new(BrowserTickets::default())),
         metrics: Arc::new(RuntimeMetrics::new()),
         mithi: MithiTiny::from_env_checked()?,
@@ -685,7 +701,7 @@ async fn realtime(
             _ => return error_response(StatusCode::SERVICE_UNAVAILABLE, "voice_registry_unavailable", "Voice registry unavailable."),
         }
     }
-    let session = match state.sessions.try_open(300) {
+    let session = match state.sessions.try_open_with_vad(state.vad_config) {
         Ok(session) => session,
         Err(_) => return StatusCode::TOO_MANY_REQUESTS.into_response(),
     };
