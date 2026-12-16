@@ -657,6 +657,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/account/keys", get(account_list_keys))
         .route("/account/keys/revoke", post(account_revoke_key))
         .route("/account/keys/delete", post(account_delete_key))
+        .route("/account/keys/copy", post(account_copy_key))
         .route("/v1/models", get(models))
         .route("/v1/voices", get(voices))
         .route("/v1/admin/voices", get(admin_voices).post(admin_update_voice))
@@ -1949,7 +1950,7 @@ async fn account_rate_limit(
 ) -> Response {
     if request.method() == axum::http::Method::POST && matches!(
         request.uri().path(),
-        "/admin/login" | "/account/login" | "/account/register" | "/account/verification/issue" | "/account/verification/confirm" | "/account/keys/issue"
+        "/admin/login" | "/account/login" | "/account/register" | "/account/verification/issue" | "/account/verification/confirm" | "/account/keys/issue" | "/account/keys/copy"
     ) {
         let admitted = match limit.lock() {
             Ok(mut guard) => guard.admit(std::time::Instant::now()),
@@ -2018,9 +2019,16 @@ async fn account_list_keys(
             "SELECT EXISTS(SELECT 1 FROM memberships m JOIN organizations o ON o.id=m.organization_id WHERE m.user_id=?1 AND m.organization_id=?2 AND m.role IN ('owner','admin') AND o.disabled_at IS NULL)",
             rusqlite::params![user,input.organization_id], |r| r.get(0))?;
         if !allowed { return Ok(None); }
-        let mut stmt = db.prepare("SELECT id,label,created_at,expires_at,revoked_at FROM api_keys WHERE organization_id=?1 AND deleted_at IS NULL ORDER BY created_at DESC,id LIMIT 1000")?;
+        let recovery=identity::recovery_secret()?;
+        let now=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|_|rusqlite::Error::InvalidQuery)?.as_secs() as i64;
+        let mut stmt = db.prepare("SELECT id,label,created_at,expires_at,revoked_at,token_hash FROM api_keys WHERE organization_id=?1 AND deleted_at IS NULL ORDER BY created_at DESC,id LIMIT 1000")?;
         let rows = stmt.query_map([&input.organization_id], |r| {
-            Ok(serde_json::json!({"id":r.get::<_,String>(0)?,"label":r.get::<_,String>(1)?,"created_at":r.get::<_,i64>(2)?,"expires_at":r.get::<_,Option<i64>>(3)?,"revoked_at":r.get::<_,Option<i64>>(4)?}))
+            let id:String=r.get(0)?;
+            let expires:Option<i64>=r.get(3)?;
+            let revoked:Option<i64>=r.get(4)?;
+            let digest:Vec<u8>=r.get(5)?;
+            let copyable=revoked.is_none() && expires.is_none_or(|e|e>now) && identity::recoverable_api_key(recovery.as_ref(),&input.organization_id,&id,&digest).is_some();
+            Ok(serde_json::json!({"id":id,"label":r.get::<_,String>(1)?,"created_at":r.get::<_,i64>(2)?,"expires_at":expires,"revoked_at":revoked,"copyable":copyable}))
         })?;
         let mut keys = rows.collect::<rusqlite::Result<Vec<_>>>()?;
         let mut scopes = db.prepare("SELECT scope FROM api_key_scopes WHERE key_id=?1 ORDER BY scope")?;
@@ -2049,6 +2057,21 @@ async fn account_revoke_key(State(state): State<AppState>, headers: HeaderMap, J
         Ok(Ok(true)) => StatusCode::NO_CONTENT.into_response(),
         Ok(Ok(false)) => error_response(StatusCode::FORBIDDEN,"key_revoke_denied","Key revocation denied."),
         _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."),
+    }
+}
+
+async fn account_copy_key(State(state): State<AppState>, headers: HeaderMap, Json(input): Json<AccountKeyRevoke>) -> Response {
+    let Some(token)=account_bearer(&headers).filter(|_|account_mutation_origin(&headers)) else {
+        return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Authorized session required.");
+    };
+    let Some(db)=state.identity else { return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."); };
+    match tokio::task::spawn_blocking(move || {
+        let db=db.lock().map_err(|_|rusqlite::Error::InvalidQuery)?;
+        identity::copy_api_key(&db,&token,&input.organization_id,&input.key_id,identity::recovery_secret()?.as_ref())
+    }).await {
+        Ok(Ok(Some(key))) => ([(header::CACHE_CONTROL,"no-store")],Json(serde_json::json!({"token":key}))).into_response(),
+        Ok(Ok(None)) => error_response(StatusCode::FORBIDDEN,"key_copy_denied","Key unavailable for copying. Check permissions or create a replacement for a legacy key."),
+        _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Key recovery unavailable."),
     }
 }
 
