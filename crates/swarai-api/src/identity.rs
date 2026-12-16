@@ -192,6 +192,53 @@ pub fn session_user(db: &Connection, token: &str) -> rusqlite::Result<Option<Str
         rusqlite::params![digest.as_slice(),unix_now()?], |r| r.get(0)).optional()
 }
 
+// Privileged accounts are provisioned only through the local CLI, never signup.
+pub fn create_platform_admin(db: &mut Connection, email: &str, password: &str) -> rusqlite::Result<()> {
+    let email=email.trim().to_ascii_lowercase();
+    if email.len()>254 || !email.is_ascii() || email.bytes().any(|b| b.is_ascii_whitespace() || b.is_ascii_control()) ||
+        !email.split_once('@').is_some_and(|(local,domain)| !local.is_empty() && domain.contains('.') && !domain.contains('@')) {
+        return Err(rusqlite::Error::InvalidQuery);
+    }
+    let hash=hash_password(password).map_err(|_| rusqlite::Error::InvalidQuery)?;
+    let id=new_token().map_err(|_| rusqlite::Error::InvalidQuery)?;
+    let now=unix_now()?;
+    let tx=db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    tx.execute("INSERT INTO users(id,email_normalized,password_hash,email_verified_at,created_at) VALUES (?1,?2,?3,?4,?4)",rusqlite::params![id,email,hash,now])?;
+    tx.execute("INSERT INTO platform_admins(user_id,granted_at) VALUES (?1,?2)",rusqlite::params![id,now])?;
+    tx.commit()
+}
+
+pub fn platform_admin_session(db: &Connection, token: &str) -> rusqlite::Result<bool> {
+    let Some(user)=session_user(db,token)? else { return Ok(false); };
+    db.query_row("SELECT EXISTS(SELECT 1 FROM platform_admins WHERE user_id=?1)",[user],|r|r.get(0))
+}
+
+pub fn platform_admin_login(db: &Connection, email: &str, password: &str) -> rusqlite::Result<Option<String>> {
+    if email.len()>254 || password.len()>1024 { return Ok(None); }
+    let allowed:bool=db.query_row("SELECT EXISTS(SELECT 1 FROM users u JOIN platform_admins a ON a.user_id=u.id WHERE u.email_normalized=?1)",[email.trim().to_ascii_lowercase()],|r|r.get(0))?;
+    if !allowed { return Ok(None); }
+    login(db,email,password)
+}
+
+#[test]
+fn platform_admin_credentials_are_separate_from_customers() {
+    let mut db=Connection::open_in_memory().unwrap();
+    initialize(&db).unwrap();
+    let customer=register(&mut db,"customer@example.com","long customer password","Customer").unwrap();
+    db.execute("UPDATE users SET email_verified_at=1 WHERE id=?1",[&customer.user_id]).unwrap();
+    assert!(create_platform_admin(&mut db,"customer@example.com","long admin password").is_err());
+    create_platform_admin(&mut db,"admin@example.com","long admin password").unwrap();
+    assert!(create_platform_admin(&mut db,"admin@example.com","other admin password").is_err());
+    assert!(platform_admin_login(&db,"customer@example.com","long customer password").unwrap().is_none());
+    assert!(platform_admin_login(&db,"admin@example.com","wrong").unwrap().is_none());
+    let customer_token=login(&db,"customer@example.com","long customer password").unwrap().unwrap();
+    assert!(!platform_admin_session(&db,&customer_token).unwrap());
+    let token=platform_admin_login(&db,"admin@example.com","long admin password").unwrap().unwrap();
+    assert!(platform_admin_session(&db,&token).unwrap());
+    revoke_session(&db,&token).unwrap();
+    assert!(!platform_admin_session(&db,&token).unwrap());
+}
+
 pub fn revoke_session(db: &Connection, token: &str) -> rusqlite::Result<()> {
     if token.len() != 64 { return Ok(()); }
     db.execute("UPDATE sessions SET revoked_at=?1 WHERE token_hash=?2 AND revoked_at IS NULL",
