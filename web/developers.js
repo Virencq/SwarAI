@@ -12,17 +12,53 @@ async function api(path,{method="GET",body,authenticated=false}={}){
  if(!response.ok){const e=await response.json().catch(()=>({}));if(authenticated&&response.status===401)reset();throw Error(e.message||"Request failed (HTTP "+response.status+")");}
  return response.status===204?null:response.json();
 }
+function authView(view){
+ if(view==="signup"&&$("signupPanel").hidden)view="login";
+ const labels={login:["Welcome back","Sign in to your voice workspace."],signup:["Create your account","Set up your organization and request activation."],verify:["Activate your account","Enter the verification code issued by your administrator."]};
+ for(const name of Object.keys(labels))$(name).hidden=name!==view;
+ for(const button of document.querySelectorAll("[data-auth]"))button.setAttribute("aria-pressed",String(button.dataset.auth===view));
+ $("authTitle").textContent=labels[view][0];$("authSubtitle").textContent=labels[view][1];
+}
+function workspaceView(view){
+ if(!["overview","keys","docs"].includes(view)||!session)return;
+ for(const name of ["overview","keys","docs"])$("view-"+name).hidden=name!==view;
+ for(const button of document.querySelectorAll(".navitem[data-view]")){
+  if(button.dataset.view===view)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
+ }
+}
+function updateOrg(){
+ $("orgName").textContent=$("org").selectedOptions[0]?.textContent||"Workspace";
+}
+async function refreshHealth(){
+ const epoch=generation;
+ try{
+  const h=await api("/health");
+  if(epoch!==generation||!session)return;
+  $("ttsStatus").textContent=h.tts_configured?"Configured":"Not configured";
+  $("sttStatus").textContent=h.stt_configured?"Configured":"Not configured";
+  $("engineStatus").textContent="API online · "+(h.identity_configured?"Identity configured":"Identity unavailable")+". Configuration status does not verify audio quality or inference success.";
+ }catch(e){
+  if(epoch!==generation||!session)return;
+  $("ttsStatus").textContent="Unknown";$("sttStatus").textContent="Unknown";
+  $("engineStatus").textContent="Unable to retrieve engine status.";
+ }
+}
+for(const button of document.querySelectorAll("[data-auth]"))button.addEventListener("click",()=>{status("");authView(button.dataset.auth);});
+for(const button of document.querySelectorAll("[data-view]"))button.addEventListener("click",()=>workspaceView(button.dataset.view));
+$("refreshHealth").onclick=()=>void run(refreshHealth);
 function clearSecret(){$("secret").value="";$("newKey").hidden=true;}
-function reset(){generation++;session="";clearSecret();$("workspace").hidden=true;$("studioLink").hidden=true;$("logout").hidden=true;$("access").hidden=false;$("keys").replaceChildren();$("org").replaceChildren();}
+function reset(){generation++;session="";clearSecret();$("workspace").hidden=true;$("studioLink").hidden=true;$("logout").hidden=true;$("access").hidden=false;$("keys").replaceChildren();$("org").replaceChildren();$("keyCount").textContent="—";$("orgName").textContent="Workspace";$("ttsStatus").textContent="Checking…";$("sttStatus").textContent="Checking…";$("engineStatus").textContent="Checking local API configuration.";authView("login");}
 function setBusy(value){busy=value;for(const el of document.querySelectorAll("button,select,input"))el.disabled=value;}
 async function run(action){if(busy)return;setBusy(true);try{await action();}catch(e){status(e.message);}finally{setBusy(false);}}
 function bindForm(id,action){$(id).addEventListener("submit",e=>{e.preventDefault();void run(action);});}
 async function refreshKeys(){
  const org=$("org").value,epoch=generation;
  $("keys").replaceChildren();
+ $("keyCount").textContent="—";
  if(!org)return;
  const data=await api("/account/keys?organization_id="+encodeURIComponent(org),{authenticated:true});
  if(epoch!==generation||org!==$("org").value)return;
+ $("keyCount").textContent=String(data.keys.filter(key=>!key.revoked_at&&(!key.expires_at||key.expires_at*1000>Date.now())).length);
  if(!data.keys.length){$("keys").textContent="No API keys yet.";return;}
  for(const key of data.keys){
   const row=document.createElement("div");row.className="keyrow";
@@ -42,15 +78,15 @@ bindForm("login",async()=>{
  $("org").replaceChildren();
  for(const org of me.organizations||[]){if(!["owner","admin"].includes(org.role))continue;const option=new Option(org.name,org.id);$("org").append(option);}
  if(!$("org").options.length)throw Error("No organization with API key management permissions.");
- $("access").hidden=true;$("workspace").hidden=false;$("studioLink").hidden=false;$("logout").hidden=false;await refreshKeys();status("Signed in. Session credentials stay in this tab only.");
+ $("access").hidden=true;$("workspace").hidden=false;$("studioLink").hidden=false;$("logout").hidden=false;updateOrg();workspaceView("overview");await refreshKeys();await refreshHealth();status("Signed in. Session credentials stay in this tab only.");
  }catch(e){reset();throw e;}
 });
 bindForm("signup",async()=>{
  const password=$("signupPassword").value;$("signupPassword").value="";
  await api("/account/register",{method:"POST",body:{email:$("signupEmail").value,password,organization:$("organization").value}});
- $("signup").reset();status("Account created. Ask your administrator to deliver the email verification code before signing in.");
+ $("signup").reset();authView("verify");status("Account created. Ask your administrator to deliver the email verification code before signing in.");
 });
-bindForm("verify",async()=>{const token=$("verification").value.trim();$("verification").value="";await api("/account/verification/confirm",{method:"POST",body:{token}});status("Account verified. You can sign in now.");});
+bindForm("verify",async()=>{const token=$("verification").value.trim();$("verification").value="";await api("/account/verification/confirm",{method:"POST",body:{token}});authView("login");status("Account verified. You can sign in now.");});
 bindForm("issue",async()=>{
  if(!$("newKey").hidden)throw Error("Copy or dismiss your previous key first.");
  const scopes=Array.from($("issue").querySelectorAll("input[name=scope]:checked"),el=>el.value);
@@ -59,7 +95,7 @@ bindForm("issue",async()=>{
  $("secret").value=result.token;$("newKey").hidden=false;$("label").value="";status("Key created. Copy it now.");
  await refreshKeys();
 });
-$("org").onchange=()=>void run(async()=>{clearSecret();await refreshKeys();});
+$("org").onchange=()=>void run(async()=>{clearSecret();updateOrg();await refreshKeys();});
 $("refresh").onclick=()=>void run(refreshKeys);
 $("logout").onclick=()=>void run(async()=>{try{await api("/account/logout",{method:"POST",authenticated:true});reset();status("Signed out.");}catch(e){reset();throw Error("Local session cleared; server logout not confirmed. "+e.message);}});
 $("dismissKey").onclick=clearSecret;
@@ -67,4 +103,4 @@ async function copy(value){try{await navigator.clipboard.writeText(value);status
 $("copyKey").onclick=()=>void copy($("secret").value);
 $("copyConfig").onclick=()=>void copy(settings);
 window.addEventListener("pagehide",reset);
-void api("/account/browser-config").then(config=>{$("signupPanel").hidden=!config.registration_enabled;if(!config.browser_login_enabled)status("Browser account access is not configured. Contact your administrator.");}).catch(e=>status(e.message));
+void api("/account/browser-config").then(config=>{$("signupPanel").hidden=!config.registration_enabled;if(!config.browser_login_enabled)status("Browser account access is not configured. Contact your administrator.");if(config.registration_enabled===false&&$("login").hidden&&$("verify").hidden)authView("login");}).catch(e=>status(e.message));
