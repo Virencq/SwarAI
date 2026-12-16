@@ -126,10 +126,9 @@ def main():
             model = runner.Mithi(str(root), device="cpu")
             if runner.SR != 24000 or not PRESETS.issubset(model.voices) or not PRESETS.issubset(model.packs):
                 raise ValueError("Flash sample rate or candidate roster mismatch")
-            if check_runtime:
-                from mithi_tts.frontend import phonemes
+            from mithi_tts.frontend import phonemes
 
-                check_preview_frontend(phonemes)
+            check_preview_frontend(phonemes)
     except Exception:
         traceback.print_exc(file=sys.stderr)
         return 3

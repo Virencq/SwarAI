@@ -107,7 +107,7 @@ On PowerShell, use `py -3.12 runtime/mithi_flash_worker.py --check-assets .\.fla
 
 ### If assets pass but the preview still won't start
 
-Use the **same Python executable as the Rust server**. This checks the pinned assets again, loads the real CPU model with all four candidate presets, and tries pronunciation on one fixed Hindi, Indian English and mixed-script Hinglish line. That last step also exercises dependencies the model first loads when it needs to pronounce a word. It exits without starting the server, reading requests or generating a WAV.
+Use the **same Python executable as the Rust server**. This checks the pinned assets again, loads the real CPU model with all four candidate presets, and tries pronunciation on one fixed Hindi, Indian English and mixed-script Hinglish line. That last step also exercises dependencies the model first loads when it needs to pronounce a word. The ordinary preview worker runs the same three short pronunciation checks once before accepting requests, so a broken language path fails during worker startup. It exits without starting the server, reading requests or generating a WAV.
 
 Ubuntu, after setting the environment variables above:
 

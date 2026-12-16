@@ -1,6 +1,8 @@
 """Check the same pinned-file validation used by preflight and worker startup."""
 
+from contextlib import redirect_stderr, redirect_stdout
 import hashlib
+import io
 import importlib.util
 import json
 from pathlib import Path
@@ -8,6 +10,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 WORKER = Path(__file__).resolve().parents[1] / "runtime/mithi_flash_worker.py"
 spec = importlib.util.spec_from_file_location("flash_asset_worker", WORKER)
@@ -93,3 +97,26 @@ class FlashAssetTest(unittest.TestCase):
             with self.subTest(result=result):
                 with self.assertRaisesRegex(RuntimeError, "check failed for Indian English"):
                     worker.check_preview_frontend(phonemes)
+
+
+    def test_worker_does_not_report_ready_when_pronunciation_fails(self):
+        runner = SimpleNamespace(SR=24000, Mithi=lambda *_args, **_kw: SimpleNamespace(
+            voices=worker.PRESETS, packs=worker.PRESETS))
+        def phonemes(text, lang):
+            return text, "" if lang == "en" else "ɦa"
+        modules = {
+            "numpy": SimpleNamespace(),
+            "torch": SimpleNamespace(set_num_threads=lambda _: None, set_num_interop_threads=lambda _: None),
+            "spacy": SimpleNamespace(util=SimpleNamespace(is_package=lambda _: True)),
+            "mithi_tts.frontend": SimpleNamespace(phonemes=phonemes),
+        }
+        out, err = io.StringIO(), io.StringIO()
+        with patch.dict(sys.modules, modules), patch.dict(worker.os.environ), \
+                patch.object(sys, "argv", [str(WORKER), str(self.root), "2"]), \
+                patch.object(sys, "stdin", io.StringIO()), \
+                patch.object(worker, "verify_assets", return_value=("fixture", 2, b"")), \
+                patch.object(worker, "load_runner", return_value=runner), \
+                redirect_stdout(out), redirect_stderr(err):
+            self.assertEqual(worker.main(), 3)
+        self.assertEqual(out.getvalue(), "")
+        self.assertIn("pronunciation check failed for Indian English", err.getvalue())
