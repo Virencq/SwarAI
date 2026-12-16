@@ -75,6 +75,34 @@ $env:SWARAI_WORKER_SCRIPT = $worker
 $env:SWARAI_PYTHON = $python
 $env:SWARAI_TTS_THREADS = '2'
 $env:PYTHONUTF8 = '1'
+# Reuse the project-local Whisper installation on every launch, even in a
+# fresh PowerShell session. Explicit operator-supplied paths take precedence.
+$whisperRoot = Join-Path $root 'whisper'
+if (-not $env:SWARAI_WHISPER_SERVER_BIN -and -not $env:SWARAI_WHISPER_MODEL) {
+    $localModel = Join-Path $whisperRoot 'ggml-base-q5_1.bin'
+    if (Test-Path -LiteralPath $whisperRoot -PathType Container) {
+        $localServers = @(Get-ChildItem -LiteralPath $whisperRoot -Recurse -File -Filter 'whisper-server.exe')
+        if ($localServers.Count -eq 1 -and (Test-Path -LiteralPath $localModel -PathType Leaf)) {
+            $env:SWARAI_WHISPER_SERVER_BIN = $localServers[0].FullName
+            $env:SWARAI_WHISPER_MODEL = $localModel
+        } elseif ($localServers.Count -gt 0 -or (Test-Path -LiteralPath $localModel)) {
+            throw 'Incomplete or ambiguous project-local Whisper installation. Set SWARAI_WHISPER_SERVER_BIN and SWARAI_WHISPER_MODEL explicitly.'
+        }
+    }
+}
+if ($env:SWARAI_WHISPER_SERVER_BIN -or $env:SWARAI_WHISPER_MODEL) {
+    foreach ($sttPath in @($env:SWARAI_WHISPER_SERVER_BIN,$env:SWARAI_WHISPER_MODEL)) {
+        if (-not $sttPath -or -not (Test-Path -LiteralPath $sttPath -PathType Leaf)) {
+            throw 'Whisper STT requires valid executable and model paths.'
+        }
+    }
+    if (-not $env:SWARAI_WHISPER_THREADS) { $env:SWARAI_WHISPER_THREADS = '2' }
+    if (-not $env:SWARAI_WHISPER_PORT) { $env:SWARAI_WHISPER_PORT = '18080' }
+    Write-Host "STT: Whisper configured ($env:SWARAI_WHISPER_MODEL); inference readiness checked at startup."
+} else {
+    Write-Warning 'STT disabled: no configured Whisper executable and model found.'
+}
+
 Write-Host "Customer: http://127.0.0.1:8787/"
 Write-Host "Admin:    http://127.0.0.1:8787/admin"
 Write-Host "Studio:   http://127.0.0.1:8787/studio (scoped API key required)"
