@@ -1,5 +1,21 @@
 # SwarAI Roadmap
 
+## Current release status
+
+**0 of 7 milestones accepted. This is not a testing-only backlog.** Reviewed against development commit `31d9b1a` on 16 December 2026. The separate phase checklist below is historical engineering backlog, not a release score.
+
+| Release gate | What runs now | What remains |
+|---|---|---|
+| 1. Production TTS | Browser Studio and the pinned CPU Flash preview produce test WAVs in Hindi, Indian English and mixed-script Hinglish. Four presets are candidates. | Validate meaning and naturalness with listeners, confirm the two male and two female voices sound distinct, verify preset-specific usage rights and factory CPU behavior, and qualify an adapter for the production endpoint. Roman-only Hinglish remains unsupported in this preview. |
+| 2. STT and microphone | A bounded WAV endpoint, an optional local Whisper.cpp adapter and a browser microphone path exist. | Complete and verify the actual microphone-to-text workflow on the target host, including permission and missing-device recovery and multilingual transcription quality. |
+| 3. CPU, RAM and latency | Development complete-WAV timing and resource checks exist. | Tune and measure on the actual factory CPU; no claim of one-to-three concurrent calls. |
+| 4. Emotional delivery | There are bounded style types; Studio playback speed changes listening speed only. | Implement and verify model-supported expressive output. |
+| 5. Real-time streaming | Requests return a complete WAV. | Implement and verify streaming audio, cancellation and backpressure. |
+| 6. AgentsOS integration | SwarAI exposes HTTP preview and optional transcription endpoints. | Connect a supported voice path and verify a conversation end to end. |
+| 7. Production deployment | There is a factory deployment plan. | Test the actual install, restart, recovery, access controls and rollback. No hosted release is approved. |
+
+**Next:** use the [local acceptance card](LOCAL_ACCEPTANCE_CARD.md) for a private listening comparison and the exact factory CPU model and timing. The [asset review](TTS_FLASH_ASSET_REVIEW.md) records why commercial approval is separate. Continue in order and use local tests only; do not trigger GitHub Actions.
+
 ## Phase 0 — Foundation
 - [x] Establish product identity and technical principles.
 - [x] Define Rust-first modular architecture.

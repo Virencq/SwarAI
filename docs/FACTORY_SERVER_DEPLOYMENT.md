@@ -1,5 +1,7 @@
 # Factory Server Deployment — Ubuntu Server
 
+**Planning reference, not a current deployment recipe.** The Mithi Tiny, provider and integration choices below are historical proposals. No production voice, carrier route or factory capacity has been approved. Use the [local Flash acceptance card](LOCAL_ACCEPTANCE_CARD.md) for the current loopback-only preview and check [the release status](ROADMAP.md#current-release-status) before provisioning anything.
+
 ## Hardware target
 
 - OS: Ubuntu Server (64-bit)

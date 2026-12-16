@@ -74,7 +74,7 @@ See docs/MODEL_LICENSE_REGISTER.md and docs/MODEL_PACK_MITHI_TINY.md. Model weig
 
 ## Development status
 
-See the [seven release gates](https://github.com/Virencq/SwarAI/issues/3) for what has and has not been verified. Follow the [asset and dependency review](docs/TTS_FLASH_ASSET_REVIEW.md) before considering redistribution.
+See [what runs now and what is still pending](docs/ROADMAP.md#current-release-status). The [release issue](https://github.com/Virencq/SwarAI/issues/3) tracks acceptance. Follow the [asset and dependency review](docs/TTS_FLASH_ASSET_REVIEW.md) before considering redistribution.
 
 ## Project
 
