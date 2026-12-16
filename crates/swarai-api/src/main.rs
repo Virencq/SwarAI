@@ -110,6 +110,62 @@ async fn health(State(state): State<AppState>) -> Json<HealthResponse> {
     })
 }
 
+// Readiness is deliberately separate from liveness and voice quality acceptance.
+async fn readiness(State(state): State<AppState>) -> Response {
+    let database_ready = match state.identity {
+        Some(db) => matches!(
+            tokio::task::spawn_blocking(move || {
+                let db = db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+                db.query_row("SELECT 1", [], |row| row.get::<_, i64>(0))
+            }).await,
+            Ok(Ok(1))
+        ),
+        None => false,
+    };
+    let ready = readiness_gate(state.mithi.is_some(), state.recognizer.is_some(), database_ready);
+    let status = if ready { StatusCode::OK } else { StatusCode::SERVICE_UNAVAILABLE };
+    (status, Json(serde_json::json!({"status": if ready {"ready"} else {"not_ready"}}))).into_response()
+}
+
+fn readiness_gate(tts: bool, stt: bool, database: bool) -> bool {
+    tts && stt && database
+}
+
+fn parse_auth_required(value: Option<&str>) -> Result<bool, &'static str> {
+    match value {
+        None | Some("false") => Ok(false),
+        Some("true") => Ok(true),
+        _ => Err("SWARAI_REQUIRE_AUTH must be true or false"),
+    }
+}
+
+fn valid_operator_key(key: &str) -> bool {
+    (32..=256).contains(&key.len()) &&
+        key.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+}
+
+#[cfg(test)]
+mod release_guard_tests {
+    use super::*;
+    #[test]
+    fn readiness_requires_every_dependency() {
+        assert!(readiness_gate(true, true, true));
+        for (tts, stt, db) in [(false,true,true),(true,false,true),(true,true,false)] {
+            assert!(!readiness_gate(tts, stt, db));
+        }
+    }
+    #[test]
+    fn auth_configuration_rejects_malformed_values() {
+        assert_eq!(parse_auth_required(None), Ok(false));
+        assert_eq!(parse_auth_required(Some("true")), Ok(true));
+        assert!(parse_auth_required(Some("1")).is_err());
+        assert!(parse_auth_required(Some("")).is_err());
+        assert!(valid_operator_key(&"a".repeat(32)));
+        assert!(!valid_operator_key(&"a".repeat(31)));
+        assert!(!valid_operator_key(&format!("{} ", "a".repeat(32))));
+    }
+}
+
 async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest>) -> Response {
     if request.text.trim().is_empty() || request.text.chars().count() > 4000 {
         return error_response(
@@ -309,6 +365,26 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             "SwarAI preview must bind to loopback").into());
     }
 
+    // Validate the deployment security configuration before loading speech models.
+    let auth_setting = match env::var("SWARAI_REQUIRE_AUTH") {
+        Ok(value) => Some(value),
+        Err(env::VarError::NotPresent) => None,
+        Err(error) => return Err(error.into()),
+    };
+    let require_auth = parse_auth_required(auth_setting.as_deref())
+        .map_err(|message| std::io::Error::new(std::io::ErrorKind::InvalidInput, message))?;
+    let operator_key = match env::var("SWARAI_OPERATOR_API_KEY") {
+        Ok(key) if valid_operator_key(&key) => Some(key),
+        Ok(_) => return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput,
+            "SWARAI_OPERATOR_API_KEY must contain 32–256 URL-safe characters").into()),
+        Err(env::VarError::NotPresent) => None,
+        Err(error) => return Err(error.into()),
+    };
+    if require_auth && (operator_key.is_none() || env::var_os("SWARAI_IDENTITY_DB").is_none()) {
+        return Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied,
+            "Authenticated deployment requires an operator key and persistent identity database").into());
+    }
+
     let recognizer: Option<Arc<dyn SpeechRecognizer>> =
         if let Some(config) = WhisperServerConfig::from_env_checked()? {
             let startup_secs = bounded_seconds_from_env("SWARAI_WHISPER_STARTUP_TIMEOUT_SECS", 120, 1, 600)?;
@@ -356,6 +432,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/admin/voices", get(|| async { Html(include_str!("../../../web/admin-voices.html")) }))
         .route("/realtime-capture.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript")], include_str!("../../../web/realtime-capture.js")) }))
         .route("/health", get(health))
+        .route("/ready", get(readiness))
         .route("/account/login", post(account_login))
         .route("/account/register", post(account_register))
         .route("/account/verification/issue", post(account_issue_verification))
@@ -379,14 +456,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied,
             "Unauthenticated SwarAI preview must bind to loopback").into());
     }
-    let mut app = app.layer(axum::middleware::from_fn(security_headers));
-    // Optional single-operator protection for native API clients. This is
-    // not tenant authentication and deliberately does not enable public bind.
-    if let Ok(key) = env::var("SWARAI_OPERATOR_API_KEY") {
-        if key.len() < 32 || key.len() > 256 || !key.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_') {
-            return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput,
-                "SWARAI_OPERATOR_API_KEY must contain 32–256 URL-safe characters").into());
-        }
+    let mut app = app;
+    // Single-operator mode remains available for local development.
+    if let Some(key) = operator_key {
         if identity_auth.is_none() {
             app = app.layer(axum::middleware::from_fn_with_state(Arc::new(key), operator_auth));
         }
@@ -398,6 +470,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         Arc::new(std::sync::Mutex::new(AccountRateLimit::new())),
         account_rate_limit,
     ));
+    // Outermost layer: security headers also apply to middleware rejections.
+    let app = app.layer(axum::middleware::from_fn(security_headers));
     let listener = tokio::net::TcpListener::bind(address).await?;
 
     println!("SwarAI API listening on http://{address}");
@@ -1097,7 +1171,7 @@ fn voice_catalog_has_unique_ids_and_default() {
 
 fn operator_authorized(headers: &HeaderMap) -> bool {
     let Ok(key) = env::var("SWARAI_OPERATOR_API_KEY") else { return false; };
-    if key.len() < 32 || key.len() > 256 { return false; }
+    if !valid_operator_key(&key) { return false; }
     let mut values = headers.get_all(header::AUTHORIZATION).iter();
     let supplied = values.next().and_then(|v| v.to_str().ok()).and_then(|v| v.strip_prefix("Bearer "));
     values.next().is_none() && supplied.is_some_and(|v| operator_key_matches(key.as_bytes(),v.as_bytes()))
