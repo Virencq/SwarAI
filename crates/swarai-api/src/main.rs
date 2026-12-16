@@ -598,7 +598,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
 
     let app = Router::new()
-        .route("/", get(studio))
+        .route("/", get(move || async move {
+            if require_auth {
+                axum::response::Redirect::to("/developers").into_response()
+            } else {
+                studio().await.into_response()
+            }
+        }))
+        .route("/studio", get(studio))
         .route("/developers", get(|| async { Html(include_str!("../../../web/developers.html")) }))
         .route("/developers.js", get(|| async { ([(header::CONTENT_TYPE,"text/javascript")],include_str!("../../../web/developers.js")) }))
         .route("/account/browser-config", get(account_browser_config))
