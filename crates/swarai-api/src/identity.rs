@@ -16,10 +16,11 @@ fn initialize(db: &Connection) -> rusqlite::Result<()> {
     match version {
         0 => { db.execute_batch(MIGRATION)?; db.execute_batch(include_str!("../migrations/0002_verification.sql"))?; },
         1 => db.execute_batch(include_str!("../migrations/0002_verification.sql"))?,
-        2 | 3 => (),
+        2 | 3 | 4 => (),
         _ => return Err(rusqlite::Error::InvalidQuery),
     }
     if version < 3 { db.execute_batch(include_str!("../migrations/0003_voice_settings.sql"))?; }
+    if version < 4 { db.execute_batch("BEGIN IMMEDIATE; ALTER TABLE api_keys ADD COLUMN deleted_at INTEGER; PRAGMA user_version = 4; COMMIT;")?; }
     Ok(())
 }
 
@@ -32,7 +33,7 @@ mod tests {
         initialize(&db).unwrap();
         initialize(&db).unwrap();
         let version: i64 = db.pragma_query_value(None, "user_version", |r| r.get(0)).unwrap();
-        assert_eq!(version, 3);
+        assert_eq!(version, 4);
         assert!(db.execute("INSERT INTO memberships VALUES ('missing','missing','owner')", []).is_err());
     }
     #[test]
@@ -301,7 +302,7 @@ pub fn issue_api_key(db: &mut Connection, session: &str, org: &str, label: &str,
 
 pub fn authorize_api_key(db: &Connection, token: &str, scope: &str) -> rusqlite::Result<Option<String>> {
     if token.len()!=68 || !token.starts_with("swk_") || !token.as_bytes()[4..].iter().all(|b| b.is_ascii_hexdigit()) || !KEY_SCOPES.contains(&scope) { return Ok(None); }
-    db.query_row("SELECT k.organization_id FROM api_keys k JOIN organizations o ON o.id=k.organization_id JOIN api_key_scopes s ON s.key_id=k.id WHERE k.token_hash=?1 AND s.scope=?2 AND k.revoked_at IS NULL AND (k.expires_at IS NULL OR k.expires_at>?3) AND o.disabled_at IS NULL",rusqlite::params![token_digest(token).as_slice(),scope,unix_now()?],|r|r.get(0)).optional()
+    db.query_row("SELECT k.organization_id FROM api_keys k JOIN organizations o ON o.id=k.organization_id JOIN api_key_scopes s ON s.key_id=k.id WHERE k.token_hash=?1 AND s.scope=?2 AND k.revoked_at IS NULL AND k.deleted_at IS NULL AND (k.expires_at IS NULL OR k.expires_at>?3) AND o.disabled_at IS NULL",rusqlite::params![token_digest(token).as_slice(),scope,unix_now()?],|r|r.get(0)).optional()
 }
 
 pub fn revoke_api_key(db: &mut Connection, session: &str, org: &str, id: &str) -> rusqlite::Result<bool> {
@@ -309,6 +310,16 @@ pub fn revoke_api_key(db: &mut Connection, session: &str, org: &str, id: &str) -
     let Some(user)=session_user(&tx,session)? else { return Ok(false); };
     if !can_manage_keys(&tx,&user,org)? { return Ok(false); }
     let changed=tx.execute("UPDATE api_keys SET revoked_at=?1 WHERE id=?2 AND organization_id=?3 AND revoked_at IS NULL",rusqlite::params![unix_now()?,id,org])?;
+    tx.commit()?;
+    Ok(changed==1)
+}
+
+// Soft deletion preserves the credential record for operator oversight.
+pub fn delete_api_key(db: &mut Connection, session: &str, org: &str, id: &str) -> rusqlite::Result<bool> {
+    let tx=db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    let Some(user)=session_user(&tx,session)? else { return Ok(false); };
+    if !can_manage_keys(&tx,&user,org)? { return Ok(false); }
+    let changed=tx.execute("UPDATE api_keys SET deleted_at=?1, revoked_at=COALESCE(revoked_at,?1) WHERE id=?2 AND organization_id=?3 AND deleted_at IS NULL",rusqlite::params![unix_now()?,id,org])?;
     tx.commit()?;
     Ok(changed==1)
 }
@@ -333,5 +344,14 @@ mod api_key_tests {
         assert!(!revoke_api_key(&mut db,&sb,&b.organization_id,&key.id).unwrap());
         assert!(revoke_api_key(&mut db,&sa,&a.organization_id,&key.id).unwrap());
         assert!(authorize_api_key(&db,&key.token,"speech:write").unwrap().is_none());
+        let replacement=issue_api_key(&mut db,&sa,&a.organization_id,"replacement",&scopes,3600).unwrap().unwrap();
+        assert!(!delete_api_key(&mut db,&sb,&a.organization_id,&replacement.id).unwrap());
+        assert!(!delete_api_key(&mut db,&sb,&b.organization_id,&replacement.id).unwrap());
+        assert!(delete_api_key(&mut db,&sa,&a.organization_id,&replacement.id).unwrap());
+        assert!(authorize_api_key(&db,&replacement.token,"speech:write").unwrap().is_none());
+        assert!(!delete_api_key(&mut db,&sa,&a.organization_id,&replacement.id).unwrap());
+        assert!(delete_api_key(&mut db,&sa,&a.organization_id,&key.id).unwrap());
+        let remaining:i64=db.query_row("SELECT COUNT(*) FROM api_keys WHERE organization_id=?1 AND deleted_at IS NULL",[&a.organization_id],|r|r.get(0)).unwrap();
+        assert_eq!(remaining,0);
     }
 }
