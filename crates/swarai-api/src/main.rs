@@ -363,6 +363,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/account/logout", post(account_logout))
         .route("/account/me", get(account_me))
         .route("/account/keys/issue", post(account_issue_key))
+        .route("/account/keys", get(account_list_keys))
         .route("/account/keys/revoke", post(account_revoke_key))
         .route("/v1/voices", get(voices))
         .route("/v1/admin/voices", get(admin_voices).post(admin_update_voice))
@@ -1383,6 +1384,46 @@ async fn account_issue_key(State(state): State<AppState>, headers: HeaderMap, Js
     }).await {
         Ok(Ok(Some(key))) => (StatusCode::CREATED, [(header::CACHE_CONTROL,"no-store")], Json(serde_json::json!({"id":key.id,"token":key.token}))).into_response(),
         Ok(Ok(None)) => error_response(StatusCode::FORBIDDEN,"key_issue_denied","Key issuance denied."),
+        _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."),
+    }
+}
+
+#[derive(Deserialize)]
+struct AccountKeyQuery { organization_id: String }
+
+async fn account_list_keys(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    axum::extract::Query(input): axum::extract::Query<AccountKeyQuery>,
+) -> Response {
+    let Some(token) = account_bearer(&headers) else {
+        return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Session required.");
+    };
+    let Some(db) = state.identity else {
+        return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable.");
+    };
+    match tokio::task::spawn_blocking(move || {
+        let db = db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+        let Some(user) = identity::session_user(&db, &token)? else { return Ok(None); };
+        let allowed: bool = db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM memberships m JOIN organizations o ON o.id=m.organization_id WHERE m.user_id=?1 AND m.organization_id=?2 AND m.role IN ('owner','admin') AND o.disabled_at IS NULL)",
+            rusqlite::params![user,input.organization_id], |r| r.get(0))?;
+        if !allowed { return Ok(None); }
+        let mut stmt = db.prepare("SELECT id,label,created_at,expires_at,revoked_at FROM api_keys WHERE organization_id=?1 ORDER BY created_at DESC,id LIMIT 1000")?;
+        let rows = stmt.query_map([&input.organization_id], |r| {
+            Ok(serde_json::json!({"id":r.get::<_,String>(0)?,"label":r.get::<_,String>(1)?,"created_at":r.get::<_,i64>(2)?,"expires_at":r.get::<_,Option<i64>>(3)?,"revoked_at":r.get::<_,Option<i64>>(4)?}))
+        })?;
+        let mut keys = rows.collect::<rusqlite::Result<Vec<_>>>()?;
+        let mut scopes = db.prepare("SELECT scope FROM api_key_scopes WHERE key_id=?1 ORDER BY scope")?;
+        for key in &mut keys {
+            let id = key["id"].as_str().ok_or(rusqlite::Error::InvalidQuery)?;
+            let values = scopes.query_map([id], |r| r.get::<_,String>(0))?.collect::<rusqlite::Result<Vec<_>>>()?;
+            key["scopes"] = serde_json::json!(values);
+        }
+        Ok::<_,rusqlite::Error>(Some(keys))
+    }).await {
+        Ok(Ok(Some(keys))) => ([(header::CACHE_CONTROL,"no-store")],Json(serde_json::json!({"keys":keys}))).into_response(),
+        Ok(Ok(None)) => error_response(StatusCode::FORBIDDEN,"key_list_denied","Key listing denied."),
         _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."),
     }
 }
