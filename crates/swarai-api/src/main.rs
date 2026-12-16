@@ -644,6 +644,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/account/keys/issue", post(account_issue_key))
         .route("/account/keys", get(account_list_keys))
         .route("/account/keys/revoke", post(account_revoke_key))
+        .route("/account/keys/delete", post(account_delete_key))
         .route("/v1/models", get(models))
         .route("/v1/voices", get(voices))
         .route("/v1/admin/voices", get(admin_voices).post(admin_update_voice))
@@ -1963,7 +1964,7 @@ async fn account_list_keys(
             "SELECT EXISTS(SELECT 1 FROM memberships m JOIN organizations o ON o.id=m.organization_id WHERE m.user_id=?1 AND m.organization_id=?2 AND m.role IN ('owner','admin') AND o.disabled_at IS NULL)",
             rusqlite::params![user,input.organization_id], |r| r.get(0))?;
         if !allowed { return Ok(None); }
-        let mut stmt = db.prepare("SELECT id,label,created_at,expires_at,revoked_at FROM api_keys WHERE organization_id=?1 ORDER BY created_at DESC,id LIMIT 1000")?;
+        let mut stmt = db.prepare("SELECT id,label,created_at,expires_at,revoked_at FROM api_keys WHERE organization_id=?1 AND deleted_at IS NULL ORDER BY created_at DESC,id LIMIT 1000")?;
         let rows = stmt.query_map([&input.organization_id], |r| {
             Ok(serde_json::json!({"id":r.get::<_,String>(0)?,"label":r.get::<_,String>(1)?,"created_at":r.get::<_,i64>(2)?,"expires_at":r.get::<_,Option<i64>>(3)?,"revoked_at":r.get::<_,Option<i64>>(4)?}))
         })?;
@@ -1993,6 +1994,21 @@ async fn account_revoke_key(State(state): State<AppState>, headers: HeaderMap, J
     }).await {
         Ok(Ok(true)) => StatusCode::NO_CONTENT.into_response(),
         Ok(Ok(false)) => error_response(StatusCode::FORBIDDEN,"key_revoke_denied","Key revocation denied."),
+        _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."),
+    }
+}
+
+async fn account_delete_key(State(state): State<AppState>, headers: HeaderMap, Json(input): Json<AccountKeyRevoke>) -> Response {
+    let Some(token)=account_bearer(&headers).filter(|_| account_mutation_origin(&headers)) else {
+        return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Authorized session required.");
+    };
+    let Some(db)=state.identity else { return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."); };
+    match tokio::task::spawn_blocking(move || {
+        let mut db=db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+        identity::delete_api_key(&mut db,&token,&input.organization_id,&input.key_id)
+    }).await {
+        Ok(Ok(true)) => StatusCode::NO_CONTENT.into_response(),
+        Ok(Ok(false)) => error_response(StatusCode::FORBIDDEN,"key_delete_denied","Key deletion denied."),
         _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."),
     }
 }
