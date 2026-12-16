@@ -1,6 +1,6 @@
 # Native Windows 11 local authenticated preview. No model downloads or CI.
 [CmdletBinding()]
-param([switch]$ShowOperatorKey, [switch]$OperatorKeyOnly)
+param([switch]$ShowOperatorKey, [switch]$OperatorKeyOnly, [switch]$ConfigureAdmin)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $state = Join-Path $env:LOCALAPPDATA 'SwarAI'
@@ -24,6 +24,32 @@ if ($ShowOperatorKey -or $OperatorKeyOnly) {
     Write-Host "Operator API key (keep private): $key"
 }
 if ($OperatorKeyOnly) { return }
+if ($ConfigureAdmin) {
+    if (-not $env:SWARAI_IDENTITY_DB) { $env:SWARAI_IDENTITY_DB = Join-Path $state 'identity.sqlite3' }
+    $email = Read-Host 'Administrator email (use a different email from your customer account)'
+    $password = Read-Host 'Administrator password (minimum 12 characters)' -AsSecureString
+    $confirm = Read-Host 'Confirm administrator password' -AsSecureString
+    $p1 = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($password)
+    $p2 = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($confirm)
+    try {
+        $plain = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($p1)
+        $again = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($p2)
+        if ($plain.Length -lt 12 -or $plain -cne $again) { throw 'Passwords must match and contain at least 12 characters.' }
+        $env:SWARAI_ADMIN_EMAIL = $email
+        $env:SWARAI_ADMIN_PASSWORD = $plain
+        Push-Location $root
+        try {
+            & cargo run -p swarai-api -- --create-admin
+            if ($LASTEXITCODE -ne 0) { throw 'Administrator creation failed. Use a new email address.' }
+        } finally { Pop-Location }
+    } finally {
+        [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($p1)
+        [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($p2)
+        Remove-Item Env:SWARAI_ADMIN_EMAIL, Env:SWARAI_ADMIN_PASSWORD -ErrorAction SilentlyContinue
+        Remove-Variable plain, again -ErrorAction SilentlyContinue
+    }
+    return
+}
 if (Get-NetTCPConnection -LocalPort 8787 -State Listen -ErrorAction SilentlyContinue) {
     throw 'Port 8787 is already in use. Stop the previous SwarAI server first.'
 }
@@ -53,7 +79,7 @@ Write-Host "Customer: http://127.0.0.1:8787/"
 Write-Host "Admin:    http://127.0.0.1:8787/admin"
 Write-Host "Studio:   http://127.0.0.1:8787/studio (scoped API key required)"
 Write-Host "Identity database: $env:SWARAI_IDENTITY_DB"
-Write-Host 'Use -OperatorKeyOnly in another terminal to retrieve the private operator key.'
+Write-Host 'Create a separate admin account once with -ConfigureAdmin. Operator key remains available for local recovery.'
 $previousKey = $env:SWARAI_OPERATOR_API_KEY
 $env:SWARAI_OPERATOR_API_KEY = $key
 Push-Location $root
