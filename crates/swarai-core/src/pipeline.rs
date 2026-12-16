@@ -251,6 +251,9 @@ impl AudioSession {
 
     pub fn clock(&self) -> &TurnClock { &self.clock }
 
+    /// Read the current bounded utterance for optional partial recognition.
+    pub fn active_pcm(&self) -> Option<&[i16]> { self.detector.active_pcm() }
+
     pub fn ingest(&mut self, pcm: &[i16]) -> Result<SessionEvent, SessionError> {
         if self.closed { return Err(SessionError::Closed); }
         match self.detector.push(pcm)? {
