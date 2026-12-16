@@ -599,6 +599,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let app = Router::new()
         .route("/", get(studio))
+        .route("/developers", get(|| async { Html(include_str!("../../../web/developers.html")) }))
+        .route("/developers.js", get(|| async { ([(header::CONTENT_TYPE,"text/javascript")],include_str!("../../../web/developers.js")) }))
+        .route("/account/browser-config", get(account_browser_config))
         .route("/admin/voices", get(|| async { Html(include_str!("../../../web/admin-voices.html")) }))
         .route("/realtime-capture.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript")], include_str!("../../../web/realtime-capture.js")) }))
         .route("/health", get(health))
@@ -1686,10 +1689,33 @@ fn account_bearer(headers: &HeaderMap) -> Option<String> {
     Some(token.to_owned())
 }
 
+fn account_browser_origin(headers: &HeaderMap) -> bool {
+    let configured = env::var("SWARAI_ACCOUNT_BROWSER_ORIGIN").ok();
+    browser_origin_allowed(headers, configured.as_deref())
+}
+fn account_operator_request(headers: &HeaderMap) -> bool {
+    !headers.contains_key(header::ORIGIN) && operator_authorized(headers)
+}
+fn account_mutation_origin(headers: &HeaderMap) -> bool {
+    !headers.contains_key(header::ORIGIN) || account_browser_origin(headers)
+}
+fn browser_registration_enabled() -> bool {
+    env::var("SWARAI_BROWSER_REGISTRATION").as_deref() == Ok("true")
+}
+async fn account_browser_config(State(state): State<AppState>) -> Json<serde_json::Value> {
+    let enabled = state.identity.is_some() && env::var("SWARAI_ACCOUNT_BROWSER_ORIGIN").ok().is_some_and(|origin| {
+        let mut headers = HeaderMap::new();
+        if let Ok(value) = origin.parse::<axum::http::HeaderValue>() { headers.insert(header::ORIGIN,value); }
+        browser_origin_allowed(&headers,Some(&origin))
+    });
+    Json(serde_json::json!({"browser_login_enabled":enabled,"registration_enabled":enabled && browser_registration_enabled()}))
+}
+
 async fn account_login(State(state): State<AppState>, headers: HeaderMap, Json(input): Json<AccountLogin>) -> Response {
-    // Native local clients only until secure browser sessions and rate limits are available.
-    if headers.contains_key(header::ORIGIN) || !operator_authorized(&headers) {
-        return error_response(StatusCode::FORBIDDEN,"local_operator_required","Local operator authorization required.");
+    // Same-origin browser credentials or authorized native provisioning.
+    // Sessions are explicit bearer tokens, never ambient cookies.
+    if !account_browser_origin(&headers) && !account_operator_request(&headers) {
+        return error_response(StatusCode::FORBIDDEN,"origin_not_allowed","Browser origin or local operator authorization required.");
     }
     let Some(db)=state.identity else { return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."); };
     match tokio::task::spawn_blocking(move || {
@@ -1707,16 +1733,19 @@ async fn account_me(State(state): State<AppState>, headers: HeaderMap) -> Respon
     let Some(db)=state.identity else { return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."); };
     match tokio::task::spawn_blocking(move || {
         let db=db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
-        identity::session_user(&db,&token)
+        let Some(user_id) = identity::session_user(&db,&token)? else { return Ok(None); };
+        let mut stmt = db.prepare("SELECT o.id,o.name,m.role FROM memberships m JOIN organizations o ON o.id=m.organization_id WHERE m.user_id=?1 AND o.disabled_at IS NULL ORDER BY o.name,o.id LIMIT 100")?;
+        let organizations = stmt.query_map([&user_id], |r| Ok(serde_json::json!({"id":r.get::<_,String>(0)?,"name":r.get::<_,String>(1)?,"role":r.get::<_,String>(2)?})))?.collect::<rusqlite::Result<Vec<_>>>()?;
+        Ok::<_,rusqlite::Error>(Some(serde_json::json!({"user_id":user_id,"organizations":organizations})))
     }).await {
-        Ok(Ok(Some(user_id))) => Json(serde_json::json!({"user_id":user_id})).into_response(),
+        Ok(Ok(Some(account))) => Json(account).into_response(),
         Ok(Ok(None)) => error_response(StatusCode::UNAUTHORIZED,"invalid_session","Invalid session."),
         _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."),
     }
 }
 
 async fn account_logout(State(state): State<AppState>, headers: HeaderMap) -> Response {
-    let Some(token)=account_bearer(&headers) else { return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Session required."); };
+    let Some(token)=account_bearer(&headers).filter(|_| account_mutation_origin(&headers)) else { return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Session required."); };
     let Some(db)=state.identity else { return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."); };
     match tokio::task::spawn_blocking(move || {
         let db=db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
@@ -1746,10 +1775,10 @@ struct VerificationIssue { user_id: String }
 #[derive(Deserialize)]
 struct VerificationConfirm { token: String }
 
-// Local provisioning only. The operator must deliver the verification token
-// to the actual mailbox owner; no public signup or email delivery is implied.
+// Local browser signup is opt-in. The operator must deliver the verification
+// token to the actual mailbox owner; there is no automatic email delivery.
 async fn account_register(State(state): State<AppState>, headers: HeaderMap, Json(input): Json<AccountRegistration>) -> Response {
-    if headers.contains_key(header::ORIGIN) || !operator_authorized(&headers) {
+    if !account_operator_request(&headers) && !(browser_registration_enabled() && account_browser_origin(&headers)) {
         return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Local operator required.");
     }
     let Some(db)=state.identity else { return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."); };
@@ -1780,7 +1809,7 @@ async fn account_issue_verification(State(state): State<AppState>, headers: Head
 }
 
 async fn account_confirm_verification(State(state): State<AppState>, headers: HeaderMap, Json(input): Json<VerificationConfirm>) -> Response {
-    if headers.contains_key(header::ORIGIN) || !operator_authorized(&headers) {
+    if !account_operator_request(&headers) && !account_browser_origin(&headers) {
         return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Local operator required.");
     }
     let Some(db)=state.identity else { return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."); };
@@ -1820,7 +1849,7 @@ async fn account_rate_limit(
 ) -> Response {
     if request.method() == axum::http::Method::POST && matches!(
         request.uri().path(),
-        "/account/login" | "/account/register" | "/account/verification/issue" | "/account/verification/confirm"
+        "/account/login" | "/account/register" | "/account/verification/issue" | "/account/verification/confirm" | "/account/keys/issue"
     ) {
         let admitted = match limit.lock() {
             Ok(mut guard) => guard.admit(std::time::Instant::now()),
@@ -1852,10 +1881,10 @@ struct AccountKeyIssue { organization_id: String, label: String, scopes: Vec<Str
 #[derive(Deserialize)]
 struct AccountKeyRevoke { organization_id: String, key_id: String }
 
-// Native clients use explicit bearer sessions; browser cookie auth is not enabled.
+// Browser and native clients use explicit bearer sessions; no cookie auth.
 async fn account_issue_key(State(state): State<AppState>, headers: HeaderMap, Json(input): Json<AccountKeyIssue>) -> Response {
-    let Some(token)=account_bearer(&headers).filter(|_| !headers.contains_key(header::ORIGIN)) else {
-        return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Native session required.");
+    let Some(token)=account_bearer(&headers).filter(|_| account_mutation_origin(&headers)) else {
+        return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Authorized session required.");
     };
     let Some(db)=state.identity else { return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."); };
     match tokio::task::spawn_blocking(move || {
@@ -1909,8 +1938,8 @@ async fn account_list_keys(
 }
 
 async fn account_revoke_key(State(state): State<AppState>, headers: HeaderMap, Json(input): Json<AccountKeyRevoke>) -> Response {
-    let Some(token)=account_bearer(&headers).filter(|_| !headers.contains_key(header::ORIGIN)) else {
-        return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Native session required.");
+    let Some(token)=account_bearer(&headers).filter(|_| account_mutation_origin(&headers)) else {
+        return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Authorized session required.");
     };
     let Some(db)=state.identity else { return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."); };
     match tokio::task::spawn_blocking(move || {
