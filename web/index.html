@@ -126,11 +126,14 @@ loadVoiceCatalog();
     const s = {queue:[],epoch:0,turn:null,sequence:0}; active = s;
     try {
       status.textContent = "Requesting microphone";
-      s.ctx = new AudioContext({sampleRate:16000});
-      if (s.ctx.sampleRate !== 16000) throw Error("16 kHz audio context unavailable");
+      // Use the native device rate; the capture worklet produces 16 kHz PCM.
+      s.ctx = new AudioContext();
+      if (s.ctx.sampleRate < 16000 || s.ctx.sampleRate > 192000) throw Error("Unsupported audio context sample rate");
       await s.ctx.resume();
+      if (active !== s) return;
       await s.ctx.audioWorklet.addModule("/realtime-capture.js");
-      const stream = await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
+      if (active !== s) return;
+      const stream = await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
       if (active !== s) { stream.getTracks().forEach(t => t.stop()); return; }
       s.stream = stream;
       const protocols = ["swarai.v1"];
@@ -182,8 +185,11 @@ loadVoiceCatalog();
         if (active !== s) return;
         s.source = s.ctx.createMediaStreamSource(stream);
         s.node = new AudioWorkletNode(s.ctx,"swar-capture",{numberOfOutputs:0});
+        s.node.onprocessorerror = () => { if (active === s) stop("Audio capture processor failed"); };
         s.node.port.onmessage = ({data}) => {
           if (active !== s) return;
+          if (data?.type === "capture_error") { stop(data.reason || "Audio capture failed"); return; }
+          if (!(data instanceof ArrayBuffer) || data.byteLength !== 640) { stop("Invalid capture frame"); return; }
           if (s.ws.readyState !== WebSocket.OPEN || s.ws.bufferedAmount > 12800) {
             stop("Audio transport overloaded"); return;
           }
@@ -192,7 +198,7 @@ loadVoiceCatalog();
         };
         for(let i=0;i<4;i++) s.node.port.postMessage("credit");
         s.source.connect(s.node);
-        status.textContent = "Microphone connected";
+        status.textContent = "Microphone connected · " + s.ctx.sampleRate + " Hz → 16000 Hz";
       };
     } catch(e) { if(active === s) stop(e.message); }
   };
