@@ -33,12 +33,12 @@ function workspaceView(view){
  }
 }
 let vocabularyOrg="";
-function clearVocabulary(){vocabularyOrg="";$("vocabulary").value="";$("vocabulary").disabled=true;$("saveVocabulary").disabled=true;$("vocabularyStatus").textContent="Load your workspace vocabulary before editing.";}
+function clearVocabulary(){vocabularyOrg="";$("vocabulary").value="";$("vocabulary").disabled=true;$("saveVocabulary").disabled=true;$("saveVocabulary").dataset.unavailable="true";$("vocabularyStatus").textContent="Load your workspace vocabulary before editing.";}
 async function refreshVocabulary(){
  const org=$("org").value,epoch=generation;clearVocabulary();if(!org||!session)return;
  const result=await api("/account/stt/vocabulary?organization_id="+encodeURIComponent(org),{authenticated:true});
  if(epoch!==generation||org!==$("org").value)return;
- vocabularyOrg=org;$("vocabulary").value=result.vocabulary||"";$("vocabulary").disabled=false;$("saveVocabulary").disabled=false;$("vocabularyStatus").textContent="Vocabulary loaded.";
+ vocabularyOrg=org;$("vocabulary").value=result.vocabulary||"";$("vocabulary").disabled=false;$("saveVocabulary").disabled=false;delete $("saveVocabulary").dataset.unavailable;$("vocabularyStatus").textContent="Vocabulary loaded.";
 }
 function updateOrg(){
  clearVocabulary();
@@ -64,7 +64,7 @@ $("reloadVocabulary").onclick=()=>void run(refreshVocabulary);
 bindForm("vocabularyForm",async()=>{
  const org=$("org").value,epoch=generation;if(vocabularyOrg!==org)throw Error("Reload vocabulary for this workspace first.");
  const vocabulary=$("vocabulary").value.split(",").map(s=>s.trim()).filter(Boolean).join(", ");
- if(Array.from(vocabulary).length>500||/[\\u0000-\\u001f\\u007f]/u.test(vocabulary))throw Error("Enter comma-separated terms, up to 500 characters, without control characters.");
+ if(Array.from(vocabulary).length>500||Array.from(vocabulary).some(c=>{const n=c.codePointAt(0);return n<32||(n>=127&&n<=159);}))throw Error("Enter comma-separated terms, up to 500 characters, without control characters.");
  await api("/account/stt/vocabulary",{method:"POST",authenticated:true,body:{organization_id:org,vocabulary}});
  if(epoch!==generation||org!==$("org").value)return;
  $("vocabulary").value=vocabulary;$("vocabularyStatus").textContent="Saved. New transcription requests use these terms.";status("Workspace vocabulary saved.");
