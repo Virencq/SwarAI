@@ -46,7 +46,7 @@ async function refreshHealth(){
 for(const button of document.querySelectorAll("[data-auth]"))button.addEventListener("click",()=>{status("");authView(button.dataset.auth);});
 for(const button of document.querySelectorAll("[data-view]"))button.addEventListener("click",()=>workspaceView(button.dataset.view));
 $("refreshHealth").onclick=()=>void run(refreshHealth);
-function clearSecret(){$("secret").value="";$("newKey").hidden=true;}
+function clearSecret(){$("secret").value="";if($("newKey").open)$("newKey").close();}
 function reset(){generation++;session="";clearSecret();$("workspace").hidden=true;$("studioLink").hidden=true;$("logout").hidden=true;$("access").hidden=false;$("keys").replaceChildren();$("org").replaceChildren();$("keyCount").textContent="—";$("orgName").textContent="Workspace";$("ttsStatus").textContent="Checking…";$("sttStatus").textContent="Checking…";$("engineStatus").textContent="Checking local API configuration.";authView("login");}
 function setBusy(value){busy=value;for(const el of document.querySelectorAll("button,select,input"))el.disabled=value;}
 async function run(action){if(busy)return;setBusy(true);try{await action();}catch(e){status(e.message);}finally{setBusy(false);}}
@@ -67,6 +67,11 @@ async function refreshKeys(){
   details.textContent=(key.revoked_at?"Revoked":expired?"Expired":"Active")+" · "+key.scopes.join(", ")+" · Expires "+(key.expires_at?new Date(key.expires_at*1000).toLocaleString():"Never");
   row.append(title,details);
   if(!key.revoked_at){const button=document.createElement("button");button.textContent="Revoke";button.className="secondary";button.onclick=()=>void run(async()=>{if(!confirm("Revoke this key? Applications using it will lose access."))return;await api("/account/keys/revoke",{method:"POST",authenticated:true,body:{organization_id:org,key_id:key.id}});clearSecret();await refreshKeys();status("API key revoked.");});row.append(button);}
+  const remove=document.createElement("button");remove.type="button";remove.textContent="Delete";remove.className="danger";remove.onclick=()=>void run(async()=>{
+   if(!confirm("Delete "+key.label+"? This permanently disables the credential and removes it from your workspace list."))return;
+   await api("/account/keys/delete",{method:"POST",authenticated:true,body:{organization_id:org,key_id:key.id}});
+   await refreshKeys();status("API key deleted.");
+  });row.append(remove);
   $("keys").append(row);
  }
 }
@@ -88,19 +93,21 @@ bindForm("signup",async()=>{
 });
 bindForm("verify",async()=>{const token=$("verification").value.trim();$("verification").value="";await api("/account/verification/confirm",{method:"POST",body:{token}});authView("login");status("Account verified. You can sign in now.");});
 bindForm("issue",async()=>{
- if(!$("newKey").hidden)throw Error("Copy or dismiss your previous key first.");
+ if($("newKey").open)throw Error("Copy or dismiss your previous key first.");
  const scopes=Array.from($("issue").querySelectorAll("input[name=scope]:checked"),el=>el.value);
  if(!scopes.length)throw Error("Choose at least one permission.");
  const result=await api("/account/keys/issue",{method:"POST",authenticated:true,body:{organization_id:$("org").value,label:$("label").value.trim(),scopes,ttl_seconds:Number($("ttl").value)}});
- $("secret").value=result.token;$("newKey").hidden=false;$("label").value="";status("Key created. Copy it now.");
+ if(typeof result?.token!=="string"||!/^swk_[a-f0-9]{64}$/i.test(result.token)){await refreshKeys();throw Error("Key was created but the secret was missing from the response. Delete it and create a replacement.");}
+ $("secret").value=result.token;$("newKey").showModal();$("secret").focus();$("secret").select();$("label").value="";status("Key created. Copy it now.");
  await refreshKeys();
 });
 $("org").onchange=()=>void run(async()=>{clearSecret();updateOrg();await refreshKeys();});
 $("refresh").onclick=()=>void run(refreshKeys);
 $("logout").onclick=()=>void run(async()=>{try{await api("/account/logout",{method:"POST",authenticated:true});reset();status("Signed out.");}catch(e){reset();throw Error("Local session cleared; server logout not confirmed. "+e.message);}});
-$("dismissKey").onclick=clearSecret;
+$("dismissKey").onclick=()=>{if(confirm("Have you saved this key? It cannot be retrieved after closing."))clearSecret();};
+$("newKey").addEventListener("cancel",e=>e.preventDefault());
 async function copy(value){try{await navigator.clipboard.writeText(value);status("Copied.");}catch{status("Clipboard unavailable. Select and copy the text manually.");}}
-$("copyKey").onclick=()=>void copy($("secret").value);
+$("copyKey").onclick=()=>{const value=$("secret").value;if(!value)return;void copy(value);};
 $("copyConfig").onclick=()=>void copy(settings);
 window.addEventListener("pagehide",reset);
 void api("/account/browser-config").then(config=>{$("signupPanel").hidden=!config.registration_enabled;if(!config.browser_login_enabled)status("Browser account access is not configured. Contact your administrator.");if(config.registration_enabled===false&&$("login").hidden&&$("verify").hidden)authView("login");}).catch(e=>status(e.message));
