@@ -166,6 +166,24 @@ async fn studio() -> Html<&'static str> {
     Html(include_str!("../../../web/index.html"))
 }
 
+async fn landing_page(require_auth: bool) -> Response {
+    if require_auth {
+        axum::response::Redirect::to("/developers").into_response()
+    } else {
+        studio().await.into_response()
+    }
+}
+
+#[tokio::test]
+async fn authenticated_landing_page_routes_to_customer_sign_in() {
+    let response = landing_page(true).await;
+    assert_eq!(response.status(), StatusCode::SEE_OTHER);
+    assert_eq!(response.headers().get(header::LOCATION).unwrap().to_str().unwrap(), "/developers");
+    assert_eq!(landing_page(false).await.status(), StatusCode::OK);
+    assert_eq!(studio().await.into_response().status(), StatusCode::OK);
+}
+
+
 async fn health(State(state): State<AppState>) -> Json<HealthResponse> {
     Json(HealthResponse {
         status: "ok",
@@ -598,13 +616,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
 
     let app = Router::new()
-        .route("/", get(move || async move {
-            if require_auth {
-                axum::response::Redirect::to("/developers").into_response()
-            } else {
-                studio().await.into_response()
-            }
-        }))
+        .route("/", get(move || landing_page(require_auth)))
         .route("/studio", get(studio))
         .route("/developers", get(|| async { Html(include_str!("../../../web/developers.html")) }))
         .route("/developers.js", get(|| async { ([(header::CONTENT_TYPE,"text/javascript")],include_str!("../../../web/developers.js")) }))
