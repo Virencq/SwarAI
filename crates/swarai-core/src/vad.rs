@@ -9,6 +9,21 @@ const ONSET: usize = 3;
 const END_SILENCE: usize = 25;
 const MAX_FRAMES: usize = 750;
 
+#[derive(Debug, Clone, Copy)]
+pub struct VadConfig {
+    pub rms_threshold: u16,
+    pub onset_frames: usize,
+    pub end_silence_frames: usize,
+    pub adaptive_noise: bool,
+}
+
+impl VadConfig {
+    pub fn baseline(rms_threshold: u16) -> Self {
+        Self { rms_threshold, onset_frames: ONSET, end_silence_frames: END_SILENCE, adaptive_noise: false }
+    }
+}
+
+
 #[derive(Debug, PartialEq, Eq)]
 pub enum VadEvent {
     None,
@@ -22,10 +37,14 @@ pub enum VadError {
     InvalidFrame,
     #[error("RMS threshold must be in 1..=32767")]
     InvalidThreshold,
+    #[error("onset must be 2..=10 frames and endpoint silence 10..=75 frames")]
+    InvalidTiming,
 }
 
 pub struct EndpointDetector {
     threshold_squared: i64,
+    noise_power: i64,
+    config: VadConfig,
     pre_roll: VecDeque<[i16; FRAME_SAMPLES]>,
     active: Option<Vec<i16>>,
     voiced: usize,
@@ -34,11 +53,20 @@ pub struct EndpointDetector {
 
 impl EndpointDetector {
     pub fn new(rms_threshold: u16) -> Result<Self, VadError> {
-        if !(1..=32767).contains(&rms_threshold) {
+        Self::with_config(VadConfig::baseline(rms_threshold))
+    }
+
+    pub fn with_config(config: VadConfig) -> Result<Self, VadError> {
+        if !(1..=32767).contains(&config.rms_threshold) {
             return Err(VadError::InvalidThreshold);
         }
+        if !(2..=PRE_ROLL).contains(&config.onset_frames) || !(10..=75).contains(&config.end_silence_frames) {
+            return Err(VadError::InvalidTiming);
+        }
         Ok(Self {
-            threshold_squared: i64::from(rms_threshold).pow(2),
+            threshold_squared: i64::from(config.rms_threshold).pow(2),
+            noise_power: 0,
+            config,
             pre_roll: VecDeque::with_capacity(PRE_ROLL),
             active: None,
             voiced: 0,
@@ -56,12 +84,21 @@ impl EndpointDetector {
     pub fn push(&mut self, samples: &[i16]) -> Result<VadEvent, VadError> {
         let frame: [i16; FRAME_SAMPLES] = samples.try_into().map_err(|_| VadError::InvalidFrame)?;
         let energy: i64 = samples.iter().map(|&v| i64::from(v).pow(2)).sum();
-        let speech = energy >= self.threshold_squared * FRAME_SAMPLES as i64;
+        let power = energy / FRAME_SAMPLES as i64;
+        // A 2x RMS margin above learned idle noise, bounded to prevent
+        // excessive sensitivity loss. Freeze the estimate during onset/speech.
+        let threshold = if self.config.adaptive_noise {
+            self.threshold_squared.max((4 * self.noise_power).min(4 * self.threshold_squared))
+        } else { self.threshold_squared };
+        let speech = power >= threshold;
+        if self.config.adaptive_noise && self.active.is_none() && self.voiced == 0 && !speech {
+            self.noise_power = (31 * self.noise_power + power) / 32;
+        }
         if let Some(active) = self.active.as_mut() {
             active.extend_from_slice(&frame);
             self.silent = if speech { 0 } else { self.silent + 1 };
             let forced = active.len() >= MAX_FRAMES * FRAME_SAMPLES;
-            if forced || self.silent >= END_SILENCE {
+            if forced || self.silent >= self.config.end_silence_frames {
                 let pcm = self.active.take().expect("active utterance");
                 self.reset();
                 return Ok(VadEvent::Utterance { pcm, forced });
@@ -73,7 +110,7 @@ impl EndpointDetector {
         }
         self.pre_roll.push_back(frame);
         self.voiced = if speech { self.voiced + 1 } else { 0 };
-        if self.voiced >= ONSET {
+        if self.voiced >= self.config.onset_frames {
             let mut pcm = Vec::with_capacity(MAX_FRAMES * FRAME_SAMPLES);
             for frame in self.pre_roll.drain(..) {
                 pcm.extend_from_slice(&frame);
@@ -154,4 +191,34 @@ fn active_audio_is_bounded_and_non_destructive() {
     assert_eq!(vad.active_pcm().unwrap().len(), 4 * FRAME_SAMPLES);
     assert_eq!(vad.finish().unwrap().len(), 4 * FRAME_SAMPLES);
     assert!(vad.active_pcm().is_none());
+}
+
+#[cfg(test)]
+mod adaptive_tests {
+    use super::*;
+    #[test]
+    fn idle_noise_adaptation_and_speech_detection() {
+        let mut config = VadConfig::baseline(300);
+        config.adaptive_noise = true;
+        config.onset_frames = 2;
+        config.end_silence_frames = 10;
+        let mut vad = EndpointDetector::with_config(config).unwrap();
+        for _ in 0..200 { assert_eq!(vad.push(&[250; FRAME_SAMPLES]).unwrap(), VadEvent::None); }
+        // Learned floor rejects a modest rise above the static threshold.
+        for _ in 0..10 { assert_eq!(vad.push(&[350; FRAME_SAMPLES]).unwrap(), VadEvent::None); }
+        assert_eq!(vad.push(&[1000; FRAME_SAMPLES]).unwrap(), VadEvent::None);
+        assert_eq!(vad.push(&[1000; FRAME_SAMPLES]).unwrap(), VadEvent::SpeechStarted);
+        for _ in 0..9 { assert_eq!(vad.push(&[250; FRAME_SAMPLES]).unwrap(), VadEvent::None); }
+        assert!(matches!(vad.push(&[250; FRAME_SAMPLES]).unwrap(), VadEvent::Utterance { forced: false, .. }));
+    }
+
+    #[test]
+    fn timing_bounds_reject_unsafe_configuration() {
+        let mut config = VadConfig::baseline(300);
+        config.onset_frames = 11;
+        assert!(matches!(EndpointDetector::with_config(config), Err(VadError::InvalidTiming)));
+        config.onset_frames = 3;
+        config.end_silence_frames = 9;
+        assert!(matches!(EndpointDetector::with_config(config), Err(VadError::InvalidTiming)));
+    }
 }
