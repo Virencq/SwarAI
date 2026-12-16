@@ -719,6 +719,10 @@ pub fn parse_whisper_verbose_json_bytes(
 pub fn parse_whisper_verbose_json(
     body: &str,
 ) -> Result<swarai_core::Transcription, ModelError> {
+    parse_whisper_response(body, false)
+}
+
+fn parse_whisper_response(body: &str, clip_padding: bool) -> Result<swarai_core::Transcription, ModelError> {
     if body.len() > MAX_WHISPER_RESPONSE_BYTES {
         return Err(ModelError::InvalidResponse);
     }
@@ -760,7 +764,7 @@ pub fn parse_whisper_verbose_json(
                 || s.start < 0.0
                 || s.end < s.start
                 || s.end > MAX_DURATION_SECONDS
-                || (duration > 0.0 && s.end > duration + 0.05)
+                || (duration > 0.0 && s.end > duration + if clip_padding { 30.0 } else { 0.05 })
                 || s.text.len() > 32_000
         })
     {
@@ -768,16 +772,22 @@ pub fn parse_whisper_verbose_json(
     }
 
     let duration_ms = parsed.duration.map(|seconds| (seconds * 1000.0).round() as u64);
-    let segments = parsed.segments.into_iter().map(|segment| {
-        swarai_core::TranscriptSegment {
+    let segments = parsed.segments.into_iter().filter_map(|segment| {
+        // Whisper can report timestamps in its padded analysis window on
+        // short clips, especially silence. Never expose times beyond audio.
+        if clip_padding && parsed.duration.is_some() && segment.start >= duration {
+            return None;
+        }
+        let end = if clip_padding && parsed.duration.is_some() { segment.end.min(duration) } else { segment.end };
+        Some(swarai_core::TranscriptSegment {
             start_ms: (segment.start * 1000.0).round() as u64,
-            end_ms: (segment.end * 1000.0).round() as u64,
+            end_ms: (end * 1000.0).round() as u64,
             text: segment.text,
             // Whisper reports a language code, not a regional accent. Do not
             // mislabel generic English as Indian English or infer Hinglish.
             language: parsed.language.clone(),
             confidence: None,
-        }
+        })
     }).collect();
 
     Ok(swarai_core::Transcription {
@@ -825,6 +835,16 @@ mod whisper_response_tests {
 
         let past_duration = r#"{"text":"bad","duration":1.0,"segments":[{"start":0.0,"end":2.0,"text":"bad"}]}"#;
         assert!(matches!(parse_whisper_verbose_json(past_duration), Err(ModelError::InvalidResponse)));
+    }
+
+    #[test]
+    fn clips_whisper_padding_on_short_audio_but_rejects_extreme_timestamps() {
+        let json = r#"{"text":" test","language":"english","duration":1.0,"segments":[{"start":0.0,"end":2.0,"text":" test"},{"start":2.0,"end":3.0,"text":" padding"}]}"#;
+        assert!(parse_whisper_verbose_json(json).is_err());
+        let result = parse_whisper_response(json, true).unwrap();
+        assert_eq!(result.segments.len(), 1);
+        assert_eq!(result.segments[0].end_ms, 1000);
+        assert!(parse_whisper_response(r#"{"text":"bad","duration":1,"segments":[{"start":0,"end":32,"text":"bad"}]}"#, true).is_err());
     }
 
     #[test]
@@ -1169,7 +1189,8 @@ impl swarai_core::SpeechRecognizer for WhisperRecognizer {
                     .map_err(|error| swarai_core::SwarError::Inference(error.to_string()))?,
             )
             .text("response_format", "verbose_json")
-            .text("language", language.to_owned());
+            .text("language", language.to_owned())
+            .text("no_language_probabilities", "true");
         if let Some(prompt) = options.prompt.as_ref() {
             if prompt.chars().count() > 500 {
                 return Err(swarai_core::SwarError::InvalidRequest(
@@ -1198,8 +1219,10 @@ impl swarai_core::SpeechRecognizer for WhisperRecognizer {
             ));
         }
 
-        parse_whisper_verbose_json_bytes(&body)
-            .map_err(|error| swarai_core::SwarError::Inference(error.to_string()))
+        let json = std::str::from_utf8(&body)
+            .map_err(|_| swarai_core::SwarError::Inference("Whisper response is not UTF-8".into()))?;
+        parse_whisper_response(json, true)
+            .map_err(|_| swarai_core::SwarError::Inference("Whisper verbose JSON schema or timestamp validation failed".into()))
     }
 }
 
