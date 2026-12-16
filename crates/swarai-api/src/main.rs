@@ -310,7 +310,8 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
     let voice = request.voice;
     let result = tokio::task::spawn_blocking(move || {
         let _permit = permit;
-        let audio = engine.synthesize_wav(&text, &language, &voice)?;
+        let audio = engine.synthesize_wav(&text, &language, &voice)
+            .map_err(|error| SwarError::Inference(error.to_string()))?;
         if pcm { wav_to_pcm24(&audio, rate) } else { Ok(audio) }
     })
     .await;
