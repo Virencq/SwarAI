@@ -630,6 +630,8 @@ struct RealtimeOptions {
     voice: String,
     #[serde(default)]
     language: Option<String>,
+    #[serde(default)]
+    partial: bool,
 }
 
 fn realtime_voice_options(options: &RealtimeOptions) -> Result<(&'static str, Option<&'static str>), &'static str> {
@@ -647,7 +649,7 @@ fn realtime_voice_options(options: &RealtimeOptions) -> Result<(&'static str, Op
 #[test]
 fn realtime_voice_options_validate_catalog_and_language() {
     let options = |voice: &str, language: Option<&str>| RealtimeOptions {
-        voice: voice.to_owned(), language: language.map(str::to_owned),
+        voice: voice.to_owned(), language: language.map(str::to_owned), partial: false,
     };
     assert_eq!(realtime_voice_options(&options("satvik", Some("en"))), Ok(("satvik", Some("en"))));
     assert_eq!(realtime_voice_options(&options("charvi", None)), Ok(("charvi", None)));
@@ -687,7 +689,7 @@ async fn realtime(
         Ok(session) => session,
         Err(_) => return StatusCode::TOO_MANY_REQUESTS.into_response(),
     };
-    ws.protocols(["swarai.v1"]).max_message_size(640).max_frame_size(640).on_upgrade(move |socket| realtime_loop(socket, session, state, voice, language))
+    ws.protocols(["swarai.v1"]).max_message_size(640).max_frame_size(640).on_upgrade(move |socket| realtime_loop(socket, session, state, voice, language, options.partial))
 }
 
 async fn realtime_loop(
@@ -696,6 +698,7 @@ async fn realtime_loop(
     state: AppState,
     voice: &'static str,
     language: Option<&'static str>,
+    partial_enabled: bool,
 ) {
     use axum::extract::ws::Message;
     use swarai_core::pipeline::{SessionEvent, ConversationHistory, Exchange, Frame, bounded_edge, MAX_TEXT_BYTES};
@@ -705,6 +708,10 @@ async fn realtime_loop(
     let mut pending: Option<(u64, String, String)> = None;
     let mut segmenter = swarai_core::pipeline::SpeechSegmenter::new(180).expect("valid segment size");
     let mut reply_task: Option<AbortOnDrop> = None;
+    let mut final_stt_task: Option<AbortOnDrop> = None;
+    let mut partial_stt_task: Option<AbortOnDrop> = None;
+    let mut next_partial_samples = 32_000usize;
+    let mut partial_count = 0u8;
     let mut audio_sequence = 0u32;
     let mut utterance_ended: Option<(u64, std::time::Instant)> = None;
     let mut first_reply = true;
@@ -820,6 +827,8 @@ async fn realtime_loop(
             result = results_rx.recv() => {
                 if let Some((turn, event)) = result {
                     if !clock.is_current(turn) { continue; }
+                    // Never emit a late provisional result after endpointing.
+                    if event["type"] == "transcript_partial" && utterance_ended.is_some_and(|(id, _)| id == turn) { continue; }
                     if realtime_send(&mut socket, Message::Text(event.to_string().into())).await.is_err() { break; }
                     if event["type"] == "transcript_final" {
                         if let Some(ms) = event["stt_elapsed_ms"].as_u64() { state.metrics.observe(0, ms); }
@@ -846,25 +855,72 @@ async fn realtime_loop(
         };
         let event = match message {
             Message::Binary(bytes) => match admitted.session().ingest_pcm_message(&bytes) {
-                Ok(SessionEvent::None) => continue,
+                Ok(SessionEvent::None) => {
+                    // Preview is opt-in and opportunistic: never queue a partial
+                    // inference or take another CPU permit on a busy host.
+                    if partial_enabled && partial_count < 3 &&
+                        partial_stt_task.as_ref().is_none_or(|task| task.0.is_finished()) {
+                        if let Some(pcm) = admitted.session().active_pcm() {
+                            if pcm.len() >= next_partial_samples {
+                                if let (Some(recognizer), Ok(permit)) = (state.recognizer.clone(), state.inference_slots.clone().try_acquire_owned()) {
+                                    next_partial_samples = pcm.len() + 32_000;
+                                    partial_count += 1;
+                                    let wav = utterance_wav(pcm);
+                                    let turn = clock.current();
+                                    let tx = results_tx.clone();
+                                    let clock = clock.clone();
+                                    partial_stt_task = Some(AbortOnDrop(tokio::spawn(async move {
+                                        let result = tokio::task::spawn_blocking(move || {
+                                            let _permit = permit;
+                                            recognizer.recognize(&wav, &RecognitionOptions::default())
+                                        }).await;
+                                        if !clock.is_current(turn) { return; }
+                                        if let Ok(Ok(transcript)) = result {
+                                            if !transcript.text.trim().is_empty() {
+                                                let _ = tx.try_send((turn, serde_json::json!({"type":"transcript_partial","turn":turn,"text":transcript.text,"provisional":true})));
+                                            }
+                                        }
+                                    })));
+                                }
+                            }
+                        }
+                    }
+                    continue;
+                },
                 Ok(SessionEvent::SpeechStarted { turn }) => serde_json::json!({"type":"speech_started","turn":turn}),
                 Ok(SessionEvent::Utterance { turn, pcm, forced }) => {
                     utterance_ended = Some((turn, std::time::Instant::now()));
                     first_reply = true;
-                    // Endpointed recognition baseline; not streaming partial STT.
+                    // Stop forwarding partial results. A running blocking model
+                    // invocation may retain its permit until it finishes.
+                    drop(partial_stt_task.take());
+                    drop(final_stt_task.take());
                     let Some(recognizer) = state.recognizer.clone() else {
                         if realtime_send(&mut socket, Message::Text(serde_json::json!({"type":"error","code":"stt_not_configured","turn":turn}).to_string().into())).await.is_err() { break; }
                         continue;
                     };
-                    let Ok(permit) = state.inference_slots.clone().try_acquire_owned() else {
-                        if realtime_send(&mut socket, Message::Text(serde_json::json!({"type":"error","code":"stt_busy","turn":turn}).to_string().into())).await.is_err() { break; }
-                        continue;
-                    };
+                    let slots = state.inference_slots.clone();
                     let wav = utterance_wav(&pcm);
                     let tx = results_tx.clone();
                     let clock = admitted.session().clock().clone();
-                    tokio::spawn(async move {
+                    final_stt_task = Some(AbortOnDrop(tokio::spawn(async move {
                         let started = std::time::Instant::now();
+                        let mut changes = clock.subscribe();
+                        if *changes.borrow_and_update() != turn { return; }
+                        let permit = tokio::select! {
+                            biased;
+                            _ = changes.changed() => return,
+                            result = tokio::time::timeout(Duration::from_secs(10), slots.acquire_owned()) => match result {
+                                Ok(Ok(permit)) => permit,
+                                _ => {
+                                    if clock.is_current(turn) {
+                                        let _ = tx.send((turn, serde_json::json!({"type":"error","code":"stt_busy","turn":turn}))).await;
+                                    }
+                                    return;
+                                }
+                            },
+                        };
+                        if !clock.is_current(turn) { return; }
                         let result = tokio::task::spawn_blocking(move || {
                             let _permit = permit;
                             recognizer.recognize(&wav, &RecognitionOptions::default())
@@ -875,7 +931,7 @@ async fn realtime_loop(
                             _ => serde_json::json!({"type":"error","code":"stt_failed","turn":turn}),
                         };
                         let _ = tx.send((turn, event)).await;
-                    });
+                    })));
                     continue;
                 },
                 Err(_) => serde_json::json!({"type":"error","code":"invalid_audio"}),
@@ -890,6 +946,10 @@ async fn realtime_loop(
         };
         if event["type"] == "speech_started" || event["type"] == "interrupted" {
             pending = None;
+            drop(partial_stt_task.take());
+            drop(final_stt_task.take());
+            next_partial_samples = 32_000;
+            partial_count = 0;
             audio_sequence = 0;
             utterance_ended = None;
             first_reply = true;
