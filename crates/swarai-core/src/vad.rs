@@ -86,6 +86,9 @@ impl EndpointDetector {
         Ok(VadEvent::None)
     }
 
+    /// Borrow bounded active audio without allocating or changing endpoint state.
+    pub fn active_pcm(&self) -> Option<&[i16]> { self.active.as_deref() }
+
     /// Explicit end-of-input flush; returns only an already detected utterance.
     pub fn finish(&mut self) -> Option<Vec<i16>> {
         let result = self.active.take();
@@ -138,4 +141,17 @@ mod tests {
         vad.reset();
         assert!(vad.finish().is_none());
     }
+}
+
+#[cfg(test)]
+#[test]
+fn active_audio_is_bounded_and_non_destructive() {
+    let mut vad = EndpointDetector::new(300).unwrap();
+    assert!(vad.active_pcm().is_none());
+    for _ in 0..3 { vad.push(&[1000; FRAME_SAMPLES]).unwrap(); }
+    assert_eq!(vad.active_pcm().unwrap().len(), 3 * FRAME_SAMPLES);
+    vad.push(&[1000; FRAME_SAMPLES]).unwrap();
+    assert_eq!(vad.active_pcm().unwrap().len(), 4 * FRAME_SAMPLES);
+    assert_eq!(vad.finish().unwrap().len(), 4 * FRAME_SAMPLES);
+    assert!(vad.active_pcm().is_none());
 }
