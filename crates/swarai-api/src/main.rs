@@ -385,6 +385,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if let Some(db) = identity_auth {
         app = app.layer(axum::middleware::from_fn_with_state(db, tenant_auth));
     }
+    app = app.layer(axum::middleware::from_fn_with_state(
+        Arc::new(std::sync::Mutex::new(AccountRateLimit::new())),
+        account_rate_limit,
+    ));
     let listener = tokio::net::TcpListener::bind(address).await?;
 
     println!("SwarAI API listening on http://{address}");
@@ -1298,5 +1302,58 @@ async fn account_confirm_verification(State(state): State<AppState>, headers: He
         Ok(Ok(true)) => StatusCode::NO_CONTENT.into_response(),
         Ok(Ok(false)) => error_response(StatusCode::BAD_REQUEST,"invalid_verification","Invalid or expired verification token."),
         _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."),
+    }
+}
+
+ 
+// A process-wide bounded budget for expensive local account operations.
+// Do not trust forwarded IP headers. Public deployment remains prohibited.
+struct AccountRateLimit {
+    window: std::time::Instant,
+    used: u32,
+}
+impl AccountRateLimit {
+    fn new() -> Self { Self { window: std::time::Instant::now(), used: 0 } }
+    fn admit(&mut self, now: std::time::Instant) -> bool {
+        if now.saturating_duration_since(self.window) >= Duration::from_secs(60) {
+            self.window = now;
+            self.used = 0;
+        }
+        if self.used >= 12 { return false; }
+        self.used += 1;
+        true
+    }
+}
+async fn account_rate_limit(
+    State(limit): State<Arc<std::sync::Mutex<AccountRateLimit>>>,
+    request: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> Response {
+    if request.method() == axum::http::Method::POST && matches!(
+        request.uri().path(),
+        "/account/login" | "/account/register" | "/account/verification/issue" | "/account/verification/confirm"
+    ) {
+        let admitted = match limit.lock() {
+            Ok(mut guard) => guard.admit(std::time::Instant::now()),
+            Err(_) => return error_response(StatusCode::SERVICE_UNAVAILABLE, "rate_limit_unavailable", "Account operations unavailable."),
+        };
+        if !admitted {
+            let mut response = error_response(StatusCode::TOO_MANY_REQUESTS, "rate_limit", "Account operation limit reached.");
+            response.headers_mut().insert(header::RETRY_AFTER, axum::http::HeaderValue::from_static("60"));
+            return response;
+        }
+    }
+    next.run(request).await
+}
+#[cfg(test)]
+mod account_rate_limit_tests {
+    use super::*;
+    #[test]
+    fn budget_is_bounded_and_resets() {
+        let mut limit = AccountRateLimit::new();
+        let start = limit.window;
+        for _ in 0..12 { assert!(limit.admit(start)); }
+        assert!(!limit.admit(start + Duration::from_secs(59)));
+        assert!(limit.admit(start + Duration::from_secs(60)));
     }
 }
