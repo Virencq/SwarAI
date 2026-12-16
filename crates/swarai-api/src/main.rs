@@ -1,7 +1,7 @@
 mod identity;
 use axum::{
     body::Bytes,
-    extract::{DefaultBodyLimit, State},
+    extract::{DefaultBodyLimit, Query, State},
     http::{header, HeaderMap, StatusCode},
     response::{Html, IntoResponse, Response},
     routing::{get, post},
@@ -530,8 +530,40 @@ mod startup_config_tests {
 }
 
  
+#[derive(Deserialize)]
+struct RealtimeOptions {
+    #[serde(default = "default_voice")]
+    voice: String,
+    #[serde(default)]
+    language: Option<String>,
+}
+
+fn realtime_voice_options(options: &RealtimeOptions) -> Result<(&'static str, Option<&'static str>), &'static str> {
+    let voice = VOICE_CATALOG.iter().find(|v| v.id == options.voice)
+        .ok_or("invalid_voice")?.id;
+    let language = match options.language.as_deref() {
+        None | Some("auto") => None,
+        Some("hi") => Some("hi"),
+        Some("en") => Some("en"),
+        _ => return Err("invalid_language"),
+    };
+    Ok((voice, language))
+}
+
+#[test]
+fn realtime_voice_options_validate_catalog_and_language() {
+    let options = |voice: &str, language: Option<&str>| RealtimeOptions {
+        voice: voice.to_owned(), language: language.map(str::to_owned),
+    };
+    assert_eq!(realtime_voice_options(&options("satvik", Some("en"))), Ok(("satvik", Some("en"))));
+    assert_eq!(realtime_voice_options(&options("charvi", None)), Ok(("charvi", None)));
+    assert!(realtime_voice_options(&options("unknown", None)).is_err());
+    assert!(realtime_voice_options(&options("charvi", Some("fr"))).is_err());
+}
+
 async fn realtime(
     State(state): State<AppState>,
+    Query(options): Query<RealtimeOptions>,
     headers: HeaderMap,
     ws: axum::extract::ws::WebSocketUpgrade,
 ) -> Response {
@@ -543,17 +575,33 @@ async fn realtime(
             return StatusCode::FORBIDDEN.into_response();
         }
     }
+    let (voice, language) = match realtime_voice_options(&options) {
+        Ok(config) => config,
+        Err(code) => return error_response(StatusCode::BAD_REQUEST, code, "Select a supported voice and language."),
+    };
+    if let Some(db) = state.identity.clone() {
+        match tokio::task::spawn_blocking(move || {
+            let db = db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+            Ok::<bool, rusqlite::Error>(identity::voice_settings(&db)?.iter().any(|v| v.voice_id == voice && v.enabled))
+        }).await {
+            Ok(Ok(true)) => (),
+            Ok(Ok(false)) => return error_response(StatusCode::BAD_REQUEST, "voice_disabled", "Select an enabled voice."),
+            _ => return error_response(StatusCode::SERVICE_UNAVAILABLE, "voice_registry_unavailable", "Voice registry unavailable."),
+        }
+    }
     let session = match state.sessions.try_open(300) {
         Ok(session) => session,
         Err(_) => return StatusCode::TOO_MANY_REQUESTS.into_response(),
     };
-    ws.max_message_size(640).max_frame_size(640).on_upgrade(move |socket| realtime_loop(socket, session, state))
+    ws.max_message_size(640).max_frame_size(640).on_upgrade(move |socket| realtime_loop(socket, session, state, voice, language))
 }
 
 async fn realtime_loop(
     mut socket: axum::extract::ws::WebSocket,
     mut admitted: swarai_core::pipeline::AdmittedSession,
     state: AppState,
+    voice: &'static str,
+    language: Option<&'static str>,
 ) {
     use axum::extract::ws::Message;
     use swarai_core::pipeline::{SessionEvent, ConversationHistory, Exchange, Frame, bounded_edge, MAX_TEXT_BYTES};
@@ -569,7 +617,7 @@ async fn realtime_loop(
     let mut muted_turn: Option<u64> = None;
     let (mut tts_tx, tts_rx) = tokio::sync::mpsc::channel(8);
     let (audio_tx, mut audio_rx) = tokio::sync::mpsc::channel(1);
-    let mut tts_worker = AbortOnDrop(tokio::spawn(session_tts_worker(state.clone(), clock.clone(), tts_rx, audio_tx.clone())));
+    let mut tts_worker = AbortOnDrop(tokio::spawn(session_tts_worker(state.clone(), clock.clone(), tts_rx, audio_tx.clone(), voice, language)));
     let (results_tx, mut results_rx) = tokio::sync::mpsc::channel::<(u64, serde_json::Value)>(1);
     // Bound the lifetime of even a connected but abandoned client.
     let max_age = tokio::time::sleep(state.session_max_age);
@@ -757,7 +805,7 @@ async fn realtime_loop(
             let (new_tx, new_rx) = tokio::sync::mpsc::channel(8);
             tts_tx = new_tx;
             tts_worker.0.abort();
-            tts_worker = AbortOnDrop(tokio::spawn(session_tts_worker(state.clone(), clock.clone(), new_rx, audio_tx.clone())));
+            tts_worker = AbortOnDrop(tokio::spawn(session_tts_worker(state.clone(), clock.clone(), new_rx, audio_tx.clone(), voice, language)));
             segmenter.reset();
             drop(reply_task.take());
         }
@@ -923,6 +971,8 @@ async fn session_tts_worker(
     clock: swarai_core::pipeline::TurnClock,
     mut jobs: tokio::sync::mpsc::Receiver<(u64, String, std::time::Instant)>,
     output: tokio::sync::mpsc::Sender<(u64, Result<Vec<u8>, &'static str>, u64, u64)>,
+    voice: &'static str,
+    language: Option<&'static str>,
 ) {
     while let Some((turn, text, queued_at)) = jobs.recv().await {
         if !clock.is_current(turn) { continue; }
@@ -934,7 +984,7 @@ async fn session_tts_worker(
             if let Some(db) = state.identity.clone() {
                 let enabled = tokio::task::spawn_blocking(move || {
                     let db = db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
-                    Ok::<bool, rusqlite::Error>(identity::voice_settings(&db)?.iter().any(|v| v.voice_id == "charvi" && v.enabled))
+                    Ok::<bool, rusqlite::Error>(identity::voice_settings(&db)?.iter().any(|v| v.voice_id == voice && v.enabled))
                 }).await;
                 let code = match enabled {
                     Ok(Ok(true)) => None,
@@ -956,12 +1006,12 @@ async fn session_tts_worker(
                     Err(_) => break,
                 },
             };
-            let language = if text.chars().any(|c| ('\u{0900}'..='\u{097f}').contains(&c)) { "hi" } else { "en" };
+            let language = language.unwrap_or_else(|| if text.chars().any(|c| ('\u{0900}'..='\u{097f}').contains(&c)) { "hi" } else { "en" });
             queue_ms = queued_at.elapsed().as_millis() as u64;
             let started = std::time::Instant::now();
             let result = tokio::task::spawn_blocking(move || {
                 let _permit = permit;
-                engine.synthesize_wav(&text, language, "charvi")
+                engine.synthesize_wav(&text, language, voice)
             }).await;
             synthesis_ms = started.elapsed().as_millis() as u64;
             match result {
