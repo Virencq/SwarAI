@@ -16,11 +16,12 @@ fn initialize(db: &Connection) -> rusqlite::Result<()> {
     match version {
         0 => { db.execute_batch(MIGRATION)?; db.execute_batch(include_str!("../migrations/0002_verification.sql"))?; },
         1 => db.execute_batch(include_str!("../migrations/0002_verification.sql"))?,
-        2 | 3 | 4 => (),
+        2 | 3 | 4 | 5 => (),
         _ => return Err(rusqlite::Error::InvalidQuery),
     }
     if version < 3 { db.execute_batch(include_str!("../migrations/0003_voice_settings.sql"))?; }
     if version < 4 { db.execute_batch("BEGIN IMMEDIATE; ALTER TABLE api_keys ADD COLUMN deleted_at INTEGER; PRAGMA user_version = 4; COMMIT;")?; }
+    if version < 5 { db.execute_batch("BEGIN IMMEDIATE; CREATE TABLE organization_stt_vocabulary (organization_id TEXT PRIMARY KEY REFERENCES organizations(id) ON DELETE CASCADE, vocabulary TEXT NOT NULL CHECK(length(vocabulary)<=500)); PRAGMA user_version=5; COMMIT;")?; }
     Ok(())
 }
 
@@ -33,7 +34,7 @@ mod tests {
         initialize(&db).unwrap();
         initialize(&db).unwrap();
         let version: i64 = db.pragma_query_value(None, "user_version", |r| r.get(0)).unwrap();
-        assert_eq!(version, 4);
+        assert_eq!(version, 5);
         assert!(db.execute("INSERT INTO memberships VALUES ('missing','missing','owner')", []).is_err());
     }
     #[test]
@@ -482,4 +483,53 @@ fn recovered_key_matches_original_and_respects_tenant_and_revocation() {
     assert!(copy_api_key(&db,&sa,&a.organization_id,&key.id,None).unwrap().is_none());
     assert!(revoke_api_key(&mut db,&sa,&a.organization_id,&key.id).unwrap());
     assert!(copy_api_key(&db,&sa,&a.organization_id,&key.id,Some(&secret)).unwrap().is_none());
+}
+
+
+/// Vocabulary is always keyed by an authenticated organization, never a
+/// caller-supplied organization ID on a speech endpoint.
+pub fn stt_vocabulary(db: &Connection, org: &str) -> rusqlite::Result<String> {
+    db.query_row("SELECT v.vocabulary FROM organization_stt_vocabulary v JOIN organizations o ON o.id=v.organization_id WHERE v.organization_id=?1 AND o.disabled_at IS NULL",[org],|r|r.get(0)).optional().map(|value|value.unwrap_or_default())
+}
+
+pub fn account_stt_vocabulary(db: &Connection, session: &str, org: &str) -> rusqlite::Result<Option<String>> {
+    let Some(user)=session_user(db,session)? else { return Ok(None); };
+    if !can_manage_keys(db,&user,org)? { return Ok(None); }
+    stt_vocabulary(db,org).map(Some)
+}
+
+pub fn set_stt_vocabulary(db: &mut Connection, session: &str, org: &str, vocabulary: &str) -> rusqlite::Result<bool> {
+    let tx=db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    let Some(user)=session_user(&tx,session)? else { return Ok(false); };
+    if !can_manage_keys(&tx,&user,org)? { return Ok(false); }
+    if vocabulary.chars().count()>500 || vocabulary.chars().any(char::is_control) { return Ok(false); }
+    if vocabulary.is_empty() {
+        tx.execute("DELETE FROM organization_stt_vocabulary WHERE organization_id=?1",[org])?;
+    } else {
+        tx.execute("INSERT INTO organization_stt_vocabulary(organization_id,vocabulary) VALUES (?1,?2) ON CONFLICT(organization_id) DO UPDATE SET vocabulary=excluded.vocabulary",rusqlite::params![org,vocabulary])?;
+    }
+    tx.commit()?;
+    Ok(true)
+}
+
+#[cfg(test)]
+mod vocabulary_tests {
+    use super::*;
+    #[test]
+    fn workspace_vocabulary_is_isolated_and_clearable() {
+        let mut db=Connection::open_in_memory().unwrap();
+        initialize(&db).unwrap();
+        let a=register(&mut db,"vocab-a@example.com","a long test password","A").unwrap();
+        let b=register(&mut db,"vocab-b@example.com","a long test password","B").unwrap();
+        db.execute("UPDATE users SET email_verified_at=1",[]).unwrap();
+        let sa=login(&db,"vocab-a@example.com","a long test password").unwrap().unwrap();
+        let sb=login(&db,"vocab-b@example.com","a long test password").unwrap().unwrap();
+        assert!(set_stt_vocabulary(&mut db,&sa,&a.organization_id,"Neway, C-arm table").unwrap());
+        assert!(!set_stt_vocabulary(&mut db,&sb,&a.organization_id,"other").unwrap());
+        assert!(account_stt_vocabulary(&db,&sb,&a.organization_id).unwrap().is_none());
+        assert_eq!(stt_vocabulary(&db,&b.organization_id).unwrap(),"");
+        assert_eq!(stt_vocabulary(&db,&a.organization_id).unwrap(),"Neway, C-arm table");
+        assert!(set_stt_vocabulary(&mut db,&sa,&a.organization_id,"").unwrap());
+        assert_eq!(stt_vocabulary(&db,&a.organization_id).unwrap(),"");
+    }
 }
