@@ -356,19 +356,21 @@ async fn transcriptions(
     request: Request,
 ) -> Response {
     let headers = request.headers().clone();
+    let organization = request.extensions().get::<TenantPrincipal>().map(|p| p.organization_id.clone());
+    let vocabulary = match load_stt_vocabulary(&state, organization).await { Ok(v) => v, Err(response) => return response };
     let multipart = headers.get(header::CONTENT_TYPE).and_then(|v| v.to_str().ok())
         .is_some_and(|v| v.split(';').next() == Some("multipart/form-data"));
     if multipart {
-        return multipart_transcription(state, request).await;
+        return multipart_transcription(state, request, vocabulary).await;
     }
     let audio = match Bytes::from_request(request, &state).await {
         Ok(audio) => audio,
         Err(error) => return error.into_response(),
     };
-    transcribe_raw(state, headers, audio).await
+    transcribe_raw(state, headers, audio, vocabulary).await
 }
 
-async fn multipart_transcription(state: AppState, request: Request) -> Response {
+async fn multipart_transcription(state: AppState, request: Request, vocabulary: String) -> Response {
     let invalid = || error_response(StatusCode::BAD_REQUEST,"invalid_multipart","Provide one PCM WAV file, model swarai-stt, and supported optional fields.");
     let mut form = match Multipart::from_request(request, &state).await {
         Ok(form) => form,
@@ -411,10 +413,10 @@ async fn multipart_transcription(state: AppState, request: Request) -> Response 
     let Some(audio) = audio else { return invalid(); };
     let prompt = fields.remove("prompt");
     let text_only = fields.get("response_format").is_some_and(|v| v == "text");
-    recognize_audio(state, audio, mode, prompt, text_only).await
+    recognize_audio(state, audio, mode, prompt, text_only, vocabulary).await
 }
 
-async fn transcribe_raw(state: AppState, headers: HeaderMap, audio: Bytes) -> Response {
+async fn transcribe_raw(state: AppState, headers: HeaderMap, audio: Bytes, vocabulary: String) -> Response {
     let content_type = headers
         .get(header::CONTENT_TYPE)
         .and_then(|value| value.to_str().ok())
@@ -447,10 +449,10 @@ async fn transcribe_raw(state: AppState, headers: HeaderMap, audio: Bytes) -> Re
         );
     }
 
-    recognize_audio(state, audio, language, prompt.map(str::to_owned), false).await
+    recognize_audio(state, audio, language, prompt.map(str::to_owned), false, vocabulary).await
 }
 
-async fn recognize_audio(state: AppState, audio: Bytes, language: LanguageMode, prompt: Option<String>, text_only: bool) -> Response {
+async fn recognize_audio(state: AppState, audio: Bytes, language: LanguageMode, prompt: Option<String>, text_only: bool, vocabulary: String) -> Response {
     let metadata = match validate_pcm_wav(&audio, MAX_AUDIO_BYTES, MAX_AUDIO_DURATION_MS) {
         Ok(metadata) => metadata,
         Err(SwarError::InvalidRequest(_)) => {
@@ -493,7 +495,7 @@ async fn recognize_audio(state: AppState, audio: Bytes, language: LanguageMode, 
 
     let options = RecognitionOptions {
         language,
-        prompt,
+        prompt: combine_stt_prompt(prompt.as_deref(), &vocabulary),
         timestamps: true,
     };
     let audio = audio.to_vec();
@@ -655,6 +657,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/account/me", get(account_me))
         .route("/account/keys/issue", post(account_issue_key))
         .route("/account/keys", get(account_list_keys))
+        .route("/account/stt/vocabulary", get(account_get_vocabulary).post(account_save_vocabulary))
         .route("/account/keys/revoke", post(account_revoke_key))
         .route("/account/keys/delete", post(account_delete_key))
         .route("/account/keys/copy", post(account_copy_key))
@@ -871,6 +874,7 @@ fn realtime_voice_options_validate_catalog_and_language() {
 async fn realtime(
     State(state): State<AppState>,
     Query(options): Query<RealtimeOptions>,
+    principal: Option<axum::Extension<TenantPrincipal>>,
     headers: HeaderMap,
     ws: axum::extract::ws::WebSocketUpgrade,
 ) -> Response {
@@ -896,11 +900,12 @@ async fn realtime(
             _ => return error_response(StatusCode::SERVICE_UNAVAILABLE, "voice_registry_unavailable", "Voice registry unavailable."),
         }
     }
+    let vocabulary = match load_stt_vocabulary(&state, principal.map(|p| p.0.organization_id)).await { Ok(v) => v, Err(response) => return response };
     let session = match state.sessions.try_open_with_vad(state.vad_config) {
         Ok(session) => session,
         Err(_) => return StatusCode::TOO_MANY_REQUESTS.into_response(),
     };
-    ws.protocols(["swarai.v1"]).max_message_size(640).max_frame_size(640).on_upgrade(move |socket| realtime_loop(socket, session, state, voice, language, options.partial))
+    ws.protocols(["swarai.v1"]).max_message_size(640).max_frame_size(640).on_upgrade(move |socket| realtime_loop(socket, session, state, voice, language, options.partial, vocabulary))
 }
 
 async fn realtime_loop(
@@ -910,6 +915,7 @@ async fn realtime_loop(
     voice: &'static str,
     language: Option<&'static str>,
     partial_enabled: bool,
+    vocabulary: String,
 ) {
     use axum::extract::ws::Message;
     use swarai_core::pipeline::{SessionEvent, ConversationHistory, Exchange, Frame, bounded_edge, MAX_TEXT_BYTES};
@@ -1080,10 +1086,11 @@ async fn realtime_loop(
                                     let turn = clock.current();
                                     let tx = results_tx.clone();
                                     let clock = clock.clone();
+                                    let recognition_options = RecognitionOptions { prompt: combine_stt_prompt(None, &vocabulary), ..RecognitionOptions::default() };
                                     partial_stt_task = Some(AbortOnDrop(tokio::spawn(async move {
                                         let result = tokio::task::spawn_blocking(move || {
                                             let _permit = permit;
-                                            recognizer.recognize(&wav, &RecognitionOptions::default())
+                                            recognizer.recognize(&wav, &recognition_options)
                                         }).await;
                                         if !clock.is_current(turn) { return; }
                                         if let Ok(Ok(transcript)) = result {
@@ -1114,6 +1121,7 @@ async fn realtime_loop(
                     let wav = utterance_wav(&pcm);
                     let tx = results_tx.clone();
                     let clock = admitted.session().clock().clone();
+                    let recognition_options = RecognitionOptions { prompt: combine_stt_prompt(None, &vocabulary), ..RecognitionOptions::default() };
                     final_stt_task = Some(AbortOnDrop(tokio::spawn(async move {
                         let started = std::time::Instant::now();
                         let mut changes = clock.subscribe();
@@ -1134,7 +1142,7 @@ async fn realtime_loop(
                         if !clock.is_current(turn) { return; }
                         let result = tokio::task::spawn_blocking(move || {
                             let _permit = permit;
-                            recognizer.recognize(&wav, &RecognitionOptions::default())
+                            recognizer.recognize(&wav, &recognition_options)
                         }).await;
                         if !clock.is_current(turn) { return; }
                         let event = match result {
@@ -2207,4 +2215,65 @@ async fn platform_issue_activation(State(state): State<AppState>, headers: Heade
         let token=identity::issue_email_verification(db,&input.user_id)?;
         Ok(serde_json::json!({"verification_token":token,"expires_in":3600}))
     }).await
+}
+
+
+// Explicit request hints have priority; append only whole vocabulary terms
+// that fit the existing model adapter's 500-character limit.
+fn combine_stt_prompt(explicit: Option<&str>, vocabulary: &str) -> Option<String> {
+    let mut result = explicit.unwrap_or("").trim().to_owned();
+    for term in vocabulary.split(',').map(str::trim).filter(|s| !s.is_empty()) {
+        if result.split(',').any(|existing| existing.trim().eq_ignore_ascii_case(term)) { continue; }
+        let separator = if result.is_empty() { "" } else { ", " };
+        if result.chars().count() + separator.len() + term.chars().count() > 500 { continue; }
+        result.push_str(separator);
+        result.push_str(term);
+    }
+    (!result.is_empty()).then_some(result)
+}
+async fn load_stt_vocabulary(state: &AppState, organization: Option<String>) -> Result<String, Response> {
+    let Some(org) = organization else { return Ok(String::new()); };
+    let Some(db) = state.identity.clone() else { return Err(error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Vocabulary storage unavailable.")); };
+    match tokio::task::spawn_blocking(move || {
+        let db = db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+        identity::stt_vocabulary(&db,&org)
+    }).await {
+        Ok(Ok(vocabulary)) => Ok(vocabulary),
+        _ => Err(error_response(StatusCode::SERVICE_UNAVAILABLE,"vocabulary_unavailable","Workspace vocabulary unavailable.")),
+    }
+}
+#[derive(Deserialize)]
+struct VocabularyUpdate { organization_id: String, vocabulary: String }
+async fn account_get_vocabulary(State(state): State<AppState>, headers: HeaderMap, Query(input): Query<AccountKeyQuery>) -> Response {
+    let Some(token) = account_bearer(&headers) else { return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Session required."); };
+    let Some(db) = state.identity else { return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."); };
+    match tokio::task::spawn_blocking(move || {
+        let db = db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+        identity::account_stt_vocabulary(&db,&token,&input.organization_id)
+    }).await {
+        Ok(Ok(Some(vocabulary))) => Json(serde_json::json!({"vocabulary":vocabulary})).into_response(),
+        Ok(Ok(None)) => error_response(StatusCode::FORBIDDEN,"vocabulary_denied","Workspace access denied."),
+        _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"vocabulary_unavailable","Vocabulary unavailable."),
+    }
+}
+async fn account_save_vocabulary(State(state): State<AppState>, headers: HeaderMap, Json(input): Json<VocabularyUpdate>) -> Response {
+    let Some(token) = account_bearer(&headers).filter(|_| account_mutation_origin(&headers)) else { return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Session required."); };
+    let vocabulary = input.vocabulary.split(',').map(str::trim).filter(|s| !s.is_empty()).collect::<Vec<_>>().join(", ");
+    if vocabulary.chars().count()>500 || vocabulary.chars().any(char::is_control) { return error_response(StatusCode::BAD_REQUEST,"invalid_vocabulary","Vocabulary must contain at most 500 characters, comma-separated."); }
+    let Some(db) = state.identity else { return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."); };
+    match tokio::task::spawn_blocking(move || {
+        let mut db = db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+        identity::set_stt_vocabulary(&mut db,&token,&input.organization_id,&vocabulary)
+    }).await {
+        Ok(Ok(true)) => StatusCode::NO_CONTENT.into_response(),
+        Ok(Ok(false)) => error_response(StatusCode::FORBIDDEN,"vocabulary_denied","Workspace access denied."),
+        _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"vocabulary_unavailable","Vocabulary unavailable."),
+    }
+}
+#[test]
+fn stt_vocabulary_merges_without_truncating_terms() {
+    assert_eq!(combine_stt_prompt(Some("Neway"),"neway, C-arm table").as_deref(),Some("Neway, C-arm table"));
+    assert_eq!(combine_stt_prompt(None,"").as_deref(),None);
+    let long = "अ".repeat(498);
+    assert_eq!(combine_stt_prompt(Some(&long),"long term").unwrap(),long);
 }
