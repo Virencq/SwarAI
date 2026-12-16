@@ -24,3 +24,10 @@ CPU-only factory Ubuntu host, 12 GB RAM, confirm exact CPU SKU, 1–3 calls. Mea
 
 ## Next work
 Inspect pipeline.rs, vad.rs and API integration; reconcile shared CPU limits and provider interfaces; implement and test session runtime before transport integration. Port speech improvements with explicit regression and licensing review.
+
+## Implementation progress — 2026-12-16
+
+- P6 security / P7 deployment: f9b0855 adds optional fail-closed startup (`SWARAI_REQUIRE_AUTH=true` requires a validated operator key and persistent identity DB), validates credentials before engine startup, applies security headers to middleware errors and adds `GET /ready` (HTTP 503 until both engine adapters are configured and SQLite responds to SELECT 1). Readiness is not a live inference or quality test.
+- P3/P4 runtime / P6 voice policy: 734c188 bounds realtime connections with `SWARAI_SESSION_MAX_SECS` (default 1800, range 60–7200) and `SWARAI_SESSION_IDLE_SECS` (default 60, range 10–300; reset by 640-byte PCM messages). Realtime Charvi synthesis now checks the enabled registry when identity is configured.
+- For authenticated local staging, set `SWARAI_REQUIRE_AUTH=true`, `SWARAI_IDENTITY_DB` to a persistent writable path, and `SWARAI_OPERATOR_API_KEY` to a securely generated URL-safe secret of 32–256 characters. Keep the listener on loopback. Do not publish through a reverse proxy until remote authentication, browser realtime authentication, tenant isolation, quotas and security acceptance are complete.
+- Verification pending: compile and test locally; exercise missing/invalid credentials, readiness with unavailable dependencies, idle and absolute websocket expiry, and disabled voice behavior. No GitHub Actions intentionally requested; commits use [skip ci]. No milestone promoted to complete.
