@@ -122,26 +122,30 @@ $('recordStop').addEventListener('click',()=>{if(mediaRecorder&&mediaRecorder.st
 $('transcribe').addEventListener('click',async()=>{const b=$('transcribe'),out=$('sttResult'),file=recordedWav||$('audioFile').files[0];if(!file){out.textContent='Choose a WAV file or record from the microphone first.';return}if(file.size>25*1024*1024){out.textContent='File exceeds the 25 MiB limit.';return}b.disabled=true;out.textContent='Transcribing…';try{if(sttAudioUrl){URL.revokeObjectURL(sttAudioUrl);sttAudioUrl=null}sttPlaybackEnd=null;const sttPlayer=$('sttPlayer');sttPlayer.pause();sttPlayer.removeAttribute('src');sttPlayer.hidden=true;sttAudioUrl=URL.createObjectURL(file);sttPlayer.src=sttAudioUrl;sttPlayer.hidden=false;sttPlayer.ontimeupdate=()=>{if(sttPlaybackEnd!==null&&sttPlayer.currentTime>=sttPlaybackEnd){sttPlayer.pause();sttPlaybackEnd=null}};const headers={'Content-Type':'audio/wav','X-SwarAI-Language':$('sttLang').value};const hint=$('prompt').value.trim();if(hint)headers['X-SwarAI-Prompt']=hint;const r=await fetch('/v1/audio/transcriptions',{method:'POST',headers:authHeaders(headers),body:file});const responseType=(r.headers.get('content-type')||'').toLowerCase();if(!responseType.includes('application/json'))throw Error('Server returned a non-JSON transcription response (HTTP '+r.status+').');const data=await r.json().catch(()=>({message:'Invalid server response'}));if(!r.ok)throw Error(data.message||data.error||r.statusText);renderTranscription(data)}catch(e){out.textContent='STT error: '+e.message}finally{b.disabled=false}});
 function renderTranscription(data){const out=$('sttResult');out.textContent='';const summary=document.createElement('div');summary.textContent=data.text||'No speech recognized.';out.appendChild(summary);const metadata=[];if(data.language)metadata.push('Language: '+data.language);if(data.model)metadata.push('Model: '+data.model);if(Number.isFinite(data.duration_ms))metadata.push('Duration: '+(data.duration_ms/1000).toFixed(2)+' s');if(metadata.length){const meta=document.createElement('div');meta.className='hint';meta.textContent=metadata.join(' · ');out.appendChild(meta)}if(Array.isArray(data.segments)&&data.segments.length){const heading=document.createElement('div');heading.style.marginTop='12px';heading.style.fontWeight='700';heading.textContent='Recognized segments';out.appendChild(heading);for(const segment of data.segments){const row=document.createElement('div');row.style.borderTop='1px solid var(--line)';row.style.padding='8px 0';const time=document.createElement('span');time.className='hint';const start=Number(segment.start_ms),finish=Number(segment.end_ms);time.textContent=(Number.isFinite(start)?(start/1000).toFixed(2):'—')+'–'+(Number.isFinite(finish)?(finish/1000).toFixed(2):'—')+' s';const content=document.createElement('div');content.textContent=segment.text||'';row.append(time,content);if(sttAudioUrl&&Number.isFinite(start)&&Number.isFinite(finish)&&finish>start){const play=document.createElement('button');play.type='button';play.className='secondary';play.textContent='Play segment';play.addEventListener('click',async()=>{const player=$('sttPlayer');try{sttPlaybackEnd=finish/1000;player.currentTime=Math.max(0,start/1000);await player.play()}catch(e){sttPlaybackEnd=null;out.appendChild(document.createTextNode(' Audio playback error: '+e.message))}});row.appendChild(play)}const details=[];if(segment.language)details.push(segment.language);if(Number.isFinite(segment.confidence))details.push('Confidence '+Math.round(segment.confidence*100)+'%');if(details.length){const detail=document.createElement('div');detail.className='hint';detail.textContent=details.join(' · ');row.appendChild(detail)}out.appendChild(row)}}}
 refreshHealth();
+let voiceCatalogGeneration=0;
 async function loadVoiceCatalog(){
- const select=document.getElementById('ttsVoice'), button=document.getElementById('speak');
- button.disabled=true;
+ const select=$('ttsVoice'),button=$('speak'),current=++voiceCatalogGeneration;
+ button.disabled=true;sessionActive=false;updateAuthStatus();
+ select.replaceChildren(new Option('Loading voices…',''));
  try{
   const response=await fetch('/v1/voices',{headers:authHeaders(),cache:'no-store'});
-  if(!response.ok){if(response.status===401||response.status===403)throw new Error('Sign in from the customer dashboard or apply a valid speech API key.');throw new Error('Voice catalog unavailable (HTTP '+response.status+').');}
-  if(!studioKey&&studioSession){sessionActive=true;updateAuthStatus();}
-  const data=await response.json();
-  select.replaceChildren();
-  for(const voice of data.voices){
-   const option=document.createElement('option');
-   option.value=voice.id;
-   option.textContent=voice.name+' · '+voice.gender+' · '+voice.quality_status;
-   select.append(option);
+  if(current!==voiceCatalogGeneration)return;
+  if(!response.ok){
+   if(response.status===401||response.status===403)throw Error('Sign in from the customer dashboard or apply a valid speech API key.');
+   throw Error('Voice catalog unavailable (HTTP '+response.status+').');
   }
-  if(!select.options.length)throw new Error('No enabled voices. Check the voice library in the admin dashboard.');
-  button.disabled=false;
+  const data=await response.json();
+  if(current!==voiceCatalogGeneration)return;
+  if(!studioKey&&studioSession){sessionActive=true;updateAuthStatus();}
+  select.replaceChildren();
+  for(const voice of data.voices){select.append(new Option(voice.name+' · '+voice.gender+' · '+voice.quality_status,voice.id));}
+  if(!select.options.length)throw Error('No enabled voices. Check the voice library in the admin dashboard.');
+  $('ttsResult').textContent='';button.disabled=false;
  }catch(error){
+  if(current!==voiceCatalogGeneration)return;
   select.replaceChildren(new Option('No available voices',''));
-  document.getElementById('ttsResult').textContent=error.message;
+  $('ttsResult').textContent=error.message;
+  if(!studioKey&&!sessionActive)$('keyStatus').textContent='Customer session unavailable. Sign in again or apply a valid API key.';
  }
 }
 loadVoiceCatalog();
