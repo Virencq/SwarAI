@@ -602,6 +602,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/developers", get(|| async { Html(include_str!("../../../web/developers.html")) }))
         .route("/developers.js", get(|| async { ([(header::CONTENT_TYPE,"text/javascript")],include_str!("../../../web/developers.js")) }))
         .route("/account/browser-config", get(account_browser_config))
+        .route("/admin", get(|| async { Html(include_str!("../../../web/admin.html")) }))
+        .route("/admin.js", get(|| async { ([(header::CONTENT_TYPE,"text/javascript")],include_str!("../../../web/admin.js")) }))
+        .route("/v1/admin/overview", get(platform_overview))
+        .route("/v1/admin/organizations", get(platform_organizations))
+        .route("/v1/admin/organizations/status", post(platform_organization_status))
+        .route("/v1/admin/keys", get(platform_keys))
+        .route("/v1/admin/keys/revoke", post(platform_revoke_key))
+        .route("/v1/admin/activations", get(platform_pending_activations))
+        .route("/v1/admin/activations/issue", post(platform_issue_activation))
         .route("/admin/voices", get(|| async { Html(include_str!("../../../web/admin-voices.html")) }))
         .route("/realtime-capture.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript")], include_str!("../../../web/realtime-capture.js")) }))
         .route("/health", get(health))
@@ -1967,4 +1976,94 @@ async fn account_revoke_key(State(state): State<AppState>, headers: HeaderMap, J
         Ok(Ok(false)) => error_response(StatusCode::FORBIDDEN,"key_revoke_denied","Key revocation denied."),
         _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."),
     }
+}
+
+
+// Platform administration is separate from tenant accounts. The local operator
+// credential is never returned to the browser or included in a session token.
+fn platform_access(headers: &HeaderMap) -> bool {
+    operator_authorized(headers) && account_mutation_origin(headers)
+}
+async fn platform_db<F>(state: AppState, headers: HeaderMap, operation: F) -> Response
+where F: FnOnce(&mut rusqlite::Connection) -> rusqlite::Result<serde_json::Value> + Send + 'static {
+    if !platform_access(&headers) {
+        return error_response(StatusCode::FORBIDDEN,"operator_required","Authorized local operator required.");
+    }
+    let Some(db) = state.identity else {
+        return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Configure persistent identity storage.");
+    };
+    match tokio::task::spawn_blocking(move || {
+        let mut db = db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+        operation(&mut db)
+    }).await {
+        Ok(Ok(data)) => Json(data).into_response(),
+        _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"admin_operation_failed","Platform operation failed."),
+    }
+}
+async fn platform_overview(State(state): State<AppState>, headers: HeaderMap) -> Response {
+    let health = serde_json::json!({
+        "tts_configured":state.mithi.is_some(),"stt_configured":state.recognizer.is_some(),
+        "llm_configured":state.llm.is_some(),"available_session_slots":state.sessions.available(),
+        "available_inference_slots":state.inference_slots.available_permits()
+    });
+    platform_db(state,headers,move |db| {
+        let count = |sql: &str| db.query_row(sql,[],|r|r.get::<_,i64>(0));
+        Ok(serde_json::json!({
+            "users":count("SELECT count(*) FROM users")?,
+            "pending_activation":count("SELECT count(*) FROM users WHERE email_verified_at IS NULL AND disabled_at IS NULL")?,
+            "organizations":count("SELECT count(*) FROM organizations")?,
+            "disabled_organizations":count("SELECT count(*) FROM organizations WHERE disabled_at IS NOT NULL")?,
+            "active_keys":count("SELECT count(*) FROM api_keys k JOIN organizations o ON o.id=k.organization_id WHERE k.revoked_at IS NULL AND (k.expires_at IS NULL OR k.expires_at>unixepoch()) AND o.disabled_at IS NULL")?,
+            "health":health
+        }))
+    }).await
+}
+
+#[derive(Deserialize)]
+struct PlatformPage { #[serde(default)] offset: u32 }
+async fn platform_organizations(State(state): State<AppState>, headers: HeaderMap, Query(page): Query<PlatformPage>) -> Response {
+    platform_db(state,headers,move |db| {
+        let mut stmt=db.prepare("SELECT o.id,o.name,o.created_at,o.disabled_at,(SELECT count(*) FROM memberships m WHERE m.organization_id=o.id) FROM organizations o ORDER BY o.created_at DESC,o.id LIMIT 101 OFFSET ?1")?;
+        let mut rows=stmt.query_map([page.offset],|r|Ok(serde_json::json!({"id":r.get::<_,String>(0)?,"name":r.get::<_,String>(1)?,"created_at":r.get::<_,i64>(2)?,"disabled_at":r.get::<_,Option<i64>>(3)?,"members":r.get::<_,i64>(4)?})))?.collect::<rusqlite::Result<Vec<_>>>()?;
+        let more=rows.len()>100; rows.truncate(100);
+        Ok(serde_json::json!({"organizations":rows,"has_more":more}))
+    }).await
+}
+#[derive(Deserialize)]
+struct PlatformOrgStatus { organization_id: String, disabled: bool }
+async fn platform_organization_status(State(state): State<AppState>, headers: HeaderMap, Json(input): Json<PlatformOrgStatus>) -> Response {
+    platform_db(state,headers,move |db| {
+        let changed=db.execute("UPDATE organizations SET disabled_at=CASE WHEN ?1 THEN COALESCE(disabled_at,unixepoch()) ELSE NULL END WHERE id=?2",rusqlite::params![input.disabled,input.organization_id])?;
+        Ok(serde_json::json!({"changed":changed==1}))
+    }).await
+}
+#[derive(Deserialize)]
+struct PlatformKeyQuery { organization_id: String, #[serde(default)] offset: u32 }
+async fn platform_keys(State(state): State<AppState>, headers: HeaderMap, Query(input): Query<PlatformKeyQuery>) -> Response {
+    platform_db(state,headers,move |db| {
+        let mut stmt=db.prepare("SELECT id,label,created_at,expires_at,revoked_at FROM api_keys WHERE organization_id=?1 ORDER BY created_at DESC,id LIMIT 101 OFFSET ?2")?;
+        let mut rows=stmt.query_map(rusqlite::params![input.organization_id,input.offset],|r|Ok(serde_json::json!({"id":r.get::<_,String>(0)?,"label":r.get::<_,String>(1)?,"created_at":r.get::<_,i64>(2)?,"expires_at":r.get::<_,Option<i64>>(3)?,"revoked_at":r.get::<_,Option<i64>>(4)?})))?.collect::<rusqlite::Result<Vec<_>>>()?;
+        let more=rows.len()>100; rows.truncate(100);
+        Ok(serde_json::json!({"keys":rows,"has_more":more}))
+    }).await
+}
+async fn platform_revoke_key(State(state): State<AppState>, headers: HeaderMap, Json(input): Json<AccountKeyRevoke>) -> Response {
+    platform_db(state,headers,move |db| {
+        let changed=db.execute("UPDATE api_keys SET revoked_at=unixepoch() WHERE id=?1 AND organization_id=?2 AND revoked_at IS NULL",rusqlite::params![input.key_id,input.organization_id])?;
+        Ok(serde_json::json!({"changed":changed==1}))
+    }).await
+}
+async fn platform_pending_activations(State(state): State<AppState>, headers: HeaderMap, Query(page): Query<PlatformPage>) -> Response {
+    platform_db(state,headers,move |db| {
+        let mut stmt=db.prepare("SELECT id,email_normalized,created_at FROM users WHERE email_verified_at IS NULL AND disabled_at IS NULL ORDER BY created_at DESC,id LIMIT 101 OFFSET ?1")?;
+        let mut rows=stmt.query_map([page.offset],|r|Ok(serde_json::json!({"user_id":r.get::<_,String>(0)?,"email":r.get::<_,String>(1)?,"created_at":r.get::<_,i64>(2)?})))?.collect::<rusqlite::Result<Vec<_>>>()?;
+        let more=rows.len()>100; rows.truncate(100);
+        Ok(serde_json::json!({"users":rows,"has_more":more}))
+    }).await
+}
+async fn platform_issue_activation(State(state): State<AppState>, headers: HeaderMap, Json(input): Json<VerificationIssue>) -> Response {
+    platform_db(state,headers,move |db| {
+        let token=identity::issue_email_verification(db,&input.user_id)?;
+        Ok(serde_json::json!({"verification_token":token,"expires_in":3600}))
+    }).await
 }
