@@ -384,8 +384,8 @@ def run(base, out, corpus=DEFAULT_CORPUS, api_pid=None, repeat_first=False, timi
         return
     samples = []
     timing_pair = None
+    pcm_owners = {}
     for language in LINES:
-        digests = set()
         for voice in VOICES:
             text = prompt_for(language, voice, corpus)
             payload = {"text": text, "voice": voice, "language": language}
@@ -395,7 +395,13 @@ def run(base, out, corpus=DEFAULT_CORPUS, api_pid=None, repeat_first=False, timi
                 worker_pid = flash_worker(api_pid)
                 worker_first = proc_snapshot(worker_pid)
             digest = hashlib.sha256(wav).hexdigest()
-            digests.add(digest)
+            # WAV metadata can differ even when a mistaken response reused audio.
+            # Compare already-validated 24 kHz/16-bit/mono samples across all 12.
+            with wave.open(io.BytesIO(wav), "rb") as sound:
+                pcm = hashlib.sha256(sound.readframes(sound.getnframes())).hexdigest()
+            if pcm in pcm_owners:
+                raise ValueError(f"{pcm_owners[pcm]} and {name} returned identical WAVs by decoded PCM")
+            pcm_owners[pcm] = name
             (out / name).write_bytes(wav)
             record = {"file": name, "sha256": digest, "duration_s": round(seconds, 3),
                       "request_s": round(elapsed, 3), "rtf": round(elapsed / seconds, 3)}
@@ -405,9 +411,6 @@ def run(base, out, corpus=DEFAULT_CORPUS, api_pid=None, repeat_first=False, timi
                 timing_pair = repeat_timing(base, preview, payload, name, corpus, (wav, seconds, elapsed))
             samples.append(record)
             print(record, flush=True)
-        # Different waveforms do not prove perceptually distinct voices.
-        if len(digests) != len(VOICES):
-            raise ValueError(f"{language}: at least two voices returned identical WAVs")
     if api_pid is not None:
         write_linux_footprint(out, api_pid, api_before, worker_pid, worker_first, base, listener)
     if timing_pair is not None:

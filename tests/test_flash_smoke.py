@@ -76,7 +76,11 @@ def fixture_server(fault=None, received=None):
                 received.append(data)
             type(self).number += 1
             n = type(self).number
-            audio = make_wav(1 if fault == "identical" else n)
+            repeat = fault == "identical" or (n == 5 and fault in ("cross-language", "same-pcm-new-header"))
+            audio = make_wav(1 if repeat else n)
+            if n == 5 and fault == "same-pcm-new-header":
+                audio = audio[:12] + b"JUNK" + struct.pack("<I", 2) + b"ok" + audio[12:]
+                audio = audio[:4] + struct.pack("<I", len(audio) - 8) + audio[8:]
             if n == 2 and fault == "truncated":
                 # The declared RIFF and data lengths still describe the original.
                 audio = audio[:-6]
@@ -205,6 +209,14 @@ class FlashSmokeTest(unittest.TestCase):
         self.assertIn("Incomplete WAV chunk header", self.run_case("trailing-chunk"))
         self.assertIn("no varying PCM", self.run_case("constant"))
         self.assertIn("identical WAVs", self.run_case("identical"))
+
+    def test_cross_language_duplicate_pcm_is_rejected_with_or_without_metadata(self):
+        for fault in ("cross-language", "same-pcm-new-header"):
+            with self.subTest(fault=fault):
+                error = self.run_case(fault)
+                self.assertIn("identical WAVs", error)
+                self.assertIn("hindi_in-", error)
+                self.assertIn("english_in-", error)
 
     def test_timing_host_records_exact_linux_model_or_unknown(self):
         from tempfile import TemporaryDirectory
