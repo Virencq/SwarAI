@@ -608,6 +608,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/ready", get(readiness))
         .route("/account/login", post(account_login))
         .route("/account/register", post(account_register))
+        .route("/account/verification/pending", get(account_pending_verification))
         .route("/account/verification/issue", post(account_issue_verification))
         .route("/account/verification/confirm", post(account_confirm_verification))
         .route("/account/logout", post(account_logout))
@@ -1700,7 +1701,7 @@ fn account_mutation_origin(headers: &HeaderMap) -> bool {
     !headers.contains_key(header::ORIGIN) || account_browser_origin(headers)
 }
 fn browser_registration_enabled() -> bool {
-    env::var("SWARAI_BROWSER_REGISTRATION").as_deref() == Ok("true")
+    matches!(env::var("SWARAI_BROWSER_REGISTRATION").as_deref(), Ok("true"))
 }
 async fn account_browser_config(State(state): State<AppState>) -> Json<serde_json::Value> {
     let enabled = state.identity.is_some() && env::var("SWARAI_ACCOUNT_BROWSER_ORIGIN").ok().is_some_and(|origin| {
@@ -1790,6 +1791,22 @@ async fn account_register(State(state): State<AppState>, headers: HeaderMap, Jso
         Ok(Err(identity::RegistrationError::InvalidInput | identity::RegistrationError::Credentials)) => error_response(StatusCode::BAD_REQUEST,"invalid_registration","Invalid registration details."),
         Ok(Err(identity::RegistrationError::Database(rusqlite::Error::SqliteFailure(e,_)))) if e.code == rusqlite::ErrorCode::ConstraintViolation => error_response(StatusCode::CONFLICT,"registration_conflict","Account could not be created."),
         _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"registration_unavailable","Registration unavailable."),
+    }
+}
+
+async fn account_pending_verification(State(state): State<AppState>, headers: HeaderMap) -> Response {
+    if !account_operator_request(&headers) {
+        return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Local operator required.");
+    }
+    let Some(db) = state.identity else { return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."); };
+    match tokio::task::spawn_blocking(move || {
+        let db = db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+        let mut stmt = db.prepare("SELECT id,email_normalized,created_at FROM users WHERE email_verified_at IS NULL AND disabled_at IS NULL ORDER BY created_at DESC,id LIMIT 100")?;
+        let users = stmt.query_map([], |r| Ok(serde_json::json!({"user_id":r.get::<_,String>(0)?,"email":r.get::<_,String>(1)?,"created_at":r.get::<_,i64>(2)?})))?.collect::<rusqlite::Result<Vec<_>>>()?;
+        Ok::<_,rusqlite::Error>(users)
+    }).await {
+        Ok(Ok(users)) => Json(serde_json::json!({"users":users})).into_response(),
+        _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."),
     }
 }
 
