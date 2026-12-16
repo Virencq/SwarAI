@@ -25,6 +25,8 @@ struct AppState {
     recognizer: Option<Arc<dyn SpeechRecognizer>>,
     inference_slots: Arc<Semaphore>,
     sessions: swarai_core::pipeline::SessionPool,
+    session_max_age: Duration,
+    session_idle_timeout: Duration,
     llm: Option<Arc<dyn swarai_core::pipeline::ReplyProvider>>,
     metrics: Arc<RuntimeMetrics>,
     identity: Option<Arc<std::sync::Mutex<rusqlite::Connection>>>,
@@ -425,6 +427,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         // Keep CPU inference serialized on the factory i5/12 GB host initially.
         inference_slots: Arc::new(Semaphore::new(1)),
         sessions: swarai_core::pipeline::SessionPool::new(bounded_seconds_from_env("SWARAI_MAX_SESSIONS", 3, 1, 64)? as usize)?,
+        session_max_age: Duration::from_secs(bounded_seconds_from_env("SWARAI_SESSION_MAX_SECS", 1800, 60, 7200)?),
+        session_idle_timeout: Duration::from_secs(bounded_seconds_from_env("SWARAI_SESSION_IDLE_SECS", 60, 10, 300)?),
     };
 
     let app = Router::new()
@@ -567,10 +571,25 @@ async fn realtime_loop(
     let (audio_tx, mut audio_rx) = tokio::sync::mpsc::channel(1);
     let mut tts_worker = AbortOnDrop(tokio::spawn(session_tts_worker(state.clone(), clock.clone(), tts_rx, audio_tx.clone())));
     let (results_tx, mut results_rx) = tokio::sync::mpsc::channel::<(u64, serde_json::Value)>(1);
+    // Bound the lifetime of even a connected but abandoned client.
+    let max_age = tokio::time::sleep(state.session_max_age);
+    let idle = tokio::time::sleep(state.session_idle_timeout);
+    tokio::pin!(max_age, idle);
     loop {
+        // Explicit deadline checks prevent sustained ready traffic from
+        // indefinitely delaying session expiry.
+        if tokio::time::Instant::now() >= max_age.deadline() ||
+            tokio::time::Instant::now() >= idle.deadline() { break; }
         let message = tokio::select! {
+            _ = &mut max_age => break,
+            _ = &mut idle => break,
             incoming = socket.recv() => match incoming {
-                Some(Ok(message)) => message,
+                Some(Ok(message)) => {
+                    if matches!(&message, Message::Binary(bytes) if bytes.len() == 640) {
+                        idle.as_mut().reset(tokio::time::Instant::now() + state.session_idle_timeout);
+                    }
+                    message
+                },
                 _ => break,
             },
             Some((turn, audio, queue_ms, synthesis_ms)) = audio_rx.recv() => {
@@ -910,6 +929,23 @@ async fn session_tts_worker(
         let mut queue_ms = queued_at.elapsed().as_millis() as u64;
         let mut synthesis_ms = 0;
         let audio = if let Some(engine) = state.mithi.clone() {
+            // Realtime synthesis must honor the same registry as the HTTP API.
+            // Fail closed if registry access fails; never synthesize a disabled voice.
+            if let Some(db) = state.identity.clone() {
+                let enabled = tokio::task::spawn_blocking(move || {
+                    let db = db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+                    Ok::<bool, rusqlite::Error>(identity::voice_settings(&db)?.iter().any(|v| v.voice_id == "charvi" && v.enabled))
+                }).await;
+                let code = match enabled {
+                    Ok(Ok(true)) => None,
+                    Ok(Ok(false)) => Some("voice_disabled"),
+                    _ => Some("voice_registry_unavailable"),
+                };
+                if let Some(code) = code {
+                    if clock.is_current(turn) && output.send((turn, Err(code), queue_ms, 0)).await.is_err() { break; }
+                    continue;
+                }
+            }
             let mut changes = clock.subscribe();
             if *changes.borrow_and_update() != turn { continue; }
             let permit = tokio::select! {
