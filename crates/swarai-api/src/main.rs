@@ -1,7 +1,7 @@
 mod identity;
 use axum::{
     body::Bytes,
-    extract::{DefaultBodyLimit, Query, State},
+    extract::{DefaultBodyLimit, FromRequest, Multipart, Query, Request, State},
     http::{header, HeaderMap, StatusCode},
     response::{Html, IntoResponse, Response},
     routing::{get, post},
@@ -47,11 +47,75 @@ struct HealthResponse {
 
 #[derive(Debug, Deserialize)]
 struct SpeechRequest {
+    #[serde(alias = "input")]
     text: String,
-    #[serde(default = "default_language")]
-    language: String,
+    #[serde(default)]
+    language: Option<String>,
     #[serde(default = "default_voice")]
     voice: String,
+    model: Option<String>,
+    response_format: Option<String>,
+    speed: Option<f32>,
+    sample_rate: Option<u32>,
+}
+
+const TTS_MODEL: &str = "swarai-tts";
+const STT_MODEL: &str = "swarai-stt";
+
+fn wav_to_pcm24(wav: &[u8], rate: u32) -> Result<Vec<u8>, SwarError> {
+    let meta = validate_pcm_wav(wav, MAX_AUDIO_BYTES, MAX_AUDIO_DURATION_MS)?;
+    let mut offset = 12usize;
+    let end = u32::from_le_bytes(wav[4..8].try_into().unwrap()) as usize + 8;
+    let mut data = None;
+    while offset + 8 <= end {
+        let len = u32::from_le_bytes(wav[offset+4..offset+8].try_into().unwrap()) as usize;
+        if &wav[offset..offset+4] == b"data" { data = Some(&wav[offset+8..offset+8+len]); break; }
+        offset += 8 + len + len % 2;
+    }
+    let data = data.ok_or_else(|| SwarError::InvalidRequest("missing PCM data".into()))?;
+    let stride = usize::from(meta.channels) * 2;
+    let frames = data.len() / stride;
+    let output_frames = (frames as u64 * u64::from(rate) / u64::from(meta.sample_rate_hz)) as usize;
+    if output_frames == 0 || output_frames > MAX_AUDIO_BYTES / 2 {
+        return Err(SwarError::InvalidRequest("PCM output exceeds limit".into()));
+    }
+    let sample = |i: usize| -> i64 {
+        let p = i * stride;
+        let left = i64::from(i16::from_le_bytes([data[p], data[p+1]]));
+        if stride == 4 {
+            (left + i64::from(i16::from_le_bytes([data[p+2],data[p+3]]))) / 2
+        } else { left }
+    };
+    let mut pcm = Vec::with_capacity(output_frames * 2);
+    for i in 0..output_frames {
+        let position = i as u64 * u64::from(meta.sample_rate_hz);
+        let first = (position / u64::from(rate)) as usize;
+        let fraction = (position % u64::from(rate)) as i64;
+        let a = sample(first.min(frames - 1));
+        let b = sample((first + 1).min(frames - 1));
+        let value = (a * (i64::from(rate) - fraction) + b * fraction) / i64::from(rate);
+        pcm.extend_from_slice(&(value as i16).to_le_bytes());
+    }
+    Ok(pcm)
+}
+
+async fn models(State(state): State<AppState>) -> Json<serde_json::Value> {
+    let mut data = Vec::new();
+    if state.mithi.is_some() { data.push(serde_json::json!({"id":TTS_MODEL,"object":"model","created":0,"owned_by":"swarai"})); }
+    if state.recognizer.is_some() { data.push(serde_json::json!({"id":STT_MODEL,"object":"model","created":0,"owned_by":"swarai"})); }
+    Json(serde_json::json!({"object":"list","data":data}))
+}
+
+#[test]
+fn openai_speech_accepts_input_and_pcm() {
+    let request: SpeechRequest = serde_json::from_value(serde_json::json!({"input":"Hello","model":TTS_MODEL,"voice":"satvik","response_format":"pcm"})).unwrap();
+    assert_eq!(request.text,"Hello");
+    assert_eq!(request.response_format.as_deref(),Some("pcm"));
+    assert!(request.language.is_none());
+    let wav = utterance_wav(&vec![1000;16000]);
+    let pcm = wav_to_pcm24(&wav,24000).unwrap();
+    assert_eq!(pcm.len(),48000);
+    assert_eq!(i16::from_le_bytes([pcm[0],pcm[1]]),1000);
 }
 
 #[derive(Serialize)]
@@ -178,7 +242,22 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
             "Text must contain between 1 and 4000 characters.",
         );
     }
-    if !matches!(request.language.as_str(), "hi" | "en") {
+    if request.model.as_deref().is_some_and(|model| model != TTS_MODEL) {
+        return error_response(StatusCode::BAD_REQUEST,"invalid_model","Use swarai-tts.");
+    }
+    let format = request.response_format.as_deref().unwrap_or("wav");
+    if !matches!(format, "wav" | "pcm") || request.speed.is_some_and(|speed| speed != 1.0) {
+        return error_response(StatusCode::BAD_REQUEST,"unsupported_format","Use wav or pcm and speed 1.0.");
+    }
+    let rate = request.sample_rate.unwrap_or(24000);
+    if !(8000..=48000).contains(&rate) || (format == "wav" && request.sample_rate.is_some()) {
+        return error_response(StatusCode::BAD_REQUEST,"unsupported_sample_rate","PCM rate must be 8–48 kHz; WAV retains native rate.");
+    }
+    let language = request.language.as_deref().unwrap_or_else(|| {
+        if request.model.is_none() { "hi" }
+        else if request.text.chars().any(|c| ('\u{0900}'..='\u{097f}').contains(&c)) { "hi" } else { "en" }
+    });
+    if !matches!(language, "hi" | "en") {
         return error_response(
             StatusCode::BAD_REQUEST,
             "invalid_language",
@@ -226,18 +305,20 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
     };
 
     let text = request.text;
-    let language = request.language;
+    let language = language.to_owned();
+    let pcm = format == "pcm";
     let voice = request.voice;
     let result = tokio::task::spawn_blocking(move || {
         let _permit = permit;
-        engine.synthesize_wav(&text, &language, &voice)
+        let audio = engine.synthesize_wav(&text, &language, &voice)?;
+        if pcm { wav_to_pcm24(&audio, rate) } else { Ok(audio) }
     })
     .await;
 
     match result {
         Ok(Ok(audio)) => Response::builder()
             .status(StatusCode::OK)
-            .header(header::CONTENT_TYPE, "audio/wav")
+            .header(header::CONTENT_TYPE, if pcm { "application/octet-stream" } else { "audio/wav" })
             .header(header::CACHE_CONTROL, "no-store")
             .body(axum::body::Body::from(audio))
             .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response()),
@@ -253,9 +334,68 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
 /// supplied through headers to keep the endpoint dependency-light.
 async fn transcriptions(
     State(state): State<AppState>,
-    headers: HeaderMap,
-    audio: Bytes,
+    request: Request,
 ) -> Response {
+    let headers = request.headers().clone();
+    let multipart = headers.get(header::CONTENT_TYPE).and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.split(';').next() == Some("multipart/form-data"));
+    if multipart {
+        return multipart_transcription(state, request).await;
+    }
+    let audio = match Bytes::from_request(request, &state).await {
+        Ok(audio) => audio,
+        Err(error) => return error.into_response(),
+    };
+    transcribe_raw(state, headers, audio).await
+}
+
+async fn multipart_transcription(state: AppState, request: Request) -> Response {
+    let invalid = || error_response(StatusCode::BAD_REQUEST,"invalid_multipart","Provide one PCM WAV file, model swarai-stt, and supported optional fields.");
+    let mut form = match Multipart::from_request(request, &state).await {
+        Ok(form) => form,
+        Err(error) => return error.into_response(),
+    };
+    let mut audio = None;
+    let mut fields = std::collections::HashMap::<String,String>::new();
+    loop {
+        let field = match form.next_field().await {
+            Ok(Some(field)) => field,
+            Ok(None) => break,
+            Err(_) => return invalid(),
+        };
+        let name = field.name().unwrap_or("").to_owned();
+        if name == "file" {
+            if audio.is_some() { return invalid(); }
+            audio = match field.bytes().await {
+                Ok(bytes) if bytes.len() <= MAX_AUDIO_BYTES => Some(bytes),
+                _ => return invalid(),
+            };
+        } else {
+            if !matches!(name.as_str(),"model"|"language"|"prompt"|"response_format"|"temperature") || fields.contains_key(&name) { return invalid(); }
+            let value = match field.text().await {
+                Ok(value) if value.len() <= 2000 => value,
+                _ => return invalid(),
+            };
+            fields.insert(name,value);
+        }
+    }
+    if fields.get("model").map(String::as_str) != Some(STT_MODEL) { return invalid(); }
+    if fields.get("response_format").is_some_and(|v| !matches!(v.as_str(),"json"|"text")) ||
+        fields.get("temperature").is_some_and(|v| v.parse::<f32>().ok() != Some(0.0)) { return invalid(); }
+    let mode = match fields.get("language").map(String::as_str) {
+        None | Some("auto"|"multi"|"") => LanguageMode::Auto,
+        Some("hi"|"hi-IN"|"hindi_in") => LanguageMode::HindiIn,
+        Some("en"|"en-IN"|"english_in") => LanguageMode::EnglishIn,
+        Some("hinglish_in") => LanguageMode::HinglishIn,
+        _ => return invalid(),
+    };
+    let Some(audio) = audio else { return invalid(); };
+    let prompt = fields.remove("prompt");
+    let text_only = fields.get("response_format").is_some_and(|v| v == "text");
+    recognize_audio(state, audio, mode, prompt, text_only).await
+}
+
+async fn transcribe_raw(state: AppState, headers: HeaderMap, audio: Bytes) -> Response {
     let content_type = headers
         .get(header::CONTENT_TYPE)
         .and_then(|value| value.to_str().ok())
@@ -267,24 +407,6 @@ async fn transcriptions(
             "Send an uncompressed WAV file with Content-Type audio/wav.",
         );
     }
-
-    let metadata = match validate_pcm_wav(&audio, MAX_AUDIO_BYTES, MAX_AUDIO_DURATION_MS) {
-        Ok(metadata) => metadata,
-        Err(SwarError::InvalidRequest(_)) => {
-            return error_response(
-                StatusCode::BAD_REQUEST,
-                "invalid_audio",
-                "Audio must be valid 16-bit PCM mono/stereo WAV, 8–48 kHz, up to 10 minutes and 25 MiB.",
-            );
-        }
-        Err(_) => {
-            return error_response(
-                StatusCode::BAD_REQUEST,
-                "invalid_audio",
-                "The uploaded WAV file could not be validated.",
-            );
-        }
-    };
 
     let language = match parse_language(
         headers.get("x-swarai-language").and_then(|value| value.to_str().ok()),
@@ -306,6 +428,31 @@ async fn transcriptions(
         );
     }
 
+    recognize_audio(state, audio, language, prompt.map(str::to_owned), false).await
+}
+
+async fn recognize_audio(state: AppState, audio: Bytes, language: LanguageMode, prompt: Option<String>, text_only: bool) -> Response {
+    let metadata = match validate_pcm_wav(&audio, MAX_AUDIO_BYTES, MAX_AUDIO_DURATION_MS) {
+        Ok(metadata) => metadata,
+        Err(SwarError::InvalidRequest(_)) => {
+            return error_response(
+                StatusCode::BAD_REQUEST,
+                "invalid_audio",
+                "Audio must be valid 16-bit PCM mono/stereo WAV, 8–48 kHz, up to 10 minutes and 25 MiB.",
+            );
+        }
+        Err(_) => {
+            return error_response(
+                StatusCode::BAD_REQUEST,
+                "invalid_audio",
+                "The uploaded WAV file could not be validated.",
+            );
+        }
+    };
+
+    if prompt.as_ref().is_some_and(|v| v.chars().count() > 500) {
+        return error_response(StatusCode::BAD_REQUEST,"prompt_too_long","Prompt must not exceed 500 characters.");
+    }
     let Some(recognizer) = state.recognizer else {
         return error_response(
             StatusCode::SERVICE_UNAVAILABLE,
@@ -327,7 +474,7 @@ async fn transcriptions(
 
     let options = RecognitionOptions {
         language,
-        prompt: prompt.map(str::to_owned),
+        prompt,
         timestamps: true,
     };
     let audio = audio.to_vec();
@@ -342,7 +489,7 @@ async fn transcriptions(
             if transcription.duration_ms.is_none() {
                 transcription.duration_ms = Some(metadata.duration_ms);
             }
-            (StatusCode::OK, Json(transcription)).into_response()
+            if text_only { (StatusCode::OK, transcription.text).into_response() } else { (StatusCode::OK, Json(transcription)).into_response() }
         }
         Ok(Err(SwarError::InvalidRequest(_))) => error_response(
             StatusCode::BAD_REQUEST,
@@ -464,6 +611,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/account/keys/issue", post(account_issue_key))
         .route("/account/keys", get(account_list_keys))
         .route("/account/keys/revoke", post(account_revoke_key))
+        .route("/v1/models", get(models))
         .route("/v1/voices", get(voices))
         .route("/v1/admin/voices", get(admin_voices).post(admin_update_voice))
         .route("/v1/realtime/ticket", post(issue_browser_ticket))
@@ -1478,6 +1626,7 @@ fn required_scope(method: &axum::http::Method, path: &str) -> Option<&'static st
         ("POST", "/v1/audio/transcriptions") => Some("transcription:write"),
         ("GET", "/v1/realtime") | ("POST", "/v1/realtime/ticket") => Some("realtime:connect"),
         ("GET", "/v1/voices") => Some("speech:write"),
+        ("GET", "/v1/models") => Some("speech:write"),
         _ => None,
     }
 }
