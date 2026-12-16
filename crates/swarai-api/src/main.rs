@@ -1709,8 +1709,38 @@ async fn tenant_auth(
         if values.next().is_some() { None } else { token.map(str::to_owned) }
     };
     let Some(token) = token else {
-        return error_response(StatusCode::UNAUTHORIZED,"authentication_required","API key required.");
+        return error_response(StatusCode::UNAUTHORIZED,"authentication_required","API key or signed-in Studio session required.");
     };
+    // Studio sessions are limited to explicit browser speech operations.
+    // External API clients continue using scoped keys; never accept a customer
+    // session for administrator endpoints or direct WebSocket upgrades.
+    if request.headers().contains_key("x-swarai-studio-organization") {
+        let permitted = matches!((request.method().as_str(), request.uri().path()),
+            ("GET", "/v1/voices") | ("POST", "/v1/audio/speech") |
+            ("POST", "/v1/audio/transcriptions") | ("POST", "/v1/realtime/ticket"));
+        let organization_id = {
+            let mut values = request.headers().get_all("x-swarai-studio-organization").iter();
+            let value = values.next().and_then(|v| v.to_str().ok())
+                .filter(|v| v.len()==64 && v.bytes().all(|b| b.is_ascii_hexdigit()));
+            if values.next().is_some() { None } else { value.map(str::to_owned) }
+        };
+        let Some(organization_id) = organization_id.filter(|_| permitted && account_mutation_origin(request.headers())) else {
+            return error_response(StatusCode::FORBIDDEN,"studio_access_denied","Invalid Studio request.");
+        };
+        let org = organization_id.clone();
+        let result = tokio::task::spawn_blocking(move || {
+            let db = db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+            identity::authorize_studio_session(&db, &token, &org)
+        }).await;
+        return match result {
+            Ok(Ok(true)) => {
+                request.extensions_mut().insert(TenantPrincipal { organization_id });
+                next.run(request).await
+            }
+            Ok(Ok(false)) => error_response(StatusCode::UNAUTHORIZED,"invalid_studio_session","Sign in to an active customer workspace."),
+            _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Authorization service unavailable."),
+        };
+    }
     match tokio::task::spawn_blocking(move || {
         let db = db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
         identity::authorize_api_key(&db, &token, scope)
