@@ -303,6 +303,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .unwrap_or_else(|_| "127.0.0.1:8787".to_owned())
         .parse::<SocketAddr>()?;
 
+    // Reject remote listeners before starting model subprocesses or opening storage.
+    if !address.ip().is_loopback() {
+        return Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied,
+            "SwarAI preview must bind to loopback").into());
+    }
+
     let recognizer: Option<Arc<dyn SpeechRecognizer>> =
         if let Some(config) = WhisperServerConfig::from_env_checked()? {
             let startup_secs = bounded_seconds_from_env("SWARAI_WHISPER_STARTUP_TIMEOUT_SECS", 120, 1, 600)?;
@@ -1209,7 +1215,7 @@ async fn account_login(State(state): State<AppState>, headers: HeaderMap, Json(i
         let db=db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
         identity::login(&db,&input.email,&input.password)
     }).await {
-        Ok(Ok(Some(token))) => Json(serde_json::json!({"session_token":token,"expires_in":43200})).into_response(),
+        Ok(Ok(Some(token))) => ([(header::CACHE_CONTROL,"no-store")], Json(serde_json::json!({"session_token":token,"expires_in":43200}))).into_response(),
         Ok(Ok(None)) => error_response(StatusCode::UNAUTHORIZED,"invalid_credentials","Invalid credentials."),
         _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."),
     }
