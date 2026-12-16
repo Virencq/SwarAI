@@ -525,6 +525,16 @@ async fn recognize_audio(state: AppState, audio: Bytes, language: LanguageMode, 
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    if env::args().nth(1).as_deref() == Some("--create-admin") {
+        let path = env::var("SWARAI_IDENTITY_DB")?;
+        if path.is_empty() || path == ":memory:" { return Err("Persistent identity database required".into()); }
+        let email = env::var("SWARAI_ADMIN_EMAIL")?;
+        let password = env::var("SWARAI_ADMIN_PASSWORD")?;
+        let mut db = identity::open(std::path::Path::new(&path))?;
+        identity::create_platform_admin(&mut db, &email, &password)?;
+        println!("Platform administrator created. Sign in at /admin.");
+        return Ok(());
+    }
     let address = env::var("SWARAI_BIND")
         .unwrap_or_else(|_| "127.0.0.1:8787".to_owned())
         .parse::<SocketAddr>()?;
@@ -622,6 +632,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/developers.js", get(|| async { ([(header::CONTENT_TYPE,"text/javascript")],include_str!("../../../web/developers.js")) }))
         .route("/account/browser-config", get(account_browser_config))
         .route("/admin", get(|| async { Html(include_str!("../../../web/admin.html")) }))
+        .route("/admin/login", post(platform_login))
+        .route("/v1/admin/customers", get(platform_customers))
         .route("/admin.js", get(|| async { ([(header::CONTENT_TYPE,"text/javascript")],include_str!("../../../web/admin.js")) }))
         .route("/v1/admin/overview", get(platform_overview))
         .route("/v1/admin/organizations", get(platform_organizations))
@@ -1616,8 +1628,8 @@ fn operator_authorized(headers: &HeaderMap) -> bool {
 }
 
 async fn admin_voices(State(state): State<AppState>, headers: HeaderMap) -> Response {
-    if !operator_authorized(&headers) {
-        return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Operator credentials required.");
+    if !platform_access(&state,&headers).await {
+        return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Administrator credentials required.");
     }
     let Some(db) = state.identity else {
         return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Configure persistent identity storage.");
@@ -1635,8 +1647,8 @@ async fn admin_voices(State(state): State<AppState>, headers: HeaderMap) -> Resp
 struct VoiceUpdate { voice_id: String, display_name: String, enabled: bool }
 
 async fn admin_update_voice(State(state): State<AppState>, headers: HeaderMap, Json(update): Json<VoiceUpdate>) -> Response {
-    if !operator_authorized(&headers) {
-        return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Operator credentials required.");
+    if !platform_access(&state,&headers).await {
+        return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Administrator credentials required.");
     }
     if !VOICE_CATALOG.iter().any(|v| v.id == update.voice_id) {
         return error_response(StatusCode::BAD_REQUEST,"invalid_voice","Unknown voice.");
@@ -1675,6 +1687,18 @@ async fn tenant_auth(
 ) -> Response {
     if !request.uri().path().starts_with("/v1/") || operator_authorized(request.headers()) || request.extensions().get::<BrowserTicketPrincipal>().is_some() {
         return next.run(request).await;
+    }
+    if request.uri().path().starts_with("/v1/admin/") || matches!(request.uri().path(), "/v1/metrics/latency" | "/v1/metrics/resources") {
+        let allowed = account_mutation_origin(request.headers());
+        let token = account_bearer(request.headers());
+        if allowed && let Some(token) = token {
+            let authorized = tokio::task::spawn_blocking(move || {
+                let db = db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+                identity::platform_admin_session(&db,&token)
+            }).await;
+            if matches!(authorized, Ok(Ok(true))) { return next.run(request).await; }
+        }
+        return error_response(StatusCode::FORBIDDEN,"operator_required","Platform administrator required.");
     }
     let Some(scope) = required_scope(request.method(), request.uri().path()) else {
         return error_response(StatusCode::FORBIDDEN,"access_denied","Operator authorization required.");
@@ -1895,7 +1919,7 @@ async fn account_rate_limit(
 ) -> Response {
     if request.method() == axum::http::Method::POST && matches!(
         request.uri().path(),
-        "/account/login" | "/account/register" | "/account/verification/issue" | "/account/verification/confirm" | "/account/keys/issue"
+        "/admin/login" | "/account/login" | "/account/register" | "/account/verification/issue" | "/account/verification/confirm" | "/account/keys/issue"
     ) {
         let admitted = match limit.lock() {
             Ok(mut guard) => guard.admit(std::time::Instant::now()),
@@ -2016,12 +2040,33 @@ async fn account_delete_key(State(state): State<AppState>, headers: HeaderMap, J
 
 // Platform administration is separate from tenant accounts. The local operator
 // credential is never returned to the browser or included in a session token.
-fn platform_access(headers: &HeaderMap) -> bool {
-    operator_authorized(headers) && account_mutation_origin(headers)
+async fn platform_access(state: &AppState, headers: &HeaderMap) -> bool {
+    if !account_mutation_origin(headers) { return false; }
+    if operator_authorized(headers) { return true; }
+    let Some(token)=account_bearer(headers) else { return false; };
+    let Some(db)=state.identity.clone() else { return false; };
+    matches!(tokio::task::spawn_blocking(move || {
+        let db=db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+        identity::platform_admin_session(&db,&token)
+    }).await,Ok(Ok(true)))
+}
+async fn platform_login(State(state): State<AppState>, headers: HeaderMap, Json(input): Json<AccountLogin>) -> Response {
+    if !account_browser_origin(&headers) && !account_operator_request(&headers) {
+        return error_response(StatusCode::FORBIDDEN,"origin_not_allowed","Configured local browser origin required.");
+    }
+    let Some(db)=state.identity else { return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."); };
+    match tokio::task::spawn_blocking(move || {
+        let db=db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+        identity::platform_admin_login(&db,&input.email,&input.password)
+    }).await {
+        Ok(Ok(Some(token))) => ([(header::CACHE_CONTROL,"no-store")],Json(serde_json::json!({"session_token":token,"expires_in":43200}))).into_response(),
+        Ok(Ok(None)) => error_response(StatusCode::UNAUTHORIZED,"invalid_credentials","Invalid administrator credentials."),
+        _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."),
+    }
 }
 async fn platform_db<F>(state: AppState, headers: HeaderMap, operation: F) -> Response
 where F: FnOnce(&mut rusqlite::Connection) -> rusqlite::Result<serde_json::Value> + Send + 'static {
-    if !platform_access(&headers) {
+    if !platform_access(&state,&headers).await {
         return error_response(StatusCode::FORBIDDEN,"operator_required","Authorized local operator required.");
     }
     let Some(db) = state.identity else {
@@ -2044,7 +2089,7 @@ async fn platform_overview(State(state): State<AppState>, headers: HeaderMap) ->
     platform_db(state,headers,move |db| {
         let count = |sql: &str| db.query_row(sql,[],|r|r.get::<_,i64>(0));
         Ok(serde_json::json!({
-            "users":count("SELECT count(*) FROM users")?,
+            "users":count("SELECT count(*) FROM users u WHERE NOT EXISTS (SELECT 1 FROM platform_admins a WHERE a.user_id=u.id)")?,
             "pending_activation":count("SELECT count(*) FROM users WHERE email_verified_at IS NULL AND disabled_at IS NULL")?,
             "organizations":count("SELECT count(*) FROM organizations")?,
             "disabled_organizations":count("SELECT count(*) FROM organizations WHERE disabled_at IS NOT NULL")?,
@@ -2056,6 +2101,14 @@ async fn platform_overview(State(state): State<AppState>, headers: HeaderMap) ->
 
 #[derive(Deserialize)]
 struct PlatformPage { #[serde(default)] offset: u32 }
+async fn platform_customers(State(state): State<AppState>, headers: HeaderMap, Query(page): Query<PlatformPage>) -> Response {
+    platform_db(state,headers,move |db| {
+        let mut stmt=db.prepare("SELECT u.id,u.email_normalized,u.created_at,u.email_verified_at,u.disabled_at,(SELECT count(*) FROM memberships m WHERE m.user_id=u.id) FROM users u WHERE NOT EXISTS (SELECT 1 FROM platform_admins a WHERE a.user_id=u.id) ORDER BY u.created_at DESC,u.id LIMIT 101 OFFSET ?1")?;
+        let mut rows=stmt.query_map([page.offset],|r|Ok(serde_json::json!({"id":r.get::<_,String>(0)?,"email":r.get::<_,String>(1)?,"created_at":r.get::<_,i64>(2)?,"email_verified_at":r.get::<_,Option<i64>>(3)?,"disabled_at":r.get::<_,Option<i64>>(4)?,"memberships":r.get::<_,i64>(5)?})))?.collect::<rusqlite::Result<Vec<_>>>()?;
+        let more=rows.len()>100; rows.truncate(100);
+        Ok(serde_json::json!({"users":rows,"has_more":more}))
+    }).await
+}
 async fn platform_organizations(State(state): State<AppState>, headers: HeaderMap, Query(page): Query<PlatformPage>) -> Response {
     platform_db(state,headers,move |db| {
         let mut stmt=db.prepare("SELECT o.id,o.name,o.created_at,o.disabled_at,(SELECT count(*) FROM memberships m WHERE m.organization_id=o.id) FROM organizations o ORDER BY o.created_at DESC,o.id LIMIT 101 OFFSET ?1")?;
@@ -2076,8 +2129,8 @@ async fn platform_organization_status(State(state): State<AppState>, headers: He
 struct PlatformKeyQuery { organization_id: String, #[serde(default)] offset: u32 }
 async fn platform_keys(State(state): State<AppState>, headers: HeaderMap, Query(input): Query<PlatformKeyQuery>) -> Response {
     platform_db(state,headers,move |db| {
-        let mut stmt=db.prepare("SELECT id,label,created_at,expires_at,revoked_at FROM api_keys WHERE organization_id=?1 ORDER BY created_at DESC,id LIMIT 101 OFFSET ?2")?;
-        let mut rows=stmt.query_map(rusqlite::params![input.organization_id,input.offset],|r|Ok(serde_json::json!({"id":r.get::<_,String>(0)?,"label":r.get::<_,String>(1)?,"created_at":r.get::<_,i64>(2)?,"expires_at":r.get::<_,Option<i64>>(3)?,"revoked_at":r.get::<_,Option<i64>>(4)?})))?.collect::<rusqlite::Result<Vec<_>>>()?;
+        let mut stmt=db.prepare("SELECT id,label,created_at,expires_at,revoked_at,deleted_at FROM api_keys WHERE organization_id=?1 ORDER BY created_at DESC,id LIMIT 101 OFFSET ?2")?;
+        let mut rows=stmt.query_map(rusqlite::params![input.organization_id,input.offset],|r|Ok(serde_json::json!({"id":r.get::<_,String>(0)?,"label":r.get::<_,String>(1)?,"created_at":r.get::<_,i64>(2)?,"expires_at":r.get::<_,Option<i64>>(3)?,"revoked_at":r.get::<_,Option<i64>>(4)?,"deleted_at":r.get::<_,Option<i64>>(5)?})))?.collect::<rusqlite::Result<Vec<_>>>()?;
         let more=rows.len()>100; rows.truncate(100);
         Ok(serde_json::json!({"keys":rows,"has_more":more}))
     }).await
