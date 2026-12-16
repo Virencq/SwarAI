@@ -96,7 +96,10 @@ $recoverySecure = (Get-Content -LiteralPath $recoveryFile -Raw).Trim() | Convert
 $recoveryPtr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($recoverySecure)
 try { $recoveryKey = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($recoveryPtr) }
 finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($recoveryPtr) }
-if ($recoveryKey -notmatch '^[a-fA-F0-9]{64}
+if ($recoveryKey -notmatch '^[a-fA-F0-9]{64}$') { throw 'Stored API key recovery secret is invalid.' }
+$previousRecoveryKey = $env:SWARAI_KEY_RECOVERY_SECRET
+$previousKey = $env:SWARAI_OPERATOR_API_KEY
+$env:SWARAI_KEY_RECOVERY_SECRET = $recoveryKey
 $env:SWARAI_OPERATOR_API_KEY = $key
 Push-Location $root
 try {
@@ -108,21 +111,5 @@ try {
     else { $env:SWARAI_OPERATOR_API_KEY = $previousKey }
     if ($null -eq $previousRecoveryKey) { Remove-Item Env:SWARAI_KEY_RECOVERY_SECRET -ErrorAction SilentlyContinue }
     else { $env:SWARAI_KEY_RECOVERY_SECRET = $previousRecoveryKey }
-    Remove-Variable recoveryKey, previousRecoveryKey -ErrorAction SilentlyContinue
-    Remove-Variable key -ErrorAction SilentlyContinue
-}
-) { throw 'Stored API key recovery secret is invalid.' }
-$previousRecoveryKey = $env:SWARAI_KEY_RECOVERY_SECRET
-$env:SWARAI_KEY_RECOVERY_SECRET = $recoveryKey
-$previousKey = $env:SWARAI_OPERATOR_API_KEY
-$env:SWARAI_OPERATOR_API_KEY = $key
-Push-Location $root
-try {
-    & cargo run -p swarai-api
-    if ($LASTEXITCODE -ne 0) { throw "SwarAI exited with code $LASTEXITCODE" }
-} finally {
-    Pop-Location
-    if ($null -eq $previousKey) { Remove-Item Env:SWARAI_OPERATOR_API_KEY -ErrorAction SilentlyContinue }
-    else { $env:SWARAI_OPERATOR_API_KEY = $previousKey }
-    Remove-Variable key -ErrorAction SilentlyContinue
+    Remove-Variable recoveryKey, previousRecoveryKey, key, previousKey -ErrorAction SilentlyContinue
 }
