@@ -27,6 +27,7 @@ struct AppState {
     sessions: swarai_core::pipeline::SessionPool,
     session_max_age: Duration,
     session_idle_timeout: Duration,
+    browser_tickets: Arc<std::sync::Mutex<BrowserTickets>>,
     llm: Option<Arc<dyn swarai_core::pipeline::ReplyProvider>>,
     metrics: Arc<RuntimeMetrics>,
     identity: Option<Arc<std::sync::Mutex<rusqlite::Connection>>>,
@@ -421,6 +422,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let state = AppState {
         identity,
         llm,
+        browser_tickets: Arc::new(std::sync::Mutex::new(BrowserTickets::default())),
         metrics: Arc::new(RuntimeMetrics::new()),
         mithi: MithiTiny::from_env_checked()?,
         recognizer,
@@ -448,12 +450,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/account/keys/revoke", post(account_revoke_key))
         .route("/v1/voices", get(voices))
         .route("/v1/admin/voices", get(admin_voices).post(admin_update_voice))
+        .route("/v1/realtime/ticket", post(issue_browser_ticket))
         .route("/v1/audio/speech", post(speech))
         .route("/v1/audio/transcriptions", post(transcriptions))
         .layer(DefaultBodyLimit::max(MAX_AUDIO_BYTES));
     // Experimental endpoint is disabled on non-loopback listeners.
     let app = if address.ip().is_loopback() { app.route("/v1/realtime", get(realtime)).route("/v1/metrics/latency", get(latency_metrics)).route("/v1/metrics/resources", get(resource_metrics)) } else { app };
     let identity_auth = state.identity.clone();
+    let ticket_state = state.browser_tickets.clone();
     let app = app.with_state(state);
     // Fail closed until authenticated remote deployment is implemented.
     if !address.ip().is_loopback() {
@@ -474,6 +478,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         Arc::new(std::sync::Mutex::new(AccountRateLimit::new())),
         account_rate_limit,
     ));
+    app = app.layer(axum::middleware::from_fn_with_state(ticket_state, browser_ticket_auth));
     // Outermost layer: security headers also apply to middleware rejections.
     let app = app.layer(axum::middleware::from_fn(security_headers));
     let listener = tokio::net::TcpListener::bind(address).await?;
@@ -530,6 +535,95 @@ mod startup_config_tests {
 }
 
  
+// Single-use, short-lived credentials for browser WebSocket upgrades.
+#[derive(Clone)]
+struct BrowserTicketPrincipal;
+#[derive(Default)]
+struct BrowserTickets {
+    entries: std::collections::HashMap<[u8; 32], (std::time::Instant, Option<TenantPrincipal>)>,
+}
+impl BrowserTickets {
+    fn issue(&mut self, principal: Option<TenantPrincipal>, now: std::time::Instant) -> Option<String> {
+        use rand_core::{OsRng, RngCore};
+        use sha2::{Digest, Sha256};
+        self.entries.retain(|_, (expires, _)| *expires > now);
+        if self.entries.len() >= 64 { return None; }
+        let mut random = [0u8; 32];
+        OsRng.try_fill_bytes(&mut random).ok()?;
+        let token = random.iter().map(|b| format!("{b:02x}")).collect::<String>();
+        let digest: [u8; 32] = Sha256::digest(token.as_bytes()).into();
+        self.entries.insert(digest, (now + Duration::from_secs(20), principal));
+        Some(token)
+    }
+    fn consume(&mut self, token: &str, now: std::time::Instant) -> Option<Option<TenantPrincipal>> {
+        use sha2::{Digest, Sha256};
+        if token.len() != 64 || !token.bytes().all(|b| b.is_ascii_hexdigit()) { return None; }
+        let digest: [u8; 32] = Sha256::digest(token.as_bytes()).into();
+        let (expires, principal) = self.entries.remove(&digest)?;
+        (expires > now).then_some(principal)
+    }
+}
+
+async fn issue_browser_ticket(State(state): State<AppState>, request: axum::extract::Request) -> Response {
+    let allowed = env::var("SWARAI_REALTIME_BROWSER_ORIGIN").ok();
+    if !browser_origin_allowed(request.headers(), allowed.as_deref()) {
+        return error_response(StatusCode::FORBIDDEN, "invalid_origin", "Browser origin is not configured.");
+    }
+    let principal = request.extensions().get::<TenantPrincipal>().cloned();
+    if principal.is_none() && !operator_authorized(request.headers()) {
+        return error_response(StatusCode::UNAUTHORIZED, "authentication_required", "API key required.");
+    }
+    let ticket = state.browser_tickets.lock().ok()
+        .and_then(|mut tickets| tickets.issue(principal, std::time::Instant::now()));
+    match ticket {
+        Some(ticket) => Json(serde_json::json!({"ticket":ticket,"expires_in":20})).into_response(),
+        None => error_response(StatusCode::TOO_MANY_REQUESTS, "ticket_unavailable", "Retry shortly."),
+    }
+}
+
+async fn browser_ticket_auth(
+    State(tickets): State<Arc<std::sync::Mutex<BrowserTickets>>>,
+    mut request: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> Response {
+    if request.method() == axum::http::Method::GET && request.uri().path() == "/v1/realtime" {
+        let mut offered = request.headers().get_all("sec-websocket-protocol").iter()
+            .filter_map(|value| value.to_str().ok())
+            .flat_map(|value| value.split(',').map(str::trim))
+            .filter_map(|value| value.strip_prefix("swarai.ticket."));
+        if let Some(token) = offered.next() {
+            let allowed = env::var("SWARAI_REALTIME_BROWSER_ORIGIN").ok();
+            if offered.next().is_some() || !browser_origin_allowed(request.headers(), allowed.as_deref()) {
+                return error_response(StatusCode::FORBIDDEN, "invalid_ticket_origin", "Invalid browser upgrade.");
+            }
+            let principal = tickets.lock().ok()
+                .and_then(|mut tickets| tickets.consume(token, std::time::Instant::now()));
+            match principal {
+                Some(principal) => {
+                    request.extensions_mut().insert(BrowserTicketPrincipal);
+                    if let Some(principal) = principal { request.extensions_mut().insert(principal); }
+                }
+                None => return error_response(StatusCode::UNAUTHORIZED, "invalid_ticket", "Expired or invalid realtime ticket."),
+            }
+        }
+    }
+    next.run(request).await
+}
+
+#[test]
+fn browser_tickets_expire_and_are_single_use() {
+    let mut tickets = BrowserTickets::default();
+    let now = std::time::Instant::now();
+    let token = tickets.issue(None, now).unwrap();
+    assert!(tickets.consume(&token, now).is_some());
+    assert!(tickets.consume(&token, now).is_none());
+    let token = tickets.issue(None, now).unwrap();
+    assert!(tickets.consume(&token, now + Duration::from_secs(20)).is_none());
+    for _ in 0..64 { assert!(tickets.issue(None, now).is_some()); }
+    assert!(tickets.issue(None, now).is_none());
+    assert!(tickets.issue(None, now + Duration::from_secs(21)).is_some());
+}
+
 #[derive(Deserialize)]
 struct RealtimeOptions {
     #[serde(default = "default_voice")]
@@ -593,7 +687,7 @@ async fn realtime(
         Ok(session) => session,
         Err(_) => return StatusCode::TOO_MANY_REQUESTS.into_response(),
     };
-    ws.max_message_size(640).max_frame_size(640).on_upgrade(move |socket| realtime_loop(socket, session, state, voice, language))
+    ws.protocols(["swarai.v1"]).max_message_size(640).max_frame_size(640).on_upgrade(move |socket| realtime_loop(socket, session, state, voice, language))
 }
 
 async fn realtime_loop(
@@ -1177,7 +1271,7 @@ async fn operator_auth(
     next: axum::middleware::Next,
 ) -> axum::response::Response {
     use axum::response::IntoResponse;
-    if request.uri().path().starts_with("/v1/") {
+    if request.uri().path().starts_with("/v1/") && request.extensions().get::<BrowserTicketPrincipal>().is_none() {
         let mut values = request.headers().get_all(header::AUTHORIZATION).iter();
         let supplied = values.next().and_then(|v| v.to_str().ok())
             .and_then(|v| v.strip_prefix("Bearer "));
@@ -1306,7 +1400,7 @@ fn required_scope(method: &axum::http::Method, path: &str) -> Option<&'static st
     match (method.as_str(), path) {
         ("POST", "/v1/audio/speech") => Some("speech:write"),
         ("POST", "/v1/audio/transcriptions") => Some("transcription:write"),
-        ("GET", "/v1/realtime") => Some("realtime:connect"),
+        ("GET", "/v1/realtime") | ("POST", "/v1/realtime/ticket") => Some("realtime:connect"),
         ("GET", "/v1/voices") => Some("speech:write"),
         _ => None,
     }
@@ -1320,7 +1414,7 @@ async fn tenant_auth(
     mut request: axum::extract::Request,
     next: axum::middleware::Next,
 ) -> Response {
-    if !request.uri().path().starts_with("/v1/") || operator_authorized(request.headers()) {
+    if !request.uri().path().starts_with("/v1/") || operator_authorized(request.headers()) || request.extensions().get::<BrowserTicketPrincipal>().is_some() {
         return next.run(request).await;
     }
     let Some(scope) = required_scope(request.method(), request.uri().path()) else {
