@@ -67,6 +67,34 @@ cargo run -p swarai-api
 
 The health endpoint is available at http://127.0.0.1:8787/health. Set SWARAI_BIND to change the bind address. Without SWARAI_MITHI_DIR, the speech endpoint reports that TTS is not configured.
 
+## Windows daily startup
+
+From the repository root, after the local speech models and Rust/Python dependencies have been installed:
+
+```powershell
+.\Start-SwarAI.ps1 -SaveConfiguration
+```
+
+Use this first command once to retain your effective configuration. On subsequent PC boots, double-click `Start-SwarAI.cmd` or run:
+
+```powershell
+.\Start-SwarAI.ps1
+```
+
+Keep the startup console open. Use Ctrl+C to stop the foreground server before updating or changing configuration; the launcher does not kill unrelated processes or automatically pull code. The Rust API hosts both dashboards and Studio, starts the configured Whisper server and lazily loads the TTS worker. No separate frontend, database server or Node.js process is needed.
+
+Use another terminal to inspect service configuration and the readiness endpoint:
+
+```powershell
+.\Start-SwarAI.ps1 -Status
+```
+
+For a voice-agent deployment where STT is mandatory, use `.\Start-SwarAI.ps1 -RequireSTT`; it refuses to start without the STT executable and model. The usual launcher reports missing STT as a warning and permits TTS-only testing. Whisper initialization and its inference probe are performed by the Rust server. TTS readiness still requires an actual speech generation test. An optional external LLM endpoint is not started by SwarAI.
+
+Existing project-local Whisper installations under `whisper\` are discovered automatically when exactly one whisper-server.exe and ggml-base-q5_1.bin are present. For other installations, set SWARAI_WHISPER_SERVER_BIN and SWARAI_WHISPER_MODEL to the actual executable and weights before running with -SaveConfiguration. Python, TTS model paths, Whisper settings, identity path and optional LLM settings can be retained in `%LOCALAPPDATA%\SwarAI\startup.json`; explicit process environment values take precedence. The optional LLM API key is saved separately with Windows DPAPI when -SaveConfiguration is used. Never embed credentials in the LLM endpoint URL. Keep the original Windows user profile, identity database and existing protected secret files; do not delete them to restart the application. Saved config is local to this Windows user and is not committed.
+
+Administrator creation and operator recovery remain available with `.\Start-SwarAI.ps1 -ConfigureAdmin` and `.\Start-SwarAI.ps1 -OperatorKeyOnly` respectively. Do not recreate existing accounts. The original `tools/start-saas.ps1` is still supported.
+
 ## Authenticated local preview (Windows)
 
 With the Mithi Tiny model and the existing Python environment installed, run from the repository root:
