@@ -2,8 +2,12 @@
 const $=id=>document.getElementById(id);
 let credential="",authMode="",epoch=0,busy=false,orgOffset=0,actOffset=0,keyOffset=0,customerOffset=0,selected=null,more={};
 const status=message=>$("status").textContent=message;
+const adminSessionKey="swarai.admin.session",adminViewKey="swarai.admin.view";
+function stored(key){try{return sessionStorage.getItem(key)||"";}catch{return "";}}
+function remember(key,value){try{if(value)sessionStorage.setItem(key,value);else sessionStorage.removeItem(key);}catch{}}
+function validSession(token){return typeof token==="string"&&/^[a-f0-9]{64}$/i.test(token);}
 function clearCode(){$("code").value="";$("activationCode").hidden=true;}
-function lock(){epoch++;credential="";authMode="";$("credential").value="";$("adminPassword").value="";clearCode();selected=null;orgOffset=actOffset=keyOffset=customerOffset=0;more={};for(const id of ["metrics","services","runtime","activations","organizations","keys","customers","voiceList"])$(id).replaceChildren();$("keyPanel").hidden=true;$("workspace").hidden=true;$("login").hidden=false;$("lock").hidden=true;$("signedInAs").textContent="Administrator";status("Signed out.");}
+function lock(){epoch++;credential="";authMode="";remember(adminSessionKey,"");remember(adminViewKey,"");$("credential").value="";$("adminPassword").value="";clearCode();selected=null;orgOffset=actOffset=keyOffset=customerOffset=0;more={};for(const id of ["metrics","services","runtime","activations","organizations","keys","customers","voiceList"])$(id).replaceChildren();$("keyPanel").hidden=true;$("workspace").hidden=true;$("login").hidden=false;$("lock").hidden=true;$("signedInAs").textContent="Administrator";status("Signed out.");}
 async function signOut(){
  const token=credential, mode=authMode;
  lock();
@@ -11,6 +15,7 @@ async function signOut(){
 }
 function view(name){
  if(!credential||!["overview","customers","organizations","voices","runtime","commercial"].includes(name))return;
+ if(authMode==="session")remember(adminViewKey,name);
  for(const panel of document.querySelectorAll(".page"))panel.hidden=panel.id!=="view-"+name;
  for(const button of document.querySelectorAll(".navitem[data-view]")){
   if(button.dataset.view===name)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
@@ -95,14 +100,21 @@ async function keys(){
  }
 }
 async function refresh(){await overview();await customers();await activations();await organizations();await voices();await runtime();if(selected)await keys();}
-async function enterDashboard(label){
- try{await refresh();if(!credential)throw Error("Sign in again.");$("login").hidden=true;$("workspace").hidden=false;$("lock").hidden=false;$("signedInAs").textContent=label;view("overview");status("Signed in.");}catch(e){await signOut();throw e;}
+async function enterDashboard(label,restore=false){
+ try{
+  await refresh();if(!credential)throw Error("Sign in again.");
+  $("login").hidden=true;$("workspace").hidden=false;$("lock").hidden=false;$("signedInAs").textContent=label;
+  const previous=restore?stored(adminViewKey):"";
+  view(["overview","customers","organizations","voices","runtime","commercial"].includes(previous)?previous:"overview");
+  if(authMode==="session")remember(adminSessionKey,credential);
+  status(restore?"":"Signed in.");
+ }catch(e){await signOut();throw e;}
 }
 $("adminLogin").onsubmit=e=>{e.preventDefault();void run(async()=>{
  const email=$("adminEmail").value.trim(),password=$("adminPassword").value;$("adminPassword").value="";
  const response=await fetch("/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password}),cache:"no-store",credentials:"omit"});
  const result=await response.json().catch(()=>({}));if(!response.ok)throw Error(result.message||"Administrator sign-in failed.");
- if(typeof result.session_token!=="string"||!(/^[a-f0-9]{64}$/i.test(result.session_token)))throw Error("Invalid administrator session response.");
+ if(!validSession(result.session_token))throw Error("Invalid administrator session response.");
  credential=result.session_token;authMode="session";await enterDashboard(email);
 });};
 $("unlock").onsubmit=e=>{e.preventDefault();void run(async()=>{credential=$("credential").value.trim();$("credential").value="";authMode="operator";await enterDashboard("Local operator");});};
@@ -112,5 +124,9 @@ for(const [prefix,get,set,load] of [["customer",()=>customerOffset,v=>customerOf
  $(prefix+"Prev").onclick=()=>void run(async()=>{set(Math.max(0,get()-100));await load();});
  $(prefix+"Next").onclick=()=>void run(async()=>{if(more[prefix]){set(get()+100);await load();}});
 }
-window.addEventListener("pagehide",lock);
+window.addEventListener("pagehide",clearCode);
+window.addEventListener("pageshow",event=>{if(event.persisted)location.reload();});
 controls();
+const restored=stored(adminSessionKey);
+if(validSession(restored)){credential=restored;authMode="session";status("Restoring administration session…");void run(()=>enterDashboard("Administrator",true));}
+else if(restored)remember(adminSessionKey,"");
