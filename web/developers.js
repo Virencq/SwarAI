@@ -25,14 +25,23 @@ function authView(view){
  $("authTitle").textContent=labels[view][0];$("authSubtitle").textContent=labels[view][1];
 }
 function workspaceView(view){
- if(!["overview","keys","docs"].includes(view)||!session)return;
+ if(!["overview","keys","vocabulary","docs"].includes(view)||!session)return;
  remember(viewKey,view);
- for(const name of ["overview","keys","docs"])$("view-"+name).hidden=name!==view;
+ for(const name of ["overview","keys","vocabulary","docs"])$("view-"+name).hidden=name!==view;
  for(const button of document.querySelectorAll(".navitem[data-view]")){
   if(button.dataset.view===view)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
  }
 }
+let vocabularyOrg="";
+function clearVocabulary(){vocabularyOrg="";$("vocabulary").value="";$("vocabulary").disabled=true;$("saveVocabulary").disabled=true;$("vocabularyStatus").textContent="Load your workspace vocabulary before editing.";}
+async function refreshVocabulary(){
+ const org=$("org").value,epoch=generation;clearVocabulary();if(!org||!session)return;
+ const result=await api("/account/stt/vocabulary?organization_id="+encodeURIComponent(org),{authenticated:true});
+ if(epoch!==generation||org!==$("org").value)return;
+ vocabularyOrg=org;$("vocabulary").value=result.vocabulary||"";$("vocabulary").disabled=false;$("saveVocabulary").disabled=false;$("vocabularyStatus").textContent="Vocabulary loaded.";
+}
 function updateOrg(){
+ clearVocabulary();
  $("orgName").textContent=$("org").selectedOptions[0]?.textContent||"Workspace";
 }
 async function refreshHealth(){
@@ -50,10 +59,19 @@ async function refreshHealth(){
  }
 }
 for(const button of document.querySelectorAll("[data-auth]"))button.addEventListener("click",()=>{status("");authView(button.dataset.auth);});
-for(const button of document.querySelectorAll("[data-view]"))button.addEventListener("click",()=>workspaceView(button.dataset.view));
+for(const button of document.querySelectorAll("[data-view]"))button.addEventListener("click",()=>{workspaceView(button.dataset.view);if(button.dataset.view==="vocabulary"&&vocabularyOrg!==$("org").value)void run(refreshVocabulary);});
+$("reloadVocabulary").onclick=()=>void run(refreshVocabulary);
+bindForm("vocabularyForm",async()=>{
+ const org=$("org").value,epoch=generation;if(vocabularyOrg!==org)throw Error("Reload vocabulary for this workspace first.");
+ const vocabulary=$("vocabulary").value.split(",").map(s=>s.trim()).filter(Boolean).join(", ");
+ if(Array.from(vocabulary).length>500||/[\\u0000-\\u001f\\u007f]/u.test(vocabulary))throw Error("Enter comma-separated terms, up to 500 characters, without control characters.");
+ await api("/account/stt/vocabulary",{method:"POST",authenticated:true,body:{organization_id:org,vocabulary}});
+ if(epoch!==generation||org!==$("org").value)return;
+ $("vocabulary").value=vocabulary;$("vocabularyStatus").textContent="Saved. New transcription requests use these terms.";status("Workspace vocabulary saved.");
+});
 $("refreshHealth").onclick=()=>void run(refreshHealth);
 function clearSecret(){$("secret").value="";if($("newKey").open)$("newKey").close();}
-function reset(){generation++;session="";for(const key of [sessionKey,viewKey,orgKey])remember(key,"");clearSecret();$("workspace").hidden=true;$("studioLink").hidden=true;$("logout").hidden=true;$("access").hidden=false;$("keys").replaceChildren();$("org").replaceChildren();$("keyCount").textContent="—";$("orgName").textContent="Workspace";$("ttsStatus").textContent="Checking…";$("sttStatus").textContent="Checking…";$("engineStatus").textContent="Checking local API configuration.";authView("login");}
+function reset(){generation++;session="";clearVocabulary();for(const key of [sessionKey,viewKey,orgKey])remember(key,"");clearSecret();$("workspace").hidden=true;$("studioLink").hidden=true;$("logout").hidden=true;$("access").hidden=false;$("keys").replaceChildren();$("org").replaceChildren();$("keyCount").textContent="—";$("orgName").textContent="Workspace";$("ttsStatus").textContent="Checking…";$("sttStatus").textContent="Checking…";$("engineStatus").textContent="Checking local API configuration.";authView("login");}
 function setBusy(value){busy=value;for(const el of document.querySelectorAll("button,select,input"))el.disabled=value||el.dataset.unavailable==="true";}
 async function run(action){if(busy)return;setBusy(true);try{await action();}catch(e){status(e.message);}finally{setBusy(false);}}
 function bindForm(id,action){$(id).addEventListener("submit",e=>{e.preventDefault();void run(action);});}
@@ -107,8 +125,8 @@ async function enterWorkspace(restore=false){
   if(Array.from($("org").options).some(option=>option.value===preferred))$("org").value=preferred;
   remember(orgKey,$("org").value);
   $("access").hidden=true;$("workspace").hidden=false;$("studioLink").hidden=false;$("logout").hidden=false;
-  updateOrg();const previous=restore?stored(viewKey):"";workspaceView(["overview","keys","docs"].includes(previous)?previous:"overview");
-  await refreshKeys();await refreshHealth();remember(sessionKey,session);status(restore?"":"Signed in.");
+  updateOrg();const previous=restore?stored(viewKey):"";workspaceView(["overview","keys","vocabulary","docs"].includes(previous)?previous:"overview");
+  await refreshKeys();await refreshHealth();if(previous==="vocabulary")await refreshVocabulary();remember(sessionKey,session);status(restore?"":"Signed in.");
  }catch(e){reset();throw e;}
 }
 bindForm("login",async()=>{
@@ -132,7 +150,7 @@ bindForm("issue",async()=>{
  $("secret").value=result.token;$("newKey").showModal();$("secret").focus();$("secret").select();$("label").value="";status("Key created. Copy it now.");
  await refreshKeys();
 });
-$("org").onchange=()=>void run(async()=>{clearSecret();remember(orgKey,$("org").value);updateOrg();await refreshKeys();});
+$("org").onchange=()=>void run(async()=>{clearSecret();remember(orgKey,$("org").value);updateOrg();await refreshKeys();if(!$("view-vocabulary").hidden)await refreshVocabulary();});
 $("refresh").onclick=()=>void run(refreshKeys);
 $("logout").onclick=()=>void run(async()=>{try{await api("/account/logout",{method:"POST",authenticated:true});reset();status("Signed out.");}catch(e){reset();throw Error("Local session cleared; server logout not confirmed. "+e.message);}});
 $("dismissKey").onclick=()=>{clearSecret();};
