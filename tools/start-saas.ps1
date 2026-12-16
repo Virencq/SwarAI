@@ -80,6 +80,40 @@ Write-Host "Admin:    http://127.0.0.1:8787/admin"
 Write-Host "Studio:   http://127.0.0.1:8787/studio (scoped API key required)"
 Write-Host "Identity database: $env:SWARAI_IDENTITY_DB"
 Write-Host 'Create a separate admin account once with -ConfigureAdmin. Operator key remains available for local recovery.'
+# Separate master secret for re-copying newly issued customer keys.
+# Keep this DPAPI-protected file backed up with the identity database.
+$recoveryFile = Join-Path $state 'key-recovery.dpapi'
+if (-not (Test-Path -LiteralPath $recoveryFile)) {
+    $bytes = New-Object byte[] 32
+    $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    try { $rng.GetBytes($bytes) } finally { $rng.Dispose() }
+    $generated = [BitConverter]::ToString($bytes).Replace('-', '').ToLowerInvariant()
+    ConvertTo-SecureString -String $generated -AsPlainText -Force |
+        ConvertFrom-SecureString | Set-Content -LiteralPath $recoveryFile -Encoding ASCII
+    Remove-Variable generated
+}
+$recoverySecure = (Get-Content -LiteralPath $recoveryFile -Raw).Trim() | ConvertTo-SecureString
+$recoveryPtr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($recoverySecure)
+try { $recoveryKey = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($recoveryPtr) }
+finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($recoveryPtr) }
+if ($recoveryKey -notmatch '^[a-fA-F0-9]{64}
+$env:SWARAI_OPERATOR_API_KEY = $key
+Push-Location $root
+try {
+    & cargo run -p swarai-api
+    if ($LASTEXITCODE -ne 0) { throw "SwarAI exited with code $LASTEXITCODE" }
+} finally {
+    Pop-Location
+    if ($null -eq $previousKey) { Remove-Item Env:SWARAI_OPERATOR_API_KEY -ErrorAction SilentlyContinue }
+    else { $env:SWARAI_OPERATOR_API_KEY = $previousKey }
+    if ($null -eq $previousRecoveryKey) { Remove-Item Env:SWARAI_KEY_RECOVERY_SECRET -ErrorAction SilentlyContinue }
+    else { $env:SWARAI_KEY_RECOVERY_SECRET = $previousRecoveryKey }
+    Remove-Variable recoveryKey, previousRecoveryKey -ErrorAction SilentlyContinue
+    Remove-Variable key -ErrorAction SilentlyContinue
+}
+) { throw 'Stored API key recovery secret is invalid.' }
+$previousRecoveryKey = $env:SWARAI_KEY_RECOVERY_SECRET
+$env:SWARAI_KEY_RECOVERY_SECRET = $recoveryKey
 $previousKey = $env:SWARAI_OPERATOR_API_KEY
 $env:SWARAI_OPERATOR_API_KEY = $key
 Push-Location $root
