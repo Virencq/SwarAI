@@ -8,12 +8,13 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b2850 0,transparent 42%),var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
 main{max-width:1050px;margin:0 auto;padding:36px 22px 70px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:30px}.brand{font-size:25px;font-weight:750;letter-spacing:-.7px}.brand span{color:var(--accent)}.sub,.hint{color:var(--muted)}.status{border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e6b45e;margin-right:7px}.dot.ok{background:var(--good)}h1{font-size:clamp(28px,5vw,42px);letter-spacing:-1.5px;margin:0 0 8px}.intro{margin-bottom:26px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:linear-gradient(160deg,#18233b,#11192b);border:1px solid var(--line);border-radius:17px;padding:22px;min-width:0}.panel h2{margin:0 0 5px;font-size:19px}.panel p{margin:0 0 18px;color:var(--muted);font-size:13px}label{display:block;font-size:13px;color:#c8d3e8;margin:13px 0 7px}textarea,select,input[type=file]{width:100%;border:1px solid var(--line);background:#0c1426;color:var(--ink);border-radius:10px;padding:11px;font:inherit}textarea{min-height:130px;resize:vertical}select{height:43px}button{border:0;border-radius:10px;background:var(--accent);color:#0b1020;font-weight:700;padding:11px 16px;cursor:pointer;margin-top:15px}button:disabled{opacity:.5;cursor:wait}.secondary{background:#263552;color:var(--ink)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.result{margin-top:15px;padding:12px;border-radius:10px;background:#0c1426;border:1px solid var(--line);min-height:46px;white-space:pre-wrap;overflow-wrap:anywhere}.result:empty:before{content:"Results will appear here.";color:#74839d}audio{width:100%;margin-top:14px}.hint{font-size:12px;margin-top:9px}.wide{grid-column:1/-1}.footer{margin-top:22px;color:var(--muted);font-size:12px}
 @media(max-width:720px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.top{align-items:flex-start;flex-direction:column}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body><main>
 <header class="top"><div><div class="brand">Swar<span>AI</span> Studio</div><div class="sub">India-first speech workspace</div></div><a href="/developers" style="color:var(--accent);font-weight:650">Customer dashboard · Sign in</a><div class="status"><i id="dot" class="dot"></i><span id="health">Checking local engine…</span></div></header>
 <section class="intro"><h1>Speech, in your language.</h1><div class="sub">Try text-to-speech and speech-to-text using the models configured on this SwarAI server.</div></section>
-<section class="panel" style="margin-bottom:18px"><h2>API access</h2><p>Enter a scoped API key for authenticated staging. The key stays in this page and is not saved in browser storage.</p><label for="studioKey">API key</label><input id="studioKey" type="password" autocomplete="off" spellcheck="false" maxlength="256" style="width:100%;padding:11px;border-radius:10px;background:#0c1426;color:inherit;border:1px solid var(--line)"><button id="applyKey" class="secondary" type="button">Apply key</button> <button id="clearKey" class="secondary" type="button">Clear key</button><div id="keyStatus" class="hint" role="status">Local preview mode</div></section>
+<section class="panel" style="margin-bottom:18px"><h2>API access</h2><p>Signed-in customers can use Studio directly. Alternatively, apply a scoped API key to test external integration credentials. Keys are not saved in browser storage.</p><label for="studioKey">API key</label><input id="studioKey" type="password" autocomplete="off" spellcheck="false" maxlength="256" style="width:100%;padding:11px;border-radius:10px;background:#0c1426;color:inherit;border:1px solid var(--line)"><button id="applyKey" class="secondary" type="button">Apply key</button> <button id="clearKey" class="secondary" type="button">Clear key</button><div id="keyStatus" class="hint" role="status">Checking customer session…</div></section>
 <div class="grid">
 <section class="panel"><h2>Text to speech</h2><p>Generate a WAV voice sample from text.</p>
 <label for="ttsText">Text</label><textarea id="ttsText" maxlength="4000" placeholder="नमस्ते! आज आप कैसे हैं?"></textarea>
@@ -33,10 +34,26 @@ main{max-width:1050px;margin:0 auto;padding:36px 22px 70px}.top{display:flex;ali
 </div><div class="footer">SwarAI · Local inference · Audio is sent only to the SwarAI server configured for this page.</div>
 </main>
 <script>
-const $=id=>document.getElementById(id);let playerObjectUrl=null, studioKey='';
-function authHeaders(headers={}){return studioKey?{...headers,Authorization:'Bearer '+studioKey}:headers;}
-$('applyKey').onclick=()=>{studioKey=$('studioKey').value.trim();$('studioKey').value='';$('keyStatus').textContent=studioKey?'Key applied for this page only':'Local preview mode';void loadVoiceCatalog();};
-$('clearKey').onclick=()=>{studioKey='';$('studioKey').value='';$('keyStatus').textContent='Local preview mode';$('rtStop').click();void loadVoiceCatalog();};
+const $=id=>document.getElementById(id);let playerObjectUrl=null, studioKey='',studioSession='',studioOrganization='',sessionActive=false;
+function loadCustomerSession(){
+ try{
+  const token=sessionStorage.getItem('swarai.customer.session')||'',org=sessionStorage.getItem('swarai.customer.org')||'';
+  if(/^[a-f0-9]{64}$/i.test(token)&&/^[a-f0-9]{64}$/i.test(org)){studioSession=token;studioOrganization=org;}
+ }catch{}
+}
+loadCustomerSession();
+function hasStudioAuth(){return Boolean(studioKey||(studioSession&&studioOrganization));}
+function authHeaders(headers={}){
+ if(studioKey)return {...headers,Authorization:'Bearer '+studioKey};
+ if(studioSession&&studioOrganization)return {...headers,Authorization:'Bearer '+studioSession,'X-SwarAI-Studio-Organization':studioOrganization};
+ return headers;
+}
+function updateAuthStatus(){
+ $('keyStatus').textContent=studioKey?'API key applied for this page only':sessionActive?'Signed in · customer workspace':studioSession?'Checking signed-in workspace…':'Sign in from the customer dashboard or apply an API key.';
+}
+updateAuthStatus();
+$('applyKey').onclick=()=>{studioKey=$('studioKey').value.trim();$('studioKey').value='';updateAuthStatus();void loadVoiceCatalog();};
+$('clearKey').onclick=()=>{studioKey='';$('studioKey').value='';updateAuthStatus();$('rtStop').click();void loadVoiceCatalog();};
 async function refreshHealth(){try{const r=await fetch('/health',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const h=await r.json();$('dot').className='dot ok';$('health').textContent='API online';$('details').textContent='API: '+h.status+'\nVersion: '+h.version+'\nTTS configured: '+(h.tts_configured?'Yes':'No')+'\nSTT configured: '+(h.stt_configured?'Yes':'No');}catch(e){$('dot').className='dot';$('health').textContent='API unavailable';$('details').textContent='Could not reach /health. '+e.message;}}
 const player=$('player'),playbackStatus=$('playbackStatus');
 function clearSpeechAudio(){
@@ -110,7 +127,8 @@ async function loadVoiceCatalog(){
  button.disabled=true;
  try{
   const response=await fetch('/v1/voices',{headers:authHeaders(),cache:'no-store'});
-  if(!response.ok)throw new Error('Voice catalog unavailable');
+  if(!response.ok){if(response.status===401||response.status===403)throw new Error('Sign in from the customer dashboard or apply a valid speech API key.');throw new Error('Voice catalog unavailable (HTTP '+response.status+').');}
+  if(!studioKey&&studioSession){sessionActive=true;updateAuthStatus();}
   const data=await response.json();
   select.replaceChildren();
   for(const voice of data.voices){
@@ -119,7 +137,7 @@ async function loadVoiceCatalog(){
    option.textContent=voice.name+' · '+voice.gender+' · '+voice.quality_status;
    select.append(option);
   }
-  if(!select.options.length)throw new Error('No configured voices');
+  if(!select.options.length)throw new Error('No enabled voices. Check the voice library in the admin dashboard.');
   button.disabled=false;
  }catch(error){
   select.replaceChildren(new Option('No available voices',''));
@@ -196,7 +214,7 @@ loadVoiceCatalog();
       if (active !== s) { stream.getTracks().forEach(t => t.stop()); return; }
       s.stream = stream;
       const protocols = ["swarai.v1"];
-      if (studioKey) {
+      if (hasStudioAuth()) {
         const response = await fetch("/v1/realtime/ticket", {method:"POST",headers:authHeaders(),cache:"no-store"});
         if (!response.ok) throw Error("Realtime authorization failed (HTTP " + response.status + ")");
         const data = await response.json();
