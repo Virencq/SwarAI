@@ -1,0 +1,222 @@
+{
+  "clips": [
+    {
+      "name": "english_in-min-label",
+      "language": "english_in",
+      "voice": "ahana",
+      "text": "The order must contain a minimum of five cartons.",
+      "bound": "min",
+      "wording": "label",
+      "amount": 5,
+      "unit": "cartons",
+      "phone_sha256": "598f622baad5ae4132d308749bd19db068606c5edfc45822b5390826d8a0a19c",
+      "source_sha256": "3b43eea3f3609ca714268911de0b84f4c73ddba138393d40c6e9e725df279a16",
+      "swift": "The order must contain a minimum of 5 cartons.",
+      "whisper_tiny": "The order must contain a minimum of five cartons."
+    },
+    {
+      "name": "english_in-max-label",
+      "language": "english_in",
+      "voice": "ahana",
+      "text": "The order must contain a maximum of five cartons.",
+      "bound": "max",
+      "wording": "label",
+      "amount": 5,
+      "unit": "cartons",
+      "phone_sha256": "079a29b5c1cc8e08d162f8af1848de4421b0ed7b7da727374287066b40cd748a",
+      "source_sha256": "12a16d6cf4a669a7a7d7d96c4bfed2dc0201275b809151e26dead290b9a6a6f5",
+      "swift": "The order must contain a maximum of 5 gardens.",
+      "whisper_tiny": "The order must contain a maximum of five gardens."
+    },
+    {
+      "name": "english_in-min-explicit",
+      "language": "english_in",
+      "voice": "ahana",
+      "text": "Order five cartons or more.",
+      "bound": "min",
+      "wording": "explicit",
+      "amount": 5,
+      "unit": "cartons",
+      "phone_sha256": "17d8aaed0d6e0bdeb046fad9b20f6c98f1869db2db9e7088b55c588b42423d2f",
+      "source_sha256": "8e7db560eec5ba0a638ff66dac539fade19202c33639415d10dd7aa1ba607d69",
+      "swift": "Order 5 carton or more.",
+      "whisper_tiny": "all of five patterns or more."
+    },
+    {
+      "name": "english_in-max-explicit",
+      "language": "english_in",
+      "voice": "ahana",
+      "text": "Order five cartons or fewer.",
+      "bound": "max",
+      "wording": "explicit",
+      "amount": 5,
+      "unit": "cartons",
+      "phone_sha256": "1b9e166367b593493f6909d78cb2c6f621622ec11795a71f46177cb0ca0e954b",
+      "source_sha256": "5ef4449589ee9801ce5b778cf1d0ac59e439b31e11535c4540e82985f185ecef",
+      "swift": "Order 5 gardens or fewer.",
+      "whisper_tiny": "order 5 cartons or fewer."
+    },
+    {
+      "name": "hindi_in-min-label",
+      "language": "hindi_in",
+      "voice": "ahana",
+      "text": "ऑर्डर में न्यूनतम पाँच कार्टन होने चाहिए।",
+      "bound": "min",
+      "wording": "label",
+      "amount": 5,
+      "unit": "cartons",
+      "phone_sha256": "68722ef8817a0b6c79c928b92e53b8f56f7ef76eba232575728c611d0a174243",
+      "source_sha256": "6fbc1d0156dcc73ab12fb6551c5d93f73750437240edab47d3fc6dbd2739ed73",
+      "swift": "Order mein nyoontam paanch garden hone chaahie.",
+      "whisper_tiny": "Order me Njuntam 5-4-4-4-4-4"
+    },
+    {
+      "name": "hindi_in-max-label",
+      "language": "hindi_in",
+      "voice": "ahana",
+      "text": "ऑर्डर में अधिकतम पाँच कार्टन होने चाहिए।",
+      "bound": "max",
+      "wording": "label",
+      "amount": 5,
+      "unit": "cartons",
+      "phone_sha256": "e02b8fd091b6d8572236eff5e75d36f078b09f2167503d69d7f011eb6d24b7bd",
+      "source_sha256": "50e7fc4a02c5fa58e48397d88de3493be8ccbb292aa98407694a6d17a8332158",
+      "swift": "Order mein adhiktam paanch garden hone chaahie.",
+      "whisper_tiny": "Alderme Addictum 5-4 kartan hoon jeja jee."
+    },
+    {
+      "name": "hindi_in-min-explicit",
+      "language": "hindi_in",
+      "voice": "ahana",
+      "text": "पाँच कार्टन या उससे ज़्यादा मँगाइए।",
+      "bound": "min",
+      "wording": "explicit",
+      "amount": 5,
+      "unit": "cartons",
+      "phone_sha256": "9ce2a2c33dab1dcd084a571babb4d9ad2f95f96827f786b047670359138053ae",
+      "source_sha256": "36c5b6b3da8846a0f063786d925b78ab3f0db4bb70ea630d7a78cc32e35d5aa7",
+      "swift": "Paanch cartoon ya usse zyaada mangaie.",
+      "whisper_tiny": "5. Kardon is also available in Ziyada."
+    },
+    {
+      "name": "hindi_in-max-explicit",
+      "language": "hindi_in",
+      "voice": "ahana",
+      "text": "पाँच कार्टन या उससे कम मँगाइए।",
+      "bound": "max",
+      "wording": "explicit",
+      "amount": 5,
+      "unit": "cartons",
+      "phone_sha256": "b9258fca6f75fa25c15c90596572e47a29c19fa5ecc24263e0baa91b4e22dee7",
+      "source_sha256": "0c734d652b5cb1915ed0c1b475ab8797d7121e14a368871558679bfd2f2f33f4",
+      "swift": "Paanch cartoon ya usse kam mangaie.",
+      "whisper_tiny": "5 ka tin or 6 ka mongaية"
+    },
+    {
+      "name": "hinglish_in-min-label",
+      "language": "hinglish_in",
+      "voice": "ahana",
+      "text": "Order में minimum पाँच cartons होने चाहिए।",
+      "bound": "min",
+      "wording": "label",
+      "amount": 5,
+      "unit": "cartons",
+      "phone_sha256": "155258d89e398fc95819fe9ed5e9bac97c55bfcd88860310868479c7345c3ef1",
+      "source_sha256": "db0d049e50ed8d4a4ba03291f4c57e7f55b83930422db5b4aeff7a6fa8258690",
+      "swift": "Order mein minimum paanch cartons hone chaahie.",
+      "whisper_tiny": "Order minimum 5 cartons on each other."
+    },
+    {
+      "name": "hinglish_in-max-label",
+      "language": "hinglish_in",
+      "voice": "ahana",
+      "text": "Order में maximum पाँच cartons होने चाहिए।",
+      "bound": "max",
+      "wording": "label",
+      "amount": 5,
+      "unit": "cartons",
+      "phone_sha256": "7c11bcb774606a7a022a3369ec8b899ff569517ce9143b3a0423157d6001a025",
+      "source_sha256": "b58002063f63dfa029c24310958ba7e18749dd7e38969594bf9a60566041c36b",
+      "swift": "Order mein maximum paanch cartoons hone chaahie.",
+      "whisper_tiny": "Order Main Maximum 5 Kartons Hone Chahi."
+    },
+    {
+      "name": "hinglish_in-min-explicit",
+      "language": "hinglish_in",
+      "voice": "ahana",
+      "text": "पाँच cartons या उससे ज़्यादा order कीजिए।",
+      "bound": "min",
+      "wording": "explicit",
+      "amount": 5,
+      "unit": "cartons",
+      "phone_sha256": "ddc81f73f24154a7b3a01819446eb90f25841b114a08dcf29cc33851d2911f34",
+      "source_sha256": "3053794a7413b6a4722779e63cff7fbe826f52a75b9bb6a7035afbd67655a07e",
+      "swift": "Paanch patterns ya usse zyaada order kijie.",
+      "whisper_tiny": "5-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4-4"
+    },
+    {
+      "name": "hinglish_in-max-explicit",
+      "language": "hinglish_in",
+      "voice": "ahana",
+      "text": "पाँच cartons या उससे कम order कीजिए।",
+      "bound": "max",
+      "wording": "explicit",
+      "amount": 5,
+      "unit": "cartons",
+      "phone_sha256": "e4eb88cf0097dffd0f7594da4c1642edf4be2da9739b5c4aedb200dbc2cda21c",
+      "source_sha256": "e3225cac4722fdad77b8aa6758d1890f9a235d209b04ce37fde3d0b0ad649be3",
+      "swift": "Paanch garden ya use kam order kijie.",
+      "whisper_tiny": "5-4000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000-6000"
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "assessment": {
+    "comparison": "Ahana, pinned CPU Flash; manually compare both offline transcripts for exact bound, five and cartons; singular carton is accepted, gardens/cartoons/patterns are not.",
+    "both_preserve_count_and_bound_by_locale": {
+      "english_in": 4,
+      "hindi_in": 0,
+      "hinglish_in": 2
+    },
+    "both_preserve_bound_count_and_unit": [
+      "english_in-min-label",
+      "hinglish_in-min-label"
+    ],
+    "limits": "Synthetic procurement lines; machine readback only. No naturalness, listener, factory hardware or production approval. No automatic rewriting."
+  }
+}

@@ -61,3 +61,19 @@ transcribed “five, zero” as “05”.
 [Prompts, phone WAV hashes and both readbacks](evidence/tts_flash_volume_quantity_context.json).
 There is no automatic rewrite, human sign-off, approval for measurement-critical
 use, or proof for the other voices and languages.
+
+## A minimum versus a maximum order of five cartons
+
+Twelve Ahana clips compared “minimum/maximum” labels with explicit “or more/or
+fewer” language in Indian English, Hindi and Hinglish. With Indian English,
+both offline readbacks kept the count and bound on all four clips, but only the
+minimum-label clip kept the unit in both transcripts. The Hindi readbacks
+disagreed on all four complete targets. In Hinglish, both kept the count and
+bound with the labels but not the explicit alternatives; only the minimum
+label kept “cartons” in both. Some readbacks substituted “gardens”, “cartoons”
+or “patterns”. These substitutions are evidence to listen for, not proof of
+what a person would hear.
+
+[Exact prompts, full/phone WAV hashes and readbacks](evidence/tts_flash_order_bounds.json).
+Do not automatically replace a bound or a unit. This is one voice on one
+fictional order quantity, not human acceptance or clearance for use in orders.
