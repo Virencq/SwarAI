@@ -332,6 +332,12 @@ fn can_manage_keys(db: &Connection, user: &str, org: &str) -> rusqlite::Result<b
     db.query_row("SELECT EXISTS(SELECT 1 FROM memberships m JOIN users u ON u.id=m.user_id JOIN organizations o ON o.id=m.organization_id WHERE m.user_id=?1 AND m.organization_id=?2 AND m.role IN ('owner','admin') AND u.disabled_at IS NULL AND u.email_verified_at IS NOT NULL AND o.disabled_at IS NULL)", rusqlite::params![user,org], |r| r.get(0))
 }
 
+// Studio uses an existing verified customer session, not a permanent API key.
+pub fn authorize_studio_session(db: &Connection, session: &str, org: &str) -> rusqlite::Result<bool> {
+    let Some(user)=session_user(db,session)? else { return Ok(false); };
+    can_manage_keys(db,&user,org)
+}
+
 pub fn issue_api_key(db: &mut Connection, session: &str, org: &str, label: &str, scopes: &[String], ttl_seconds: i64) -> rusqlite::Result<Option<IssuedKey>> {
     let label=label.trim();
     if label.is_empty() || label.len()>100 || label.chars().any(char::is_control) || scopes.is_empty() || scopes.len()>4 || scopes.iter().any(|s| !KEY_SCOPES.contains(&s.as_str())) || !(60..=31536000).contains(&ttl_seconds) { return Ok(None); }
@@ -385,6 +391,9 @@ mod api_key_tests {
         let sb=login(&db,"b@example.com","a long test password").unwrap().unwrap();
         let scopes=vec!["speech:write".to_string()];
         assert!(issue_api_key(&mut db,&sb,&a.organization_id,"bad",&scopes,3600).unwrap().is_none());
+        assert!(authorize_studio_session(&db,&sa,&a.organization_id).unwrap());
+        assert!(!authorize_studio_session(&db,&sb,&a.organization_id).unwrap());
+        assert!(!authorize_studio_session(&db,"invalid",&a.organization_id).unwrap());
         let key=issue_api_key(&mut db,&sa,&a.organization_id,"test",&scopes,3600).unwrap().unwrap();
         assert_eq!(authorize_api_key(&db,&key.token,"speech:write").unwrap(),Some(a.organization_id.clone()));
         assert!(authorize_api_key(&db,&key.token,"usage:read").unwrap().is_none());
