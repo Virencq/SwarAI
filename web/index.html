@@ -68,7 +68,7 @@ async function loadVoiceCatalog(){
  }
 }
 loadVoiceCatalog();
-</script><section style="padding:20px"><h2>Realtime voice preview</h2><p>Voice follows the text-to-speech voice selector above.</p><label for="rtLanguage">Reply language</label><select id="rtLanguage" style="max-width:250px"><option value="auto">Automatic</option><option value="hi">Hindi</option><option value="en">English</option></select><br><button id="rtStart">Start microphone</button> <button id="rtStop">Stop</button> <button id="rtInterrupt">Interrupt</button><p id="rtStatus" role="status">Disconnected</p><pre id="rtEvents" style="white-space:pre-wrap;max-height:240px;overflow:auto"></pre></section>
+</script><section style="padding:20px"><h2>Realtime voice preview</h2><p>Voice follows the text-to-speech voice selector above.</p><label for="rtLanguage">Reply language</label><select id="rtLanguage" style="max-width:250px"><option value="auto">Automatic</option><option value="hi">Hindi</option><option value="en">English</option></select><label><input type="checkbox" id="rtPartial"> Live transcript preview (additional CPU usage)</label><div id="rtTranscript" class="result" role="status" aria-live="polite">Waiting for speech</div><button id="rtStart">Start microphone</button> <button id="rtStop">Stop</button> <button id="rtInterrupt">Interrupt</button><p id="rtStatus" role="status">Disconnected</p><pre id="rtEvents" style="white-space:pre-wrap;max-height:240px;overflow:auto"></pre></section>
 <script>
 (() => {
   let active = null;
@@ -121,6 +121,8 @@ loadVoiceCatalog();
     const voice = $("ttsVoice").value;
     if (!voice) { status.textContent = "Select an available voice first"; return; }
     const language = $("rtLanguage").value;
+    const partial = $("rtPartial").checked;
+    $("rtTranscript").textContent = "Waiting for speech";
     const s = {queue:[],epoch:0,turn:null,sequence:0}; active = s;
     try {
       status.textContent = "Requesting microphone";
@@ -144,6 +146,7 @@ loadVoiceCatalog();
       endpoint.protocol = location.protocol === "https:" ? "wss:" : "ws:";
       endpoint.searchParams.set("voice", voice);
       endpoint.searchParams.set("language", language);
+      endpoint.searchParams.set("partial", String(partial));
       s.ws = new WebSocket(endpoint, protocols);
       s.ws.binaryType = "arraybuffer";
       s.ws.onclose = () => { if (active === s) stop("Connection closed"); };
@@ -155,6 +158,11 @@ loadVoiceCatalog();
           let event; try { event = JSON.parse(e.data); } catch { return; }
           if (event.type === "speech_started" || event.type === "interrupted") {
             cancelAudio(s); s.turn = event.type === "speech_started" ? BigInt(event.turn) : null; s.sequence = 0;
+            $("rtTranscript").textContent = event.type === "speech_started" ? "Listening…" : "Interrupted";
+          } else if (event.type === "transcript_partial" && s.turn === BigInt(event.turn)) {
+            $("rtTranscript").textContent = "Draft: " + (event.text || "");
+          } else if (event.type === "transcript_final" && s.turn === BigInt(event.turn)) {
+            $("rtTranscript").textContent = event.transcript?.text || "No speech recognized";
           } else if (event.type === "audio_cancelled") {
             if (s.turn === BigInt(event.turn)) { cancelAudio(s); s.turn = null; }
           }
