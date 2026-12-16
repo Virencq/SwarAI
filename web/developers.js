@@ -13,7 +13,7 @@ async function api(path,{method="GET",body,authenticated=false}={}){
  return response.status===204?null:response.json();
 }
 function clearSecret(){$("secret").value="";$("newKey").hidden=true;}
-function reset(){generation++;session="";clearSecret();$("workspace").hidden=true;$("logout").hidden=true;$("access").hidden=false;$("keys").replaceChildren();$("org").replaceChildren();}
+function reset(){generation++;session="";clearSecret();$("workspace").hidden=true;$("studioLink").hidden=true;$("logout").hidden=true;$("access").hidden=false;$("keys").replaceChildren();$("org").replaceChildren();}
 function setBusy(value){busy=value;for(const el of document.querySelectorAll("button,select,input"))el.disabled=value;}
 async function run(action){if(busy)return;setBusy(true);try{await action();}catch(e){status(e.message);}finally{setBusy(false);}}
 function bindForm(id,action){$(id).addEventListener("submit",e=>{e.preventDefault();void run(action);});}
@@ -42,7 +42,7 @@ bindForm("login",async()=>{
  $("org").replaceChildren();
  for(const org of me.organizations||[]){if(!["owner","admin"].includes(org.role))continue;const option=new Option(org.name,org.id);$("org").append(option);}
  if(!$("org").options.length)throw Error("No organization with API key management permissions.");
- $("access").hidden=true;$("workspace").hidden=false;$("logout").hidden=false;await refreshKeys();status("Signed in. Session credentials stay in this tab only.");
+ $("access").hidden=true;$("workspace").hidden=false;$("studioLink").hidden=false;$("logout").hidden=false;await refreshKeys();status("Signed in. Session credentials stay in this tab only.");
  }catch(e){reset();throw e;}
 });
 bindForm("signup",async()=>{
