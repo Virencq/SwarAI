@@ -54,7 +54,7 @@ for(const button of document.querySelectorAll("[data-view]"))button.addEventList
 $("refreshHealth").onclick=()=>void run(refreshHealth);
 function clearSecret(){$("secret").value="";if($("newKey").open)$("newKey").close();}
 function reset(){generation++;session="";for(const key of [sessionKey,viewKey,orgKey])remember(key,"");clearSecret();$("workspace").hidden=true;$("studioLink").hidden=true;$("logout").hidden=true;$("access").hidden=false;$("keys").replaceChildren();$("org").replaceChildren();$("keyCount").textContent="—";$("orgName").textContent="Workspace";$("ttsStatus").textContent="Checking…";$("sttStatus").textContent="Checking…";$("engineStatus").textContent="Checking local API configuration.";authView("login");}
-function setBusy(value){busy=value;for(const el of document.querySelectorAll("button,select,input"))el.disabled=value;}
+function setBusy(value){busy=value;for(const el of document.querySelectorAll("button,select,input"))el.disabled=value||el.dataset.unavailable==="true";}
 async function run(action){if(busy)return;setBusy(true);try{await action();}catch(e){status(e.message);}finally{setBusy(false);}}
 function bindForm(id,action){$(id).addEventListener("submit",e=>{e.preventDefault();void run(action);});}
 async function refreshKeys(){
@@ -72,6 +72,22 @@ async function refreshKeys(){
   const details=document.createElement("p");const expired=key.expires_at!==null&&key.expires_at*1000<=Date.now();
   details.textContent=(key.revoked_at?"Revoked":expired?"Expired":"Active")+" · "+key.scopes.join(", ")+" · Expires "+(key.expires_at?new Date(key.expires_at*1000).toLocaleString():"Never");
   row.append(title,details);
+  if(!key.revoked_at&&!expired){
+   const copyButton=document.createElement("button");copyButton.type="button";copyButton.className="secondary";copyButton.textContent="Copy API key";
+   if(key.copyable===true){
+    copyButton.onclick=()=>void run(async()=>{
+     const result=await api("/account/keys/copy",{method:"POST",authenticated:true,body:{organization_id:org,key_id:key.id}});
+     if(typeof result?.token!=="string"||!/^swk_[a-f0-9]{64}$/i.test(result.token))throw Error("Invalid key response.");
+     try{await navigator.clipboard.writeText(result.token);status("API key copied.");}
+     catch{$("secret").value=result.token;$("newKey").showModal();$("secret").focus();$("secret").select();status("Select and copy your API key.");}
+    });
+   }else{
+    copyButton.disabled=true;copyButton.dataset.unavailable="true";copyButton.title="This legacy key was issued before copy recovery was enabled. Create a replacement.";
+    const note=document.createElement("p");note.className="small";note.textContent="This key cannot be copied again. Create a replacement once to enable copying.";
+    row.append(note);
+   }
+   row.append(copyButton);
+  }
   if(!key.revoked_at){const button=document.createElement("button");button.textContent="Revoke";button.className="secondary";button.onclick=()=>void run(async()=>{if(!confirm("Revoke this key? Applications using it will lose access."))return;await api("/account/keys/revoke",{method:"POST",authenticated:true,body:{organization_id:org,key_id:key.id}});clearSecret();await refreshKeys();status("API key revoked.");});row.append(button);}
   const remove=document.createElement("button");remove.type="button";remove.textContent="Delete";remove.className="danger";remove.onclick=()=>void run(async()=>{
    if(!confirm("Delete "+key.label+"? This permanently disables the credential and removes it from your workspace list."))return;
@@ -119,7 +135,7 @@ bindForm("issue",async()=>{
 $("org").onchange=()=>void run(async()=>{clearSecret();remember(orgKey,$("org").value);updateOrg();await refreshKeys();});
 $("refresh").onclick=()=>void run(refreshKeys);
 $("logout").onclick=()=>void run(async()=>{try{await api("/account/logout",{method:"POST",authenticated:true});reset();status("Signed out.");}catch(e){reset();throw Error("Local session cleared; server logout not confirmed. "+e.message);}});
-$("dismissKey").onclick=()=>{if(confirm("Have you saved this key? It cannot be retrieved after closing."))clearSecret();};
+$("dismissKey").onclick=()=>{clearSecret();};
 $("newKey").addEventListener("cancel",e=>e.preventDefault());
 async function copy(value){try{await navigator.clipboard.writeText(value);status("Copied.");}catch{status("Clipboard unavailable. Select and copy the text manually.");}}
 $("copyKey").onclick=()=>{const value=$("secret").value;if(!value)return;void copy(value);};
