@@ -15,7 +15,7 @@ if (-not (Test-Path -LiteralPath $keyFile)) {
         ConvertFrom-SecureString | Set-Content -LiteralPath $keyFile -Encoding ASCII
     Remove-Variable generated
 }
-$secure = Get-Content -LiteralPath $keyFile -Raw | ConvertTo-SecureString
+$secure = (Get-Content -LiteralPath $keyFile -Raw).Trim() | ConvertTo-SecureString
 $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
 try { $key = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
 finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
