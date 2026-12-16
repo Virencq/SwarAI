@@ -67,6 +67,30 @@ cargo run -p swarai-api
 
 The health endpoint is available at http://127.0.0.1:8787/health. Set SWARAI_BIND to change the bind address. Without SWARAI_MITHI_DIR, the speech endpoint reports that TTS is not configured.
 
+## Authenticated local preview (Windows)
+
+With the Mithi Tiny model and the existing Python environment installed, run from the repository root:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+.\tools\start-saas.ps1
+```
+
+The launcher binds only to `127.0.0.1:8787`, enables browser registration and scoped API authorization, and creates a persistent identity database under `%LOCALAPPDATA%\SwarAI` by default. It generates a random operator key and protects it using Windows DPAPI for the current Windows user. Do not commit, publish, or share this key. To retrieve it locally, run `.\tools\start-saas.ps1 -OperatorKeyOnly` in another terminal.
+
+- Customer sign-in and registration: http://127.0.0.1:8787/ (or /developers).
+- Admin dashboard: http://127.0.0.1:8787/admin (operator key, not a customer password).
+- Studio: http://127.0.0.1:8787/studio (apply a scoped customer API key to make speech requests).
+- Voice administration: http://127.0.0.1:8787/admin/voices.
+
+Register an email, organization and password (12 characters minimum). In Admin, issue a verification code for the pending account and securely deliver it to the mailbox owner. Confirm the code on the customer page, sign in, and create a scoped API key. Copy the key when shown; it cannot be recovered later. For a local test, the same operator may verify their own account. No automatic email sending or password reset is provided yet.
+
+Whisper is configured separately; the launcher preserves existing STT environment variables but does not download the executable or model. Use the exact loopback origin shown above, rather than mixing `localhost` and `127.0.0.1`.
+
+Authenticated local smoke checks: root redirects to /developers; browser config enables registration; unauthenticated speech fails with HTTP 401; a verified customer can create and revoke a scoped key; the customer key is denied access to operator endpoints; the operator dashboard loads with the operator key. Repeat after restart to confirm persistent accounts. These checks must be performed on the target machine.
+
+This is a local authenticated preview, not a public SaaS release. Never expose this port directly to the Internet.
+
 ## API
 
 POST /v1/audio/speech returns a WAV file. Supported language values are currently hi and en; supported voices are charvi and satvik.
@@ -83,7 +107,7 @@ See docs/MODEL_LICENSE_REGISTER.md and docs/MODEL_PACK_MITHI_TINY.md. Model weig
 
 ## Development status
 
-SwarAI now has an experimental offline TTS adapter and an optional Whisper.cpp STT adapter behind a bounded WAV API. Actual inference, Hindi/Indian-English/Hinglish quality, real-time streaming, robust model lifecycle recovery, authentication, API keys, metering, Studio UI, Pipecat adapter, security hardening and target-host benchmarks remain open.
+SwarAI includes a local authenticated preview with persistent SQLite identity, registration with manual verification, customer API key lifecycle, an operator dashboard, and speech Studio. The preview also includes a realtime pipeline and optional Whisper.cpp backend. These implementations still require runtime acceptance on the target host. Automatic verification delivery, password recovery, commercial billing and metering, remote deployment security, integration and voice quality/concurrency benchmarks remain open. See docs/SAAS_ACCEPTANCE.md for release gates.
 
 See docs/ARCHITECTURE.md, docs/AUDIO_API.md, docs/VOICE_REQUIREMENTS.md, docs/MODEL_EVALUATION.md, docs/ROADMAP.md, docs/STT_IMPLEMENTATION_PLAN.md and docs/MODEL_LICENSE_REGISTER.md.
 
