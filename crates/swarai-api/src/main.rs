@@ -356,6 +356,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/account/verification/confirm", post(account_confirm_verification))
         .route("/account/logout", post(account_logout))
         .route("/account/me", get(account_me))
+        .route("/account/keys/issue", post(account_issue_key))
+        .route("/account/keys/revoke", post(account_revoke_key))
         .route("/v1/voices", get(voices))
         .route("/v1/admin/voices", get(admin_voices).post(admin_update_voice))
         .route("/v1/audio/speech", post(speech))
@@ -1355,5 +1357,41 @@ mod account_rate_limit_tests {
         for _ in 0..12 { assert!(limit.admit(start)); }
         assert!(!limit.admit(start + Duration::from_secs(59)));
         assert!(limit.admit(start + Duration::from_secs(60)));
+    }
+}
+
+#[derive(Deserialize)]
+struct AccountKeyIssue { organization_id: String, label: String, scopes: Vec<String>, ttl_seconds: i64 }
+#[derive(Deserialize)]
+struct AccountKeyRevoke { organization_id: String, key_id: String }
+
+// Native clients use explicit bearer sessions; browser cookie auth is not enabled.
+async fn account_issue_key(State(state): State<AppState>, headers: HeaderMap, Json(input): Json<AccountKeyIssue>) -> Response {
+    let Some(token)=account_bearer(&headers).filter(|_| !headers.contains_key(header::ORIGIN)) else {
+        return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Native session required.");
+    };
+    let Some(db)=state.identity else { return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."); };
+    match tokio::task::spawn_blocking(move || {
+        let mut db=db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+        identity::issue_api_key(&mut db,&token,&input.organization_id,&input.label,&input.scopes,input.ttl_seconds)
+    }).await {
+        Ok(Ok(Some(key))) => (StatusCode::CREATED, [(header::CACHE_CONTROL,"no-store")], Json(serde_json::json!({"id":key.id,"token":key.token}))).into_response(),
+        Ok(Ok(None)) => error_response(StatusCode::FORBIDDEN,"key_issue_denied","Key issuance denied."),
+        _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."),
+    }
+}
+
+async fn account_revoke_key(State(state): State<AppState>, headers: HeaderMap, Json(input): Json<AccountKeyRevoke>) -> Response {
+    let Some(token)=account_bearer(&headers).filter(|_| !headers.contains_key(header::ORIGIN)) else {
+        return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Native session required.");
+    };
+    let Some(db)=state.identity else { return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."); };
+    match tokio::task::spawn_blocking(move || {
+        let mut db=db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
+        identity::revoke_api_key(&mut db,&token,&input.organization_id,&input.key_id)
+    }).await {
+        Ok(Ok(true)) => StatusCode::NO_CONTENT.into_response(),
+        Ok(Ok(false)) => error_response(StatusCode::FORBIDDEN,"key_revoke_denied","Key revocation denied."),
+        _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Identity storage unavailable."),
     }
 }
