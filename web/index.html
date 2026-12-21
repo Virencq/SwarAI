@@ -54,7 +54,7 @@ function updateAuthStatus(){
 updateAuthStatus();
 $('applyKey').onclick=()=>{studioKey=$('studioKey').value.trim();$('studioKey').value='';updateAuthStatus();void loadVoiceCatalog();};
 $('clearKey').onclick=()=>{studioKey='';$('studioKey').value='';updateAuthStatus();$('rtStop').click();void loadVoiceCatalog();};
-async function refreshHealth(){try{const r=await fetch('/health',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const h=await r.json();$('dot').className='dot ok';$('health').textContent='API online';$('details').textContent='API: '+h.status+'\nVersion: '+h.version+'\nTTS configured: '+(h.tts_configured?'Yes':'No')+'\nSTT configured: '+(h.stt_configured?'Yes':'No');}catch(e){$('dot').className='dot';$('health').textContent='API unavailable';$('details').textContent='Could not reach /health. '+e.message;}}
+async function refreshHealth(){try{const r=await fetch('/health',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const h=await r.json();$('dot').className='dot ok';$('health').textContent='API online';$('details').textContent='API: '+h.status+'\nVersion: '+h.version+'\nTTS configured: '+(h.tts_configured?'Yes ('+(h.tts_engine||'legacy')+')':'No')+'\nSTT configured: '+(h.stt_configured?'Yes ('+(h.stt_engine||'legacy')+')':'No');}catch(e){$('dot').className='dot';$('health').textContent='API unavailable';$('details').textContent='Could not reach /health. '+e.message;}}
 const player=$('player'),playbackStatus=$('playbackStatus');
 function clearSpeechAudio(){
  player.pause();player.removeAttribute('src');player.load();player.hidden=true;$('ttsActions').hidden=true;

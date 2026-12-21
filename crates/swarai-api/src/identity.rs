@@ -16,12 +16,13 @@ fn initialize(db: &Connection) -> rusqlite::Result<()> {
     match version {
         0 => { db.execute_batch(MIGRATION)?; db.execute_batch(include_str!("../migrations/0002_verification.sql"))?; },
         1 => db.execute_batch(include_str!("../migrations/0002_verification.sql"))?,
-        2 | 3 | 4 | 5 => (),
+        2 | 3 | 4 | 5 | 6 => (),
         _ => return Err(rusqlite::Error::InvalidQuery),
     }
     if version < 3 { db.execute_batch(include_str!("../migrations/0003_voice_settings.sql"))?; }
     if version < 4 { db.execute_batch("BEGIN IMMEDIATE; ALTER TABLE api_keys ADD COLUMN deleted_at INTEGER; PRAGMA user_version = 4; COMMIT;")?; }
     if version < 5 { db.execute_batch("BEGIN IMMEDIATE; CREATE TABLE organization_stt_vocabulary (organization_id TEXT PRIMARY KEY REFERENCES organizations(id) ON DELETE CASCADE, vocabulary TEXT NOT NULL CHECK(length(vocabulary)<=500)); PRAGMA user_version=5; COMMIT;")?; }
+    if version < 6 { db.execute_batch(include_str!("../migrations/0006_kokoro_voices.sql"))?; }
     Ok(())
 }
 
@@ -34,7 +35,7 @@ mod tests {
         initialize(&db).unwrap();
         initialize(&db).unwrap();
         let version: i64 = db.pragma_query_value(None, "user_version", |r| r.get(0)).unwrap();
-        assert_eq!(version, 5);
+        assert_eq!(version, 6);
         assert!(db.execute("INSERT INTO memberships VALUES ('missing','missing','owner')", []).is_err());
     }
     #[test]

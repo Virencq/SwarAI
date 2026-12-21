@@ -23,8 +23,8 @@ function Show-SwarAIStatus($health) {
         return
     }
     Write-Host "API: online ($($health.version))"
-    Write-Host "TTS configured: $($health.tts_configured)"
-    Write-Host "STT configured: $($health.stt_configured)"
+    Write-Host "TTS configured: $($health.tts_configured) ($($health.tts_engine))"
+    Write-Host "STT configured: $($health.stt_configured) ($($health.stt_engine))"
     Write-Host "LLM configured: $($health.llm_configured)"
     Write-Host "Identity configured: $($health.identity_configured)"
     try {

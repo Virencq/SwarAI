@@ -9,6 +9,8 @@ New-Item -ItemType Directory -Path $state -Force | Out-Null
 # Shell settings override saved settings. Never source executable config files.
 $configFile = Join-Path $state 'startup.json'
 $settings = @(
+    'SWARAI_TTS_ENGINE','SWARAI_STT_ENGINE','SWARAI_KOKORO_DIR','SWARAI_SHERPA_STT_DIR',
+    'SWARAI_SHERPA_PYTHON','SWARAI_SHERPA_WORKER','SWARAI_SHERPA_THREADS','SWARAI_SHERPA_TIMEOUT_SECS',
     'SWARAI_IDENTITY_DB','SWARAI_MITHI_DIR','SWARAI_PYTHON','SWARAI_WORKER_SCRIPT',
     'SWARAI_MODEL_MANIFEST','SWARAI_TTS_THREADS','SWARAI_TTS_TIMEOUT_SECS',
     'SWARAI_WHISPER_SERVER_BIN','SWARAI_WHISPER_MODEL','SWARAI_WHISPER_PORT',
@@ -84,6 +86,24 @@ if (Get-NetTCPConnection -LocalPort 8787 -State Listen -ErrorAction SilentlyCont
     throw 'Port 8787 is already in use. Stop the previous SwarAI server first.'
 }
 if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) { throw 'Cargo not found. Install or restore the existing Rust toolchain.' }
+if (-not $env:SWARAI_TTS_ENGINE) { $env:SWARAI_TTS_ENGINE = 'mithi' }
+if (-not $env:SWARAI_STT_ENGINE) { $env:SWARAI_STT_ENGINE = 'whisper' }
+if ($env:SWARAI_TTS_ENGINE -notin @('mithi','kokoro') -or $env:SWARAI_STT_ENGINE -notin @('whisper','zipformer','omnilingual')) {
+    throw 'Invalid speech engine selection.'
+}
+if ($env:SWARAI_TTS_ENGINE -eq 'kokoro' -or $env:SWARAI_STT_ENGINE -ne 'whisper') {
+    if (-not $env:SWARAI_SHERPA_PYTHON) { $env:SWARAI_SHERPA_PYTHON = Join-Path $root '.venv-sherpa\Scripts\python.exe' }
+    if (-not $env:SWARAI_SHERPA_WORKER) { $env:SWARAI_SHERPA_WORKER = Join-Path $root 'runtime\sherpa_worker.py' }
+    foreach ($path in @($env:SWARAI_SHERPA_PYTHON,$env:SWARAI_SHERPA_WORKER)) {
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing Sherpa runtime: $path. Run tools\install-sherpa.ps1 first." }
+    }
+    & $env:SWARAI_SHERPA_PYTHON -c 'import sherpa_onnx, numpy'
+    if ($LASTEXITCODE -ne 0) { throw 'Sherpa Python native binding is not installed.' }
+    if (-not $env:SWARAI_KOKORO_DIR) { $env:SWARAI_KOKORO_DIR = Join-Path $root 'models\kokoro-int8' }
+    if (-not $env:SWARAI_SHERPA_STT_DIR) { $env:SWARAI_SHERPA_STT_DIR = Join-Path (Join-Path $root 'models') $env:SWARAI_STT_ENGINE }
+    if (-not $env:SWARAI_SHERPA_THREADS) { $env:SWARAI_SHERPA_THREADS = '2' }
+}
+if ($env:SWARAI_TTS_ENGINE -eq 'mithi') {
 $python = $env:SWARAI_PYTHON
 if (-not $python) {
     $python = Join-Path $root '.venv312\Scripts\python.exe'
@@ -102,6 +122,13 @@ $worker = (Resolve-Path -LiteralPath $worker).ProviderPath
 & $python --version
 if ($LASTEXITCODE -ne 0) { throw 'Configured Python interpreter failed.' }
 
+    $env:SWARAI_MITHI_DIR = $model
+    $env:SWARAI_WORKER_SCRIPT = $worker
+    $env:SWARAI_PYTHON = $python
+} else {
+    if (-not (Test-Path -LiteralPath (Join-Path $env:SWARAI_KOKORO_DIR 'model.int8.onnx') -PathType Leaf)) { throw 'Kokoro INT8 model missing. Run tools\install-sherpa.ps1.' }
+    Write-Host 'TTS: Kokoro INT8 (preview).'
+}
 $env:SWARAI_BIND = '127.0.0.1:8787'
 $env:SWARAI_REQUIRE_AUTH = 'true'
 $env:SWARAI_BROWSER_REGISTRATION = 'true'
@@ -110,13 +137,11 @@ $env:SWARAI_REALTIME_BROWSER_ORIGIN = 'http://127.0.0.1:8787'
 if (-not $env:SWARAI_IDENTITY_DB) {
     $env:SWARAI_IDENTITY_DB = Join-Path $state 'identity.sqlite3'
 }
-$env:SWARAI_MITHI_DIR = $model
-$env:SWARAI_WORKER_SCRIPT = $worker
-$env:SWARAI_PYTHON = $python
 if (-not $env:SWARAI_TTS_THREADS) { $env:SWARAI_TTS_THREADS = '2' }
 $env:PYTHONUTF8 = '1'
 # Reuse the project-local Whisper installation on every launch, even in a
 # fresh PowerShell session. Explicit operator-supplied paths take precedence.
+if ($env:SWARAI_STT_ENGINE -eq 'whisper') {
 $whisperRoot = Join-Path $root 'whisper'
 if (-not $env:SWARAI_WHISPER_SERVER_BIN -and -not $env:SWARAI_WHISPER_MODEL) {
     $localModel = Join-Path $whisperRoot 'ggml-base-q5_1.bin'
@@ -144,6 +169,11 @@ if ($env:SWARAI_WHISPER_SERVER_BIN -or $env:SWARAI_WHISPER_MODEL) {
 } else {
     if ($RequireSTT) { throw 'STT is required but Whisper executable/model are missing. Configure both paths.' }
     Write-Warning 'STT disabled: no configured Whisper executable and model found.'
+}
+
+} else {
+    if (-not (Test-Path -LiteralPath $env:SWARAI_SHERPA_STT_DIR -PathType Container)) { throw 'Sherpa STT model directory missing. Run tools\install-sherpa.ps1.' }
+    Write-Host "STT: Sherpa $env:SWARAI_STT_ENGINE; initialized at API startup."
 }
 
 Write-Host "Customer: http://127.0.0.1:8787/"

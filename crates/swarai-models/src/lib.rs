@@ -30,15 +30,15 @@ pub enum ModelError {
     InvalidVoice(String),
     #[error("text must contain between 1 and 4000 characters")]
     InvalidText,
-    #[error("failed to start the Mithi worker: {0}")]
+    #[error("failed to start the speech worker: {0}")]
     ProcessStart(#[from] std::io::Error),
-    #[error("Mithi worker failed: {0}")]
+    #[error("Speech worker failed: {0}")]
     ProcessFailed(String),
-    #[error("Mithi worker request timed out after {0} seconds")]
+    #[error("Speech worker request timed out after {0} seconds")]
     Timeout(u64),
-    #[error("Mithi worker returned an invalid response")]
+    #[error("Speech worker returned an invalid response")]
     InvalidResponse,
-    #[error("Mithi runtime did not produce a WAV file")]
+    #[error("Speech runtime did not produce a WAV file")]
     MissingOutput,
 }
 
@@ -58,6 +58,8 @@ struct WorkerResponse {
     ok: bool,
     #[serde(default)]
     error: String,
+    #[serde(default)]
+    text: String,
 }
 
 struct Worker {
@@ -75,14 +77,15 @@ impl Worker {
         model_dir: &PathBuf,
         threads: usize,
         timeout_secs: u64,
+        mode: Option<&str>,
     ) -> Result<Self, ModelError> {
-        if !script.is_file() || !model_dir.join("run.py").is_file() {
+        if !script.is_file() || (mode.is_none() && !model_dir.join("run.py").is_file()) {
             return Err(ModelError::NotConfigured);
         }
-        let mut child = Command::new(python)
-            .arg(script)
-            .arg(model_dir)
-            .arg(threads.to_string())
+        let mut command = Command::new(python);
+        command.arg(script).arg(model_dir).arg(threads.to_string());
+        if let Some(mode) = mode { command.arg(mode); }
+        let mut child = command
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::inherit())
@@ -158,7 +161,7 @@ impl Worker {
         Ok(worker)
     }
 
-    fn synthesize(&mut self, request: &WorkerRequest<'_>) -> Result<(), ModelError> {
+    fn request(&mut self, request: &impl Serialize) -> Result<WorkerResponse, ModelError> {
         if let Some(status) = self.child.try_wait()? {
             return Err(ModelError::ProcessFailed(format!("worker exited: {status}")));
         }
@@ -184,7 +187,7 @@ impl Worker {
         if !response.ok {
             return Err(ModelError::ProcessFailed(response.error));
         }
-        Ok(())
+        Ok(response)
     }
 }
 
@@ -258,6 +261,7 @@ impl Drop for Worker {
 #[derive(Clone)]
 pub struct MithiTiny {
     model_dir: PathBuf,
+    mode: Option<&'static str>,
     python: PathBuf,
     worker_script: PathBuf,
     threads: usize,
@@ -450,6 +454,7 @@ impl MithiTiny {
 
         Ok(Some(Self {
             model_dir,
+            mode: None,
             python,
             worker_script,
             threads,
@@ -471,12 +476,37 @@ impl MithiTiny {
     ) -> Self {
         Self {
             model_dir: model_dir.into(),
+            mode: None,
             python: python.into(),
             worker_script: worker_script.into(),
             threads: threads.clamp(1, 4),
             timeout_secs: 120,
             worker: Arc::new(Mutex::new(None)),
         }
+    }
+
+    /// Select a configured TTS backend without removing the legacy Mithi pack.
+    pub fn selected_from_env() -> Result<Option<Self>, ModelError> {
+        match std::env::var("SWARAI_TTS_ENGINE").as_deref() {
+            Ok("kokoro") => {
+                let cfg = SherpaConfig::from_env("SWARAI_KOKORO_DIR", "kokoro", "SWARAI_TTS_THREADS", "SWARAI_TTS_TIMEOUT_SECS")?;
+                for file in ["model.int8.onnx", "voices.bin", "tokens.txt", "lexicon-us-en.txt", "lexicon-zh.txt"] {
+                    if !cfg.model_dir.join(file).is_file() { return Err(ModelError::InvalidConfiguration(format!("Kokoro model pack is missing {file}"))); }
+                }
+                for dir in ["dict", "espeak-ng-data"] {
+                    if !cfg.model_dir.join(dir).is_dir() { return Err(ModelError::InvalidConfiguration(format!("Kokoro model pack is missing {dir}"))); }
+                }
+                Ok(Some(Self { model_dir: cfg.model_dir, python: cfg.python, worker_script: cfg.script,
+                    threads: cfg.threads, timeout_secs: cfg.timeout, mode: Some("kokoro"), worker: Arc::new(Mutex::new(None)) }))
+            }
+            Ok("mithi") | Err(std::env::VarError::NotPresent) => Self::from_env_checked(),
+            _ => Err(ModelError::InvalidConfiguration("SWARAI_TTS_ENGINE must be mithi or kokoro".into())),
+        }
+    }
+
+    pub fn engine_name(&self) -> &'static str { self.mode.unwrap_or("mithi") }
+    pub fn supports_voice(&self, voice: &str) -> bool {
+        matches!(voice, "charvi" | "satvik") || (self.mode == Some("kokoro") && matches!(voice, "kokoro_beta" | "kokoro_psi"))
     }
 
     /// Synthesize one utterance and return a 24 kHz mono WAV byte stream.
@@ -492,7 +522,7 @@ impl MithiTiny {
         if !matches!(language, "hi" | "en") {
             return Err(ModelError::InvalidLanguage(language.to_owned()));
         }
-        if !matches!(voice, "satvik" | "charvi") {
+        if !self.supports_voice(voice) {
             return Err(ModelError::InvalidVoice(voice.to_owned()));
         }
 
@@ -513,9 +543,10 @@ impl MithiTiny {
                     &self.model_dir,
                     self.threads,
                     self.timeout_secs,
+                    self.mode,
                 )?);
             }
-            guard.as_mut().expect("worker initialized").synthesize(&request)
+            guard.as_mut().expect("worker initialized").request(&request).map(|_| ())
         })();
 
         if let Err(error) = result {
@@ -541,7 +572,9 @@ fn create_output_location() -> Result<(PathBuf, PathBuf), ModelError> {
     for _ in 0..32 {
         let sequence = NEXT_OUTPUT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let directory = std::env::temp_dir().join(format!("swarai-tts-{}-{sequence}", std::process::id()));
-        match std::fs::create_dir(&directory) {
+        let mut builder = std::fs::DirBuilder::new();
+        #[cfg(unix)] { use std::os::unix::fs::DirBuilderExt; builder.mode(0o700); }
+        match builder.create(&directory) {
             Ok(()) => return Ok((directory.clone(), directory.join("output.wav"))),
             Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
             Err(error) => return Err(ModelError::ProcessStart(error)),
@@ -1292,5 +1325,76 @@ mod mithi_configuration_tests {
         std::fs::write(&worker, "# worker").unwrap();
         assert!(validate_mithi_paths(&model, &worker).is_ok());
         std::fs::remove_dir_all(root).unwrap();
+    }
+}
+
+/// The optional Sherpa adapter reuses the bounded persistent process protocol.
+/// Its Python wheel is a thin native ONNX binding, not a Torch model runtime.
+struct SherpaConfig {
+    model_dir: PathBuf,
+    python: PathBuf,
+    script: PathBuf,
+    mode: &'static str,
+    threads: usize,
+    timeout: u64,
+}
+
+impl SherpaConfig {
+    fn from_env(dir_var: &str, mode: &'static str, threads_var: &str, timeout_var: &str) -> Result<Self, ModelError> {
+        let model_dir = std::env::var_os(dir_var).map(PathBuf::from)
+            .filter(|p| p.is_dir()).ok_or_else(|| ModelError::InvalidConfiguration(format!("{dir_var} must name a local model directory")))?;
+        let script = std::env::var_os("SWARAI_SHERPA_WORKER").map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from("runtime/sherpa_worker.py"));
+        if !script.is_file() { return Err(ModelError::InvalidConfiguration("Missing Sherpa worker script".into())); }
+        let python = std::env::var_os("SWARAI_SHERPA_PYTHON").map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from(if cfg!(windows) { "python.exe" } else { "python3" }));
+        Ok(Self { model_dir, python, script, mode,
+            threads: parse_bounded_env(threads_var, 2, 1, 4)? as usize,
+            timeout: parse_bounded_env(timeout_var, 120, 5, 600)? })
+    }
+
+    fn start(&self) -> Result<Worker, ModelError> {
+        Worker::start(&self.python, &self.script, &self.model_dir, self.threads, self.timeout, Some(self.mode))
+    }
+}
+
+pub struct SherpaRecognizer {
+    config: SherpaConfig,
+    worker: Mutex<Option<Worker>>,
+}
+
+impl SherpaRecognizer {
+    pub fn from_env(mode: &'static str) -> Result<Self, ModelError> {
+        let config = SherpaConfig::from_env("SWARAI_SHERPA_STT_DIR", mode, "SWARAI_SHERPA_THREADS", "SWARAI_SHERPA_TIMEOUT_SECS")?;
+        let worker = config.start()?;
+        let recognizer = Self { config, worker: Mutex::new(Some(worker)) };
+        recognizer.recognize(&whisper_readiness_audio(), &swarai_core::RecognitionOptions::default())
+            .map_err(|error| ModelError::ProcessFailed(format!("Sherpa inference readiness failed: {error}")))?;
+        Ok(recognizer)
+    }
+}
+
+impl SpeechRecognizer for SherpaRecognizer {
+    fn recognize(&self, audio: &[u8], options: &swarai_core::RecognitionOptions) -> Result<swarai_core::Transcription, swarai_core::SwarError> {
+        use swarai_core::{LanguageMode, SwarError, Transcription};
+        let metadata = swarai_core::validate_pcm_wav(audio, 25 * 1024 * 1024, 600_000)?;
+        if self.config.mode == "zipformer" && matches!(options.language, LanguageMode::HindiIn | LanguageMode::HinglishIn) {
+            return Err(SwarError::UnsupportedCapability("English Zipformer does not support Hindi/Hinglish; select omnilingual or Whisper".into()));
+        }
+        let err = |e: ModelError| SwarError::Inference(e.to_string());
+        let (dir, path) = create_output_location().map_err(err)?;
+        let result = (|| {
+            std::fs::write(&path, audio).map_err(|e| SwarError::Inference(e.to_string()))?;
+            let req = serde_json::json!({"input_path":path});
+            let mut worker = self.worker.lock().map_err(|_| SwarError::Inference("Sherpa worker lock poisoned".into()))?;
+            if worker.is_none() { *worker = Some(self.config.start().map_err(err)?); }
+            match worker.as_mut().expect("worker initialized").request(&req) {
+                Ok(response) => Ok(response.text),
+                Err(e) => { *worker = None; Err(err(e)) }
+            }
+        })();
+        let _ = std::fs::remove_dir_all(dir);
+        Ok(Transcription { text: result?, segments: Vec::new(), language: if self.config.mode == "zipformer" { Some("en".into()) } else { None },
+            duration_ms: Some(metadata.duration_ms), model: Some(format!("sherpa-{}", self.config.mode)) })
     }
 }

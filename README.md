@@ -152,3 +152,7 @@ See docs/ARCHITECTURE.md, docs/AUDIO_API.md, docs/VOICE_REQUIREMENTS.md, docs/MO
 ## Project
 
 Maintained by **Virencq**. Product name: **SwarAI Voice Intelligence Engine**.
+
+## Optional Sherpa-ONNX speech engines
+
+See [Sherpa preview setup and acceptance](docs/SHERPA_PREVIEW.md) for opt-in Kokoro INT8 and Zipformer/Omnilingual STT, existing-engine rollback and local tests.

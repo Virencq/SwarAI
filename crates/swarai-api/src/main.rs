@@ -13,7 +13,7 @@ use swarai_core::{
     validate_pcm_wav, LanguageMode, RecognitionOptions, SpeechRecognizer, SwarError,
     Transcription,
 };
-use swarai_models::{MithiTiny, WhisperRecognizer, WhisperServerConfig};
+use swarai_models::{MithiTiny, SherpaRecognizer, WhisperRecognizer, WhisperServerConfig};
 use tokio::sync::Semaphore;
 
 const MAX_AUDIO_BYTES: usize = 25 * 1024 * 1024;
@@ -23,6 +23,7 @@ const MAX_AUDIO_DURATION_MS: u64 = 10 * 60 * 1000;
 struct AppState {
     mithi: Option<MithiTiny>,
     recognizer: Option<Arc<dyn SpeechRecognizer>>,
+    stt_engine: &'static str,
     inference_slots: Arc<Semaphore>,
     sessions: swarai_core::pipeline::SessionPool,
     session_max_age: Duration,
@@ -41,6 +42,8 @@ struct HealthResponse {
     version: &'static str,
     tts_configured: bool,
     stt_configured: bool,
+    tts_engine: &'static str,
+    stt_engine: &'static str,
     llm_configured: bool,
     identity_configured: bool,
 }
@@ -191,6 +194,8 @@ async fn health(State(state): State<AppState>) -> Json<HealthResponse> {
         version: env!("CARGO_PKG_VERSION"),
         tts_configured: state.mithi.is_some(),
         stt_configured: state.recognizer.is_some(),
+        tts_engine: state.mithi.as_ref().map_or("disabled", |e| e.engine_name()),
+        stt_engine: state.stt_engine,
         llm_configured: state.llm.is_some(),
         identity_configured: state.identity.is_some(),
     })
@@ -282,7 +287,7 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
             "language must be hi or en.",
         );
     }
-    if !VOICE_CATALOG.iter().any(|voice| voice.id == request.voice) {
+    if !VOICE_CATALOG.iter().any(|voice| voice.id == request.voice) || state.mithi.as_ref().is_some_and(|engine| !engine.supports_voice(&request.voice)) {
         return error_response(
             StatusCode::BAD_REQUEST,
             "invalid_voice",
@@ -307,7 +312,7 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
         return error_response(
             StatusCode::SERVICE_UNAVAILABLE,
             "tts_not_configured",
-            "Install Mithi Tiny and set SWARAI_MITHI_DIR.",
+            "Configure a local TTS model (Mithi or Kokoro).",
         );
     };
 
@@ -581,8 +586,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     // Validate once before model initialization and fail fast on bad settings.
     swarai_core::vad::EndpointDetector::with_config(vad_config)?;
+    let stt_choice = env::var("SWARAI_STT_ENGINE").unwrap_or_else(|_| "whisper".into());
+    let stt_engine = match stt_choice.as_str() {
+        "whisper" => "whisper", "zipformer" => "zipformer", "omnilingual" => "omnilingual",
+        _ => return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, "SWARAI_STT_ENGINE must be whisper, zipformer or omnilingual").into()),
+    };
     let recognizer: Option<Arc<dyn SpeechRecognizer>> =
-        if let Some(config) = WhisperServerConfig::from_env_checked()? {
+        if stt_engine != "whisper" {
+            let adapter = tokio::task::spawn_blocking(move || SherpaRecognizer::from_env(stt_engine)).await??;
+            Some(Arc::new(adapter))
+        } else if let Some(config) = WhisperServerConfig::from_env_checked()? {
             let startup_secs = bounded_seconds_from_env("SWARAI_WHISPER_STARTUP_TIMEOUT_SECS", 120, 1, 600)?;
             let request_secs = bounded_seconds_from_env("SWARAI_WHISPER_REQUEST_TIMEOUT_SECS", 120, 5, 3600)?;
             // Whisper startup includes a blocking HTTP inference probe.
@@ -618,7 +631,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         vad_config,
         browser_tickets: Arc::new(std::sync::Mutex::new(BrowserTickets::default())),
         metrics: Arc::new(RuntimeMetrics::new()),
-        mithi: MithiTiny::from_env_checked()?,
+        mithi: MithiTiny::selected_from_env()?,
+        stt_engine: if recognizer.is_some() { stt_engine } else { "disabled" },
         recognizer,
         // Keep CPU inference serialized on the factory i5/12 GB host initially.
         inference_slots: Arc::new(Semaphore::new(1)),
@@ -890,6 +904,9 @@ async fn realtime(
         Ok(config) => config,
         Err(code) => return error_response(StatusCode::BAD_REQUEST, code, "Select a supported voice and language."),
     };
+    if state.mithi.as_ref().is_some_and(|engine| !engine.supports_voice(voice)) {
+        return error_response(StatusCode::BAD_REQUEST, "invalid_voice", "Voice unavailable for active engine.");
+    }
     if let Some(db) = state.identity.clone() {
         match tokio::task::spawn_blocking(move || {
             let db = db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
@@ -1589,6 +1606,8 @@ struct VoiceDefinition {
 const VOICE_CATALOG: &[VoiceDefinition] = &[
     VoiceDefinition { id: "charvi", name: "Charvi", gender: "female", languages: &["hi","en"], quality_status: "preview" },
     VoiceDefinition { id: "satvik", name: "Satvik", gender: "male", languages: &["hi","en"], quality_status: "preview" },
+    VoiceDefinition { id: "kokoro_beta", name: "Kokoro Beta", gender: "female", languages: &["hi","en"], quality_status: "preview" },
+    VoiceDefinition { id: "kokoro_psi", name: "Kokoro Psi", gender: "male", languages: &["hi","en"], quality_status: "preview" },
 ];
 
 async fn voices(State(state): State<AppState>) -> Response {
@@ -1602,8 +1621,8 @@ async fn voices(State(state): State<AppState>) -> Response {
         }
     } else { None };
     let mut available = Vec::new();
-    if state.mithi.is_some() {
-        for voice in VOICE_CATALOG {
+    if let Some(engine) = &state.mithi {
+        for voice in VOICE_CATALOG.iter().filter(|v| engine.supports_voice(v.id)) {
             let name = match &settings {
                 Some(settings) => match settings.iter().find(|v| v.voice_id == voice.id && v.enabled) {
                     Some(setting) => setting.display_name.as_str(),
@@ -1611,6 +1630,7 @@ async fn voices(State(state): State<AppState>) -> Response {
                 },
                 None => voice.name,
             };
+            let name = match (engine.engine_name(), voice.id) { ("kokoro", "charvi") => format!("{name} (Kokoro Alpha)"), ("kokoro", "satvik") => format!("{name} (Kokoro Omega)"), _ => name.to_owned() };
             available.push(serde_json::json!({"id":voice.id,"name":name,"gender":voice.gender,"languages":voice.languages,"quality_status":voice.quality_status}));
         }
     }
@@ -1640,6 +1660,7 @@ async fn admin_voices(State(state): State<AppState>, headers: HeaderMap) -> Resp
     if !platform_access(&state,&headers).await {
         return error_response(StatusCode::UNAUTHORIZED,"authentication_required","Administrator credentials required.");
     }
+    let engine = state.mithi.clone();
     let Some(db) = state.identity else {
         return error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Configure persistent identity storage.");
     };
@@ -1647,7 +1668,10 @@ async fn admin_voices(State(state): State<AppState>, headers: HeaderMap) -> Resp
         let db = db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
         identity::voice_settings(&db)
     }).await {
-        Ok(Ok(settings)) => Json(serde_json::json!({"voices":settings})).into_response(),
+        Ok(Ok(mut settings)) => {
+            settings.retain(|v| engine.as_ref().is_some_and(|e| e.supports_voice(&v.voice_id)));
+            Json(serde_json::json!({"voices":settings,"engine":engine.as_ref().map(|e|e.engine_name())})).into_response()
+        },
         _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"voice_registry_unavailable","Voice registry unavailable."),
     }
 }
@@ -2144,6 +2168,7 @@ where F: FnOnce(&mut rusqlite::Connection) -> rusqlite::Result<serde_json::Value
 async fn platform_overview(State(state): State<AppState>, headers: HeaderMap) -> Response {
     let health = serde_json::json!({
         "tts_configured":state.mithi.is_some(),"stt_configured":state.recognizer.is_some(),
+        "tts_engine":state.mithi.as_ref().map_or("disabled", |e|e.engine_name()),"stt_engine":state.stt_engine,
         "llm_configured":state.llm.is_some(),"available_session_slots":state.sessions.available(),
         "available_inference_slots":state.inference_slots.available_permits()
     });

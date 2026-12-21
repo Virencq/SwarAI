@@ -44,7 +44,7 @@ async function overview(){
  }
  const h=data.health;
  $("services").replaceChildren();
- for(const [label,value,configured] of [["TTS engine",h.tts_configured?"Configured":"Not configured",h.tts_configured],["STT engine",h.stt_configured?"Configured":"Not configured",h.stt_configured],["LLM engine",h.llm_configured?"Configured":"Not configured",h.llm_configured],["Free session slots",h.available_session_slots,null],["Free inference slots",h.available_inference_slots,null]]){
+ for(const [label,value,configured] of [["TTS engine",h.tts_configured?(h.tts_engine||"Configured"):"Not configured",h.tts_configured],["STT engine",h.stt_configured?(h.stt_engine||"Configured"):"Not configured",h.stt_configured],["LLM engine",h.llm_configured?"Configured":"Not configured",h.llm_configured],["Free session slots",h.available_session_slots,null],["Free inference slots",h.available_inference_slots,null]]){
   const box=document.createElement("div");box.className="service";const title=document.createElement("span");title.className="muted";title.textContent=label;const number=document.createElement("strong");number.textContent=String(value);if(configured!==null)number.dataset.state=configured?"ok":"off";box.append(title,number);$("services").append(box);
  }
 }

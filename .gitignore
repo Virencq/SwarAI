@@ -8,3 +8,7 @@
 Thumbs.db
 .idea/
 .vscode/
+
+/models/
+/.venv-sherpa/
+__pycache__/
