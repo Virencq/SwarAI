@@ -2,6 +2,7 @@
 """Local, persistent CPU Sherpa-ONNX adapter. No downloads, Torch or network."""
 import contextlib
 import json
+import os
 import sys
 import wave
 from pathlib import Path
@@ -31,6 +32,24 @@ def load_tts(root, threads, language):
     if not config.validate():
         raise ValueError("Invalid Kokoro model pack")
     return so.OfflineTts(config)
+
+INDIC_VOICES = {"charvi": "female", "satvik": "male"}
+
+def load_indic(root, threads, language):
+    if language not in ("en", "hi"):
+        raise ValueError("Unsupported Indic language")
+    pack = root / language
+    for name in ("config.json", "indic_tiny_tts/__init__.py", "onnx/text_encoder.onnx",
+                 "onnx/flow_decoder.onnx", "onnx/vocoder.onnx"):
+        required(pack, name)
+    # Both pinned packs ship the same version of the shared runtime.
+    # Load code once from the English pack and pass a local language-specific config.
+    runtime = str(root / "en")
+    if runtime not in sys.path:
+        sys.path.insert(0, runtime)
+    os.environ["HF_HUB_OFFLINE"] = "1"
+    from indic_tiny_tts import TinyTTSOnnx
+    return TinyTTSOnnx.from_pretrained(str(pack), threads=threads)
 
 def load_stt(root, threads, mode):
     import sherpa_onnx as so
@@ -88,37 +107,49 @@ def transcribe(engine, mode, path):
 
 def main():
     if len(sys.argv) != 4:
-        raise ValueError("usage: sherpa_worker.py MODEL_DIR THREADS kokoro|zipformer|omnilingual")
+        raise ValueError("usage: sherpa_worker.py MODEL_DIR THREADS kokoro|indic|zipformer|omnilingual")
     root, threads, mode = Path(sys.argv[1]).resolve(), int(sys.argv[2]), sys.argv[3]
-    if not 1 <= threads <= 4 or mode not in ("kokoro", "zipformer", "omnilingual"):
+    if not 1 <= threads <= 4 or mode not in ("kokoro", "indic", "zipformer", "omnilingual"):
         raise ValueError("invalid worker settings")
     lang = "en"
     with contextlib.redirect_stdout(sys.stderr):
-        engine = load_tts(root, threads, lang) if mode == "kokoro" else load_stt(root, threads, mode)
+        if mode == "indic":
+            engine = load_indic(root, threads, lang)
+        else:
+            engine = load_tts(root, threads, lang) if mode == "kokoro" else load_stt(root, threads, mode)
     print(json.dumps({"ready": True}), flush=True)
     for line in sys.stdin:
         try:
             req = json.loads(line)
             with contextlib.redirect_stdout(sys.stderr):
-                if mode == "kokoro":
+                if mode in ("kokoro", "indic"):
                     import numpy as np
+                    voices = INDIC_VOICES if mode == "indic" else VOICES
                     text, voice, language = req["text"], req["voice"], req["language"]
-                    if not isinstance(text, str) or not text.strip() or len(text) > 4000 or voice not in VOICES or language not in ("hi", "en"):
+                    if not isinstance(text, str) or not text.strip() or len(text) > 4000 or voice not in voices or language not in ("hi", "en"):
                         raise ValueError("Invalid speech request")
                     # Keep one language instance resident. Switch only on language
                     # change; no second model loaded alongside the first.
                     if language != lang:
                         engine = None
-                        engine = load_tts(root, threads, language)
+                        engine = (load_indic if mode == "indic" else load_tts)(root, threads, language)
                         lang = language
-                    audio = engine.generate(text, sid=VOICES[voice], speed=1.0)
-                    pcm = (np.clip(np.asarray(audio.samples), -1, 1) * 32767).astype("<i2")
+                    if mode == "indic":
+                        samples = engine.synthesize(text, voice=voices[voice])
+                        sample_rate = engine.sample_rate
+                    else:
+                        audio = engine.generate(text, sid=voices[voice], speed=1.0)
+                        samples, sample_rate = audio.samples, audio.sample_rate
+                    samples = np.asarray(samples)
+                    if not np.isfinite(samples).all() or samples.ndim != 1:
+                        raise ValueError("Invalid generated samples")
+                    pcm = (np.clip(samples, -1, 1) * 32767).astype("<i2")
                     if not pcm.size or pcm.nbytes > 25 * 1024 * 1024 - 44:
                         raise ValueError("Invalid generated audio")
                     with wave.open(req["output_path"], "wb") as out:
                         out.setnchannels(1)
                         out.setsampwidth(2)
-                        out.setframerate(audio.sample_rate)
+                        out.setframerate(sample_rate)
                         out.writeframes(pcm.tobytes())
                     response = {"ok": True}
                 else:

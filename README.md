@@ -156,3 +156,7 @@ Maintained by **Virencq**. Product name: **SwarAI Voice Intelligence Engine**.
 ## Optional Sherpa-ONNX speech engines
 
 See [Sherpa preview setup and acceptance](docs/SHERPA_PREVIEW.md) for opt-in Kokoro INT8 and Zipformer/Omnilingual STT, existing-engine rollback and local tests.
+
+## Indian English and Hindi voice preview
+
+See [Indic Tiny ONNX local evaluation](docs/INDIC_PREVIEW.md). The existing engines remain available for rollback.

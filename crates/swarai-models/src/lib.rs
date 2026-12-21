@@ -499,8 +499,20 @@ impl MithiTiny {
                 Ok(Some(Self { model_dir: cfg.model_dir, python: cfg.python, worker_script: cfg.script,
                     threads: cfg.threads, timeout_secs: cfg.timeout, mode: Some("kokoro"), worker: Arc::new(Mutex::new(None)) }))
             }
+            Ok("indic") => {
+                let cfg = SherpaConfig::from_env("SWARAI_INDIC_DIR", "indic", "SWARAI_TTS_THREADS", "SWARAI_TTS_TIMEOUT_SECS")?;
+                for lang in ["en", "hi"] {
+                    for file in ["config.json", "indic_tiny_tts/__init__.py", "onnx/text_encoder.onnx", "onnx/flow_decoder.onnx", "onnx/vocoder.onnx"] {
+                        if !cfg.model_dir.join(lang).join(file).is_file() {
+                            return Err(ModelError::InvalidConfiguration(format!("Indic model pack is missing {lang}/{file}")));
+                        }
+                    }
+                }
+                Ok(Some(Self { model_dir: cfg.model_dir, python: cfg.python, worker_script: cfg.script,
+                    threads: cfg.threads, timeout_secs: cfg.timeout, mode: Some("indic"), worker: Arc::new(Mutex::new(None)) }))
+            }
             Ok("mithi") | Err(std::env::VarError::NotPresent) => Self::from_env_checked(),
-            _ => Err(ModelError::InvalidConfiguration("SWARAI_TTS_ENGINE must be mithi or kokoro".into())),
+            _ => Err(ModelError::InvalidConfiguration("SWARAI_TTS_ENGINE must be mithi, kokoro or indic".into())),
         }
     }
 

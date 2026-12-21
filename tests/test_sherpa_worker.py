@@ -13,6 +13,64 @@ class SherpaConfigurationTests(unittest.TestCase):
     def test_four_distinct_voice_ids(self):
         self.assertEqual(set(worker.VOICES.values()), {31, 32, 33, 34})
 
+    def test_indic_maps_stable_voice_ids(self):
+        self.assertEqual(worker.INDIC_VOICES, {"charvi": "female", "satvik": "male"})
+
+    def test_indic_requires_local_model(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(ValueError, "Missing local model artifact"):
+                worker.load_indic(Path(temp), 2, "en")
+
+    def test_indic_loads_selected_local_pack_with_bounded_threads(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for lang in ("en", "hi"):
+                for name in ("config.json", "indic_tiny_tts/__init__.py", "onnx/text_encoder.onnx",
+                             "onnx/flow_decoder.onnx", "onnx/vocoder.onnx"):
+                    path = root / lang / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.touch()
+            fake = SimpleNamespace(TinyTTSOnnx=SimpleNamespace(
+                from_pretrained=lambda path, **kwargs: (path, kwargs)))
+            import sys
+            with patch.dict("sys.modules", {"indic_tiny_tts": fake}), patch.object(sys, "path", list(sys.path)), patch.dict("os.environ", {}):
+                self.assertEqual(worker.load_indic(root, 2, "hi"), (str(root / "hi"), {"threads": 2}))
+                self.assertEqual(worker.load_indic(root, 2, "en"), (str(root / "en"), {"threads": 2}))
+
+    def test_indic_worker_writes_four_mono_wavs_with_language_switch(self):
+        import subprocess
+        import sys
+        import json
+        import wave
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for lang in ("en", "hi"):
+                for name in ("config.json", "indic_tiny_tts/__init__.py", "onnx/text_encoder.onnx",
+                             "onnx/flow_decoder.onnx", "onnx/vocoder.onnx"):
+                    path = root / lang / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.touch()
+            (root / "en/indic_tiny_tts/__init__.py").write_text(
+                "import numpy as np\nclass TinyTTSOnnx:\n"
+                "    sample_rate = 24000\n"
+                "    @classmethod\n    def from_pretrained(cls, path, threads): return cls()\n"
+                "    def synthesize(self, text, voice): return np.ones(240, dtype=np.float32) * 0.1\n",
+                encoding="utf-8")
+            requests = [{"text": "test", "language": lang, "voice": voice,
+                         "output_path": str(root / f"{lang}-{voice}.wav")}
+                        for lang in ("en", "hi") for voice in ("charvi", "satvik")]
+            result = subprocess.run([sys.executable, str(Path(worker.__file__)), str(root), "2", "indic"],
+                                    input="".join(json.dumps(r) + "\n" for r in requests),
+                                    text=True, capture_output=True, timeout=30, check=True)
+            replies = [json.loads(line) for line in result.stdout.splitlines()]
+            self.assertEqual(replies, [{"ready": True}] + [{"ok": True}] * 4)
+            for request in requests:
+                with wave.open(request["output_path"]) as audio:
+                    self.assertEqual(audio.getnchannels(), 1)
+                    self.assertEqual(audio.getsampwidth(), 2)
+                    self.assertEqual(audio.getframerate(), 24000)
+                    self.assertEqual(audio.getnframes(), 240)
+
     def test_zipformer_rejects_ambiguous_encoder(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

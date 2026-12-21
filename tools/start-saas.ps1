@@ -9,7 +9,7 @@ New-Item -ItemType Directory -Path $state -Force | Out-Null
 # Shell settings override saved settings. Never source executable config files.
 $configFile = Join-Path $state 'startup.json'
 $settings = @(
-    'SWARAI_TTS_ENGINE','SWARAI_STT_ENGINE','SWARAI_KOKORO_DIR','SWARAI_SHERPA_STT_DIR',
+    'SWARAI_TTS_ENGINE','SWARAI_STT_ENGINE','SWARAI_KOKORO_DIR','SWARAI_INDIC_DIR','SWARAI_SHERPA_STT_DIR',
     'SWARAI_SHERPA_PYTHON','SWARAI_SHERPA_WORKER','SWARAI_SHERPA_THREADS','SWARAI_SHERPA_TIMEOUT_SECS',
     'SWARAI_IDENTITY_DB','SWARAI_MITHI_DIR','SWARAI_PYTHON','SWARAI_WORKER_SCRIPT',
     'SWARAI_MODEL_MANIFEST','SWARAI_TTS_THREADS','SWARAI_TTS_TIMEOUT_SECS',
@@ -88,17 +88,19 @@ if (Get-NetTCPConnection -LocalPort 8787 -State Listen -ErrorAction SilentlyCont
 if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) { throw 'Cargo not found. Install or restore the existing Rust toolchain.' }
 if (-not $env:SWARAI_TTS_ENGINE) { $env:SWARAI_TTS_ENGINE = 'mithi' }
 if (-not $env:SWARAI_STT_ENGINE) { $env:SWARAI_STT_ENGINE = 'whisper' }
-if ($env:SWARAI_TTS_ENGINE -notin @('mithi','kokoro') -or $env:SWARAI_STT_ENGINE -notin @('whisper','zipformer','omnilingual')) {
+if ($env:SWARAI_TTS_ENGINE -notin @('mithi','kokoro','indic') -or $env:SWARAI_STT_ENGINE -notin @('whisper','zipformer','omnilingual')) {
     throw 'Invalid speech engine selection.'
 }
-if ($env:SWARAI_TTS_ENGINE -eq 'kokoro' -or $env:SWARAI_STT_ENGINE -ne 'whisper') {
+if ($env:SWARAI_TTS_ENGINE -in @('kokoro','indic') -or $env:SWARAI_STT_ENGINE -ne 'whisper') {
     if (-not $env:SWARAI_SHERPA_PYTHON) { $env:SWARAI_SHERPA_PYTHON = Join-Path $root '.venv-sherpa\Scripts\python.exe' }
     if (-not $env:SWARAI_SHERPA_WORKER) { $env:SWARAI_SHERPA_WORKER = Join-Path $root 'runtime\sherpa_worker.py' }
     foreach ($path in @($env:SWARAI_SHERPA_PYTHON,$env:SWARAI_SHERPA_WORKER)) {
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing Sherpa runtime: $path. Run tools\install-sherpa.ps1 first." }
     }
-    & $env:SWARAI_SHERPA_PYTHON -c 'import sherpa_onnx, numpy'
-    if ($LASTEXITCODE -ne 0) { throw 'Sherpa Python native binding is not installed.' }
+    if ($env:SWARAI_TTS_ENGINE -eq 'kokoro' -or $env:SWARAI_STT_ENGINE -ne 'whisper') {
+        & $env:SWARAI_SHERPA_PYTHON -c 'import sherpa_onnx, numpy'
+        if ($LASTEXITCODE -ne 0) { throw 'Sherpa Python native binding is not installed.' }
+    }
     if (-not $env:SWARAI_KOKORO_DIR) { $env:SWARAI_KOKORO_DIR = Join-Path $root 'models\kokoro-int8' }
     if (-not $env:SWARAI_SHERPA_STT_DIR) { $env:SWARAI_SHERPA_STT_DIR = Join-Path (Join-Path $root 'models') $env:SWARAI_STT_ENGINE }
     if (-not $env:SWARAI_SHERPA_THREADS) { $env:SWARAI_SHERPA_THREADS = '2' }
@@ -125,6 +127,17 @@ if ($LASTEXITCODE -ne 0) { throw 'Configured Python interpreter failed.' }
     $env:SWARAI_MITHI_DIR = $model
     $env:SWARAI_WORKER_SCRIPT = $worker
     $env:SWARAI_PYTHON = $python
+} elseif ($env:SWARAI_TTS_ENGINE -eq 'indic') {
+    if (-not $env:SWARAI_INDIC_DIR) { $env:SWARAI_INDIC_DIR = Join-Path $root 'models\indic-tiny' }
+    & $env:SWARAI_SHERPA_PYTHON -c 'import onnxruntime, numpy'
+    if ($LASTEXITCODE -ne 0) { throw 'Indic ONNX runtime missing. Run tools\install-indic.ps1.' }
+    foreach ($lang in @('en','hi')) {
+        foreach ($file in @('config.json','indic_tiny_tts\__init__.py','onnx\text_encoder.onnx','onnx\flow_decoder.onnx','onnx\vocoder.onnx')) {
+            $path = Join-Path (Join-Path $env:SWARAI_INDIC_DIR $lang) $file
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Indic model missing: $path. Run tools\install-indic.ps1." }
+        }
+    }
+    Write-Host 'TTS: Indic Tiny ONNX (Indian English / Hindi preview).'
 } else {
     if (-not (Test-Path -LiteralPath (Join-Path $env:SWARAI_KOKORO_DIR 'model.int8.onnx') -PathType Leaf)) { throw 'Kokoro INT8 model missing. Run tools\install-sherpa.ps1.' }
     Write-Host 'TTS: Kokoro INT8 (preview).'

@@ -312,7 +312,7 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
         return error_response(
             StatusCode::SERVICE_UNAVAILABLE,
             "tts_not_configured",
-            "Configure a local TTS model (Mithi or Kokoro).",
+            "Configure a local TTS model (Mithi, Kokoro or Indic).",
         );
     };
 
@@ -1630,7 +1630,7 @@ async fn voices(State(state): State<AppState>) -> Response {
                 },
                 None => voice.name,
             };
-            let name = match (engine.engine_name(), voice.id) { ("kokoro", "charvi") => format!("{name} (Kokoro Alpha)"), ("kokoro", "satvik") => format!("{name} (Kokoro Omega)"), _ => name.to_owned() };
+            let name = match (engine.engine_name(), voice.id) { ("kokoro", "charvi") => format!("{name} (Kokoro Alpha)"), ("kokoro", "satvik") => format!("{name} (Kokoro Omega)"), ("indic", "charvi") => format!("{name} (Indic female)"), ("indic", "satvik") => format!("{name} (Indic male)"), _ => name.to_owned() };
             available.push(serde_json::json!({"id":voice.id,"name":name,"gender":voice.gender,"languages":voice.languages,"quality_status":voice.quality_status}));
         }
     }
