@@ -504,12 +504,19 @@ pub struct SpeechSegmenter {
     pending: String,
     max_chars: usize,
     chars: usize,
+    short_first: bool,
+    first: bool,
 }
 
 impl SpeechSegmenter {
     pub fn new(max_chars: usize) -> Result<Self, PipelineError> {
         if !(16..=1024).contains(&max_chars) { return Err(PipelineError::InvalidCapacity); }
-        Ok(Self { pending: String::new(), max_chars, chars: 0 })
+        Ok(Self { pending: String::new(), max_chars, chars: 0, short_first: false, first: true })
+    }
+
+    /// Prefer a short first clause for lower time to first audio.
+    pub fn for_conversation() -> Self {
+        Self { pending: String::new(), max_chars: 180, chars: 0, short_first: true, first: true }
     }
 
     pub fn push(&mut self, fragment: &str) -> Result<Vec<String>, PipelineError> {
@@ -518,7 +525,11 @@ impl SpeechSegmenter {
         for ch in fragment.chars() {
             self.pending.push(ch);
             self.chars += 1;
-            if matches!(ch, '!' | '?' | '।' | '॥' | '\n') ||
+            let first_boundary = self.short_first && self.first &&
+                ((self.chars >= 24 && ch.is_whitespace() &&
+                  matches!(self.pending.trim_end().chars().last(), Some(',' | '，' | ':'))) ||
+                 (self.chars >= 64 && ch.is_whitespace()) || self.chars >= 96);
+            if first_boundary || matches!(ch, '!' | '?' | '।' | '॥' | '\n') ||
                 (ch.is_whitespace() && self.pending.trim_end().ends_with('.')) ||
                 self.chars >= self.max_chars {
                 if let Some(segment) = self.finish() { segments.push(segment); }
@@ -531,18 +542,31 @@ impl SpeechSegmenter {
         self.chars = 0;
         let pending = std::mem::take(&mut self.pending);
         let trimmed = pending.trim();
-        if trimmed.is_empty() { None } else { Some(trimmed.to_owned()) }
+        if trimmed.is_empty() { None } else {
+            self.first = false;
+            Some(trimmed.to_owned())
+        }
     }
 
     pub fn reset(&mut self) {
         self.pending.clear();
         self.chars = 0;
+        self.first = true;
     }
 }
 
 #[cfg(test)]
 mod segmentation_tests {
     use super::*;
+    #[test]
+    fn conversation_starts_at_a_short_clause_and_resets() {
+        let mut s = SpeechSegmenter::for_conversation();
+        assert_eq!(s.push("Thank you for calling today, ").unwrap(), vec!["Thank you for calling today,"]);
+        assert!(s.push("we can discuss the available options,").unwrap().is_empty());
+        s.reset();
+        assert_eq!(s.push("Thank you for calling today, ").unwrap().len(), 1);
+    }
+
     #[test]
     fn handles_hindi_and_fragmented_english_without_splitting_decimal() {
         let mut s = SpeechSegmenter::new(128).unwrap();
