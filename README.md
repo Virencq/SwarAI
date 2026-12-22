@@ -22,7 +22,7 @@ It is an independent product—not a wrapper around a single speech API and not 
 - Rust workspace with shared core types and Axum API.
 - Experimental Mithi Tiny process adapter for local CPU TTS.
 - Provider-neutral Rust speech-recognition contract plus an optional Whisper.cpp process adapter and HTTP inference client. The Axum application initializes this backend when both executable and model paths are configured; actual model inference and recognition quality remain unverified.
-- POST /v1/audio/speech returns WAV audio for Hindi (hi) or English (en), with charvi and satvik voices.
+- POST /v1/audio/speech returns WAV audio for Hindi (hi) or English (en), with charvi, satvik and experimental kavi_deep voices.
 - One synthesis at a time by default, with a bounded text length and configurable CPU thread count.
 - Model weights are installed separately; the API does not silently download them.
 - A lightweight browser-based Studio is served at `/` by the Rust API; it provides TTS generation, WAV transcription upload and engine configuration status without a separate frontend build.
@@ -69,7 +69,7 @@ The health endpoint is available at http://127.0.0.1:8787/health. Set SWARAI_BIN
 
 ## API
 
-POST /v1/audio/speech returns a WAV file. Supported language values are currently hi and en; supported voices are charvi and satvik.
+POST /v1/audio/speech returns a WAV file. Supported language values are currently hi and en; supported voices are charvi, satvik and kavi_deep.
 
 POST /v1/audio/transcriptions accepts a raw PCM WAV body (16-bit, mono/stereo, 8–48 kHz, maximum 25 MiB / 10 minutes). Use `X-SwarAI-Language: auto|hindi_in|english_in|hinglish_in` and optional `X-SwarAI-Prompt` headers. The endpoint validates audio and request options. It returns `503 stt_not_configured` when no Whisper backend is configured; when configured, it dispatches inference through the local adapter. See [docs/AUDIO_API.md](docs/AUDIO_API.md) for the full contract.
 
