@@ -66,6 +66,8 @@ struct SpeechRequest {
     sample_rate: Option<u32>,
     // Optional caller-provided previous customer transcript, never persisted.
     delivery_context: Option<String>,
+    // Optional explicit delivery preset; native support varies by voice.
+    delivery_style: Option<String>,
 }
 
 const TTS_MODEL: &str = "swarai-tts";
@@ -315,6 +317,13 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
     if request.speed.is_some_and(|s| !(0.85..=1.15).contains(&s)) || request.delivery_context.as_ref().is_some_and(|v| v.len() > 16000) {
         return error_response(StatusCode::BAD_REQUEST,"invalid_delivery","Speed must be 0.85–1.15 and delivery context at most 16000 bytes.");
     }
+    let explicit_style = match request.delivery_style.as_deref() {
+        Some(name) => match adaptive::Delivery::parse(name) {
+            Some(style) => Some(style),
+            None => return error_response(StatusCode::BAD_REQUEST,"invalid_delivery_style","Use neutral, calm, clear, concise, warm, or empathetic."),
+        },
+        None => None,
+    };
     let rate = request.sample_rate.unwrap_or(24000);
     if !(8000..=48000).contains(&rate) || (format == "wav" && request.sample_rate.is_some()) {
         return error_response(StatusCode::BAD_REQUEST,"unsupported_sample_rate","PCM rate must be 8–48 kHz; WAV retains native rate.");
@@ -359,7 +368,12 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
         );
     };
 
-    let suggested = if state.adaptive_delivery { request.delivery_context.as_deref().map(adaptive::select).unwrap_or_default().speed(false) } else { 1.0 };
+    let style = explicit_style.unwrap_or_else(|| {
+        if state.adaptive_delivery {
+            request.delivery_context.as_deref().map(adaptive::select).unwrap_or_default()
+        } else { adaptive::Delivery::Neutral }
+    });
+    let suggested = style.speed(false);
     let speed = request.speed.unwrap_or(if engine.supports_speed(&request.voice) { suggested } else { 1.0 });
     if speed != 1.0 && !engine.supports_speed(&request.voice) {
         return error_response(StatusCode::BAD_REQUEST,"unsupported_speed","This voice only supports speed 1.0.");
