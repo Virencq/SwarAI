@@ -1,7 +1,7 @@
 mod identity;
 use axum::{
     body::Bytes,
-    extract::{DefaultBodyLimit, FromRequest, Multipart, Query, Request, State},
+    extract::{DefaultBodyLimit, FromRequest, Multipart, Path, Query, Request, State},
     http::{header, HeaderMap, StatusCode},
     response::{Html, IntoResponse, Response},
     routing::{get, post},
@@ -102,10 +102,44 @@ fn wav_to_pcm24(wav: &[u8], rate: u32) -> Result<Vec<u8>, SwarError> {
     Ok(pcm)
 }
 
-async fn models(State(state): State<AppState>) -> Json<serde_json::Value> {
+fn model_card(id: &str) -> serde_json::Value {
+    serde_json::json!({"id":id,"object":"model","created":0,"owned_by":"swarai"})
+}
+
+fn available_models(state: &AppState) -> Vec<serde_json::Value> {
     let mut data = Vec::new();
-    if state.mithi.is_some() { data.push(serde_json::json!({"id":TTS_MODEL,"object":"model","created":0,"owned_by":"swarai"})); }
-    if state.recognizer.is_some() { data.push(serde_json::json!({"id":STT_MODEL,"object":"model","created":0,"owned_by":"swarai"})); }
+    if state.mithi.is_some() { data.push(model_card(TTS_MODEL)); }
+    if state.recognizer.is_some() { data.push(model_card(STT_MODEL)); }
+    data
+}
+
+async fn models(State(state): State<AppState>) -> Json<serde_json::Value> {
+    Json(serde_json::json!({"object":"list","data":available_models(&state)}))
+}
+
+async fn model_detail(State(state): State<AppState>, Path(id): Path<String>) -> Response {
+    if (id == TTS_MODEL && state.mithi.is_some()) || (id == STT_MODEL && state.recognizer.is_some()) {
+        Json(model_card(&id)).into_response()
+    } else {
+        error_response(StatusCode::NOT_FOUND, "model_not_found", "Model is not configured.")
+    }
+}
+
+async fn audio_models(State(state): State<AppState>) -> Json<serde_json::Value> {
+    let mut data = Vec::new();
+    if let Some(engine) = &state.mithi {
+        data.push(serde_json::json!({"id":TTS_MODEL,"task":"text-to-speech",
+            "engine":engine.engine_name(),"loaded":engine.worker_loaded(),
+            "languages":["en","hi"],"formats":["wav","pcm"],"native_streaming":false}));
+    }
+    if state.recognizer.is_some() {
+        let zipformer = state.stt_engine == "zipformer";
+        data.push(serde_json::json!({"id":STT_MODEL,"task":"automatic-speech-recognition",
+            "engine":state.stt_engine,"loaded":null,
+            "languages":if zipformer { vec!["en"] } else { vec!["en","hi"] },
+            "formats":["json","text","verbose_json"],"native_http_streaming":false,
+            "vocabulary_hint_supported":state.stt_engine=="whisper"}));
+    }
     Json(serde_json::json!({"object":"list","data":data}))
 }
 
@@ -331,6 +365,8 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
     let language = language.to_owned();
     let pcm = format == "pcm";
     let voice = request.voice;
+    let started = std::time::Instant::now();
+    let metrics = state.metrics.clone();
     let result = tokio::task::spawn_blocking(move || {
         let _permit = permit;
         let audio = engine.synthesize_wav(&text, &language, &voice)
@@ -339,11 +375,14 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
     })
     .await;
 
+    let elapsed = started.elapsed().as_millis() as u64;
+    metrics.observe(5, elapsed);
     match result {
         Ok(Ok(audio)) => Response::builder()
             .status(StatusCode::OK)
             .header(header::CONTENT_TYPE, if pcm { "application/octet-stream" } else { "audio/wav" })
             .header(header::CACHE_CONTROL, "no-store")
+            .header("server-timing", format!("tts;dur={elapsed}"))
             .body(axum::body::Body::from(audio))
             .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response()),
         _ => error_response(
@@ -354,8 +393,7 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
     }
 }
 
-/// Accepts a raw PCM WAV body. Language and optional vocabulary hints are
-/// supplied through headers to keep the endpoint dependency-light.
+/// Accepts raw PCM WAV and OpenAI-style multipart WAV without added codecs.
 async fn transcriptions(
     State(state): State<AppState>,
     request: Request,
@@ -397,7 +435,7 @@ async fn multipart_transcription(state: AppState, request: Request, vocabulary: 
                 _ => return invalid(),
             };
         } else {
-            if !matches!(name.as_str(),"model"|"language"|"prompt"|"response_format"|"temperature") || fields.contains_key(&name) { return invalid(); }
+            if !matches!(name.as_str(),"model"|"language"|"prompt"|"response_format"|"temperature"|"timestamp_granularities[]"|"stream") || fields.contains_key(&name) { return invalid(); }
             let value = match field.text().await {
                 Ok(value) if value.len() <= 2000 => value,
                 _ => return invalid(),
@@ -406,8 +444,19 @@ async fn multipart_transcription(state: AppState, request: Request, vocabulary: 
         }
     }
     if fields.get("model").map(String::as_str) != Some(STT_MODEL) { return invalid(); }
-    if fields.get("response_format").is_some_and(|v| !matches!(v.as_str(),"json"|"text")) ||
-        fields.get("temperature").is_some_and(|v| v.parse::<f32>().ok() != Some(0.0)) { return invalid(); }
+    let format = match fields.get("response_format").map(String::as_str) {
+        None | Some("json") => TranscriptFormat::Json,
+        Some("text") => TranscriptFormat::Text,
+        Some("verbose_json") => TranscriptFormat::Verbose,
+        _ => return invalid(),
+    };
+    if fields.get("stream").is_some_and(|v| v != "false") {
+        return error_response(StatusCode::BAD_REQUEST, "streaming_not_supported", "Use /v1/realtime for provisional transcripts; HTTP transcription is final-only.");
+    }
+    if fields.get("temperature").is_some_and(|v| v.parse::<f32>().ok() != Some(0.0)) ||
+        fields.get("timestamp_granularities[]").is_some_and(|v| v != "segment" || format != TranscriptFormat::Verbose) {
+        return invalid();
+    }
     let mode = match fields.get("language").map(String::as_str) {
         None | Some("auto"|"multi"|"") => LanguageMode::Auto,
         Some("hi"|"hi-IN"|"hindi_in") => LanguageMode::HindiIn,
@@ -417,8 +466,7 @@ async fn multipart_transcription(state: AppState, request: Request, vocabulary: 
     };
     let Some(audio) = audio else { return invalid(); };
     let prompt = fields.remove("prompt");
-    let text_only = fields.get("response_format").is_some_and(|v| v == "text");
-    recognize_audio(state, audio, mode, prompt, text_only, vocabulary).await
+    recognize_audio(state, audio, mode, prompt, format, vocabulary).await
 }
 
 async fn transcribe_raw(state: AppState, headers: HeaderMap, audio: Bytes, vocabulary: String) -> Response {
@@ -454,10 +502,56 @@ async fn transcribe_raw(state: AppState, headers: HeaderMap, audio: Bytes, vocab
         );
     }
 
-    recognize_audio(state, audio, language, prompt.map(str::to_owned), false, vocabulary).await
+    recognize_audio(state, audio, language, prompt.map(str::to_owned), TranscriptFormat::Legacy, vocabulary).await
 }
 
-async fn recognize_audio(state: AppState, audio: Bytes, language: LanguageMode, prompt: Option<String>, text_only: bool, vocabulary: String) -> Response {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum TranscriptFormat { Legacy, Json, Text, Verbose }
+
+fn transcription_response(format: TranscriptFormat, transcription: Transcription) -> Response {
+    match format {
+        TranscriptFormat::Legacy => Json(transcription).into_response(),
+        TranscriptFormat::Text => transcription.text.into_response(),
+        TranscriptFormat::Json => {
+            // Retain existing multipart fields for backwards compatibility.
+            Json(transcription).into_response()
+        }
+        TranscriptFormat::Verbose => {
+            let segments: Vec<_> = transcription.segments.iter().enumerate().map(|(id, segment)| {
+                serde_json::json!({"id":id,"start":segment.start_ms as f64 / 1000.0,
+                    "end":segment.end_ms as f64 / 1000.0,"text":segment.text})
+            }).collect();
+            Json(serde_json::json!({"task":"transcribe","text":transcription.text,
+                "language":transcription.language,"duration":transcription.duration_ms.map(|v| v as f64 / 1000.0),
+                "segments":segments,"model":transcription.model})).into_response()
+        }
+    }
+}
+
+#[test]
+fn verbose_transcription_uses_seconds_without_fabricating_segments() {
+    let transcript = Transcription { text:"hello".into(), language:None, duration_ms:Some(1500), model:None,
+        segments:vec![swarai_core::TranscriptSegment { start_ms:250, end_ms:1250, text:"hello".into(),
+            language:None, confidence:None }] };
+    let runtime = tokio::runtime::Builder::new_current_thread().build().unwrap();
+    runtime.block_on(async {
+        let response = transcription_response(TranscriptFormat::Verbose, transcript.clone());
+        let bytes = axum::body::to_bytes(response.into_body(), 4096).await.unwrap();
+        let value: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(value["segments"][0]["start"], 0.25);
+        assert_eq!(value["segments"][0]["end"], 1.25);
+        assert_eq!(value["duration"], 1.5);
+        assert!(value["language"].is_null());
+        let mut empty = transcript;
+        empty.segments.clear();
+        let response = transcription_response(TranscriptFormat::Verbose, empty);
+        let bytes = axum::body::to_bytes(response.into_body(), 4096).await.unwrap();
+        let value: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(value["segments"], serde_json::json!([]));
+    });
+}
+
+async fn recognize_audio(state: AppState, audio: Bytes, language: LanguageMode, prompt: Option<String>, format: TranscriptFormat, vocabulary: String) -> Response {
     let metadata = match validate_pcm_wav(&audio, MAX_AUDIO_BYTES, MAX_AUDIO_DURATION_MS) {
         Ok(metadata) => metadata,
         Err(SwarError::InvalidRequest(_)) => {
@@ -504,18 +598,26 @@ async fn recognize_audio(state: AppState, audio: Bytes, language: LanguageMode, 
         timestamps: true,
     };
     let audio = audio.to_vec();
+    let started = std::time::Instant::now();
+    let metrics = state.metrics.clone();
     let result = tokio::task::spawn_blocking(move || {
         let _permit = permit;
         recognizer.recognize(&audio, &options)
     })
     .await;
 
+    let elapsed = started.elapsed().as_millis() as u64;
+    metrics.observe(6, elapsed);
     match result {
         Ok(Ok(mut transcription)) => {
             if transcription.duration_ms.is_none() {
                 transcription.duration_ms = Some(metadata.duration_ms);
             }
-            if text_only { (StatusCode::OK, transcription.text).into_response() } else { (StatusCode::OK, Json(transcription)).into_response() }
+            let mut response = transcription_response(format, transcription);
+            if let Ok(value) = axum::http::HeaderValue::from_str(&format!("stt;dur={elapsed}")) {
+                response.headers_mut().insert("server-timing", value);
+            }
+            response
         }
         Ok(Err(SwarError::InvalidRequest(_))) => error_response(
             StatusCode::BAD_REQUEST,
@@ -641,6 +743,20 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         session_idle_timeout: Duration::from_secs(bounded_seconds_from_env("SWARAI_SESSION_IDLE_SECS", 60, 10, 300)?),
     };
 
+    // Default is keep-warm for phone calls. Offloading never interrupts an in-flight worker.
+    let idle_secs = bounded_seconds_from_env("SWARAI_TTS_IDLE_SECS", 0, 0, 86400)?;
+    if idle_secs > 0 && let Some(engine) = state.mithi.clone() {
+        tokio::spawn(async move {
+            let interval = Duration::from_secs(idle_secs.min(5));
+            let timeout = Duration::from_secs(idle_secs);
+            loop {
+                tokio::time::sleep(interval).await;
+                let engine = engine.clone();
+                let _ = tokio::task::spawn_blocking(move || engine.unload_if_idle(timeout)).await;
+            }
+        });
+    }
+
     let app = Router::new()
         .route("/", get(move || landing_page(require_auth)))
         .route("/studio", get(studio))
@@ -676,6 +792,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/account/keys/delete", post(account_delete_key))
         .route("/account/keys/copy", post(account_copy_key))
         .route("/v1/models", get(models))
+        .route("/v1/models/{id}", get(model_detail))
+        .route("/v1/audio/models", get(audio_models))
+        .route("/v1/audio/voices", get(voices))
         .route("/v1/voices", get(voices))
         .route("/v1/admin/voices", get(admin_voices).post(admin_update_voice))
         .route("/v1/realtime/ticket", post(issue_browser_ticket))
@@ -1452,7 +1571,7 @@ async fn realtime_send(
 
 
 struct RuntimeMetrics {
-    windows: [std::sync::Mutex<swarai_core::pipeline::LatencyWindow>; 5],
+    windows: [std::sync::Mutex<swarai_core::pipeline::LatencyWindow>; 7],
 }
 impl RuntimeMetrics {
     fn new() -> Self {
@@ -1467,13 +1586,13 @@ impl RuntimeMetrics {
     }
 }
 async fn latency_metrics(State(state): State<AppState>) -> Json<serde_json::Value> {
-    let names = ["stt_elapsed_ms", "endpoint_to_first_reply_ms", "endpoint_to_first_audio_ms", "tts_queue_ms", "tts_synthesis_ms"];
+    let names = ["stt_elapsed_ms", "endpoint_to_first_reply_ms", "endpoint_to_first_audio_ms", "tts_queue_ms", "tts_synthesis_ms", "http_tts_elapsed_ms", "http_stt_elapsed_ms"];
     let mut metrics = serde_json::Map::new();
     for (name, window) in names.into_iter().zip(state.metrics.windows.iter()) {
         let snapshot = window.lock().ok().and_then(|w| w.snapshot());
         metrics.insert(name.to_owned(), serde_json::json!(snapshot));
     }
-    Json(serde_json::json!({"scope":"process_realtime_sessions","window_capacity":512,"metrics":metrics}))
+    Json(serde_json::json!({"scope":"process_realtime_and_http","window_capacity":512,"metrics":metrics}))
 }
 
 
@@ -1704,8 +1823,9 @@ fn required_scope(method: &axum::http::Method, path: &str) -> Option<&'static st
         ("POST", "/v1/audio/speech") => Some("speech:write"),
         ("POST", "/v1/audio/transcriptions") => Some("transcription:write"),
         ("GET", "/v1/realtime") | ("POST", "/v1/realtime/ticket") => Some("realtime:connect"),
-        ("GET", "/v1/voices") => Some("speech:write"),
-        ("GET", "/v1/models") => Some("speech:write"),
+        ("GET", "/v1/voices") | ("GET", "/v1/audio/voices") => Some("speech:write"),
+        ("GET", "/v1/models") | ("GET", "/v1/audio/models") => Some("speech:write"),
+        ("GET", path) if path.starts_with("/v1/models/") => Some("speech:write"),
         _ => None,
     }
 }
@@ -1774,9 +1894,15 @@ async fn tenant_auth(
             _ => error_response(StatusCode::SERVICE_UNAVAILABLE,"identity_unavailable","Authorization service unavailable."),
         };
     }
+    let discovery = request.method() == axum::http::Method::GET &&
+        (matches!(request.uri().path(), "/v1/models" | "/v1/audio/models") ||
+            request.uri().path().starts_with("/v1/models/"));
     match tokio::task::spawn_blocking(move || {
         let db = db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
-        identity::authorize_api_key(&db, &token, scope)
+        let authorized = identity::authorize_api_key(&db, &token, scope)?;
+        if authorized.is_none() && discovery {
+            identity::authorize_api_key(&db, &token, "transcription:write")
+        } else { Ok(authorized) }
     }).await {
         Ok(Ok(Some(organization_id))) => {
             request.extensions_mut().insert(TenantPrincipal { organization_id });
@@ -1792,6 +1918,10 @@ fn tenant_scope_mapping_is_explicit() {
     use axum::http::Method;
     assert_eq!(required_scope(&Method::POST,"/v1/audio/speech"),Some("speech:write"));
     assert_eq!(required_scope(&Method::GET,"/v1/realtime"),Some("realtime:connect"));
+    assert_eq!(required_scope(&Method::GET,"/v1/audio/models"),Some("speech:write"));
+    assert_eq!(required_scope(&Method::GET,"/v1/models/swarai-stt"),Some("speech:write"));
+    assert_eq!(required_scope(&Method::POST,"/v1/models/swarai-stt"),None);
+    assert_eq!(required_scope(&Method::GET,"/v1/audio/voices"),Some("speech:write"));
     assert_eq!(required_scope(&Method::POST,"/v1/admin/voices"),None);
     assert_eq!(required_scope(&Method::GET,"/v1/metrics/resources"),None);
 }

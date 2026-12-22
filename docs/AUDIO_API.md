@@ -1,6 +1,6 @@
 # Audio API Contract
 
-This document describes the first bounded, non-streaming HTTP API surface. It is an integration contract, not a claim that speech recognition is already operational.
+This document describes the bounded local HTTP audio API. HTTP transcription and synthesis return final results; the separate realtime WebSocket supports provisional transcripts. See the active model catalog, and test inference on the target host.
 
 ## Health
 
@@ -32,13 +32,13 @@ JSON request:
 }
 ```
 
-A successful response is a WAV byte stream with `Content-Type: audio/wav`. The current experimental Mithi Tiny adapter accepts `hi` or `en` and voices `satvik` or `charvi`.
+A successful response is a WAV byte stream with `Content-Type: audio/wav`. Select `hi` or `en` and a voice from `/v1/voices`; model availability depends on configuration. `charvi` and `satvik` are stable voice IDs.
 
 ## Speech to text
 
 `POST /v1/audio/transcriptions`
 
-Send the audio file as the raw request body, not multipart:
+For the legacy Studio contract, send the audio file as a raw request body:
 
 - `Content-Type: audio/wav` (also accepts `audio/x-wav`)
 - `X-SwarAI-Language: auto` (optional; values: `auto`, `hindi_in`, `english_in`, `hinglish_in`)
@@ -85,12 +85,70 @@ Errors use a stable JSON envelope:
 | 503 | `stt_not_configured` | No recognizer adapter is installed |
 | 502 | `stt_failed` | Recognition backend failed |
 
-The STT route returns `503 stt_not_configured` when Whisper is not configured. If either `SWARAI_WHISPER_SERVER_BIN` or `SWARAI_WHISPER_MODEL` is supplied, startup requires both paths to be valid, starts the supervised local server and registers the HTTP recognizer. A successful `/health` response with `stt_configured: true` confirms that the adapter started, the local listener became available, and a one-second PCM-silence request completed through the real multipart inference endpoint with a valid `verbose_json` response. It is a model-load/inference-path readiness check, not a recognition-quality test. Hindi/Indian-English/Hinglish quality, target-host performance, pinned model provenance and licence review remain release gates.
+The STT route returns `503 stt_not_configured` when no recognizer is configured. Whisper.cpp, Sherpa Zipformer and Sherpa Omnilingual are selectable. If either `SWARAI_WHISPER_SERVER_BIN` or `SWARAI_WHISPER_MODEL` is supplied, startup requires both paths to be valid, starts the supervised local server and registers the HTTP recognizer. A successful `/health` response with `stt_configured: true` confirms that the adapter started, the local listener became available, and a one-second PCM-silence request completed through the real multipart inference endpoint with a valid `verbose_json` response. It is a model-load/inference-path readiness check, not a recognition-quality test. Hindi/Indian-English/Hinglish quality, target-host performance, pinned model provenance and licence review remain release gates.
 
 ## Operational defaults
 
 - Bind address: `127.0.0.1:8787`; set `SWARAI_BIND` to expose another interface.
-- One TTS slot and one STT slot initially, appropriate as a conservative starting point for the factory CPU host.
+- One shared inference slot initially, appropriate as a conservative starting point for the factory CPU host.
 - STT execution is dispatched to Tokio's blocking pool when Whisper is configured.
-- Keep the API behind a trusted reverse proxy for remote access. Authentication, API keys, tenant quotas and TLS termination are not implemented yet.
+- The authenticated local preview supports scoped API keys and customer sessions. Remote deployment and public exposure remain blocked pending security acceptance.
 - Do not expose the unauthenticated development API directly to the public internet.
+
+## OpenAI-style client compatibility (local preview)
+
+The model IDs refer to the configured local engines, not the corresponding OpenAI
+hosted models. Use bearer keys with the appropriate scope. The legacy raw WAV
+contract above remains unchanged.
+
+| Endpoint | Purpose |
+|---|---|
+| GET /v1/models | OpenAI-style list of configured logical models |
+| GET /v1/models/{id} | Retrieve configured model, 404 if unavailable |
+| GET /v1/audio/models | Engine, accepted languages/formats and TTS worker status |
+| GET /v1/audio/voices | Alias of /v1/voices, respecting administrator voice settings |
+
+Both speech-scoped and transcription-scoped API keys can read model discovery.
+Speech-scoped keys can read voices; discovery does not grant inference privileges.
+A null worker status means unknown/busy, not a claim that models are loaded.
+Model installation stays explicit and local; no inference API downloads arbitrary
+weights or runs untrusted model code.
+
+### TTS
+
+```json
+{"model":"swarai-tts","input":"Thank you for calling Neway.","voice":"charvi","response_format":"pcm","sample_rate":8000,"language":"en"}
+```
+
+Use WAV or headerless signed 16-bit little-endian mono PCM (default 24 kHz,
+optional 8–48 kHz). Speed is currently fixed at 1.0. If a model ID is supplied,
+omitting language chooses Hindi for Devanagari and English otherwise; this
+does not provide native Hinglish synthesis.
+
+### Transcription
+
+```powershell
+curl.exe -s http://127.0.0.1:8787/v1/audio/transcriptions -H "Authorization: Bearer $env:SWARAI_API_KEY" -F "file=@call.wav" -F "model=swarai-stt" -F "language=en" -F "response_format=verbose_json" -F "timestamp_granularities[]=segment"
+```
+
+Multipart accepts only valid PCM WAV (entire HTTP body limited to 25 MiB,
+including multipart overhead). Supported response formats: JSON (retains legacy
+fields), plain text, verbose JSON (duration and available segment boundaries
+in seconds). Unsupported word-level timestamps and streaming HTTP requests
+are rejected. No missing segments, language, confidence, or token timing
+are invented. The verbose response is a subset of OpenAI's schema; strict
+clients requiring confidence/token metadata should use ordinary JSON instead.
+Use the realtime WebSocket for provisional transcripts, noting Omnilingual's
+utterance-based recognition is not native streaming.
+
+### Runtime performance
+Successful TTS and STT HTTP responses include a Server-Timing header with
+inference dispatch-to-response milliseconds; it includes cold model load and
+blocking-pool scheduling. The administrator latency endpoint additionally
+records bounded HTTP STT/TTS timing windows separately from realtime metrics.
+
+TTS is kept warm by default. Set SWARAI_TTS_IDLE_SECS=300 to release the
+idle TTS process after approximately five minutes, then lazily reload on the
+next request. Set 0 to disable offloading and avoid cold-start delays on calls.
+An active inference is never interrupted. STT model unloading is not yet
+implemented. Use Start-SwarAI.ps1 -SaveConfiguration only after testing.

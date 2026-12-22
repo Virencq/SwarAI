@@ -68,6 +68,7 @@ struct Worker {
     responses: mpsc::Receiver<Result<String, String>>,
     timeout: Duration,
     timeout_secs: u64,
+    last_completed: Instant,
 }
 
 impl Worker {
@@ -122,6 +123,7 @@ impl Worker {
             responses,
             timeout: Duration::from_secs(timeout_secs),
             timeout_secs,
+            last_completed: Instant::now(),
         };
         // Model loading can be slow on the factory CPU. Do not accept requests
         // until the worker confirms that the model is loaded and ready.
@@ -158,6 +160,7 @@ impl Worker {
             let _ = worker.child.wait();
             return Err(error);
         }
+        worker.last_completed = Instant::now();
         Ok(worker)
     }
 
@@ -187,6 +190,7 @@ impl Worker {
         if !response.ok {
             return Err(ModelError::ProcessFailed(response.error));
         }
+        self.last_completed = Instant::now();
         Ok(response)
     }
 }
@@ -517,6 +521,28 @@ impl MithiTiny {
     }
 
     pub fn engine_name(&self) -> &'static str { self.mode.unwrap_or("mithi") }
+
+    /// None means an active request currently holds the worker lock.
+    pub fn worker_loaded(&self) -> Option<bool> {
+        self.worker.try_lock().ok().and_then(|mut guard| {
+            match guard.as_mut() {
+                None => Some(false),
+                Some(worker) => worker.child.try_wait().ok().map(|status| status.is_none()),
+            }
+        })
+    }
+
+    /// Reap the idle process, retaining the configuration for the next lazy load.
+    /// Drop under the worker lock so a concurrent request cannot launch a second model.
+    pub fn unload_if_idle(&self, timeout: Duration) -> bool {
+        if timeout.is_zero() { return false; }
+        let Ok(mut guard) = self.worker.try_lock() else { return false; };
+        if guard.as_ref().is_some_and(|worker| worker.last_completed.elapsed() >= timeout) {
+            *guard = None;
+            true
+        } else { false }
+    }
+
     pub fn supports_voice(&self, voice: &str) -> bool {
         matches!(voice, "charvi" | "satvik") || (self.mode == Some("kokoro") && matches!(voice, "kokoro_beta" | "kokoro_psi"))
     }
@@ -548,6 +574,11 @@ impl MithiTiny {
 
         let result = (|| {
             let mut guard = self.worker.lock().map_err(|_| ModelError::ProcessFailed("worker lock poisoned".into()))?;
+            if let Some(worker) = guard.as_mut() {
+                if worker.child.try_wait()?.is_some() {
+                    *guard = None;
+                }
+            }
             if guard.is_none() {
                 *guard = Some(Worker::start(
                     &self.python,
@@ -673,6 +704,16 @@ mod tests {
 
         assert!(verify_file_manifest(&model_dir, &manifest, "test manifest").is_err());
         std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn idle_unload_does_not_start_a_worker_or_wait_for_busy_lock() {
+        let model = MithiTiny::new(".", "python3", "missing-worker.py", 2);
+        assert_eq!(model.worker_loaded(), Some(false));
+        assert!(!model.unload_if_idle(Duration::from_secs(1)));
+        let _busy = model.worker.lock().unwrap();
+        assert_eq!(model.worker_loaded(), None);
+        assert!(!model.unload_if_idle(Duration::from_secs(1)));
     }
 
     #[test]

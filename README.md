@@ -160,3 +160,7 @@ See [Sherpa preview setup and acceptance](docs/SHERPA_PREVIEW.md) for opt-in Kok
 ## Indian English and Hindi voice preview
 
 See [Indic Tiny ONNX local evaluation](docs/INDIC_PREVIEW.md). The existing engines remain available for rollback.
+
+## Audio API compatibility and lifecycle
+
+The active preview provides multipart WAV transcription, WAV/PCM speech, configured-model discovery, HTTP timing and opt-in idle TTS offloading. See [Audio API](docs/AUDIO_API.md). The HTTP paths are final-only; realtime partial recognition remains a separate WebSocket feature.
