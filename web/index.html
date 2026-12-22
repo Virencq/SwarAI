@@ -14,7 +14,7 @@ main{max-width:1050px;margin:0 auto;padding:36px 22px 70px}.top{display:flex;ali
 <body><main>
 <header class="top"><div><div class="brand">Swar<span>AI</span> Studio</div><div class="sub">India-first speech workspace</div></div><a href="/developers" style="color:var(--accent);font-weight:650">Customer dashboard · Sign in</a><div class="status"><i id="dot" class="dot"></i><span id="health">Checking local engine…</span></div></header>
 <section class="intro"><h1>Speech, in your language.</h1><div class="sub">Try text-to-speech and speech-to-text using the models configured on this SwarAI server.</div></section>
-<section class="panel" style="margin-bottom:18px"><h2>API access</h2><p>Signed-in customers can use Studio directly. Alternatively, apply a scoped API key to test external integration credentials. Keys are not saved in browser storage.</p><label for="studioKey">API key</label><input id="studioKey" type="password" autocomplete="off" spellcheck="false" maxlength="256" style="width:100%;padding:11px;border-radius:10px;background:#0c1426;color:inherit;border:1px solid var(--line)"><button id="applyKey" class="secondary" type="button">Apply key</button> <button id="clearKey" class="secondary" type="button">Clear key</button><div id="keyStatus" class="hint" role="status">Checking customer session…</div></section>
+<section class="panel" style="margin-bottom:18px"><h2>API access</h2><p>Signed-in customers can use Studio directly. Alternatively, apply a scoped API key to test external integration credentials. Applied keys are remembered on this browser. Use Clear key on shared devices.</p><label for="studioKey">API key</label><input id="studioKey" type="password" autocomplete="off" spellcheck="false" maxlength="256" style="width:100%;padding:11px;border-radius:10px;background:#0c1426;color:inherit;border:1px solid var(--line)"><button id="applyKey" class="secondary" type="button">Apply key</button> <button id="clearKey" class="secondary" type="button">Clear key</button><div id="keyStatus" class="hint" role="status">Checking customer session…</div></section>
 <div class="grid">
 <section class="panel"><h2>Text to speech</h2><p>Generate a WAV voice sample from text.</p>
 <label for="ttsText">Text</label><textarea id="ttsText" maxlength="4000" placeholder="नमस्ते! आज आप कैसे हैं?"></textarea>
@@ -34,7 +34,11 @@ main{max-width:1050px;margin:0 auto;padding:36px 22px 70px}.top{display:flex;ali
 </div><div class="footer">SwarAI · Local inference · Audio is sent only to the SwarAI server configured for this page.</div>
 </main>
 <script>
-const $=id=>document.getElementById(id);let playerObjectUrl=null, studioKey='',studioSession='',studioOrganization='',sessionActive=false;
+const $=id=>document.getElementById(id);
+const studioKeyStorage='swarai.studio.apiKey';
+function readStudioKey(){try{return localStorage.getItem(studioKeyStorage)||'';}catch{return '';}}
+function saveStudioKey(value){try{if(value)localStorage.setItem(studioKeyStorage,value);else localStorage.removeItem(studioKeyStorage);return true;}catch{return false;}}
+let playerObjectUrl=null, studioKey=readStudioKey(),studioSession='',studioOrganization='',sessionActive=false,studioKeyPersisted=Boolean(studioKey);
 function loadCustomerSession(){
  try{
   const token=sessionStorage.getItem('swarai.customer.session')||'',org=sessionStorage.getItem('swarai.customer.org')||'';
@@ -49,11 +53,12 @@ function authHeaders(headers={}){
  return headers;
 }
 function updateAuthStatus(){
- $('keyStatus').textContent=studioKey?'API key applied for this page only':sessionActive?'Signed in · customer workspace':studioSession?'Checking signed-in workspace…':'Sign in from the customer dashboard or apply an API key.';
+ $('keyStatus').textContent=studioKey?(studioKeyPersisted?'API key remembered on this browser':'API key applied for this page only'):sessionActive?'Signed in · customer workspace':studioSession?'Checking signed-in workspace…':'Sign in from the customer dashboard or apply an API key.';
 }
 updateAuthStatus();
-$('applyKey').onclick=()=>{studioKey=$('studioKey').value.trim();$('studioKey').value='';updateAuthStatus();void loadVoiceCatalog();};
-$('clearKey').onclick=()=>{studioKey='';$('studioKey').value='';updateAuthStatus();$('rtStop').click();void loadVoiceCatalog();};
+$('applyKey').onclick=()=>{const value=$('studioKey').value.trim();if(!value)return;studioKey=value;studioKeyPersisted=false;saveStudioKey('');$('studioKey').value='';updateAuthStatus();void loadVoiceCatalog();};
+$('clearKey').onclick=()=>{studioKey='';studioKeyPersisted=false;saveStudioKey('');$('studioKey').value='';updateAuthStatus();$('rtStop').click();void loadVoiceCatalog();};
+window.addEventListener('storage',event=>{if(event.key!==studioKeyStorage&&event.key!==null)return;studioKey=readStudioKey();studioKeyPersisted=Boolean(studioKey);$('rtStop').click();updateAuthStatus();void loadVoiceCatalog();});
 async function refreshHealth(){try{const r=await fetch('/health',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const h=await r.json();$('dot').className='dot ok';$('health').textContent='API online';$('details').textContent='API: '+h.status+'\nVersion: '+h.version+'\nTTS configured: '+(h.tts_configured?'Yes ('+(h.tts_engine||'legacy')+')':'No')+'\nSTT configured: '+(h.stt_configured?'Yes ('+(h.stt_engine||'legacy')+')':'No');}catch(e){$('dot').className='dot';$('health').textContent='API unavailable';$('details').textContent='Could not reach /health. '+e.message;}}
 const player=$('player'),playbackStatus=$('playbackStatus');
 function clearSpeechAudio(){
@@ -131,11 +136,12 @@ async function loadVoiceCatalog(){
   const response=await fetch('/v1/voices',{headers:authHeaders(),cache:'no-store'});
   if(current!==voiceCatalogGeneration)return;
   if(!response.ok){
-   if(response.status===401||response.status===403)throw Error('Sign in from the customer dashboard or apply a valid speech API key.');
+   if(response.status===401||response.status===403){if(studioKey){saveStudioKey('');studioKey='';studioKeyPersisted=false;updateAuthStatus();}throw Error('Sign in from the customer dashboard or apply a valid speech API key.');}
    throw Error('Voice catalog unavailable (HTTP '+response.status+').');
   }
   const data=await response.json();
   if(current!==voiceCatalogGeneration)return;
+  if(studioKey){studioKeyPersisted=saveStudioKey(studioKey);updateAuthStatus();}
   if(!studioKey&&studioSession){sessionActive=true;updateAuthStatus();}
   select.replaceChildren();
   for(const voice of data.voices){select.append(new Option(voice.name+' · '+voice.gender+' · '+voice.quality_status,voice.id));}
