@@ -28,7 +28,8 @@ struct AppState {
     mithi: Option<MithiTiny>,
     recognizer: Option<Arc<dyn SpeechRecognizer>>,
     stt_engine: &'static str,
-    inference_slots: Arc<Semaphore>,
+    stt_slots: Arc<Semaphore>,
+    tts_slots: Arc<Semaphore>,
     sessions: swarai_core::pipeline::SessionPool,
     session_max_age: Duration,
     session_idle_timeout: Duration,
@@ -378,7 +379,7 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
     if speed != 1.0 && !engine.supports_speed(&request.voice) {
         return error_response(StatusCode::BAD_REQUEST,"unsupported_speed","This voice only supports speed 1.0.");
     }
-    let permit = match state.inference_slots.clone().try_acquire_owned() {
+    let permit = match state.tts_slots.clone().try_acquire_owned() {
         Ok(permit) => permit,
         Err(_) => {
             return error_response(
@@ -610,7 +611,7 @@ async fn recognize_audio(state: AppState, audio: Bytes, language: LanguageMode, 
         );
     };
 
-    let permit = match state.inference_slots.clone().try_acquire_owned() {
+    let permit = match state.stt_slots.clone().try_acquire_owned() {
         Ok(permit) => permit,
         Err(_) => {
             return error_response(
@@ -712,7 +713,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let vad_config = swarai_core::vad::VadConfig {
         rms_threshold: bounded_seconds_from_env("SWARAI_VAD_RMS", 300, 1, 32767)? as u16,
         onset_frames: bounded_seconds_from_env("SWARAI_VAD_ONSET_FRAMES", 3, 2, 10)? as usize,
-        end_silence_frames: bounded_seconds_from_env("SWARAI_VAD_END_FRAMES", 25, 10, 75)? as usize,
+        end_silence_frames: bounded_seconds_from_env("SWARAI_VAD_END_FRAMES", 20, 10, 75)? as usize,
         adaptive_noise,
     };
     // Validate once before model initialization and fail fast on bad settings.
@@ -767,12 +768,32 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         mithi: MithiTiny::selected_from_env()?,
         stt_engine: if recognizer.is_some() { stt_engine } else { "disabled" },
         recognizer,
-        // Keep CPU inference serialized on the factory i5/12 GB host initially.
-        inference_slots: Arc::new(Semaphore::new(1)),
+        // One worker per stage. STT and TTS may overlap, each with bounded threads.
+        stt_slots: Arc::new(Semaphore::new(1)),
+        tts_slots: Arc::new(Semaphore::new(1)),
         sessions: swarai_core::pipeline::SessionPool::new(bounded_seconds_from_env("SWARAI_MAX_SESSIONS", 3, 1, 64)? as usize)?,
         session_max_age: Duration::from_secs(bounded_seconds_from_env("SWARAI_SESSION_MAX_SECS", 1800, 60, 7200)?),
         session_idle_timeout: Duration::from_secs(bounded_seconds_from_env("SWARAI_SESSION_IDLE_SECS", 60, 10, 300)?),
     };
+
+    // Warm the selected primary voice before accepting calls.
+    let prewarm = match env::var("SWARAI_TTS_PREWARM").as_deref() {
+        Ok("true") | Err(env::VarError::NotPresent) => true,
+        Ok("false") => false,
+        _ => return Err("SWARAI_TTS_PREWARM must be true or false".into()),
+    };
+    if prewarm && let Some(engine) = state.mithi.clone() {
+        let voice = env::var("SWARAI_TTS_WARM_VOICE").unwrap_or_else(|_| "charvi".into());
+        let language = env::var("SWARAI_TTS_WARM_LANGUAGE").unwrap_or_else(|_| "en".into());
+        let phrase = match language.as_str() {
+            "en" => "Hello.",
+            "hi" => "नमस्ते।",
+            _ => return Err("SWARAI_TTS_WARM_LANGUAGE must be en or hi".into()),
+        };
+        let started = std::time::Instant::now();
+        tokio::task::spawn_blocking(move || engine.synthesize_wav(phrase, &language, &voice)).await??;
+        println!("SwarAI TTS prewarmed in {} ms", started.elapsed().as_millis());
+    }
 
     // Default is keep-warm for phone calls. Offloading never interrupts an in-flight worker.
     let idle_secs = bounded_seconds_from_env("SWARAI_TTS_IDLE_SECS", 0, 0, 86400)?;
@@ -1095,7 +1116,7 @@ async fn realtime_loop(
     let clock = admitted.session().clock().clone();
     let (reply_tx, mut reply_rx) = bounded_edge(&clock, 8).expect("valid queue capacity");
     let mut pending: Option<(u64, String, String)> = None;
-    let mut segmenter = swarai_core::pipeline::SpeechSegmenter::new(180).expect("valid segment size");
+    let mut segmenter = swarai_core::pipeline::SpeechSegmenter::for_conversation();
     let mut reply_task: Option<AbortOnDrop> = None;
     let mut final_stt_task: Option<AbortOnDrop> = None;
     let mut partial_stt_task: Option<AbortOnDrop> = None;
@@ -1260,7 +1281,7 @@ async fn realtime_loop(
                         partial_stt_task.as_ref().is_none_or(|task| task.0.is_finished()) {
                         if let Some(pcm) = admitted.session().active_pcm() {
                             if pcm.len() >= next_partial_samples {
-                                if let (Some(recognizer), Ok(permit)) = (state.recognizer.clone(), state.inference_slots.clone().try_acquire_owned()) {
+                                if let (Some(recognizer), Ok(permit)) = (state.recognizer.clone(), state.stt_slots.clone().try_acquire_owned()) {
                                     next_partial_samples = pcm.len() + 32_000;
                                     partial_count += 1;
                                     let wav = utterance_wav(pcm);
@@ -1299,7 +1320,7 @@ async fn realtime_loop(
                         if realtime_send(&mut socket, Message::Text(serde_json::json!({"type":"error","code":"stt_not_configured","turn":turn}).to_string().into())).await.is_err() { break; }
                         continue;
                     };
-                    let slots = state.inference_slots.clone();
+                    let slots = state.stt_slots.clone();
                     let wav = utterance_wav(&pcm);
                     let tx = results_tx.clone();
                     let clock = admitted.session().clock().clone();
@@ -1563,7 +1584,7 @@ async fn session_tts_worker(
             let permit = tokio::select! {
                 biased;
                 _ = changes.changed() => continue,
-                result = state.inference_slots.clone().acquire_owned() => match result {
+                result = state.tts_slots.clone().acquire_owned() => match result {
                     Ok(permit) => permit,
                     Err(_) => break,
                 },
@@ -1694,7 +1715,9 @@ async fn resource_metrics(State(state): State<AppState>) -> Json<serde_json::Val
         "platform":std::env::consts::OS,
         "process":resources,
         "available_session_slots":state.sessions.available(),
-        "available_inference_slots":state.inference_slots.available_permits()
+        "available_stt_slots":state.stt_slots.available_permits(),
+        "available_tts_slots":state.tts_slots.available_permits(),
+        "available_inference_slots":(state.stt_slots.available_permits() + state.tts_slots.available_permits())
     }))
 }
 
@@ -2357,7 +2380,7 @@ async fn platform_overview(State(state): State<AppState>, headers: HeaderMap) ->
         "tts_configured":state.mithi.is_some(),"stt_configured":state.recognizer.is_some(),
         "tts_engine":state.mithi.as_ref().map_or("disabled", |e|e.engine_name()),"stt_engine":state.stt_engine,
         "llm_configured":state.llm.is_some(),"available_session_slots":state.sessions.available(),
-        "available_inference_slots":state.inference_slots.available_permits()
+        "available_inference_slots":(state.stt_slots.available_permits() + state.tts_slots.available_permits())
     });
     platform_db(state,headers,move |db| {
         let count = |sql: &str| db.query_row(sql,[],|r|r.get::<_,i64>(0));
