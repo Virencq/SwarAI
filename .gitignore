@@ -11,4 +11,5 @@ Thumbs.db
 
 /models/
 /.venv-sherpa/
+/.venv-webrtc/
 __pycache__/

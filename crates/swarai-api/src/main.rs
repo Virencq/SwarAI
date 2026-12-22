@@ -1,4 +1,5 @@
 mod identity;
+mod advanced;
 use axum::{
     body::Bytes,
     extract::{DefaultBodyLimit, FromRequest, Multipart, Path, Query, Request, State},
@@ -21,6 +22,7 @@ const MAX_AUDIO_DURATION_MS: u64 = 10 * 60 * 1000;
 
 #[derive(Clone)]
 struct AppState {
+    advanced: advanced::Advanced,
     mithi: Option<MithiTiny>,
     recognizer: Option<Arc<dyn SpeechRecognizer>>,
     stt_engine: &'static str,
@@ -728,6 +730,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     let llm = HttpReplyProvider::from_env()?;
     let state = AppState {
+        advanced: advanced::Advanced::from_env(require_auth, address.port()).await?,
         identity,
         llm,
         vad_config,
@@ -800,6 +803,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/v1/realtime/ticket", post(issue_browser_ticket))
         .route("/v1/audio/speech", post(speech))
         .route("/v1/audio/transcriptions", post(transcriptions))
+        .route("/v1/audio/diarization", post(advanced::diarization))
+        .route("/v1/audio/capabilities", get(advanced::capabilities))
+        .route("/v1/realtime/stt", get(advanced::native_stt))
+        .route("/v1/realtime/webrtc", post(advanced::offer))
+        .route("/webrtc", get(|| async { Html(include_str!("../../../web/webrtc.html")) }))
         .layer(DefaultBodyLimit::max(MAX_AUDIO_BYTES));
     // Experimental endpoint is disabled on non-loopback listeners.
     let app = if address.ip().is_loopback() { app.route("/v1/realtime", get(realtime)).route("/v1/metrics/latency", get(latency_metrics)).route("/v1/metrics/resources", get(resource_metrics)) } else { app };
@@ -1821,10 +1829,11 @@ async fn admin_update_voice(State(state): State<AppState>, headers: HeaderMap, J
 fn required_scope(method: &axum::http::Method, path: &str) -> Option<&'static str> {
     match (method.as_str(), path) {
         ("POST", "/v1/audio/speech") => Some("speech:write"),
-        ("POST", "/v1/audio/transcriptions") => Some("transcription:write"),
+        ("POST", "/v1/audio/transcriptions") | ("POST", "/v1/audio/diarization") => Some("transcription:write"),
+        ("GET", "/v1/realtime/stt") | ("POST", "/v1/realtime/webrtc") => Some("realtime:connect"),
         ("GET", "/v1/realtime") | ("POST", "/v1/realtime/ticket") => Some("realtime:connect"),
         ("GET", "/v1/voices") | ("GET", "/v1/audio/voices") => Some("speech:write"),
-        ("GET", "/v1/models") | ("GET", "/v1/audio/models") => Some("speech:write"),
+        ("GET", "/v1/models") | ("GET", "/v1/audio/models") | ("GET", "/v1/audio/capabilities") => Some("speech:write"),
         ("GET", path) if path.starts_with("/v1/models/") => Some("speech:write"),
         _ => None,
     }
@@ -1895,7 +1904,7 @@ async fn tenant_auth(
         };
     }
     let discovery = request.method() == axum::http::Method::GET &&
-        (matches!(request.uri().path(), "/v1/models" | "/v1/audio/models") ||
+        (matches!(request.uri().path(), "/v1/models" | "/v1/audio/models" | "/v1/audio/capabilities") ||
             request.uri().path().starts_with("/v1/models/"));
     match tokio::task::spawn_blocking(move || {
         let db = db.lock().map_err(|_| rusqlite::Error::InvalidQuery)?;
@@ -1922,6 +1931,9 @@ fn tenant_scope_mapping_is_explicit() {
     assert_eq!(required_scope(&Method::GET,"/v1/models/swarai-stt"),Some("speech:write"));
     assert_eq!(required_scope(&Method::POST,"/v1/models/swarai-stt"),None);
     assert_eq!(required_scope(&Method::GET,"/v1/audio/voices"),Some("speech:write"));
+    assert_eq!(required_scope(&Method::GET,"/v1/realtime/stt"),Some("realtime:connect"));
+    assert_eq!(required_scope(&Method::POST,"/v1/realtime/webrtc"),Some("realtime:connect"));
+    assert_eq!(required_scope(&Method::POST,"/v1/audio/diarization"),Some("transcription:write"));
     assert_eq!(required_scope(&Method::POST,"/v1/admin/voices"),None);
     assert_eq!(required_scope(&Method::GET,"/v1/metrics/resources"),None);
 }

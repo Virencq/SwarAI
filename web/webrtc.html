@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SwarAI WebRTC</title><style>
+body{font:16px system-ui,sans-serif;color:#e5e7eb;background:#111827;max-width:800px;margin:40px auto;padding:0 20px}input,select,button{font:inherit;padding:10px;border:1px solid #526079;border-radius:6px;background:#1f2937;color:#fff}input{width:min(95%,480px)}button{cursor:pointer}label{display:block;margin:16px 0 6px}pre{white-space:pre-wrap;background:#1f2937;padding:16px;border-radius:8px;min-height:120px}a{color:#93c5fd}
+</style></head><body>
+<a href="/studio">Studio</a><h1>WebRTC local test</h1>
+<label for="key">Scoped API key (realtime:connect)</label><input id="key" type="password" autocomplete="off">
+<label for="mode">Mode</label><select id="mode"><option value="native_stt">English streaming transcription</option><option value="conversation">Conversation (configured STT/TTS)</option></select>
+<p><button id="start">Start</button> <button id="commit" disabled>Finish utterance</button> <button id="stop" disabled>Stop</button></p>
+<p id="status" role="status">Disconnected</p><audio id="audio" autoplay controls></audio>
+<h2>Events</h2><pre id="events" aria-live="polite"></pre>
+<script>
+let pc, mic, channel, generation=0;
+const byId=id=>document.getElementById(id);
+function log(text){const node=byId('events');node.textContent=(node.textContent+'\n'+text).slice(-12000);}
+function stop(){++generation;if(channel)channel.close();if(pc)pc.close();if(mic)mic.getTracks().forEach(t=>t.stop());channel=pc=mic=null;byId('audio').srcObject=null;byId('commit').disabled=byId('stop').disabled=true;byId('start').disabled=false;byId('status').textContent='Disconnected';}
+byId('stop').onclick=stop;
+byId('start').onclick=async()=>{
+ const key=byId('key').value.trim(),mode=byId('mode').value;
+ if(!key){byId('status').textContent='Enter an API key.';return;}
+ const id=++generation;byId('start').disabled=true;byId('stop').disabled=false;byId('events').textContent='';
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true}});
+  if(id!==generation){stream.getTracks().forEach(t=>t.stop());return;}
+  mic=stream;const connection=new RTCPeerConnection({iceServers:[]});pc=connection;
+  mic.getTracks().forEach(t=>connection.addTrack(t,mic));
+  connection.ontrack=e=>{byId('audio').srcObject=e.streams[0]||new MediaStream([e.track]);byId('audio').play().catch(()=>{});};
+  connection.onconnectionstatechange=()=>{if(id===generation){byId('status').textContent=connection.connectionState;if(['failed','closed','disconnected'].includes(connection.connectionState))stop();}};
+  channel=connection.createDataChannel('swarai');channel.onmessage=e=>{try{const v=JSON.parse(e.data);log(v.type+': '+(v.text||v.transcript?.text||v.code||''));}catch{log('Event received');}};
+  channel.onopen=()=>{byId('commit').disabled=false;byId('commit').textContent=mode==='native_stt'?'Finish utterance':'Interrupt';};
+  byId('commit').onclick=()=>{if(channel?.readyState==='open')channel.send(mode==='native_stt'?'commit':'interrupt');};
+  await connection.setLocalDescription(await connection.createOffer());
+  await new Promise((resolve,reject)=>{if(connection.iceGatheringState==='complete')return resolve();const t=setTimeout(()=>reject(Error('ICE gathering timeout')),10000);connection.onicegatheringstatechange=()=>{if(connection.iceGatheringState==='complete'){clearTimeout(t);resolve();}};});
+  if(id!==generation)return;
+  const response=await fetch('/v1/realtime/webrtc',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({type:'offer',sdp:connection.localDescription.sdp,mode})});
+  byId('key').value='';if(!response.ok)throw Error('Negotiation HTTP '+response.status);
+  const answer=await response.json();if(id!==generation)return;await connection.setRemoteDescription(answer);
+ }catch(e){if(id===generation){stop();byId('status').textContent=e.message;}}
+};
+window.addEventListener('pagehide',stop);
+</script></body></html>

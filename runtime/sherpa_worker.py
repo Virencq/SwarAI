@@ -54,7 +54,7 @@ def load_indic(root, threads, language):
 def load_stt(root, threads, mode):
     import sherpa_onnx as so
     tokens = required(root, "tokens.txt")
-    if mode == "zipformer":
+    if mode in ("zipformer", "zipformer-stream"):
         def one(prefix):
             files = list(root.glob(prefix + "-*.int8.onnx"))
             if len(files) != 1:
@@ -66,6 +66,8 @@ def load_stt(root, threads, mode):
         if hotwords.is_file():
             kwargs = dict(hotwords_file=str(hotwords), decoding_method="modified_beam_search",
                           modeling_unit="bpe", bpe_vocab=required(root, "bpe.model"))
+        if mode == "zipformer-stream":
+            kwargs["enable_endpoint_detection"] = True
         return so.OnlineRecognizer.from_transducer(
             encoder=one("encoder"), decoder=one("decoder"), joiner=one("joiner"),
             tokens=tokens, num_threads=threads, provider="cpu", **kwargs)
@@ -74,6 +76,79 @@ def load_stt(root, threads, mode):
     return so.OfflineRecognizer.from_omnilingual_asr_ctc(
         model=required(root, "model.int8.onnx"), tokens=tokens,
         num_threads=threads, provider="cpu")
+
+def load_diarizer(root, threads):
+    import sherpa_onnx as so
+    config = so.OfflineSpeakerDiarizationConfig(
+        segmentation=so.OfflineSpeakerSegmentationModelConfig(
+            pyannote=so.OfflineSpeakerSegmentationPyannoteModelConfig(
+                model=required(root, "model.int8.onnx")),
+            num_threads=threads, provider="cpu"),
+        embedding=so.SpeakerEmbeddingExtractorConfig(
+            model=required(root, "3dspeaker_speech_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx"),
+            num_threads=threads, provider="cpu"),
+        clustering=so.FastClusteringConfig(num_clusters=-1, threshold=0.5),
+        min_duration_on=0.3, min_duration_off=0.5)
+    if not config.validate():
+        raise ValueError("Invalid diarization configuration")
+    return so.OfflineSpeakerDiarization(config)
+
+
+class NativeStream:
+    """Incremental online decoder. Each audio sample is submitted only once."""
+    def __init__(self, engine):
+        self.engine = engine
+        self.stream = engine.create_stream()
+        self.samples = 0
+
+    def update(self, request):
+        import numpy as np
+        op = request.get("op")
+        if op == "reset":
+            self.stream = self.engine.create_stream()
+            self.samples = 0
+            return {"ok": True, "text": "", "final": False}
+        if op == "audio":
+            values = request.get("pcm")
+            if not isinstance(values, list) or not 1 <= len(values) <= 3200:
+                raise ValueError("Expected bounded 16 kHz PCM chunk")
+            if any(not isinstance(v, int) or not -32768 <= v <= 32767 for v in values):
+                raise ValueError("Invalid PCM sample")
+            self.stream.accept_waveform(16000, np.asarray(values, dtype=np.float32) / 32768.0)
+            self.samples += len(values)
+        elif op == "commit":
+            if not self.samples:
+                return {"ok": True, "text": "", "final": True}
+            self.stream.accept_waveform(16000, np.zeros(8000, dtype=np.float32))
+            self.stream.input_finished()
+        else:
+            raise ValueError("Unsupported streaming operation")
+        while self.engine.is_ready(self.stream):
+            self.engine.decode_stream(self.stream)
+        text = self.engine.get_result(self.stream).strip()
+        final = op == "commit" or self.engine.is_endpoint(self.stream)
+        if final:
+            self.stream = self.engine.create_stream()
+            self.samples = 0
+        return {"ok": True, "text": text, "final": final}
+
+
+def diarize(engine, path):
+    rate, samples = read_pcm(path)
+    if rate != engine.sample_rate or not samples.size:
+        raise ValueError("Diarization requires 16 kHz mono PCM")
+    duration = len(samples) / rate
+    segments = []
+    for item in engine.process(samples).sort_by_start_time():
+        start = max(0.0, min(float(item.start), duration))
+        end = max(start, min(float(item.end), duration))
+        if end > start:
+            segments.append({"start": start, "end": end, "speaker": f"speaker_{int(item.speaker):02}"})
+            if len(segments) > 10000:
+                raise ValueError("Diarization result exceeds segment limit")
+    return {"segments": segments, "duration": duration,
+            "speaker_count": len({s["speaker"] for s in segments})}
+
 
 def read_pcm(path):
     import numpy as np
@@ -107,14 +182,18 @@ def transcribe(engine, mode, path):
 
 def main():
     if len(sys.argv) != 4:
-        raise ValueError("usage: sherpa_worker.py MODEL_DIR THREADS kokoro|indic|zipformer|omnilingual")
+        raise ValueError("usage: sherpa_worker.py MODEL_DIR THREADS kokoro|indic|zipformer|zipformer-stream|omnilingual|diarization")
     root, threads, mode = Path(sys.argv[1]).resolve(), int(sys.argv[2]), sys.argv[3]
-    if not 1 <= threads <= 4 or mode not in ("kokoro", "indic", "zipformer", "omnilingual"):
+    if not 1 <= threads <= 4 or mode not in ("kokoro", "indic", "zipformer", "zipformer-stream", "omnilingual", "diarization"):
         raise ValueError("invalid worker settings")
     lang = "en"
     with contextlib.redirect_stdout(sys.stderr):
         if mode == "indic":
             engine = load_indic(root, threads, lang)
+        elif mode == "diarization":
+            engine = load_diarizer(root, threads)
+        elif mode == "zipformer-stream":
+            engine = NativeStream(load_stt(root, threads, mode))
         else:
             engine = load_tts(root, threads, lang) if mode == "kokoro" else load_stt(root, threads, mode)
     print(json.dumps({"ready": True}), flush=True)
@@ -152,6 +231,10 @@ def main():
                         out.setframerate(sample_rate)
                         out.writeframes(pcm.tobytes())
                     response = {"ok": True}
+                elif mode == "zipformer-stream":
+                    response = engine.update(req)
+                elif mode == "diarization":
+                    response = {"ok": True, "data": diarize(engine, req["input_path"])}
                 else:
                     response = {"ok": True, "text": transcribe(engine, mode, req["input_path"])}
             print(json.dumps(response, ensure_ascii=False), flush=True)

@@ -60,6 +60,10 @@ struct WorkerResponse {
     error: String,
     #[serde(default)]
     text: String,
+    #[serde(default, rename = "final")]
+    final_result: bool,
+    #[serde(default)]
+    data: serde_json::Value,
 }
 
 struct Worker {
@@ -1450,4 +1454,47 @@ impl SpeechRecognizer for SherpaRecognizer {
         Ok(Transcription { text: result?, segments: Vec::new(), language: if self.config.mode == "zipformer" { Some("en".into()) } else { None },
             duration_ms: Some(metadata.duration_ms), model: Some(format!("sherpa-{}", self.config.mode)) })
     }
+}
+
+
+/// One native Zipformer decoder stream. The caller serializes updates and owns
+/// the session lifetime; dropping this value reaps its isolated worker.
+pub struct NativeSttStream {
+    worker: Worker,
+}
+
+impl NativeSttStream {
+    pub fn start() -> Result<Self, ModelError> {
+        let cfg = SherpaConfig::from_env("SWARAI_NATIVE_STT_DIR", "zipformer-stream", "SWARAI_SHERPA_THREADS", "SWARAI_SHERPA_TIMEOUT_SECS")?;
+        Ok(Self { worker: cfg.start()? })
+    }
+
+    pub fn update(&mut self, pcm: Option<&[i16]>) -> Result<(String, bool), ModelError> {
+        let request = match pcm {
+            Some(pcm) if !pcm.is_empty() && pcm.len() <= 3200 => serde_json::json!({"op":"audio","pcm":pcm}),
+            Some(_) => return Err(ModelError::InvalidConfiguration("Invalid native STT chunk".into())),
+            None => serde_json::json!({"op":"commit"}),
+        };
+        let response = self.worker.request(&request)?;
+        Ok((response.text, response.final_result))
+    }
+}
+
+pub fn diarize_pcm_wav(wav: &[u8]) -> Result<serde_json::Value, ModelError> {
+    let metadata = swarai_core::validate_pcm_wav(wav, 25 * 1024 * 1024, 600_000)
+        .map_err(|e| ModelError::InvalidConfiguration(e.to_string()))?;
+    if metadata.sample_rate_hz != 16000 || metadata.channels != 1 {
+        return Err(ModelError::InvalidConfiguration("Diarization needs 16 kHz mono WAV".into()));
+    }
+    let cfg = SherpaConfig::from_env("SWARAI_DIARIZATION_DIR", "diarization", "SWARAI_SHERPA_THREADS", "SWARAI_SHERPA_TIMEOUT_SECS")?;
+    let (dir, path) = create_output_location()?;
+    let result = (|| {
+        std::fs::write(&path, wav)?;
+        let mut worker = cfg.start()?;
+        let response = worker.request(&serde_json::json!({"input_path":path}))?;
+        if !response.data.is_object() { return Err(ModelError::InvalidResponse); }
+        Ok(response.data)
+    })();
+    let _ = std::fs::remove_dir_all(dir);
+    result
 }

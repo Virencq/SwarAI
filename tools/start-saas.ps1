@@ -11,6 +11,7 @@ $configFile = Join-Path $state 'startup.json'
 $settings = @(
     'SWARAI_TTS_ENGINE','SWARAI_STT_ENGINE','SWARAI_KOKORO_DIR','SWARAI_INDIC_DIR','SWARAI_SHERPA_STT_DIR',
     'SWARAI_SHERPA_PYTHON','SWARAI_SHERPA_WORKER','SWARAI_SHERPA_THREADS','SWARAI_SHERPA_TIMEOUT_SECS',
+    'SWARAI_NATIVE_STT_DIR','SWARAI_DIARIZATION_DIR','SWARAI_WEBRTC_ENABLED','SWARAI_WEBRTC_PYTHON','SWARAI_WEBRTC_WORKER',
     'SWARAI_IDENTITY_DB','SWARAI_MITHI_DIR','SWARAI_PYTHON','SWARAI_WORKER_SCRIPT',
     'SWARAI_MODEL_MANIFEST','SWARAI_TTS_THREADS','SWARAI_TTS_TIMEOUT_SECS','SWARAI_TTS_IDLE_SECS',
     'SWARAI_WHISPER_SERVER_BIN','SWARAI_WHISPER_MODEL','SWARAI_WHISPER_PORT',
@@ -91,13 +92,13 @@ if (-not $env:SWARAI_STT_ENGINE) { $env:SWARAI_STT_ENGINE = 'whisper' }
 if ($env:SWARAI_TTS_ENGINE -notin @('mithi','kokoro','indic') -or $env:SWARAI_STT_ENGINE -notin @('whisper','zipformer','omnilingual')) {
     throw 'Invalid speech engine selection.'
 }
-if ($env:SWARAI_TTS_ENGINE -in @('kokoro','indic') -or $env:SWARAI_STT_ENGINE -ne 'whisper') {
+if ($env:SWARAI_TTS_ENGINE -in @('kokoro','indic') -or $env:SWARAI_STT_ENGINE -ne 'whisper' -or $env:SWARAI_NATIVE_STT_DIR -or $env:SWARAI_DIARIZATION_DIR) {
     if (-not $env:SWARAI_SHERPA_PYTHON) { $env:SWARAI_SHERPA_PYTHON = Join-Path $root '.venv-sherpa\Scripts\python.exe' }
     if (-not $env:SWARAI_SHERPA_WORKER) { $env:SWARAI_SHERPA_WORKER = Join-Path $root 'runtime\sherpa_worker.py' }
     foreach ($path in @($env:SWARAI_SHERPA_PYTHON,$env:SWARAI_SHERPA_WORKER)) {
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing Sherpa runtime: $path. Run tools\install-sherpa.ps1 first." }
     }
-    if ($env:SWARAI_TTS_ENGINE -eq 'kokoro' -or $env:SWARAI_STT_ENGINE -ne 'whisper') {
+    if ($env:SWARAI_TTS_ENGINE -eq 'kokoro' -or $env:SWARAI_STT_ENGINE -ne 'whisper' -or $env:SWARAI_NATIVE_STT_DIR -or $env:SWARAI_DIARIZATION_DIR) {
         & $env:SWARAI_SHERPA_PYTHON -c 'import sherpa_onnx, numpy'
         if ($LASTEXITCODE -ne 0) { throw 'Sherpa Python native binding is not installed.' }
     }
@@ -189,6 +190,14 @@ if ($env:SWARAI_WHISPER_SERVER_BIN -or $env:SWARAI_WHISPER_MODEL) {
     Write-Host "STT: Sherpa $env:SWARAI_STT_ENGINE; initialized at API startup."
 }
 
+if ($env:SWARAI_WEBRTC_ENABLED -eq 'true') {
+    if (-not $env:SWARAI_WEBRTC_PYTHON) { $env:SWARAI_WEBRTC_PYTHON = Join-Path $root '.venv-webrtc\Scripts\python.exe' }
+    if (-not $env:SWARAI_WEBRTC_WORKER) { $env:SWARAI_WEBRTC_WORKER = Join-Path $root 'runtime\webrtc_bridge.py' }
+    if (-not (Test-Path -LiteralPath $env:SWARAI_WEBRTC_PYTHON -PathType Leaf)) { throw 'WebRTC runtime missing. Run tools\install-advanced.ps1.' }
+    & $env:SWARAI_WEBRTC_PYTHON -c 'import aiortc, aiohttp, av, numpy'
+    if ($LASTEXITCODE -ne 0) { throw 'WebRTC runtime import failed.' }
+    Write-Host 'WebRTC: http://127.0.0.1:8787/webrtc'
+}
 Write-Host "Customer: http://127.0.0.1:8787/"
 Write-Host "Admin:    http://127.0.0.1:8787/admin"
 Write-Host "Studio:   http://127.0.0.1:8787/studio (customer session or scoped API key)"
