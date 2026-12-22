@@ -167,6 +167,7 @@ class Peer:
         self.ws = await session.ws_connect(
             f"http://127.0.0.1:{port}{path}",
             headers={"Authorization": data["authorization"]}, protocols=("swarai.v1",),
+            params={"voice": data.get("voice", "charvi")} if mode == "conversation" else None,
             max_msg_size=MAX_WAV + 12, heartbeat=15,
         )
 
@@ -249,6 +250,7 @@ def make_app(token, port):
         data = await request.json()
         if (not isinstance(data, dict) or data.get("type") != "offer"
                 or data.get("mode") not in ("native_stt", "conversation")
+                or data.get("voice", "charvi") not in ("charvi", "satvik", "kokoro_beta", "kokoro_psi")
                 or not isinstance(data.get("sdp"), str) or len(data["sdp"]) > 65536
                 or not isinstance(data.get("authorization"), str)
                 or not data["authorization"].startswith("Bearer ")

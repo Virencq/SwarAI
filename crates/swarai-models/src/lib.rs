@@ -73,6 +73,7 @@ struct Worker {
     timeout: Duration,
     timeout_secs: u64,
     last_completed: Instant,
+    mode: Option<String>,
 }
 
 impl Worker {
@@ -128,6 +129,7 @@ impl Worker {
             timeout: Duration::from_secs(timeout_secs),
             timeout_secs,
             last_completed: Instant::now(),
+            mode: mode.map(str::to_owned),
         };
         // Model loading can be slow on the factory CPU. Do not accept requests
         // until the worker confirms that the model is loaded and ready.
@@ -275,6 +277,7 @@ pub struct MithiTiny {
     threads: usize,
     timeout_secs: u64,
     worker: Arc<Mutex<Option<Worker>>>,
+    kokoro_beta: Option<SherpaConfig>,
 }
 
 fn validate_mithi_paths(model_dir: &std::path::Path, worker_script: &std::path::Path) -> Result<(), ModelError> {
@@ -468,6 +471,7 @@ impl MithiTiny {
             threads,
             timeout_secs,
             worker: Arc::new(Mutex::new(None)),
+            kokoro_beta: None,
         }))
     }
 
@@ -490,22 +494,17 @@ impl MithiTiny {
             threads: threads.clamp(1, 4),
             timeout_secs: 120,
             worker: Arc::new(Mutex::new(None)),
+            kokoro_beta: None,
         }
     }
 
     /// Select a configured TTS backend without removing the legacy Mithi pack.
     pub fn selected_from_env() -> Result<Option<Self>, ModelError> {
-        match std::env::var("SWARAI_TTS_ENGINE").as_deref() {
+        let mut selected = match std::env::var("SWARAI_TTS_ENGINE").as_deref() {
             Ok("kokoro") => {
-                let cfg = SherpaConfig::from_env("SWARAI_KOKORO_DIR", "kokoro", "SWARAI_TTS_THREADS", "SWARAI_TTS_TIMEOUT_SECS")?;
-                for file in ["model.int8.onnx", "voices.bin", "tokens.txt", "lexicon-us-en.txt", "lexicon-zh.txt"] {
-                    if !cfg.model_dir.join(file).is_file() { return Err(ModelError::InvalidConfiguration(format!("Kokoro model pack is missing {file}"))); }
-                }
-                for dir in ["dict", "espeak-ng-data"] {
-                    if !cfg.model_dir.join(dir).is_dir() { return Err(ModelError::InvalidConfiguration(format!("Kokoro model pack is missing {dir}"))); }
-                }
+                let cfg = SherpaConfig::kokoro_from_env()?;
                 Ok(Some(Self { model_dir: cfg.model_dir, python: cfg.python, worker_script: cfg.script,
-                    threads: cfg.threads, timeout_secs: cfg.timeout, mode: Some("kokoro"), worker: Arc::new(Mutex::new(None)) }))
+                    threads: cfg.threads, timeout_secs: cfg.timeout, mode: Some("kokoro"), worker: Arc::new(Mutex::new(None)), kokoro_beta: None }))
             }
             Ok("indic") => {
                 let cfg = SherpaConfig::from_env("SWARAI_INDIC_DIR", "indic", "SWARAI_TTS_THREADS", "SWARAI_TTS_TIMEOUT_SECS")?;
@@ -517,11 +516,22 @@ impl MithiTiny {
                     }
                 }
                 Ok(Some(Self { model_dir: cfg.model_dir, python: cfg.python, worker_script: cfg.script,
-                    threads: cfg.threads, timeout_secs: cfg.timeout, mode: Some("indic"), worker: Arc::new(Mutex::new(None)) }))
+                    threads: cfg.threads, timeout_secs: cfg.timeout, mode: Some("indic"), worker: Arc::new(Mutex::new(None)), kokoro_beta: None }))
             }
             Ok("mithi") | Err(std::env::VarError::NotPresent) => Self::from_env_checked(),
             _ => Err(ModelError::InvalidConfiguration("SWARAI_TTS_ENGINE must be mithi, kokoro or indic".into())),
+        }?;
+        match std::env::var("SWARAI_KOKORO_BETA_ENABLED").as_deref() {
+            Ok("true") => {
+                let engine = selected.as_mut().ok_or(ModelError::NotConfigured)?;
+                if engine.mode != Some("kokoro") {
+                    engine.kokoro_beta = Some(SherpaConfig::kokoro_from_env()?);
+                }
+            }
+            Ok("false") | Err(std::env::VarError::NotPresent) => {},
+            _ => return Err(ModelError::InvalidConfiguration("SWARAI_KOKORO_BETA_ENABLED must be true or false".into())),
         }
+        Ok(selected)
     }
 
     pub fn engine_name(&self) -> &'static str { self.mode.unwrap_or("mithi") }
@@ -549,6 +559,11 @@ impl MithiTiny {
 
     pub fn supports_voice(&self, voice: &str) -> bool {
         matches!(voice, "charvi" | "satvik") || (self.mode == Some("kokoro") && matches!(voice, "kokoro_beta" | "kokoro_psi"))
+            || (voice == "kokoro_beta" && self.kokoro_beta.is_some())
+    }
+
+    pub fn voice_engine(&self, voice: &str) -> &'static str {
+        if voice == "kokoro_beta" && self.kokoro_beta.is_some() { "kokoro" } else { self.engine_name() }
     }
 
     /// Synthesize one utterance and return a 24 kHz mono WAV byte stream.
@@ -568,6 +583,12 @@ impl MithiTiny {
             return Err(ModelError::InvalidVoice(voice.to_owned()));
         }
 
+        // Select the optional Kokoro voice without retaining a second worker.
+        let alternate = self.kokoro_beta.as_ref().filter(|_| voice == "kokoro_beta");
+        let (python, script, model_dir, threads, timeout, mode) = match alternate {
+            Some(cfg) => (&cfg.python, &cfg.script, &cfg.model_dir, cfg.threads, cfg.timeout, Some(cfg.mode)),
+            None => (&self.python, &self.worker_script, &self.model_dir, self.threads, self.timeout_secs, self.mode),
+        };
         let (output_dir, output_path) = create_output_location()?;
         let request = WorkerRequest {
             text,
@@ -579,18 +600,13 @@ impl MithiTiny {
         let result = (|| {
             let mut guard = self.worker.lock().map_err(|_| ModelError::ProcessFailed("worker lock poisoned".into()))?;
             if let Some(worker) = guard.as_mut() {
-                if worker.child.try_wait()?.is_some() {
+                if worker.mode.as_deref() != mode || worker.child.try_wait()?.is_some() {
                     *guard = None;
                 }
             }
             if guard.is_none() {
                 *guard = Some(Worker::start(
-                    &self.python,
-                    &self.worker_script,
-                    &self.model_dir,
-                    self.threads,
-                    self.timeout_secs,
-                    self.mode,
+                    python, script, model_dir, threads, timeout, mode,
                 )?);
             }
             guard.as_mut().expect("worker initialized").request(&request).map(|_| ())
@@ -633,6 +649,20 @@ fn create_output_location() -> Result<(PathBuf, PathBuf), ModelError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn optional_beta_keeps_primary_voice_routing() {
+        let mut engine = MithiTiny::new("primary", "python", "worker.py", 2);
+        engine.mode = Some("indic");
+        assert!(!engine.supports_voice("kokoro_beta"));
+        engine.kokoro_beta = Some(SherpaConfig { model_dir: "kokoro".into(), python: "python".into(), script: "worker.py".into(), mode: "kokoro", threads: 2, timeout: 120 });
+        assert_eq!(engine.voice_engine("charvi"), "indic");
+        assert_eq!(engine.voice_engine("kokoro_beta"), "kokoro");
+        assert!(engine.supports_voice("kokoro_beta"));
+        assert!(!engine.supports_voice("kokoro_psi"));
+        assert_eq!(engine.engine_name(), "indic");
+        assert_eq!(engine.worker_loaded(), Some(false));
+    }
 
     fn manifest_test_dir() -> PathBuf {
         let nonce = std::time::SystemTime::now()
@@ -1387,6 +1417,7 @@ mod mithi_configuration_tests {
 
 /// The optional Sherpa adapter reuses the bounded persistent process protocol.
 /// Its Python wheel is a thin native ONNX binding, not a Torch model runtime.
+#[derive(Clone)]
 struct SherpaConfig {
     model_dir: PathBuf,
     python: PathBuf,
@@ -1397,6 +1428,17 @@ struct SherpaConfig {
 }
 
 impl SherpaConfig {
+    fn kokoro_from_env() -> Result<Self, ModelError> {
+        let cfg = SherpaConfig::from_env("SWARAI_KOKORO_DIR", "kokoro", "SWARAI_TTS_THREADS", "SWARAI_TTS_TIMEOUT_SECS")?;
+        for file in ["model.int8.onnx", "voices.bin", "tokens.txt", "lexicon-us-en.txt", "lexicon-zh.txt"] {
+            if !cfg.model_dir.join(file).is_file() { return Err(ModelError::InvalidConfiguration(format!("Kokoro model pack is missing {file}"))); }
+        }
+        for dir in ["dict", "espeak-ng-data"] {
+            if !cfg.model_dir.join(dir).is_dir() { return Err(ModelError::InvalidConfiguration(format!("Kokoro model pack is missing {dir}"))); }
+        }
+        Ok(cfg)
+    }
+
     fn from_env(dir_var: &str, mode: &'static str, threads_var: &str, timeout_var: &str) -> Result<Self, ModelError> {
         let model_dir = std::env::var_os(dir_var).map(PathBuf::from)
             .filter(|p| p.is_dir()).ok_or_else(|| ModelError::InvalidConfiguration(format!("{dir_var} must name a local model directory")))?;

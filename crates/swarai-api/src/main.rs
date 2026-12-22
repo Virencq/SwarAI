@@ -1757,8 +1757,8 @@ async fn voices(State(state): State<AppState>) -> Response {
                 },
                 None => voice.name,
             };
-            let name = match (engine.engine_name(), voice.id) { ("kokoro", "charvi") => format!("{name} (Kokoro Alpha)"), ("kokoro", "satvik") => format!("{name} (Kokoro Omega)"), ("indic", "charvi") => format!("{name} (Indic female)"), ("indic", "satvik") => format!("{name} (Indic male)"), _ => name.to_owned() };
-            available.push(serde_json::json!({"id":voice.id,"name":name,"gender":voice.gender,"languages":voice.languages,"quality_status":voice.quality_status}));
+            let name = match (engine.voice_engine(voice.id), voice.id) { ("kokoro", "charvi") => format!("{name} (Kokoro Alpha)"), ("kokoro", "satvik") => format!("{name} (Kokoro Omega)"), ("kokoro", "kokoro_beta") => format!("{name} (hf_beta)"), ("indic", "charvi") => format!("{name} (Indic female)"), ("indic", "satvik") => format!("{name} (Indic male)"), _ => name.to_owned() };
+            available.push(serde_json::json!({"id":voice.id,"name":name,"gender":voice.gender,"languages":voice.languages,"quality_status":voice.quality_status,"engine":engine.voice_engine(voice.id)}));
         }
     }
     Json(serde_json::json!({"voices":available,"engine_configured":state.mithi.is_some(),"production_approved":false})).into_response()

@@ -6,6 +6,7 @@ body{font:16px system-ui,sans-serif;color:#e5e7eb;background:#111827;max-width:8
 <a href="/studio">Studio</a><h1>WebRTC local test</h1>
 <label for="key">Scoped API key (realtime:connect)</label><input id="key" type="password" autocomplete="off">
 <label for="mode">Mode</label><select id="mode"><option value="native_stt">English streaming transcription</option><option value="conversation">Conversation (configured STT/TTS)</option></select>
+<label for="voice">Conversation voice</label><select id="voice"><option value="charvi">Charvi</option><option value="satvik">Satvik</option><option value="kokoro_beta">Kokoro hf_beta (optional)</option><option value="kokoro_psi">Kokoro Psi (optional)</option></select>
 <p><button id="start">Start</button> <button id="commit" disabled>Finish utterance</button> <button id="stop" disabled>Stop</button></p>
 <p id="status" role="status">Disconnected</p><audio id="audio" autoplay controls></audio>
 <h2>Events</h2><pre id="events" aria-live="polite"></pre>
@@ -32,7 +33,7 @@ byId('start').onclick=async()=>{
   await connection.setLocalDescription(await connection.createOffer());
   await new Promise((resolve,reject)=>{if(connection.iceGatheringState==='complete')return resolve();const t=setTimeout(()=>reject(Error('ICE gathering timeout')),10000);connection.onicegatheringstatechange=()=>{if(connection.iceGatheringState==='complete'){clearTimeout(t);resolve();}};});
   if(id!==generation)return;
-  const response=await fetch('/v1/realtime/webrtc',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({type:'offer',sdp:connection.localDescription.sdp,mode})});
+  const response=await fetch('/v1/realtime/webrtc',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({type:'offer',sdp:connection.localDescription.sdp,mode,voice:byId("voice").value})});
   byId('key').value='';if(!response.ok)throw Error('Negotiation HTTP '+response.status);
   const answer=await response.json();if(id!==generation)return;await connection.setRemoteDescription(answer);
  }catch(e){if(id===generation){stop();byId('status').textContent=e.message;}}

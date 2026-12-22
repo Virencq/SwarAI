@@ -202,6 +202,7 @@ pub(crate) struct Offer {
     #[serde(rename="type")]
     kind: String,
     mode: Option<String>,
+    voice: Option<String>,
 }
 
 pub(crate) async fn offer(State(state): State<AppState>, headers: HeaderMap, Json(offer): Json<Offer>) -> Response {
@@ -219,7 +220,11 @@ pub(crate) async fn offer(State(state): State<AppState>, headers: HeaderMap, Jso
         (mode == "native_stt" && !state.advanced.native) {
         return error_response(StatusCode::BAD_REQUEST, "invalid_webrtc_offer", "Select an enabled mode and valid SDP offer.");
     }
-    let body = serde_json::json!({"sdp":offer.sdp,"type":"offer","mode":mode,"authorization":authorization});
+    let voice = offer.voice.as_deref().unwrap_or("charvi");
+    if mode == "conversation" && (!VOICE_CATALOG.iter().any(|v| v.id == voice) || !state.mithi.as_ref().is_some_and(|e| e.supports_voice(voice))) {
+        return error_response(StatusCode::BAD_REQUEST, "invalid_voice", "Select a configured voice.");
+    }
+    let body = serde_json::json!({"sdp":offer.sdp,"type":"offer","mode":mode,"voice":voice,"authorization":authorization});
     let reply = bridge.client.post("http://127.0.0.1:8788/offer").bearer_auth(&bridge.token).json(&body).send().await;
     match reply {
         Ok(r) if r.status().is_success() => match r.json::<serde_json::Value>().await {

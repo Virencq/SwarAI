@@ -68,3 +68,21 @@ patch's automated tests. Real speech accuracy, latency, Hindi TTS and
 telephony stability require local tests before making these defaults.
 Voice cloning is not part of the Kokoro integration; a separate consent-based
 model adapter would be necessary.
+
+## Add Kokoro hf_beta alongside the current TTS engine
+
+Stop SwarAI, then run:
+
+```powershell
+.\tools\install-sherpa.ps1 -OnlyTTS
+$env:SWARAI_KOKORO_BETA_ENABLED = 'true'
+.\Start-SwarAI.ps1 -RequireSTT -SaveConfiguration
+```
+
+Keep your existing TTS and STT engine selection. The Studio voice list includes
+Kokoro Beta (hf_beta), API voice ID `kokoro_beta` (speaker index 32 in the installed
+Kokoro v1.0 pack). Charvi and Satvik continue to use the primary engine.
+Only one TTS worker is retained: switching between engines reloads the requested
+model, while consecutive requests to the same engine reuse it. Voice quality and
+switch latency must be tested locally. Set `SWARAI_KOKORO_BETA_ENABLED=false`
+and save configuration to disable the additional voice.
