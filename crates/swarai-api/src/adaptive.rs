@@ -12,6 +12,15 @@ pub(crate) enum Delivery {
 }
 
 impl Delivery {
+    pub(crate) fn parse(value: &str) -> Option<Self> {
+        match value {
+            "neutral" => Some(Self::Neutral), "calm" => Some(Self::Calm),
+            "clear" => Some(Self::Clear), "concise" => Some(Self::Concise),
+            "warm" => Some(Self::Warm), "empathetic" => Some(Self::Empathetic),
+            _ => None,
+        }
+    }
+
     pub(crate) fn name(self) -> &'static str {
         match self {
             Self::Neutral => "neutral", Self::Calm => "calm", Self::Clear => "clear",
@@ -45,8 +54,8 @@ impl Delivery {
 
 pub(crate) fn enabled_from_env() -> Result<bool, swarai_core::SwarError> {
     match std::env::var("SWARAI_ADAPTIVE_DELIVERY").as_deref() {
-        Ok("true") => Ok(true),
-        Ok("false") | Err(std::env::VarError::NotPresent) => Ok(false),
+        Ok("true") | Err(std::env::VarError::NotPresent) => Ok(true),
+        Ok("false") => Ok(false),
         _ => Err(swarai_core::SwarError::InvalidRequest("SWARAI_ADAPTIVE_DELIVERY must be true or false".into())),
     }
 }
@@ -113,6 +122,15 @@ impl LevelTracker {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn explicit_styles_are_bounded() {
+        for name in ["neutral", "calm", "clear", "concise", "warm", "empathetic"] {
+            let style = Delivery::parse(name).unwrap();
+            assert_eq!(style.name(), name);
+            assert!((0.85..=1.15).contains(&style.speed(false)));
+        }
+        assert!(Delivery::parse("angry").is_none());
+    }
     #[test]
     fn explicit_text_cues_only() {
         assert_eq!(select("Thank you but I don't understand."), Delivery::Clear);
