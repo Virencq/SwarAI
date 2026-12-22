@@ -152,7 +152,7 @@ bindForm("issue",async()=>{
 });
 $("org").onchange=()=>void run(async()=>{clearSecret();remember(orgKey,$("org").value);updateOrg();await refreshKeys();if(!$("view-vocabulary").hidden)await refreshVocabulary();});
 $("refresh").onclick=()=>void run(refreshKeys);
-$("logout").onclick=()=>void run(async()=>{try{await api("/account/logout",{method:"POST",authenticated:true});reset();status("Signed out.");}catch(e){reset();throw Error("Local session cleared; server logout not confirmed. "+e.message);}});
+$("logout").onclick=()=>void run(async()=>{try{localStorage.removeItem("swarai.studio.apiKey");}catch{}try{await api("/account/logout",{method:"POST",authenticated:true});reset();status("Signed out.");}catch(e){reset();throw Error("Local session cleared; server logout not confirmed. "+e.message);}});
 $("dismissKey").onclick=()=>{clearSecret();};
 $("newKey").addEventListener("cancel",e=>e.preventDefault());
 async function copy(value){try{await navigator.clipboard.writeText(value);status("Copied.");}catch{status("Clipboard unavailable. Select and copy the text manually.");}}
