@@ -253,6 +253,37 @@ impl Drop for Worker {
     }
 }
 
+/// Voice IDs exposed by the Mithi adapter. Kavi uses Satvik with a lower pitch.
+pub fn is_supported_tts_voice(voice: &str) -> bool {
+    matches!(voice, "satvik" | "charvi" | "kavi_deep")
+}
+
+/// Lower playback pitch by two semitones using the PCM sample rate.
+/// The resulting voice is slightly slower and retains the base voice identity.
+fn deepen_pcm_wav(audio: &mut [u8]) -> Result<(), ModelError> {
+    validate_tts_wav(audio)?;
+    let mut offset = 12usize;
+    while offset.checked_add(8).is_some_and(|end| end <= audio.len()) {
+        let size = u32::from_le_bytes(audio[offset + 4..offset + 8].try_into().unwrap()) as usize;
+        let start = offset + 8;
+        let end = start.checked_add(size).ok_or(ModelError::MissingOutput)?;
+        if end > audio.len() { return Err(ModelError::MissingOutput); }
+        if &audio[offset..offset + 4] == b"fmt " {
+            if size < 16 { return Err(ModelError::MissingOutput); }
+            let rate = u32::from_le_bytes(audio[start + 4..start + 8].try_into().unwrap());
+            let align = u16::from_le_bytes(audio[start + 12..start + 14].try_into().unwrap()) as u32;
+            // 2^(-2/12) gives a two-semitone reduction.
+            let lowered = (rate as f64 * 0.890898718).round() as u32;
+            if lowered < 8000 || align == 0 { return Err(ModelError::MissingOutput); }
+            audio[start + 4..start + 8].copy_from_slice(&lowered.to_le_bytes());
+            audio[start + 8..start + 12].copy_from_slice(&(lowered * align).to_le_bytes());
+            return validate_tts_wav(audio);
+        }
+        offset = end.checked_add(size & 1).ok_or(ModelError::MissingOutput)?;
+    }
+    Err(ModelError::MissingOutput)
+}
+
 /// Configuration for the local Mithi Tiny TTS model pack.
 #[derive(Clone)]
 pub struct MithiTiny {
@@ -491,7 +522,7 @@ impl MithiTiny {
         if !matches!(language, "hi" | "en") {
             return Err(ModelError::InvalidLanguage(language.to_owned()));
         }
-        if !matches!(voice, "satvik" | "charvi") {
+        if !is_supported_tts_voice(voice) {
             return Err(ModelError::InvalidVoice(voice.to_owned()));
         }
 
@@ -499,7 +530,7 @@ impl MithiTiny {
         let request = WorkerRequest {
             text,
             language,
-            voice,
+            voice: if voice == "kavi_deep" { "satvik" } else { voice },
             output_path: output_path.to_string_lossy().into_owned(),
         };
 
@@ -527,8 +558,11 @@ impl MithiTiny {
 
         let audio = std::fs::read(&output_path);
         let _ = std::fs::remove_dir_all(&output_dir);
-        let audio = audio.map_err(|_| ModelError::MissingOutput)?;
+        let mut audio = audio.map_err(|_| ModelError::MissingOutput)?;
         validate_tts_wav(&audio)?;
+        if voice == "kavi_deep" {
+            deepen_pcm_wav(&mut audio)?;
+        }
         Ok(audio)
     }
 }
@@ -681,6 +715,20 @@ mod tts_output_validation_tests {
         bytes.extend_from_slice(&data_len.to_le_bytes());
         bytes.resize(44 + data_len as usize, 0);
         bytes
+    }
+
+    #[test]
+    fn deep_profile_lowers_rate_and_preserves_pcm() {
+        let mut audio = pcm_wav();
+        let samples = audio[44..].to_vec();
+        deepen_pcm_wav(&mut audio).unwrap();
+        assert_eq!(u32::from_le_bytes(audio[24..28].try_into().unwrap()), 21_382);
+        assert_eq!(u32::from_le_bytes(audio[28..32].try_into().unwrap()), 42_764);
+        assert_eq!(&audio[44..], samples.as_slice());
+        assert!(validate_tts_wav(&audio).is_ok());
+        assert!(deepen_pcm_wav(&mut b"RIFF".to_vec()).is_err());
+        assert!(is_supported_tts_voice("kavi_deep"));
+        assert!(!is_supported_tts_voice("unknown"));
     }
 
     #[test]
