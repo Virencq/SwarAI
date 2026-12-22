@@ -27,7 +27,7 @@ byId('start').onclick=async()=>{
   mic.getTracks().forEach(t=>connection.addTrack(t,mic));
   connection.ontrack=e=>{byId('audio').srcObject=e.streams[0]||new MediaStream([e.track]);byId('audio').play().catch(()=>{});};
   connection.onconnectionstatechange=()=>{if(id===generation){byId('status').textContent=connection.connectionState;if(['failed','closed','disconnected'].includes(connection.connectionState))stop();}};
-  channel=connection.createDataChannel('swarai');channel.onmessage=e=>{try{const v=JSON.parse(e.data);log(v.type+': '+(v.text||v.transcript?.text||v.code||''));}catch{log('Event received');}};
+  channel=connection.createDataChannel('swarai');channel.onmessage=e=>{try{const v=JSON.parse(e.data);log(v.type+': '+(v.text||v.transcript?.text||v.code||(v.type==='delivery_style'?v.style+' · '+v.speed+'x':'')));}catch{log('Event received');}};
   channel.onopen=()=>{byId('commit').disabled=false;byId('commit').textContent=mode==='native_stt'?'Finish utterance':'Interrupt';};
   byId('commit').onclick=()=>{if(channel?.readyState==='open')channel.send(mode==='native_stt'?'commit':'interrupt');};
   await connection.setLocalDescription(await connection.createOffer());

@@ -47,6 +47,8 @@ struct WorkerRequest<'a> {
     text: &'a str,
     language: &'a str,
     voice: &'a str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    speed: Option<f32>,
     output_path: String,
 }
 
@@ -566,6 +568,10 @@ impl MithiTiny {
         if voice == "kokoro_beta" && self.kokoro_beta.is_some() { "kokoro" } else { self.engine_name() }
     }
 
+    pub fn supports_speed(&self, voice: &str) -> bool {
+        matches!(self.voice_engine(voice), "indic" | "kokoro")
+    }
+
     /// Synthesize one utterance and return a 24 kHz mono WAV byte stream.
     pub fn synthesize_wav(
         &self,
@@ -573,6 +579,13 @@ impl MithiTiny {
         language: &str,
         voice: &str,
     ) -> Result<Vec<u8>, ModelError> {
+        self.synthesize_wav_at_speed(text, language, voice, 1.0)
+    }
+
+    pub fn synthesize_wav_at_speed(&self, text: &str, language: &str, voice: &str, speed: f32) -> Result<Vec<u8>, ModelError> {
+        if !(0.85..=1.15).contains(&speed) || (speed != 1.0 && !self.supports_speed(voice)) {
+            return Err(ModelError::InvalidConfiguration("Voice does not support the requested speed".into()));
+        }
         if text.trim().is_empty() || text.chars().count() > 4000 {
             return Err(ModelError::InvalidText);
         }
@@ -594,6 +607,7 @@ impl MithiTiny {
             text,
             language,
             voice,
+            speed: (speed != 1.0).then_some(speed),
             output_path: output_path.to_string_lossy().into_owned(),
         };
 

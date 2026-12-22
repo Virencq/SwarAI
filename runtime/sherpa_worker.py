@@ -9,6 +9,12 @@ from pathlib import Path
 
 VOICES = {"charvi": 31, "kokoro_beta": 32, "satvik": 33, "kokoro_psi": 34}
 
+def speech_speed(request):
+    speed = request.get('speed', 1.0)
+    if isinstance(speed, bool) or not isinstance(speed, (int, float)) or not 0.85 <= speed <= 1.15:
+        raise ValueError('Unsupported speech speed')
+    return float(speed)
+
 def required(root, name):
     p = root / name
     if not p.is_file():
@@ -205,6 +211,7 @@ def main():
                     import numpy as np
                     voices = INDIC_VOICES if mode == "indic" else VOICES
                     text, voice, language = req["text"], req["voice"], req["language"]
+                    speed = speech_speed(req)
                     if not isinstance(text, str) or not text.strip() or len(text) > 4000 or voice not in voices or language not in ("hi", "en"):
                         raise ValueError("Invalid speech request")
                     # Keep one language instance resident. Switch only on language
@@ -214,10 +221,11 @@ def main():
                         engine = (load_indic if mode == "indic" else load_tts)(root, threads, language)
                         lang = language
                     if mode == "indic":
-                        samples = engine.synthesize(text, voice=voices[voice])
+                        kwargs = {} if speed == 1.0 else {"speed": speed}
+                        samples = engine.synthesize(text, voice=voices[voice], **kwargs)
                         sample_rate = engine.sample_rate
                     else:
-                        audio = engine.generate(text, sid=voices[voice], speed=1.0)
+                        audio = engine.generate(text, sid=voices[voice], speed=speed)
                         samples, sample_rate = audio.samples, audio.sample_rate
                     samples = np.asarray(samples)
                     if not np.isfinite(samples).all() or samples.ndim != 1:

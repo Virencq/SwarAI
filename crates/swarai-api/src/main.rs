@@ -1,5 +1,6 @@
 mod identity;
 mod advanced;
+mod adaptive;
 use axum::{
     body::Bytes,
     extract::{DefaultBodyLimit, FromRequest, Multipart, Path, Query, Request, State},
@@ -23,6 +24,7 @@ const MAX_AUDIO_DURATION_MS: u64 = 10 * 60 * 1000;
 #[derive(Clone)]
 struct AppState {
     advanced: advanced::Advanced,
+    adaptive_delivery: bool,
     mithi: Option<MithiTiny>,
     recognizer: Option<Arc<dyn SpeechRecognizer>>,
     stt_engine: &'static str,
@@ -62,6 +64,8 @@ struct SpeechRequest {
     response_format: Option<String>,
     speed: Option<f32>,
     sample_rate: Option<u32>,
+    // Optional caller-provided previous customer transcript, never persisted.
+    delivery_context: Option<String>,
 }
 
 const TTS_MODEL: &str = "swarai-tts";
@@ -305,8 +309,11 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
         return error_response(StatusCode::BAD_REQUEST,"invalid_model","Use swarai-tts.");
     }
     let format = request.response_format.as_deref().unwrap_or("wav");
-    if !matches!(format, "wav" | "pcm") || request.speed.is_some_and(|speed| speed != 1.0) {
-        return error_response(StatusCode::BAD_REQUEST,"unsupported_format","Use wav or pcm and speed 1.0.");
+    if !matches!(format, "wav" | "pcm") {
+        return error_response(StatusCode::BAD_REQUEST,"unsupported_format","Use wav or pcm.");
+    }
+    if request.speed.is_some_and(|s| !(0.85..=1.15).contains(&s)) || request.delivery_context.as_ref().is_some_and(|v| v.len() > 16000) {
+        return error_response(StatusCode::BAD_REQUEST,"invalid_delivery","Speed must be 0.85–1.15 and delivery context at most 16000 bytes.");
     }
     let rate = request.sample_rate.unwrap_or(24000);
     if !(8000..=48000).contains(&rate) || (format == "wav" && request.sample_rate.is_some()) {
@@ -352,6 +359,11 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
         );
     };
 
+    let suggested = if state.adaptive_delivery { request.delivery_context.as_deref().map(adaptive::select).unwrap_or_default().speed(false) } else { 1.0 };
+    let speed = request.speed.unwrap_or(if engine.supports_speed(&request.voice) { suggested } else { 1.0 });
+    if speed != 1.0 && !engine.supports_speed(&request.voice) {
+        return error_response(StatusCode::BAD_REQUEST,"unsupported_speed","This voice only supports speed 1.0.");
+    }
     let permit = match state.inference_slots.clone().try_acquire_owned() {
         Ok(permit) => permit,
         Err(_) => {
@@ -371,7 +383,7 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
     let metrics = state.metrics.clone();
     let result = tokio::task::spawn_blocking(move || {
         let _permit = permit;
-        let audio = engine.synthesize_wav(&text, &language, &voice)
+        let audio = engine.synthesize_wav_at_speed(&text, &language, &voice, speed)
             .map_err(|error| SwarError::Inference(error.to_string()))?;
         if pcm { wav_to_pcm24(&audio, rate) } else { Ok(audio) }
     })
@@ -385,6 +397,7 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
             .header(header::CONTENT_TYPE, if pcm { "application/octet-stream" } else { "audio/wav" })
             .header(header::CACHE_CONTROL, "no-store")
             .header("server-timing", format!("tts;dur={elapsed}"))
+            .header("x-swarai-speech-speed", speed.to_string())
             .body(axum::body::Body::from(audio))
             .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response()),
         _ => error_response(
@@ -731,6 +744,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let llm = HttpReplyProvider::from_env()?;
     let state = AppState {
         advanced: advanced::Advanced::from_env(require_auth, address.port()).await?,
+        adaptive_delivery: adaptive::enabled_from_env()?,
         identity,
         llm,
         vad_config,
@@ -1076,6 +1090,9 @@ async fn realtime_loop(
     let mut audio_sequence = 0u32;
     let mut utterance_ended: Option<(u64, std::time::Instant)> = None;
     let mut first_reply = true;
+    let mut delivery_speed = 1.0f32;
+    let mut elevated_level = false;
+    let mut level_tracker = adaptive::LevelTracker::default();
     let mut muted_turn: Option<u64> = None;
     let (mut tts_tx, tts_rx) = tokio::sync::mpsc::channel(8);
     let (audio_tx, mut audio_rx) = tokio::sync::mpsc::channel(1);
@@ -1173,7 +1190,7 @@ async fn realtime_loop(
                     if realtime_send(&mut socket, Message::Text(event.to_string().into())).await.is_err() { break; }
                     for text in segments {
                         if !clock.is_current(reply.turn) { break; }
-                        let queued = muted_turn != Some(reply.turn) && tts_tx.try_send((reply.turn, text.clone(), std::time::Instant::now())).is_ok();
+                        let queued = muted_turn != Some(reply.turn) && tts_tx.try_send((reply.turn, text.clone(), std::time::Instant::now(), delivery_speed)).is_ok();
                         if !queued && muted_turn != Some(reply.turn) {
                             muted_turn = Some(reply.turn);
                             let failure = serde_json::json!({"type":"audio_cancelled","turn":reply.turn,"reason":"tts_queue_full"});
@@ -1197,6 +1214,12 @@ async fn realtime_loop(
                             if user.trim().is_empty() || user.len() > MAX_TEXT_BYTES { continue; }
                             drop(reply_task.take());
                             let user = user.to_owned();
+                            if state.adaptive_delivery {
+                                let style = adaptive::select(&user);
+                                delivery_speed = if state.mithi.as_ref().is_some_and(|e| e.supports_speed(voice)) { style.speed(elevated_level) } else { 1.0 };
+                                let delivery = serde_json::json!({"type":"delivery_style","turn":turn,"style":style.name(),"speed":delivery_speed,"voice":voice});
+                                if realtime_send(&mut socket, Message::Text(delivery.to_string().into())).await.is_err() { break; }
+                            }
                             segmenter.reset();
                             pending = Some((turn, user.clone(), String::new()));
                             let snapshot = history.clone();
@@ -1251,6 +1274,7 @@ async fn realtime_loop(
                 },
                 Ok(SessionEvent::SpeechStarted { turn }) => serde_json::json!({"type":"speech_started","turn":turn}),
                 Ok(SessionEvent::Utterance { turn, pcm, forced }) => {
+                    elevated_level = state.adaptive_delivery && level_tracker.observe(&pcm);
                     utterance_ended = Some((turn, std::time::Instant::now()));
                     first_reply = true;
                     // Stop forwarding partial results. A running blocking model
@@ -1317,6 +1341,8 @@ async fn realtime_loop(
             utterance_ended = None;
             first_reply = true;
             muted_turn = None;
+            delivery_speed = 1.0;
+            elevated_level = false;
             // Replace the entire queue on a new turn so obsolete segments cannot
             // occupy capacity while a previous blocking inference finishes.
             let (new_tx, new_rx) = tokio::sync::mpsc::channel(8);
@@ -1368,6 +1394,7 @@ struct HttpReplyProvider {
     endpoint: reqwest::Url,
     model: String,
     api_key: Option<String>,
+    adaptive_delivery: bool,
 }
 
 impl HttpReplyProvider {
@@ -1385,7 +1412,7 @@ impl HttpReplyProvider {
             .connect_timeout(Duration::from_secs(10))
             .timeout(Duration::from_secs(90))
             .build().map_err(|_| SwarError::Inference("LLM client initialization failed".into()))?;
-        Ok(Self { client, endpoint, model, api_key })
+        Ok(Self { client, endpoint, model, api_key, adaptive_delivery: adaptive::enabled_from_env()? })
     }
 }
 
@@ -1404,6 +1431,10 @@ impl swarai_core::pipeline::ReplyProvider for HttpReplyProvider {
             let mut changes = clock.subscribe();
             if *changes.borrow_and_update() != turn { return Ok(()); }
             let mut messages = Vec::new();
+            if self.adaptive_delivery {
+                let style = adaptive::select(user);
+                messages.push(serde_json::json!({"role":"system","content":format!("You are a voice assistant. {} Use normal spoken text, not emotion labels or stage directions. Never claim to know the caller's feelings.", style.instruction())}));
+            }
             for entry in history.entries() {
                 messages.push(serde_json::json!({"role":"user","content":entry.user}));
                 messages.push(serde_json::json!({"role":"assistant","content":entry.assistant}));
@@ -1486,12 +1517,12 @@ impl Drop for AbortOnDrop {
 async fn session_tts_worker(
     state: AppState,
     clock: swarai_core::pipeline::TurnClock,
-    mut jobs: tokio::sync::mpsc::Receiver<(u64, String, std::time::Instant)>,
+    mut jobs: tokio::sync::mpsc::Receiver<(u64, String, std::time::Instant, f32)>,
     output: tokio::sync::mpsc::Sender<(u64, Result<Vec<u8>, &'static str>, u64, u64)>,
     voice: &'static str,
     language: Option<&'static str>,
 ) {
-    while let Some((turn, text, queued_at)) = jobs.recv().await {
+    while let Some((turn, text, queued_at, speed)) = jobs.recv().await {
         if !clock.is_current(turn) { continue; }
         let mut queue_ms = queued_at.elapsed().as_millis() as u64;
         let mut synthesis_ms = 0;
@@ -1528,7 +1559,7 @@ async fn session_tts_worker(
             let started = std::time::Instant::now();
             let result = tokio::task::spawn_blocking(move || {
                 let _permit = permit;
-                engine.synthesize_wav(&text, language, voice)
+                engine.synthesize_wav_at_speed(&text, language, voice, speed)
             }).await;
             synthesis_ms = started.elapsed().as_millis() as u64;
             match result {
@@ -1758,7 +1789,7 @@ async fn voices(State(state): State<AppState>) -> Response {
                 None => voice.name,
             };
             let name = match (engine.voice_engine(voice.id), voice.id) { ("kokoro", "charvi") => format!("{name} (Kokoro Alpha)"), ("kokoro", "satvik") => format!("{name} (Kokoro Omega)"), ("kokoro", "kokoro_beta") => format!("{name} (hf_beta)"), ("indic", "charvi") => format!("{name} (Indic female)"), ("indic", "satvik") => format!("{name} (Indic male)"), _ => name.to_owned() };
-            available.push(serde_json::json!({"id":voice.id,"name":name,"gender":voice.gender,"languages":voice.languages,"quality_status":voice.quality_status,"engine":engine.voice_engine(voice.id)}));
+            available.push(serde_json::json!({"id":voice.id,"name":name,"gender":voice.gender,"languages":voice.languages,"quality_status":voice.quality_status,"engine":engine.voice_engine(voice.id),"speed_supported":engine.supports_speed(voice.id)}));
         }
     }
     Json(serde_json::json!({"voices":available,"engine_configured":state.mithi.is_some(),"production_approved":false})).into_response()

@@ -46,7 +46,9 @@ impl Advanced {
 }
 
 pub(crate) async fn capabilities(State(state): State<AppState>) -> Json<serde_json::Value> {
-    Json(state.advanced.capabilities())
+    let mut capabilities = state.advanced.capabilities();
+    capabilities["adaptive_delivery"] = serde_json::json!({"enabled":state.adaptive_delivery,"emotion_recognition":false,"voice_identity_preserved":true,"context_fields":["delivery_context","speed"]});
+    Json(capabilities)
 }
 
 pub(crate) async fn native_stt(
