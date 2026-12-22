@@ -32,7 +32,9 @@ JSON request:
 }
 ```
 
-A successful response is a WAV byte stream with `Content-Type: audio/wav`. The current experimental Mithi Tiny adapter accepts `hi` or `en` and voices `satvik` or `charvi`.
+A successful response is a WAV byte stream with `Content-Type: audio/wav`. The current experimental Mithi Tiny adapter accepts `hi` or `en` and voices `satvik`, `charvi`, or `kavi_deep`.
+
+`kavi_deep` uses the Satvik model voice with a two-semitone pitch reduction through WAV playback-rate adjustment. Speech is approximately 12% slower. It requires no additional weights and is an experimental profile. The returned WAV sample rate differs from the base voice. Select Kavi Deep in Studio or send `"voice": "kavi_deep"` in the JSON request. Listen to Hindi and Indian English samples before production use.
 
 ## Speech to text
 
