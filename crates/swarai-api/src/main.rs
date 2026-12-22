@@ -12,7 +12,7 @@ use swarai_core::{
     validate_pcm_wav, LanguageMode, RecognitionOptions, SpeechRecognizer, SwarError,
     Transcription,
 };
-use swarai_models::{MithiTiny, WhisperRecognizer, WhisperServerConfig};
+use swarai_models::{is_supported_tts_voice, MithiTiny, WhisperRecognizer, WhisperServerConfig};
 use tokio::sync::Semaphore;
 
 const MAX_AUDIO_BYTES: usize = 25 * 1024 * 1024;
@@ -105,11 +105,11 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
             "language must be hi or en.",
         );
     }
-    if !matches!(request.voice.as_str(), "charvi" | "satvik") {
+    if !is_supported_tts_voice(&request.voice) {
         return error_response(
             StatusCode::BAD_REQUEST,
             "invalid_voice",
-            "voice must be charvi or satvik.",
+            "voice must be charvi, satvik, or kavi_deep.",
         );
     }
 
