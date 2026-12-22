@@ -73,7 +73,7 @@ async fn send_json(socket: &mut WebSocket, value: serde_json::Value) -> bool {
 }
 
 async fn native_loop(mut socket: WebSocket, state: AppState, _session: tokio::sync::OwnedSemaphorePermit) {
-    let Ok(Ok(permit)) = tokio::time::timeout(Duration::from_secs(10), state.inference_slots.clone().acquire_owned()).await else {
+    let Ok(Ok(permit)) = tokio::time::timeout(Duration::from_secs(10), state.stt_slots.clone().acquire_owned()).await else {
         let _ = send_json(&mut socket, serde_json::json!({"type":"error","code":"inference_busy"})).await;
         return;
     };
@@ -100,7 +100,7 @@ async fn native_loop(mut socket: WebSocket, state: AppState, _session: tokio::sy
             Message::Ping(_) | Message::Pong(_) => continue,
             _ => { let _ = send_json(&mut socket, serde_json::json!({"type":"error","code":"invalid_pcm"})).await; break; }
         };
-        let Ok(Ok(permit)) = tokio::time::timeout(Duration::from_secs(5), state.inference_slots.clone().acquire_owned()).await else {
+        let Ok(Ok(permit)) = tokio::time::timeout(Duration::from_secs(5), state.stt_slots.clone().acquire_owned()).await else {
             let _ = send_json(&mut socket, serde_json::json!({"type":"error","code":"inference_busy"})).await;
             break;
         };
@@ -139,7 +139,7 @@ pub(crate) async fn diarization(State(state): State<AppState>, request: Request)
     if validate_pcm_wav(&bytes, MAX_AUDIO_BYTES, MAX_AUDIO_DURATION_MS).is_err() {
         return error_response(StatusCode::BAD_REQUEST, "invalid_audio", "Expected a bounded PCM WAV recording.");
     }
-    let Ok(permit) = state.inference_slots.clone().try_acquire_owned() else {
+    let Ok(permit) = state.stt_slots.clone().try_acquire_owned() else {
         return error_response(StatusCode::TOO_MANY_REQUESTS, "inference_busy", "Retry after active speech inference.");
     };
     match tokio::task::spawn_blocking(move || {
