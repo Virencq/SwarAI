@@ -19,3 +19,29 @@ Use one TurnClock per session. Audio frames are mono PCM16, at most 200 ms; queu
 
 ## Tracking and incremental implementation
 GitHub issues #4 through #11 track P0–P7 individually. P0 primitives committed in a74e59c0; P1 partial: REST speech and recognition share a single inference permit. P2 partial: dependency-free energy VAD for 16 kHz mono PCM, 20 ms frames, 200 ms pre-roll, 60 ms onset, 500 ms end silence, 15 s hard utterance bound. The detector is not yet wired to a live transport. Build and runtime verification pending. Existing TTS worker remains Python-based; native orchestration does not imply native inference.
+
+## Latency and CPU scheduling
+
+Conversation and HTTP inference use one STT slot and one TTS slot. The
+stages can overlap. Native STT and diarization share the STT slot. Each model
+worker remains serialized. Start with two threads per worker on the factory
+CPU and measure sustained load before increasing concurrency.
+
+TTS is prewarmed at startup by default when configured. Set
+SWARAI_TTS_WARM_VOICE and SWARAI_TTS_WARM_LANGUAGE (charvi and en by default)
+to match the most-used voice and language. Set SWARAI_TTS_PREWARM=false to
+skip the startup synthesis. Prewarming failure prevents startup so that a
+misconfigured model is visible immediately. Changing language or selecting
+an alternate engine can still require a reload. An explicitly configured
+SWARAI_TTS_IDLE_SECS can also unload the worker.
+
+The default API endpoint silence is 20 frames (400 ms). Set
+SWARAI_VAD_END_FRAMES to 25 for 500 ms if natural pauses are being cut off.
+The first spoken segment prefers a short clause, then later segments use
+the normal size. Synthesis is still buffered per segment; native incremental
+TTS and native streaming STT in the conversation path remain separate work.
+
+Use /v1/metrics/latency for queue, synthesis, STT and first-audio timings.
+Endpoint-to-first-audio starts after VAD endpointing and excludes client
+playback and the preceding silence window. Resource counters report API
+process memory only, so measure Python workers separately.
