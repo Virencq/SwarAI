@@ -1,6 +1,6 @@
 # Adaptive conversational delivery (preview)
 
-An optional CPU-only controller adjusts response delivery from explicit
+A CPU-only controller adjusts response delivery from explicit
 English, Hindi and Hinglish conversational cues. It is not emotion
 recognition and does not infer feelings, age, gender, or speaker identities.
 No ML model, additional inference request, audio log, or sentiment database
@@ -44,3 +44,14 @@ Disable by setting SWARAI_ADAPTIVE_DELIVERY=false and restarting.
 This is a deterministic preview, not a validated emotion classifier or
 expressive TTS model. Compare quality, first-audio latency, speech pace
 and interrupted turns on actual calls before enabling widely.
+
+## Explicit delivery presets
+
+Automatic delivery is enabled by default. Set SWARAI_ADAPTIVE_DELIVERY=false
+to disable automatic selection and LLM instructions. Explicit speech presets
+remain available via the optional delivery_style field: neutral, calm, clear,
+concise, warm, or empathetic. Studio also exposes this selector. An explicit
+speed overrides the preset, which overrides automatic context selection.
+Kokoro and Indic apply the preset as a native speed adjustment. Voices without
+speed support retain their normal pace. These presets do not add trained
+emotional intonation. No extra model or inference request is needed.
