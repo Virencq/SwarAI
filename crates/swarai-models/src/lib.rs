@@ -7,7 +7,7 @@ use std::{
     io::{BufRead, BufReader, Read, Write},
     path::PathBuf,
     process::{Child, ChildStdin, ChildStdout, Command, Stdio},
-    sync::{mpsc, Arc, Mutex},
+    sync::{mpsc, Arc, Mutex, atomic::{AtomicBool, Ordering}},
     net::{SocketAddr, TcpStream},
     thread,
     time::{Duration, Instant},
@@ -36,6 +36,8 @@ pub enum ModelError {
     ProcessFailed(String),
     #[error("Speech worker request timed out after {0} seconds")]
     Timeout(u64),
+    #[error("Speech synthesis cancelled")]
+    Cancelled,
     #[error("Speech worker returned an invalid response")]
     InvalidResponse,
     #[error("Speech runtime did not produce a WAV file")]
@@ -87,6 +89,14 @@ impl Worker {
         timeout_secs: u64,
         mode: Option<&str>,
     ) -> Result<Self, ModelError> {
+        Self::start_cancellable(python, script, model_dir, threads, timeout_secs, mode, None)
+    }
+
+    fn start_cancellable(
+        python: &PathBuf, script: &PathBuf, model_dir: &PathBuf, threads: usize,
+        timeout_secs: u64, mode: Option<&str>, cancel: Option<&AtomicBool>,
+    ) -> Result<Self, ModelError> {
+        if cancel.is_some_and(|c| c.load(Ordering::Relaxed)) { return Err(ModelError::Cancelled); }
         if !script.is_file() || (mode.is_none() && !model_dir.join("run.py").is_file()) {
             return Err(ModelError::NotConfigured);
         }
@@ -139,16 +149,7 @@ impl Worker {
         // Child does not kill itself when dropped, so explicitly reap it on all
         // error paths (including malformed JSON and an early worker exit).
         let readiness = (|| {
-            let handshake = match worker.responses.recv_timeout(worker.timeout) {
-                Ok(Ok(line)) => line,
-                Ok(Err(error)) => return Err(ModelError::ProcessFailed(error)),
-                Err(mpsc::RecvTimeoutError::Timeout) => {
-                    return Err(ModelError::Timeout(worker.timeout_secs));
-                }
-                Err(mpsc::RecvTimeoutError::Disconnected) => {
-                    return Err(ModelError::ProcessFailed("worker exited before readiness".into()));
-                }
-            };
+            let handshake = worker.receive(cancel)?;
             let response: WorkerResponse =
                 serde_json::from_str(&handshake).map_err(|_| ModelError::InvalidResponse)?;
             if !response.ready {
@@ -172,7 +173,36 @@ impl Worker {
         Ok(worker)
     }
 
+    fn receive(&mut self, cancel: Option<&AtomicBool>) -> Result<String, ModelError> {
+        let deadline = Instant::now() + self.timeout;
+        loop {
+            if cancel.is_some_and(|c| c.load(Ordering::Relaxed)) {
+                return Err(ModelError::Cancelled);
+            }
+            let remaining = deadline.saturating_duration_since(Instant::now());
+            if remaining.is_zero() {
+                let _ = self.child.kill();
+                let _ = self.child.wait();
+                return Err(ModelError::Timeout(self.timeout_secs));
+            }
+            let wait = if cancel.is_some() { remaining.min(Duration::from_millis(25)) } else { remaining };
+            match self.responses.recv_timeout(wait) {
+                Ok(Ok(line)) => return Ok(line),
+                Ok(Err(error)) => return Err(ModelError::ProcessFailed(error)),
+                Err(mpsc::RecvTimeoutError::Timeout) => continue,
+                Err(mpsc::RecvTimeoutError::Disconnected) => {
+                    return Err(ModelError::ProcessFailed("worker response reader stopped".into()));
+                }
+            }
+        }
+    }
+
     fn request(&mut self, request: &impl Serialize) -> Result<WorkerResponse, ModelError> {
+        self.request_cancellable(request, None)
+    }
+
+    fn request_cancellable(&mut self, request: &impl Serialize, cancel: Option<&AtomicBool>) -> Result<WorkerResponse, ModelError> {
+        if cancel.is_some_and(|c| c.load(Ordering::Relaxed)) { return Err(ModelError::Cancelled); }
         if let Some(status) = self.child.try_wait()? {
             return Err(ModelError::ProcessFailed(format!("worker exited: {status}")));
         }
@@ -180,19 +210,7 @@ impl Worker {
         self.input.write_all(&line)?;
         self.input.write_all(b"\n")?;
         self.input.flush()?;
-
-        let response_line = match self.responses.recv_timeout(self.timeout) {
-            Ok(Ok(line)) => line,
-            Ok(Err(error)) => return Err(ModelError::ProcessFailed(error)),
-            Err(mpsc::RecvTimeoutError::Timeout) => {
-                let _ = self.child.kill();
-                let _ = self.child.wait();
-                return Err(ModelError::Timeout(self.timeout_secs));
-            }
-            Err(mpsc::RecvTimeoutError::Disconnected) => {
-                return Err(ModelError::ProcessFailed("worker response reader stopped".into()));
-            }
-        };
+        let response_line = self.receive(cancel)?;
         let response: WorkerResponse =
             serde_json::from_str(&response_line).map_err(|_| ModelError::InvalidResponse)?;
         if !response.ok {
@@ -520,12 +538,16 @@ impl MithiTiny {
                 Ok(Some(Self { model_dir: cfg.model_dir, python: cfg.python, worker_script: cfg.script,
                     threads: cfg.threads, timeout_secs: cfg.timeout, mode: Some("indic"), worker: Arc::new(Mutex::new(None)), kokoro_beta: None }))
             }
+            Ok("mithi-edge") => Self::edge_from_env().map(Some),
             Ok("mithi") | Err(std::env::VarError::NotPresent) => Self::from_env_checked(),
-            _ => Err(ModelError::InvalidConfiguration("SWARAI_TTS_ENGINE must be mithi, kokoro or indic".into())),
+            _ => Err(ModelError::InvalidConfiguration("SWARAI_TTS_ENGINE must be mithi-edge, mithi, kokoro or indic".into())),
         }?;
         match std::env::var("SWARAI_KOKORO_BETA_ENABLED").as_deref() {
             Ok("true") => {
                 let engine = selected.as_mut().ok_or(ModelError::NotConfigured)?;
+                if engine.mode == Some("mithi-edge") {
+                    return Err(ModelError::InvalidConfiguration("mithi-edge uses one resident TTS model; set SWARAI_KOKORO_BETA_ENABLED=false".into()));
+                }
                 if engine.mode != Some("kokoro") {
                     engine.kokoro_beta = Some(SherpaConfig::kokoro_from_env()?);
                 }
@@ -534,6 +556,49 @@ impl MithiTiny {
             _ => return Err(ModelError::InvalidConfiguration("SWARAI_KOKORO_BETA_ENABLED must be true or false".into())),
         }
         Ok(selected)
+    }
+
+    /// Edge is the sole active TTS model when selected. The legacy engines
+    /// remain selectable at startup; no alternate worker is attached.
+    fn edge_from_env() -> Result<Self, ModelError> {
+        let required = |name: &str| std::env::var_os(name).map(PathBuf::from)
+            .ok_or_else(|| ModelError::InvalidConfiguration(format!("{name} is required")));
+        let model_dir = required("SWARAI_EDGE_DIR")?;
+        let python = required("SWARAI_EDGE_PYTHON")?;
+        let manifest = required("SWARAI_EDGE_MANIFEST")?;
+        let worker_script = std::env::var_os("SWARAI_EDGE_WORKER").map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from("runtime/mithi_edge_worker.py"));
+        if !model_dir.is_dir() || !python.is_file() || !worker_script.is_file() {
+            return Err(ModelError::InvalidConfiguration("Invalid Mithi Edge runtime path".into()));
+        }
+        let verified = verify_file_manifest(&model_dir, &manifest, "SWARAI_EDGE_MANIFEST")?;
+        for file in ["run.py", "config.json", "LICENSE"] {
+            if !verified.contains(file) {
+                return Err(ModelError::InvalidConfiguration(format!("Edge manifest missing {file}")));
+            }
+        }
+        if !verified.iter().any(|file| file.ends_with(".safetensors")) {
+            return Err(ModelError::InvalidConfiguration("Edge manifest contains no model weights".into()));
+        }
+        let threads = parse_bounded_env("SWARAI_TTS_THREADS", 2, 1, 4)? as usize;
+        let timeout_secs = parse_bounded_env("SWARAI_TTS_TIMEOUT_SECS", 120, 5, 600)?;
+        Ok(Self { model_dir, mode: Some("mithi-edge"), python, worker_script, threads, timeout_secs,
+            worker: Arc::new(Mutex::new(None)), kokoro_beta: None })
+    }
+
+    pub fn supported_languages(&self, voice: &str) -> &'static [&'static str] {
+        match self.voice_engine(voice) {
+            "mithi-edge" => swarai_core::language::EDGE_LANGUAGES,
+            "kokoro" => &["en"], // Kokoro checkpoint is not Hindi-trained.
+            _ => &["hi", "en"],
+        }
+    }
+
+    pub fn supports_language(&self, language: &str, voice: &str) -> bool {
+        // Preserve the old direct Kokoro adapter contract; the API explicitly
+        // rejects unsupported multilingual routes before invoking it.
+        if self.voice_engine(voice) == "kokoro" { return matches!(language, "hi" | "en"); }
+        self.supported_languages(voice).contains(&language)
     }
 
     pub fn engine_name(&self) -> &'static str { self.mode.unwrap_or("mithi") }
@@ -583,13 +648,18 @@ impl MithiTiny {
     }
 
     pub fn synthesize_wav_at_speed(&self, text: &str, language: &str, voice: &str, speed: f32) -> Result<Vec<u8>, ModelError> {
+        self.synthesize_wav_cancellable(text, language, voice, speed, None)
+    }
+
+    pub fn synthesize_wav_cancellable(&self, text: &str, language: &str, voice: &str, speed: f32, cancel: Option<&AtomicBool>) -> Result<Vec<u8>, ModelError> {
+        if cancel.is_some_and(|c| c.load(Ordering::Relaxed)) { return Err(ModelError::Cancelled); }
         if !(0.85..=1.15).contains(&speed) || (speed != 1.0 && !self.supports_speed(voice)) {
             return Err(ModelError::InvalidConfiguration("Voice does not support the requested speed".into()));
         }
         if text.trim().is_empty() || text.chars().count() > 4000 {
             return Err(ModelError::InvalidText);
         }
-        if !matches!(language, "hi" | "en") {
+        if !self.supports_language(language, voice) {
             return Err(ModelError::InvalidLanguage(language.to_owned()));
         }
         if !self.supports_voice(voice) {
@@ -619,22 +689,26 @@ impl MithiTiny {
                 }
             }
             if guard.is_none() {
-                *guard = Some(Worker::start(
-                    python, script, model_dir, threads, timeout, mode,
+                *guard = Some(Worker::start_cancellable(
+                    python, script, model_dir, threads, timeout, mode, cancel,
                 )?);
             }
-            guard.as_mut().expect("worker initialized").request(&request).map(|_| ())
+            let result = guard.as_mut().expect("worker initialized").request_cancellable(&request, cancel).map(|_| ());
+            if result.is_err() { *guard = None; } // reap while holding the lock
+            result
         })();
 
         if let Err(error) = result {
             let _ = std::fs::remove_dir_all(&output_dir);
-            if let Ok(mut guard) = self.worker.lock() {
-                *guard = None;
-            }
             return Err(error);
         }
 
-        let audio = std::fs::read(&output_path);
+        let audio = std::fs::metadata(&output_path).and_then(|meta| {
+            if meta.len() > 25 * 1024 * 1024 {
+                return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "oversize TTS output"));
+            }
+            std::fs::read(&output_path)
+        });
         let _ = std::fs::remove_dir_all(&output_dir);
         let audio = audio.map_err(|_| ModelError::MissingOutput)?;
         validate_tts_wav(&audio)?;
@@ -1507,7 +1581,10 @@ impl SpeechRecognizer for SherpaRecognizer {
             }
         })();
         let _ = std::fs::remove_dir_all(dir);
-        Ok(Transcription { text: result?, segments: Vec::new(), language: if self.config.mode == "zipformer" { Some("en".into()) } else { None },
+        let text = result?;
+        let language = if self.config.mode == "zipformer" { Some("en".into()) }
+            else { swarai_core::language::transcript_language(&text).map(str::to_owned) };
+        Ok(Transcription { text, segments: Vec::new(), language,
             duration_ms: Some(metadata.duration_ms), model: Some(format!("sherpa-{}", self.config.mode)) })
     }
 }

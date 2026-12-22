@@ -9,6 +9,7 @@ axum = { workspace = true, features = ["ws", "multipart"] }
 serde.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
+tokio-stream = "0.1"
 swarai-core = { path = "../swarai-core" }
 swarai-models = { path = "../swarai-models" }
 

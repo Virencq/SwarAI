@@ -164,3 +164,13 @@ See [Indic Tiny ONNX local evaluation](docs/INDIC_PREVIEW.md). The existing engi
 ## Audio API compatibility and lifecycle
 
 The active preview provides multipart WAV transcription, WAV/PCM speech, configured-model discovery, HTTP timing and opt-in idle TTS offloading. See [Audio API](docs/AUDIO_API.md). The HTTP paths are final-only; realtime partial recognition remains a separate WebSocket feature.
+
+## Single-model multilingual phone profile
+
+For AgentOS, use the optional CPU-first **Mithi Edge + Sherpa Omnilingual**
+profile. It keeps one TTS checkpoint and one selected STT checkpoint
+resident; Kokoro remains available for rollback. Eleven upstream-supported
+speech languages, mixed-script routing, bounded PCM streaming, cancellation,
+model discovery and per-language metrics are implemented. Actual voice
+quality, target-host latency and CPU/RAM require tests with model weights.
+See [install, API, benchmark and rollback](docs/MULTILINGUAL_TTS.md).

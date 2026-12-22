@@ -1,6 +1,7 @@
 mod identity;
 mod advanced;
 mod adaptive;
+mod tts_runtime;
 use axum::{
     body::Bytes,
     extract::{DefaultBodyLimit, FromRequest, Multipart, Path, Query, Request, State},
@@ -37,6 +38,7 @@ struct AppState {
     browser_tickets: Arc<std::sync::Mutex<BrowserTickets>>,
     llm: Option<Arc<dyn swarai_core::pipeline::ReplyProvider>>,
     metrics: Arc<RuntimeMetrics>,
+    tts_metrics: Arc<tts_runtime::TtsMetrics>,
     identity: Option<Arc<std::sync::Mutex<rusqlite::Connection>>>,
 }
 
@@ -46,6 +48,8 @@ struct HealthResponse {
     service: &'static str,
     version: &'static str,
     tts_configured: bool,
+    tts_loaded: Option<bool>,
+    tts_languages: Vec<&'static str>,
     stt_configured: bool,
     tts_engine: &'static str,
     stt_engine: &'static str,
@@ -65,6 +69,8 @@ struct SpeechRequest {
     response_format: Option<String>,
     speed: Option<f32>,
     sample_rate: Option<u32>,
+    #[serde(default)]
+    stream: bool,
     // Optional caller-provided previous customer transcript, never persisted.
     delivery_context: Option<String>,
     // Optional explicit delivery preset; native support varies by voice.
@@ -105,7 +111,22 @@ fn wav_to_pcm24(wav: &[u8], rate: u32) -> Result<Vec<u8>, SwarError> {
         let fraction = (position % u64::from(rate)) as i64;
         let a = sample(first.min(frames - 1));
         let b = sample((first + 1).min(frames - 1));
-        let value = (a * (i64::from(rate) - fraction) + b * fraction) / i64::from(rate);
+        let value = if rate < meta.sample_rate_hz {
+            // Weighted box-filter downsampling avoids the worst aliasing of
+            // simply dropping 2 of every 3 samples at telephone rates.
+            let end = position + u64::from(meta.sample_rate_hz);
+            let mut cursor = position;
+            let mut total = 0i64;
+            while cursor < end {
+                let frame = cursor / u64::from(rate);
+                let next = ((frame+1)*u64::from(rate)).min(end);
+                total += sample((frame as usize).min(frames-1)) * (next-cursor) as i64;
+                cursor = next;
+            }
+            total / i64::from(meta.sample_rate_hz)
+        } else {
+            (a * (i64::from(rate) - fraction) + b * fraction) / i64::from(rate)
+        };
         pcm.extend_from_slice(&(value as i16).to_le_bytes());
     }
     Ok(pcm)
@@ -139,13 +160,17 @@ async fn audio_models(State(state): State<AppState>) -> Json<serde_json::Value> 
     if let Some(engine) = &state.mithi {
         data.push(serde_json::json!({"id":TTS_MODEL,"task":"text-to-speech",
             "engine":engine.engine_name(),"loaded":engine.worker_loaded(),
-            "languages":["en","hi"],"formats":["wav","pcm"],"native_streaming":false}));
+            "languages":engine.supported_languages("charvi"),"formats":["wav","pcm"],"native_streaming":false,
+            "phrase_streaming_pcm":true,"single_checkpoint":engine.engine_name()=="mithi-edge"}));
     }
     if state.recognizer.is_some() {
         let zipformer = state.stt_engine == "zipformer";
         data.push(serde_json::json!({"id":STT_MODEL,"task":"automatic-speech-recognition",
             "engine":state.stt_engine,"loaded":null,
-            "languages":if zipformer { vec!["en"] } else { vec!["en","hi"] },
+            "languages":if zipformer { vec!["en"] } else if state.stt_engine == "omnilingual" {
+                swarai_core::language::EDGE_LANGUAGES.to_vec()
+            } else { vec!["en","hi"] },
+            "language_detection":if state.stt_engine == "omnilingual" {"transcript_script_heuristic"} else {"provider"},
             "formats":["json","text","verbose_json"],"native_http_streaming":false,
             "vocabulary_hint_supported":state.stt_engine=="whisper"}));
     }
@@ -158,6 +183,9 @@ fn openai_speech_accepts_input_and_pcm() {
     assert_eq!(request.text,"Hello");
     assert_eq!(request.response_format.as_deref(),Some("pcm"));
     assert!(request.language.is_none());
+    assert!(!request.stream);
+    let streaming: SpeechRequest = serde_json::from_value(serde_json::json!({"input":"வணக்கம்","language":"ta","response_format":"pcm","sample_rate":8000,"stream":true})).unwrap();
+    assert!(streaming.stream);
     let wav = utterance_wav(&vec![1000;16000]);
     let pcm = wav_to_pcm24(&wav,24000).unwrap();
     assert_eq!(pcm.len(),48000);
@@ -236,6 +264,8 @@ async fn health(State(state): State<AppState>) -> Json<HealthResponse> {
         service: "swarai-api",
         version: env!("CARGO_PKG_VERSION"),
         tts_configured: state.mithi.is_some(),
+        tts_loaded: state.mithi.as_ref().and_then(|e| e.worker_loaded()),
+        tts_languages: state.mithi.as_ref().map(|e|e.supported_languages("charvi").to_vec()).unwrap_or_default(),
         stt_configured: state.recognizer.is_some(),
         tts_engine: state.mithi.as_ref().map_or("disabled", |e| e.engine_name()),
         stt_engine: state.stt_engine,
@@ -256,7 +286,8 @@ async fn readiness(State(state): State<AppState>) -> Response {
         ),
         None => false,
     };
-    let ready = readiness_gate(state.mithi.is_some(), state.recognizer.is_some(), database_ready);
+    let model_ready = state.mithi.as_ref().is_some_and(|e| e.engine_name() != "mithi-edge" || e.worker_loaded() != Some(false));
+    let ready = readiness_gate(model_ready, state.recognizer.is_some(), database_ready);
     let status = if ready { StatusCode::OK } else { StatusCode::SERVICE_UNAVAILABLE };
     (status, Json(serde_json::json!({"status": if ready {"ready"} else {"not_ready"}}))).into_response()
 }
@@ -301,6 +332,7 @@ mod release_guard_tests {
 }
 
 async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest>) -> Response {
+    let started = std::time::Instant::now();
     if request.text.trim().is_empty() || request.text.chars().count() > 4000 {
         return error_response(
             StatusCode::BAD_REQUEST,
@@ -329,16 +361,8 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
     if !(8000..=48000).contains(&rate) || (format == "wav" && request.sample_rate.is_some()) {
         return error_response(StatusCode::BAD_REQUEST,"unsupported_sample_rate","PCM rate must be 8–48 kHz; WAV retains native rate.");
     }
-    let language = request.language.as_deref().unwrap_or_else(|| {
-        if request.model.is_none() { "hi" }
-        else if request.text.chars().any(|c| ('\u{0900}'..='\u{097f}').contains(&c)) { "hi" } else { "en" }
-    });
-    if !matches!(language, "hi" | "en") {
-        return error_response(
-            StatusCode::BAD_REQUEST,
-            "invalid_language",
-            "language must be hi or en.",
-        );
+    if request.stream && format != "pcm" {
+        return error_response(StatusCode::BAD_REQUEST,"unsupported_streaming_format","Streaming requires response_format=pcm.");
     }
     if !VOICE_CATALOG.iter().any(|voice| voice.id == request.voice) || state.mithi.as_ref().is_some_and(|engine| !engine.supports_voice(&request.voice)) {
         return error_response(
@@ -365,10 +389,14 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
         return error_response(
             StatusCode::SERVICE_UNAVAILABLE,
             "tts_not_configured",
-            "Configure a local TTS model (Mithi, Kokoro or Indic).",
+            "Configure a local TTS model (Mithi Edge, Mithi, Kokoro or Indic).",
         );
     };
 
+    let plan = match tts_runtime::route(&request.text, request.language.as_deref(), &engine, &request.voice, request.stream) {
+        Ok(plan) => plan,
+        Err(response) => return response,
+    };
     let style = explicit_style.unwrap_or_else(|| {
         if state.adaptive_delivery {
             request.delivery_context.as_deref().map(adaptive::select).unwrap_or_default()
@@ -390,37 +418,9 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
         }
     };
 
-    let text = request.text;
-    let language = language.to_owned();
-    let pcm = format == "pcm";
-    let voice = request.voice;
-    let started = std::time::Instant::now();
-    let metrics = state.metrics.clone();
-    let result = tokio::task::spawn_blocking(move || {
-        let _permit = permit;
-        let audio = engine.synthesize_wav_at_speed(&text, &language, &voice, speed)
-            .map_err(|error| SwarError::Inference(error.to_string()))?;
-        if pcm { wav_to_pcm24(&audio, rate) } else { Ok(audio) }
-    })
-    .await;
-
-    let elapsed = started.elapsed().as_millis() as u64;
-    metrics.observe(5, elapsed);
-    match result {
-        Ok(Ok(audio)) => Response::builder()
-            .status(StatusCode::OK)
-            .header(header::CONTENT_TYPE, if pcm { "application/octet-stream" } else { "audio/wav" })
-            .header(header::CACHE_CONTROL, "no-store")
-            .header("server-timing", format!("tts;dur={elapsed}"))
-            .header("x-swarai-speech-speed", speed.to_string())
-            .body(axum::body::Body::from(audio))
-            .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response()),
-        _ => error_response(
-            StatusCode::BAD_GATEWAY,
-            "tts_failed",
-            "Local speech synthesis failed. Check the model runtime logs.",
-        ),
-    }
+    tts_runtime::SynthesisJob { engine, plan, voice: request.voice, speed,
+        pcm: format == "pcm", rate, streaming: request.stream, permit,
+        stats: state.tts_metrics, metrics: state.metrics, started }.respond().await
 }
 
 /// Accepts raw PCM WAV and OpenAI-style multipart WAV without added codecs.
@@ -718,7 +718,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     // Validate once before model initialization and fail fast on bad settings.
     swarai_core::vad::EndpointDetector::with_config(vad_config)?;
-    let stt_choice = env::var("SWARAI_STT_ENGINE").unwrap_or_else(|_| "whisper".into());
+    let edge_selected = matches!(env::var("SWARAI_TTS_ENGINE").as_deref(), Ok("mithi-edge"));
+    if edge_selected && env::var_os("SWARAI_NATIVE_STT_DIR").is_some() {
+        return Err("Single-model profile cannot also load native Zipformer; remove SWARAI_NATIVE_STT_DIR".into());
+    }
+    let stt_choice = env::var("SWARAI_STT_ENGINE").unwrap_or_else(|_| if edge_selected {"omnilingual".into()} else {"whisper".into()});
     let stt_engine = match stt_choice.as_str() {
         "whisper" => "whisper", "zipformer" => "zipformer", "omnilingual" => "omnilingual",
         _ => return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, "SWARAI_STT_ENGINE must be whisper, zipformer or omnilingual").into()),
@@ -765,6 +769,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         vad_config,
         browser_tickets: Arc::new(std::sync::Mutex::new(BrowserTickets::default())),
         metrics: Arc::new(RuntimeMetrics::new()),
+        tts_metrics: Arc::new(tts_runtime::TtsMetrics::default()),
         mithi: MithiTiny::selected_from_env()?,
         stt_engine: if recognizer.is_some() { stt_engine } else { "disabled" },
         recognizer,
@@ -791,7 +796,20 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             _ => return Err("SWARAI_TTS_WARM_LANGUAGE must be en or hi".into()),
         };
         let started = std::time::Instant::now();
-        tokio::task::spawn_blocking(move || engine.synthesize_wav(phrase, &language, &voice)).await??;
+        tokio::task::spawn_blocking(move || {
+            engine.synthesize_wav(phrase, &language, &voice)?;
+            if engine.engine_name() == "mithi-edge" {
+                // Both voices and both core languages warm the same checkpoint.
+                for (lang, phrase) in [("en","Hello."),("hi","नमस्ते।")] {
+                    for selected in ["charvi","satvik"] {
+                        if lang != language || selected != voice {
+                            engine.synthesize_wav(phrase, lang, selected)?;
+                        }
+                    }
+                }
+            }
+            Ok::<(), swarai_models::ModelError>(())
+        }).await??;
         println!("SwarAI TTS prewarmed in {} ms", started.elapsed().as_millis());
     }
 
@@ -846,6 +864,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/v1/models", get(models))
         .route("/v1/models/{id}", get(model_detail))
         .route("/v1/audio/models", get(audio_models))
+        .route("/v1/audio/languages", get(tts_runtime::languages))
         .route("/v1/audio/voices", get(voices))
         .route("/v1/voices", get(voices))
         .route("/v1/admin/voices", get(admin_voices).post(admin_update_voice))
@@ -859,7 +878,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/webrtc", get(|| async { Html(include_str!("../../../web/webrtc.html")) }))
         .layer(DefaultBodyLimit::max(MAX_AUDIO_BYTES));
     // Experimental endpoint is disabled on non-loopback listeners.
-    let app = if address.ip().is_loopback() { app.route("/v1/realtime", get(realtime)).route("/v1/metrics/latency", get(latency_metrics)).route("/v1/metrics/resources", get(resource_metrics)) } else { app };
+    let app = if address.ip().is_loopback() { app.route("/v1/realtime", get(realtime)).route("/v1/metrics/latency", get(latency_metrics)).route("/v1/metrics/resources", get(resource_metrics)).route("/v1/metrics/tts", get(tts_runtime::metrics)) } else { app };
     let identity_auth = state.identity.clone();
     let ticket_state = state.browser_tickets.clone();
     let app = app.with_state(state);
@@ -1042,10 +1061,13 @@ fn realtime_voice_options(options: &RealtimeOptions) -> Result<(&'static str, Op
     let voice = VOICE_CATALOG.iter().find(|v| v.id == options.voice)
         .ok_or("invalid_voice")?.id;
     let language = match options.language.as_deref() {
-        None | Some("auto") => None,
-        Some("hi") => Some("hi"),
-        Some("en") => Some("en"),
-        _ => return Err("invalid_language"),
+        None => None,
+        Some(value) => match swarai_core::language::normalize(value) {
+            Some("auto") => None,
+            Some("hi-en") => Some("hi-en"),
+            Some(code) if swarai_core::language::EDGE_LANGUAGES.contains(&code) => Some(code),
+            _ => return Err("invalid_language"),
+        },
     };
     Ok((voice, language))
 }
@@ -1082,6 +1104,12 @@ async fn realtime(
     };
     if state.mithi.as_ref().is_some_and(|engine| !engine.supports_voice(voice)) {
         return error_response(StatusCode::BAD_REQUEST, "invalid_voice", "Voice unavailable for active engine.");
+    }
+    if let (Some(engine), Some(code)) = (&state.mithi, language) {
+        let supported = engine.supported_languages(voice);
+        if !(supported.contains(&code) || (code == "hi-en" && supported.contains(&"hi") && supported.contains(&"en"))) {
+            return error_response(StatusCode::BAD_REQUEST, "unsupported_language", "Voice cannot synthesize the selected language.");
+        }
     }
     if let Some(db) = state.identity.clone() {
         match tokio::task::spawn_blocking(move || {
@@ -1466,6 +1494,7 @@ impl swarai_core::pipeline::ReplyProvider for HttpReplyProvider {
             let mut changes = clock.subscribe();
             if *changes.borrow_and_update() != turn { return Ok(()); }
             let mut messages = Vec::new();
+            messages.push(serde_json::json!({"role":"system","content":"Answer briefly in the language of the latest caller message. Use native Indian script for Hindi, Tamil, Telugu, Kannada, Malayalam, Punjabi, Bengali, Marathi, Gujarati and Odia words; keep English words and product names in Latin script. Do not translate the caller to English or write regional speech in Romanized spelling. If needed, ask which supported language the caller prefers."}));
             if self.adaptive_delivery {
                 let style = adaptive::select(user);
                 messages.push(serde_json::json!({"role":"system","content":format!("You are a voice assistant. {} Use normal spoken text, not emotion labels or stage directions. Never claim to know the caller's feelings.", style.instruction())}));
@@ -1589,13 +1618,27 @@ async fn session_tts_worker(
                     Err(_) => break,
                 },
             };
-            let language = language.unwrap_or_else(|| if text.chars().any(|c| ('\u{0900}'..='\u{097f}').contains(&c)) { "hi" } else { "en" });
+            let plan = match tts_runtime::route(&text, language, &engine, voice, false) {
+                Ok(plan) => plan,
+                Err(_) => {
+                    drop(permit);
+                    if clock.is_current(turn) && output.send((turn, Err("unsupported_language"), queue_ms, 0)).await.is_err() { break; }
+                    continue;
+                }
+            };
             queue_ms = queued_at.elapsed().as_millis() as u64;
             let started = std::time::Instant::now();
-            let result = tokio::task::spawn_blocking(move || {
+            let guard = tts_runtime::CancelOnDrop::new();
+            let cancel = guard.0.clone();
+            let task = tokio::task::spawn_blocking(move || {
                 let _permit = permit;
-                engine.synthesize_wav_at_speed(&text, language, voice, speed)
-            }).await;
+                tts_runtime::render_complete(&engine, &plan, voice, speed, false, 24000, &cancel)
+            });
+            let result = tokio::select! {
+                biased;
+                _ = changes.changed() => { drop(guard); continue; },
+                result = task => result,
+            };
             synthesis_ms = started.elapsed().as_millis() as u64;
             match result {
                 Ok(Ok(wav)) if wav.len() <= 4 * 1024 * 1024 => Ok(wav),
@@ -1826,7 +1869,7 @@ async fn voices(State(state): State<AppState>) -> Response {
                 None => voice.name,
             };
             let name = match (engine.voice_engine(voice.id), voice.id) { ("kokoro", "charvi") => format!("{name} (Kokoro Alpha)"), ("kokoro", "satvik") => format!("{name} (Kokoro Omega)"), ("kokoro", "kokoro_beta") => format!("{name} (hf_beta)"), ("indic", "charvi") => format!("{name} (Indic female)"), ("indic", "satvik") => format!("{name} (Indic male)"), _ => name.to_owned() };
-            available.push(serde_json::json!({"id":voice.id,"name":name,"gender":voice.gender,"languages":voice.languages,"quality_status":voice.quality_status,"engine":engine.voice_engine(voice.id),"speed_supported":engine.supports_speed(voice.id)}));
+            available.push(serde_json::json!({"id":voice.id,"name":name,"gender":voice.gender,"languages":engine.supported_languages(voice.id),"quality_status":voice.quality_status,"engine":engine.voice_engine(voice.id),"speed_supported":engine.supports_speed(voice.id)}));
         }
     }
     Json(serde_json::json!({"voices":available,"engine_configured":state.mithi.is_some(),"production_approved":false})).into_response()
@@ -1900,7 +1943,7 @@ fn required_scope(method: &axum::http::Method, path: &str) -> Option<&'static st
         ("POST", "/v1/audio/transcriptions") | ("POST", "/v1/audio/diarization") => Some("transcription:write"),
         ("GET", "/v1/realtime/stt") | ("POST", "/v1/realtime/webrtc") => Some("realtime:connect"),
         ("GET", "/v1/realtime") | ("POST", "/v1/realtime/ticket") => Some("realtime:connect"),
-        ("GET", "/v1/voices") | ("GET", "/v1/audio/voices") => Some("speech:write"),
+        ("GET", "/v1/voices") | ("GET", "/v1/audio/voices") | ("GET", "/v1/audio/languages") => Some("speech:write"),
         ("GET", "/v1/models") | ("GET", "/v1/audio/models") | ("GET", "/v1/audio/capabilities") => Some("speech:write"),
         ("GET", path) if path.starts_with("/v1/models/") => Some("speech:write"),
         _ => None,
@@ -1918,7 +1961,7 @@ async fn tenant_auth(
     if !request.uri().path().starts_with("/v1/") || operator_authorized(request.headers()) || request.extensions().get::<BrowserTicketPrincipal>().is_some() {
         return next.run(request).await;
     }
-    if request.uri().path().starts_with("/v1/admin/") || matches!(request.uri().path(), "/v1/metrics/latency" | "/v1/metrics/resources") {
+    if request.uri().path().starts_with("/v1/admin/") || matches!(request.uri().path(), "/v1/metrics/latency" | "/v1/metrics/resources" | "/v1/metrics/tts") {
         let allowed = account_mutation_origin(request.headers());
         let token = account_bearer(request.headers());
         if allowed && let Some(token) = token {
@@ -1946,7 +1989,7 @@ async fn tenant_auth(
     // session for administrator endpoints or direct WebSocket upgrades.
     if request.headers().contains_key("x-swarai-studio-organization") {
         let permitted = matches!((request.method().as_str(), request.uri().path()),
-            ("GET", "/v1/voices") | ("POST", "/v1/audio/speech") |
+            ("GET", "/v1/voices") | ("GET", "/v1/audio/languages") | ("POST", "/v1/audio/speech") |
             ("POST", "/v1/audio/transcriptions") | ("POST", "/v1/realtime/ticket"));
         let organization_id = {
             let mut values = request.headers().get_all("x-swarai-studio-organization").iter();

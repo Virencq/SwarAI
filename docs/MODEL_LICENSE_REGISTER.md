@@ -39,3 +39,14 @@ Sources:
 - https://github.com/ggml-org/whisper.cpp/blob/master/models/README.md (model sizes and multilingual checkpoint distinction)
 - https://github.com/openai/whisper (multilingual recognition, language identification and MIT code/weights)
 - https://github.com/openai/whisper/blob/main/model-card.md (model limitations and need for domain-specific evaluation)
+
+### Single-model phone profile candidate (Mithi v1 Edge)
+
+- Model card: https://huggingface.co/Oomni/mithi-v1-edge (Apache-2.0 declared).
+- Published weights: 39 MB; 11 listed languages; two exposed built-in voices.
+- Runtime dependencies and voice provenance require commercial acceptance.
+- Installer pins the resolved revision and hashes each downloaded artifact;
+  no runtime downloads. No reference voice cloning is used.
+- IndicF5 (https://huggingface.co/ai4bharat/IndicF5) declares MIT with gated
+  access and explicit speaker-permission terms, and lacks English in its
+  supported language list. Not selected for a one-checkpoint profile.

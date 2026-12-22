@@ -9,6 +9,8 @@ New-Item -ItemType Directory -Path $state -Force | Out-Null
 # Shell settings override saved settings. Never source executable config files.
 $configFile = Join-Path $state 'startup.json'
 $settings = @(
+    'SWARAI_EDGE_DIR','SWARAI_EDGE_PYTHON','SWARAI_EDGE_WORKER','SWARAI_EDGE_MANIFEST',
+    'SWARAI_TTS_PREWARM','SWARAI_TTS_WARM_VOICE','SWARAI_TTS_WARM_LANGUAGE',
     'SWARAI_TTS_ENGINE','SWARAI_STT_ENGINE','SWARAI_KOKORO_BETA_ENABLED','SWARAI_KOKORO_DIR','SWARAI_INDIC_DIR','SWARAI_SHERPA_STT_DIR',
     'SWARAI_SHERPA_PYTHON','SWARAI_SHERPA_WORKER','SWARAI_SHERPA_THREADS','SWARAI_SHERPA_TIMEOUT_SECS',
     'SWARAI_NATIVE_STT_DIR','SWARAI_DIARIZATION_DIR','SWARAI_WEBRTC_ENABLED','SWARAI_WEBRTC_PYTHON','SWARAI_WEBRTC_WORKER',
@@ -88,8 +90,20 @@ if (Get-NetTCPConnection -LocalPort 8787 -State Listen -ErrorAction SilentlyCont
 }
 if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) { throw 'Cargo not found. Install or restore the existing Rust toolchain.' }
 if (-not $env:SWARAI_TTS_ENGINE) { $env:SWARAI_TTS_ENGINE = 'mithi' }
-if (-not $env:SWARAI_STT_ENGINE) { $env:SWARAI_STT_ENGINE = 'whisper' }
-if ($env:SWARAI_TTS_ENGINE -notin @('mithi','kokoro','indic') -or $env:SWARAI_STT_ENGINE -notin @('whisper','zipformer','omnilingual')) {
+if (-not $env:SWARAI_STT_ENGINE) {
+    $env:SWARAI_STT_ENGINE = if ($env:SWARAI_TTS_ENGINE -eq 'mithi-edge') { 'omnilingual' } else { 'whisper' }
+}
+if ($env:SWARAI_TTS_ENGINE -eq 'mithi-edge') {
+    # The single-model profile explicitly disables legacy parallel/alternate engines.
+    $env:SWARAI_KOKORO_BETA_ENABLED = 'false'
+    if ($env:SWARAI_NATIVE_STT_DIR) {
+        Write-Warning 'Single-model profile: disabling separate native Zipformer STT and its WebRTC bridge.'
+        Remove-Item Env:SWARAI_NATIVE_STT_DIR -ErrorAction SilentlyContinue
+        $env:SWARAI_WEBRTC_ENABLED = 'false'
+    }
+    $env:SWARAI_TTS_IDLE_SECS = '0'
+}
+if ($env:SWARAI_TTS_ENGINE -notin @('mithi-edge','mithi','kokoro','indic') -or $env:SWARAI_STT_ENGINE -notin @('whisper','zipformer','omnilingual')) {
     throw 'Invalid speech engine selection.'
 }
 if ($env:SWARAI_KOKORO_BETA_ENABLED -eq 'true' -or $env:SWARAI_TTS_ENGINE -in @('kokoro','indic') -or $env:SWARAI_STT_ENGINE -ne 'whisper' -or $env:SWARAI_NATIVE_STT_DIR -or $env:SWARAI_DIARIZATION_DIR) {
@@ -110,7 +124,18 @@ if ($env:SWARAI_KOKORO_BETA_ENABLED -eq 'true') {
     if (-not (Test-Path -LiteralPath (Join-Path $env:SWARAI_KOKORO_DIR 'model.int8.onnx') -PathType Leaf)) { throw 'Kokoro model missing. Run tools\install-sherpa.ps1 -OnlyTTS.' }
     Write-Host 'Additional TTS voice: Kokoro hf_beta (one shared, lazy-loaded TTS worker).'
 }
-if ($env:SWARAI_TTS_ENGINE -eq 'mithi') {
+if ($env:SWARAI_TTS_ENGINE -eq 'mithi-edge') {
+    if (-not $env:SWARAI_EDGE_DIR) { $env:SWARAI_EDGE_DIR = Join-Path $root 'models\mithi-edge' }
+    if (-not $env:SWARAI_EDGE_PYTHON) { $env:SWARAI_EDGE_PYTHON = Join-Path $root '.venv-edge\Scripts\python.exe' }
+    if (-not $env:SWARAI_EDGE_WORKER) { $env:SWARAI_EDGE_WORKER = Join-Path $root 'runtime\mithi_edge_worker.py' }
+    if (-not $env:SWARAI_EDGE_MANIFEST) { $env:SWARAI_EDGE_MANIFEST = Join-Path $env:SWARAI_EDGE_DIR 'swarai-manifest.json' }
+    foreach ($path in @($env:SWARAI_EDGE_PYTHON,$env:SWARAI_EDGE_WORKER,$env:SWARAI_EDGE_MANIFEST,(Join-Path $env:SWARAI_EDGE_DIR 'run.py'))) {
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Mithi Edge runtime missing: $path. Run tools\install-edge.ps1." }
+    }
+    & $env:SWARAI_EDGE_PYTHON -c 'import torch, transformers, sentencepiece, soundfile'
+    if ($LASTEXITCODE -ne 0) { throw 'Mithi Edge dependencies missing. Run tools\install-edge.ps1.' }
+    Write-Host 'TTS: one resident Mithi Edge multilingual CPU model (Charvi/Satvik).'
+} elseif ($env:SWARAI_TTS_ENGINE -eq 'mithi') {
 $python = $env:SWARAI_PYTHON
 if (-not $python) {
     $python = Join-Path $root '.venv312\Scripts\python.exe'

@@ -1,6 +1,6 @@
 # Audio API Contract
 
-This document describes the bounded local HTTP audio API. HTTP transcription and synthesis return final results; the separate realtime WebSocket supports provisional transcripts. See the active model catalog, and test inference on the target host.
+This document describes the bounded local HTTP audio API. HTTP transcription and default speech return final results; optional phrase-chunked PCM speech streams audio, and the separate realtime WebSocket supports provisional transcripts. See the active model catalog, and test inference on the target host.
 
 ## Health
 
@@ -121,9 +121,9 @@ weights or runs untrusted model code.
 ```
 
 Use WAV or headerless signed 16-bit little-endian mono PCM (default 24 kHz,
-optional 8–48 kHz). Speed is currently fixed at 1.0. If a model ID is supplied,
-omitting language chooses Hindi for Devanagari and English otherwise; this
-does not provide native Hinglish synthesis.
+optional 8–48 kHz). Speed depends on the selected voice. Omitting language
+uses script detection; mixed scripts use per-span synthesis, not native
+Hinglish. See the multilingual extension below.
 
 ### Transcription
 
@@ -152,3 +152,14 @@ idle TTS process after approximately five minutes, then lazily reload on the
 next request. Set 0 to disable offloading and avoid cold-start delays on calls.
 An active inference is never interrupted. STT model unloading is not yet
 implemented. Use Start-SwarAI.ps1 -SaveConfiguration only after testing.
+
+## Multilingual phone extension
+
+The selectable `mithi-edge` profile adds 11 configured languages and
+native/Latin mixed-script routing with one resident TTS model. Omitted
+language now invokes script detection; explicit languages can use ISO or
+common aliases, and unsupported languages fail rather than falling back.
+Optional `"stream":true` with `"response_format":"pcm"` streams bounded
+phrase audio at the requested sample rate. WAV and non-stream PCM remain
+available. See [multilingual deployment, errors, benchmarks and AgentOS
+compatibility](MULTILINGUAL_TTS.md) for limits and verified status.
