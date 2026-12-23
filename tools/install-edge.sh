@@ -6,6 +6,7 @@ compatible() {
     [ -x "$1" ] && "$1" -c 'import sys; sys.exit(0 if (3, 11) <= sys.version_info[:2] < (3, 13) and sys.maxsize > 2**32 else 1)'
 }
 p="$PWD/.venv-edge/bin/python"
+constraints="$PWD/tools/edge-constraints.txt"
 if ! compatible "$p"; then
     base=""
     for exe in python3.12 python3.11 python3; do
@@ -29,8 +30,12 @@ if ! compatible "$p"; then
 fi
 "$p" --version
 "$p" -m pip install --upgrade pip
-"$p" -m pip install 'torch>=2.4' --index-url https://download.pytorch.org/whl/cpu
-"$p" -m pip install 'transformers>=5.0' 'safetensors>=0.4' 'sentencepiece>=0.2' 'numpy>=1.26' 'soundfile>=0.12' 'misaki[en]>=0.9.4' 'espeakng-loader>=0.2.4' 'phonemizer-fork>=3.3.2' 'spacy>=3.8' 'num2words>=0.5' huggingface_hub
-"$p" -m spacy download en_core_web_sm
+"$p" -m pip install 'torch==2.9.1+cpu' --constraint "$constraints" --index-url https://download.pytorch.org/whl/cpu
+"$p" -m pip install --constraint "$constraints" 'transformers>=5.0' 'safetensors>=0.4' 'sentencepiece>=0.2' 'numpy>=1.26' 'soundfile>=0.12' 'misaki[en]>=0.9.4' 'espeakng-loader>=0.2.4' 'phonemizer-fork>=3.3.2' 'spacy>=3.8' 'num2words>=0.5' huggingface_hub
+# Check TorchScript compatibility before downloading the tokenizer.
+"$p" -c 'import torch; assert torch.__version__ == "2.9.1+cpu" and callable(getattr(torch.jit, "script", None)), torch.__version__; import spacy; print("Torch and spaCy imports OK:", torch.__version__)'
+PIP_CONSTRAINT="$constraints" "$p" -m spacy download en_core_web_sm
+"$p" -m pip check
+"$p" -c 'import torch, spacy; assert torch.__version__ == "2.9.1+cpu" and callable(getattr(torch.jit, "script", None)); spacy.load("en_core_web_sm"); print("English tokenizer ready")'
 "$p" tools/install_edge.py models/mithi-edge --revision "${1:-main}"
 "$p" -m pip freeze > .venv-edge/requirements.lock.txt

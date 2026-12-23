@@ -41,6 +41,8 @@ dependency and voice provenance before commercial release.
 
 Install 64-bit Python 3.12 (recommended) or 3.11 first. Misaki 0.9.4 is incompatible with Python 3.13. Check installed interpreters with `py -0p`. The installer chooses 3.12 before 3.11, validates the existing virtual environment, and preserves an incompatible `.venv-edge` directory under a timestamped backup name before recreating it. Once the new install succeeds, the backup can be deleted to reclaim space. Optional `-PythonExe C:\path\to\python.exe` selects an explicit compatible interpreter for creating the environment.
 
+Both installers use a shared CPU-only PyTorch 2.9.1 constraint. Newer unpinned builds can fail during English tokenizer setup with `AttributeError: module 'torch.jit' has no attribute 'script'` because spaCy's curated-transformers dependency needs that API. If this occurs in an otherwise compatible environment, pull the updated installer and rerun it; it replaces the incompatible PyTorch package without deleting the virtual environment or model files. The installer verifies TorchScript, spaCy import, dependency consistency, and tokenizer loading before model validation. The CPU wheel is available for the supported Python versions on Windows and Linux x86-64; other architectures are not covered by this pin.
+
 Stop the running SwarAI console with Ctrl+C. From the repository root:
 
 ```powershell
