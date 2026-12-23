@@ -39,6 +39,8 @@ dependency and voice provenance before commercial release.
 
 ## Native Windows installation
 
+Install 64-bit Python 3.12 (recommended) or 3.11 first. Misaki 0.9.4 is incompatible with Python 3.13. Check installed interpreters with `py -0p`. The installer chooses 3.12 before 3.11, validates the existing virtual environment, and preserves an incompatible `.venv-edge` directory under a timestamped backup name before recreating it. Once the new install succeeds, the backup can be deleted to reclaim space. Optional `-PythonExe C:\path\to\python.exe` selects an explicit compatible interpreter for creating the environment.
+
 Stop the running SwarAI console with Ctrl+C. From the repository root:
 
 ```powershell
@@ -62,6 +64,8 @@ operator key, and startup settings. After acceptance, stop and launch
 with `-RequireSTT -SaveConfiguration` to persist the profile.
 
 ## Linux CPU setup
+
+Install Python 3.12 or 3.11 and its venv package before running the installer.
 
 ```bash
 bash tools/install-edge.sh
