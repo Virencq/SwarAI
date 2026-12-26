@@ -5,16 +5,17 @@
 
 use std::{
     io::{BufRead, BufReader, Read, Write},
+    net::{SocketAddr, TcpStream},
     path::PathBuf,
     process::{Child, ChildStdin, ChildStdout, Command, Stdio},
-    sync::{mpsc, Arc, Mutex},
-    net::{SocketAddr, TcpStream},
+    sync::{Arc, Mutex, mpsc},
     thread,
     time::{Duration, Instant},
 };
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use swarai_core::SpeechRecognizer;
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -99,7 +100,9 @@ impl Worker {
             None => {
                 let _ = child.kill();
                 let _ = child.wait();
-                return Err(ModelError::ProcessFailed("worker stdout unavailable".into()));
+                return Err(ModelError::ProcessFailed(
+                    "worker stdout unavailable".into(),
+                ));
             }
         };
         let (sender, responses) = mpsc::channel();
@@ -132,19 +135,19 @@ impl Worker {
                     return Err(ModelError::Timeout(worker.timeout_secs));
                 }
                 Err(mpsc::RecvTimeoutError::Disconnected) => {
-                    return Err(ModelError::ProcessFailed("worker exited before readiness".into()));
+                    return Err(ModelError::ProcessFailed(
+                        "worker exited before readiness".into(),
+                    ));
                 }
             };
             let response: WorkerResponse =
                 serde_json::from_str(&handshake).map_err(|_| ModelError::InvalidResponse)?;
             if !response.ready {
-                return Err(ModelError::ProcessFailed(
-                    if response.error.is_empty() {
-                        "worker did not report ready".into()
-                    } else {
-                        response.error
-                    },
-                ));
+                return Err(ModelError::ProcessFailed(if response.error.is_empty() {
+                    "worker did not report ready".into()
+                } else {
+                    response.error
+                }));
             }
             Ok(())
         })();
@@ -159,9 +162,12 @@ impl Worker {
 
     fn synthesize(&mut self, request: &WorkerRequest<'_>) -> Result<(), ModelError> {
         if let Some(status) = self.child.try_wait()? {
-            return Err(ModelError::ProcessFailed(format!("worker exited: {status}")));
+            return Err(ModelError::ProcessFailed(format!(
+                "worker exited: {status}"
+            )));
         }
-        let line = serde_json::to_vec(request).map_err(|e| ModelError::ProcessFailed(e.to_string()))?;
+        let line =
+            serde_json::to_vec(request).map_err(|e| ModelError::ProcessFailed(e.to_string()))?;
         self.input.write_all(&line)?;
         self.input.write_all(b"\n")?;
         self.input.flush()?;
@@ -175,7 +181,9 @@ impl Worker {
                 return Err(ModelError::Timeout(self.timeout_secs));
             }
             Err(mpsc::RecvTimeoutError::Disconnected) => {
-                return Err(ModelError::ProcessFailed("worker response reader stopped".into()));
+                return Err(ModelError::ProcessFailed(
+                    "worker response reader stopped".into(),
+                ));
             }
         };
         let response: WorkerResponse =
@@ -204,7 +212,9 @@ fn read_bounded_worker_line<R: BufRead>(reader: &mut R) -> std::io::Result<Optio
 
         let newline = available.iter().position(|byte| *byte == b'\n');
         let available_count = newline.map_or(available.len(), |index| index + 1);
-        let remaining = MAX_WORKER_RESPONSE_BYTES.saturating_add(1).saturating_sub(bytes.len());
+        let remaining = MAX_WORKER_RESPONSE_BYTES
+            .saturating_add(1)
+            .saturating_sub(bytes.len());
         let take = available_count.min(remaining);
         bytes.extend_from_slice(&available[..take]);
         reader.consume(take);
@@ -267,14 +277,21 @@ fn deepen_pcm_wav(audio: &mut [u8]) -> Result<(), ModelError> {
         let size = u32::from_le_bytes(audio[offset + 4..offset + 8].try_into().unwrap()) as usize;
         let start = offset + 8;
         let end = start.checked_add(size).ok_or(ModelError::MissingOutput)?;
-        if end > audio.len() { return Err(ModelError::MissingOutput); }
+        if end > audio.len() {
+            return Err(ModelError::MissingOutput);
+        }
         if &audio[offset..offset + 4] == b"fmt " {
-            if size < 16 { return Err(ModelError::MissingOutput); }
+            if size < 16 {
+                return Err(ModelError::MissingOutput);
+            }
             let rate = u32::from_le_bytes(audio[start + 4..start + 8].try_into().unwrap());
-            let align = u16::from_le_bytes(audio[start + 12..start + 14].try_into().unwrap()) as u32;
+            let align =
+                u16::from_le_bytes(audio[start + 12..start + 14].try_into().unwrap()) as u32;
             // 2^(-2/12) gives a two-semitone reduction.
             let lowered = (rate as f64 * 0.890898718).round() as u32;
-            if lowered < 8000 || align == 0 { return Err(ModelError::MissingOutput); }
+            if lowered < 8000 || align == 0 {
+                return Err(ModelError::MissingOutput);
+            }
             audio[start + 4..start + 8].copy_from_slice(&lowered.to_le_bytes());
             audio[start + 8..start + 12].copy_from_slice(&(lowered * align).to_le_bytes());
             return validate_tts_wav(audio);
@@ -284,18 +301,24 @@ fn deepen_pcm_wav(audio: &mut [u8]) -> Result<(), ModelError> {
     Err(ModelError::MissingOutput)
 }
 
-/// Configuration for the local Mithi Tiny TTS model pack.
+/// Configuration for the local Mithi Tiny TTS model pack with a persistent worker pool.
 #[derive(Clone)]
 pub struct MithiTiny {
     model_dir: PathBuf,
     python: PathBuf,
     worker_script: PathBuf,
+    temp_dir: PathBuf,
     threads: usize,
     timeout_secs: u64,
-    worker: Arc<Mutex<Option<Worker>>>,
+    concurrency: usize,
+    workers: Arc<Vec<Mutex<Option<Worker>>>>,
+    next_slot: Arc<std::sync::atomic::AtomicUsize>,
 }
 
-fn validate_mithi_paths(model_dir: &std::path::Path, worker_script: &std::path::Path) -> Result<(), ModelError> {
+fn validate_mithi_paths(
+    model_dir: &std::path::Path,
+    worker_script: &std::path::Path,
+) -> Result<(), ModelError> {
     if !model_dir.join("run.py").is_file() {
         return Err(ModelError::InvalidConfiguration(
             "SWARAI_MITHI_DIR does not contain run.py".into(),
@@ -324,7 +347,11 @@ struct ModelManifestFile {
 /// Verify a bounded JSON manifest against files contained by the model directory.
 /// Paths must be relative and may not escape the canonical model root, including
 /// through symlinks. Hashing is streamed so large model files do not load in RAM.
-fn verify_file_manifest(root_dir: &std::path::Path, manifest_path: &std::path::Path, setting_name: &str) -> Result<std::collections::BTreeSet<String>, ModelError> {
+fn verify_file_manifest(
+    root_dir: &std::path::Path,
+    manifest_path: &std::path::Path,
+    setting_name: &str,
+) -> Result<std::collections::BTreeSet<String>, ModelError> {
     const MAX_MANIFEST_BYTES: u64 = 1_048_576;
     const MAX_MANIFEST_FILES: usize = 4096;
 
@@ -335,9 +362,9 @@ fn verify_file_manifest(root_dir: &std::path::Path, manifest_path: &std::path::P
         ModelError::InvalidConfiguration(format!("cannot read {setting_name}: {e}"))
     })?;
     if !metadata.is_file() || metadata.len() > MAX_MANIFEST_BYTES {
-        return Err(ModelError::InvalidConfiguration(
-            format!("{setting_name} must be a regular file no larger than 1 MiB"),
-        ));
+        return Err(ModelError::InvalidConfiguration(format!(
+            "{setting_name} must be a regular file no larger than 1 MiB"
+        )));
     }
     let bytes = std::fs::read(manifest_path).map_err(|e| {
         ModelError::InvalidConfiguration(format!("cannot read {setting_name}: {e}"))
@@ -361,32 +388,39 @@ fn verify_file_manifest(root_dir: &std::path::Path, manifest_path: &std::path::P
         let relative = std::path::Path::new(&entry.path);
         if relative.as_os_str().is_empty()
             || relative.is_absolute()
-            || relative.components().any(|part| !matches!(part, std::path::Component::Normal(_)))
+            || relative
+                .components()
+                .any(|part| !matches!(part, std::path::Component::Normal(_)))
         {
             return Err(ModelError::InvalidConfiguration(format!(
-                "manifest path is not a safe relative path: {}", entry.path
+                "manifest path is not a safe relative path: {}",
+                entry.path
             )));
         }
         if !seen.insert(entry.path.clone()) {
             return Err(ModelError::InvalidConfiguration(format!(
-                "duplicate model manifest path: {}", entry.path
+                "duplicate model manifest path: {}",
+                entry.path
             )));
         }
         if entry.sha256.len() != 64 || !entry.sha256.bytes().all(|b| b.is_ascii_hexdigit()) {
             return Err(ModelError::InvalidConfiguration(format!(
-                "invalid SHA-256 value for manifest path: {}", entry.path
+                "invalid SHA-256 value for manifest path: {}",
+                entry.path
             )));
         }
 
         let candidate = root.join(relative);
         let resolved = std::fs::canonicalize(&candidate).map_err(|e| {
             ModelError::InvalidConfiguration(format!(
-                "manifest file is missing or unreadable ({}): {e}", entry.path
+                "manifest file is missing or unreadable ({}): {e}",
+                entry.path
             ))
         })?;
         if !resolved.starts_with(&root) || !resolved.is_file() {
             return Err(ModelError::InvalidConfiguration(format!(
-                "manifest path escapes model directory or is not a file: {}", entry.path
+                "manifest path escapes model directory or is not a file: {}",
+                entry.path
             )));
         }
 
@@ -397,15 +431,21 @@ fn verify_file_manifest(root_dir: &std::path::Path, manifest_path: &std::path::P
         let mut buffer = [0u8; 64 * 1024];
         loop {
             let count = file.read(&mut buffer).map_err(|e| {
-                ModelError::InvalidConfiguration(format!("cannot hash model file {}: {e}", entry.path))
+                ModelError::InvalidConfiguration(format!(
+                    "cannot hash model file {}: {e}",
+                    entry.path
+                ))
             })?;
-            if count == 0 { break; }
+            if count == 0 {
+                break;
+            }
             hasher.update(&buffer[..count]);
         }
         let actual = format!("{:x}", hasher.finalize());
         if !actual.eq_ignore_ascii_case(&entry.sha256) {
             return Err(ModelError::InvalidConfiguration(format!(
-                "SHA-256 mismatch for model file: {}", entry.path
+                "SHA-256 mismatch for model file: {}",
+                entry.path
             )));
         }
     }
@@ -429,7 +469,9 @@ fn require_manifest_entry(
             "Whisper {name} must be inside SWARAI_WHISPER_INTEGRITY_ROOT when manifest verification is enabled"
         ))
     })?;
-    let relative = relative.to_string_lossy().replace(std::path::MAIN_SEPARATOR, "/");
+    let relative = relative
+        .to_string_lossy()
+        .replace(std::path::MAIN_SEPARATOR, "/");
     if !verified.contains(&relative) {
         return Err(ModelError::InvalidConfiguration(format!(
             "Whisper {name} is not covered by SWARAI_WHISPER_MANIFEST: {relative}"
@@ -438,18 +480,61 @@ fn require_manifest_entry(
     Ok(())
 }
 
-fn parse_bounded_value(raw: &str, default: u64, minimum: u64, maximum: u64) -> Result<u64, &'static str> {
-    if raw.is_empty() { return Ok(default); }
+fn parse_bounded_value(
+    raw: &str,
+    default: u64,
+    minimum: u64,
+    maximum: u64,
+) -> Result<u64, &'static str> {
+    if raw.is_empty() {
+        return Ok(default);
+    }
     let value = raw.parse::<u64>().map_err(|_| "must be an integer")?;
-    if !(minimum..=maximum).contains(&value) { return Err("is outside the allowed range"); }
+    if !(minimum..=maximum).contains(&value) {
+        return Err("is outside the allowed range");
+    }
     Ok(value)
 }
 
-fn parse_bounded_env(name: &str, default: u64, minimum: u64, maximum: u64) -> Result<u64, ModelError> {
-    let Some(raw) = std::env::var_os(name) else { return Ok(default); };
-    let raw = raw.to_str().ok_or_else(|| ModelError::InvalidConfiguration(format!("{name} must be valid UTF-8")))?;
+pub fn parse_bounded_env(
+    name: &str,
+    default: u64,
+    minimum: u64,
+    maximum: u64,
+) -> Result<u64, ModelError> {
+    let Some(raw) = std::env::var_os(name) else {
+        return Ok(default);
+    };
+    let raw = raw
+        .to_str()
+        .ok_or_else(|| ModelError::InvalidConfiguration(format!("{name} must be valid UTF-8")))?;
     parse_bounded_value(raw, default, minimum, maximum)
         .map_err(|reason| ModelError::InvalidConfiguration(format!("{name} {reason}")))
+}
+
+fn default_temp_dir() -> PathBuf {
+    if let Some(dir) = std::env::var_os("SWARAI_TTS_TMP_DIR") {
+        let p = PathBuf::from(dir);
+        if p.is_dir() {
+            return p;
+        }
+    }
+    #[cfg(target_os = "linux")]
+    {
+        let shm = PathBuf::from("/dev/shm");
+        if shm.is_dir() {
+            return shm;
+        }
+    }
+    std::env::temp_dir()
+}
+
+fn build_worker_slots(concurrency: usize) -> Arc<Vec<Mutex<Option<Worker>>>> {
+    let mut slots = Vec::with_capacity(concurrency);
+    for _ in 0..concurrency {
+        slots.push(Mutex::new(None));
+    }
+    Arc::new(slots)
 }
 
 impl MithiTiny {
@@ -472,19 +557,39 @@ impl MithiTiny {
             .unwrap_or_else(|| PathBuf::from("/opt/swarai/runtime/mithi_worker.py"));
         validate_mithi_paths(&model_dir, &worker_script)?;
         if let Some(manifest_path) = std::env::var_os("SWARAI_MODEL_MANIFEST") {
-            verify_file_manifest(&model_dir, &PathBuf::from(manifest_path), "SWARAI_MODEL_MANIFEST")?;
+            verify_file_manifest(
+                &model_dir,
+                &PathBuf::from(manifest_path),
+                "SWARAI_MODEL_MANIFEST",
+            )?;
         }
+
+        let temp_dir = if let Some(raw) = std::env::var_os("SWARAI_TTS_TMP_DIR") {
+            let path = PathBuf::from(raw);
+            if !path.is_dir() {
+                return Err(ModelError::InvalidConfiguration(
+                    "SWARAI_TTS_TMP_DIR must name an existing directory".into(),
+                ));
+            }
+            path
+        } else {
+            default_temp_dir()
+        };
 
         let threads = parse_bounded_env("SWARAI_TTS_THREADS", 2, 1, 4)? as usize;
         let timeout_secs = parse_bounded_env("SWARAI_TTS_TIMEOUT_SECS", 120, 5, 600)?;
+        let concurrency = parse_bounded_env("SWARAI_TTS_CONCURRENCY", 1, 1, 4)? as usize;
 
         Ok(Some(Self {
             model_dir,
             python,
             worker_script,
+            temp_dir,
             threads,
             timeout_secs,
-            worker: Arc::new(Mutex::new(None)),
+            concurrency,
+            workers: build_worker_slots(concurrency),
+            next_slot: Arc::new(std::sync::atomic::AtomicUsize::new(0)),
         }))
     }
 
@@ -499,14 +604,48 @@ impl MithiTiny {
         worker_script: impl Into<PathBuf>,
         threads: usize,
     ) -> Self {
+        let concurrency = 1usize;
         Self {
             model_dir: model_dir.into(),
             python: python.into(),
             worker_script: worker_script.into(),
+            temp_dir: default_temp_dir(),
             threads: threads.clamp(1, 4),
             timeout_secs: 120,
-            worker: Arc::new(Mutex::new(None)),
+            concurrency,
+            workers: build_worker_slots(concurrency),
+            next_slot: Arc::new(std::sync::atomic::AtomicUsize::new(0)),
         }
+    }
+
+    /// Configured number of persistent warm worker slots.
+    pub fn concurrency(&self) -> usize {
+        self.concurrency
+    }
+
+    /// Check out a worker slot, preferring an uncontended slot first to avoid
+    /// head-of-line blocking when concurrency > 1.
+    fn lock_worker(
+        &self,
+    ) -> Result<(usize, std::sync::MutexGuard<'_, Option<Worker>>), ModelError> {
+        let start = self
+            .next_slot
+            .fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+            % self.workers.len();
+        for offset in 0..self.workers.len() {
+            let idx = (start + offset) % self.workers.len();
+            match self.workers[idx].try_lock() {
+                Ok(guard) => return Ok((idx, guard)),
+                Err(std::sync::TryLockError::WouldBlock) => continue,
+                Err(std::sync::TryLockError::Poisoned(_)) => {
+                    return Err(ModelError::ProcessFailed("worker lock poisoned".into()));
+                }
+            }
+        }
+        let guard = self.workers[start]
+            .lock()
+            .map_err(|_| ModelError::ProcessFailed("worker lock poisoned".into()))?;
+        Ok((start, guard))
     }
 
     /// Synthesize one utterance and return a 24 kHz mono WAV byte stream.
@@ -526,16 +665,20 @@ impl MithiTiny {
             return Err(ModelError::InvalidVoice(voice.to_owned()));
         }
 
-        let (output_dir, output_path) = create_output_location()?;
+        let (output_dir, output_path) = create_output_location(&self.temp_dir)?;
         let request = WorkerRequest {
             text,
             language,
-            voice: if voice == "kavi_deep" { "satvik" } else { voice },
+            voice: if voice == "kavi_deep" {
+                "satvik"
+            } else {
+                voice
+            },
             output_path: output_path.to_string_lossy().into_owned(),
         };
 
         let result = (|| {
-            let mut guard = self.worker.lock().map_err(|_| ModelError::ProcessFailed("worker lock poisoned".into()))?;
+            let (_slot, mut guard) = self.lock_worker()?;
             if guard.is_none() {
                 *guard = Some(Worker::start(
                     &self.python,
@@ -545,14 +688,18 @@ impl MithiTiny {
                     self.timeout_secs,
                 )?);
             }
-            guard.as_mut().expect("worker initialized").synthesize(&request)
+            let res = guard
+                .as_mut()
+                .expect("worker initialized")
+                .synthesize(&request);
+            if res.is_err() {
+                *guard = None;
+            }
+            res
         })();
 
         if let Err(error) = result {
             let _ = std::fs::remove_dir_all(&output_dir);
-            if let Ok(mut guard) = self.worker.lock() {
-                *guard = None;
-            }
             return Err(error);
         }
 
@@ -565,22 +712,110 @@ impl MithiTiny {
         }
         Ok(audio)
     }
+
+    /// Synthesize text with optional mixed-script Hinglish span routing, DSP pitch/speed
+    /// tuning, silence trimming, and direct encoding to any [`swarai_core::AudioOutputFormat`].
+    pub fn synthesize_with_options(
+        &self,
+        text: &str,
+        options: &swarai_core::SynthesisOptions,
+        code_switch_hinglish: bool,
+    ) -> Result<Vec<u8>, ModelError> {
+        let base_voice = if options.voice == "kavi_deep" {
+            "satvik"
+        } else {
+            options.voice.as_str()
+        };
+        let extra_pitch = if options.voice == "kavi_deep" {
+            -2.0f32
+        } else {
+            0.0f32
+        };
+        let settings = options.settings.clamped();
+        let total_pitch = (settings.pitch_semitones + extra_pitch).clamp(-6.0, 6.0);
+
+        let default_lang = if options.language == "hi" { "hi" } else { "en" };
+        let spans = if code_switch_hinglish {
+            swarai_core::text::split_code_switched_spans(text, default_lang)
+        } else {
+            vec![swarai_core::text::LanguageSpan {
+                language: default_lang,
+                text: text.to_owned(),
+            }]
+        };
+
+        if spans.len() == 1 {
+            let raw_wav = self.synthesize_wav(&spans[0].text, spans[0].language, base_voice)?;
+            return swarai_core::audio::transcode_wav(
+                &raw_wav,
+                options.output_format,
+                total_pitch,
+                settings.speed,
+            )
+            .map_err(|e| ModelError::ProcessFailed(e.to_string()));
+        }
+
+        let mut sample_rate = 24_000u32;
+        let mut pcm_parts: Vec<Vec<i16>> = Vec::with_capacity(spans.len());
+        for span in &spans {
+            let wav = self.synthesize_wav(&span.text, span.language, base_voice)?;
+            let mono = swarai_core::audio::extract_pcm_i16(&wav)
+                .map_err(|e| ModelError::ProcessFailed(e.to_string()))?;
+            sample_rate = mono.sample_rate_hz;
+            let trimmed = swarai_core::audio::trim_silence(&mono.samples, sample_rate, 120, 20);
+            if !trimmed.is_empty() {
+                pcm_parts.push(trimmed.to_vec());
+            }
+        }
+        let refs: Vec<&[i16]> = pcm_parts.iter().map(Vec::as_slice).collect();
+        let stitched = swarai_core::audio::concat_pcm_with_pause(&refs, sample_rate, 30);
+        let processed =
+            swarai_core::audio::apply_pitch_and_speed(&stitched, total_pitch, settings.speed);
+        Ok(swarai_core::audio::encode_output_format(
+            &processed,
+            sample_rate,
+            options.output_format,
+        ))
+    }
+}
+
+impl swarai_core::SpeechSynthesizer for MithiTiny {
+    fn synthesize(
+        &self,
+        text: &str,
+        options: &swarai_core::SynthesisOptions,
+    ) -> Result<Vec<u8>, swarai_core::SwarError> {
+        self.synthesize_with_options(text, options, false)
+            .map_err(|error| match error {
+                ModelError::NotConfigured => {
+                    swarai_core::SwarError::ModelUnavailable(error.to_string())
+                }
+                ModelError::InvalidLanguage(_)
+                | ModelError::InvalidVoice(_)
+                | ModelError::InvalidText => {
+                    swarai_core::SwarError::InvalidRequest(error.to_string())
+                }
+                _ => swarai_core::SwarError::Inference(error.to_string()),
+            })
+    }
 }
 
 static NEXT_OUTPUT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
 /// Allocate a dedicated per-request directory rather than a predictable shared file.
-fn create_output_location() -> Result<(PathBuf, PathBuf), ModelError> {
+fn create_output_location(base_dir: &std::path::Path) -> Result<(PathBuf, PathBuf), ModelError> {
     for _ in 0..32 {
         let sequence = NEXT_OUTPUT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        let directory = std::env::temp_dir().join(format!("swarai-tts-{}-{sequence}", std::process::id()));
+        let directory = base_dir.join(format!("swarai-tts-{}-{sequence}", std::process::id()));
         match std::fs::create_dir(&directory) {
             Ok(()) => return Ok((directory.clone(), directory.join("output.wav"))),
             Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
             Err(error) => return Err(ModelError::ProcessStart(error)),
         }
     }
-    Err(ModelError::ProcessFailed("could not allocate a private output directory".into()))
+    Err(ModelError::ProcessFailed(
+        "could not allocate a private output directory".into(),
+    ))
 }
 
 #[cfg(test)]
@@ -592,7 +827,10 @@ mod tests {
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let path = std::env::temp_dir().join(format!("swarai-manifest-test-{}-{nonce}", std::process::id()));
+        let path = std::env::temp_dir().join(format!(
+            "swarai-manifest-test-{}-{nonce}",
+            std::process::id()
+        ));
         std::fs::create_dir(&path).unwrap();
         path
     }
@@ -608,9 +846,14 @@ mod tests {
         std::fs::write(
             &manifest,
             format!(r#"{{"version":1,"files":[{{"path":"weights.bin","sha256":"{digest}"}}]}}"#),
-        ).unwrap();
+        )
+        .unwrap();
 
-        assert!(verify_file_manifest(&model_dir, &manifest, "test manifest").unwrap().contains("weights.bin"));
+        assert!(
+            verify_file_manifest(&model_dir, &manifest, "test manifest")
+                .unwrap()
+                .contains("weights.bin")
+        );
         std::fs::remove_dir_all(root).unwrap();
     }
 
@@ -666,22 +909,30 @@ mod tests {
     #[test]
     fn rejects_empty_text_without_starting_worker() {
         let model = MithiTiny::new(".", "python3", "missing-worker.py", 2);
-        assert!(matches!(model.synthesize_wav("  ", "hi", "charvi"), Err(ModelError::InvalidText)));
+        assert!(matches!(
+            model.synthesize_wav("  ", "hi", "charvi"),
+            Err(ModelError::InvalidText)
+        ));
     }
 
     #[test]
     fn rejects_unsupported_language_without_starting_worker() {
         let model = MithiTiny::new(".", "python3", "missing-worker.py", 2);
-        assert!(matches!(model.synthesize_wav("Namaste", "hinglish", "charvi"), Err(ModelError::InvalidLanguage(_))));
+        assert!(matches!(
+            model.synthesize_wav("Namaste", "hinglish", "charvi"),
+            Err(ModelError::InvalidLanguage(_))
+        ));
     }
 
     #[test]
     fn rejects_unknown_voice_without_starting_worker() {
         let model = MithiTiny::new(".", "python3", "missing-worker.py", 2);
-        assert!(matches!(model.synthesize_wav("Namaste", "hi", "unknown"), Err(ModelError::InvalidVoice(_))));
+        assert!(matches!(
+            model.synthesize_wav("Namaste", "hi", "unknown"),
+            Err(ModelError::InvalidVoice(_))
+        ));
     }
 }
-
 
 /// Validate generated TTS output structurally before returning it to an API caller.
 /// Keep the same bounded PCM contract used at the STT ingress boundary.
@@ -722,8 +973,14 @@ mod tts_output_validation_tests {
         let mut audio = pcm_wav();
         let samples = audio[44..].to_vec();
         deepen_pcm_wav(&mut audio).unwrap();
-        assert_eq!(u32::from_le_bytes(audio[24..28].try_into().unwrap()), 21_382);
-        assert_eq!(u32::from_le_bytes(audio[28..32].try_into().unwrap()), 42_764);
+        assert_eq!(
+            u32::from_le_bytes(audio[24..28].try_into().unwrap()),
+            21_382
+        );
+        assert_eq!(
+            u32::from_le_bytes(audio[28..32].try_into().unwrap()),
+            42_764
+        );
         assert_eq!(&audio[44..], samples.as_slice());
         assert!(validate_tts_wav(&audio).is_ok());
         assert!(deepen_pcm_wav(&mut b"RIFF".to_vec()).is_err());
@@ -738,12 +995,16 @@ mod tts_output_validation_tests {
 
     #[test]
     fn rejects_truncated_or_non_wav_worker_output() {
-        assert!(matches!(validate_tts_wav(b"RIFF"), Err(ModelError::MissingOutput)));
-        assert!(matches!(validate_tts_wav(b"not audio"), Err(ModelError::MissingOutput)));
+        assert!(matches!(
+            validate_tts_wav(b"RIFF"),
+            Err(ModelError::MissingOutput)
+        ));
+        assert!(matches!(
+            validate_tts_wav(b"not audio"),
+            Err(ModelError::MissingOutput)
+        ));
     }
 }
-
-
 
 /// Parse whisper.cpp `verbose_json` output into SwarAI's provider-neutral result.
 /// The caller must request verbose_json; plain json only guarantees full text.
@@ -763,9 +1024,7 @@ pub fn parse_whisper_verbose_json_bytes(
     parse_whisper_verbose_json(body)
 }
 
-pub fn parse_whisper_verbose_json(
-    body: &str,
-) -> Result<swarai_core::Transcription, ModelError> {
+pub fn parse_whisper_verbose_json(body: &str) -> Result<swarai_core::Transcription, ModelError> {
     if body.len() > MAX_WHISPER_RESPONSE_BYTES {
         return Err(ModelError::InvalidResponse);
     }
@@ -796,7 +1055,10 @@ pub fn parse_whisper_verbose_json(
     const MAX_DURATION_SECONDS: f64 = 24.0 * 60.0 * 60.0;
     let duration = parsed.duration.unwrap_or(0.0);
     if parsed.text.len() > MAX_TRANSCRIPT_BYTES
-        || parsed.language.as_ref().is_some_and(|language| language.len() > 32)
+        || parsed
+            .language
+            .as_ref()
+            .is_some_and(|language| language.len() > 32)
         || !duration.is_finite()
         || duration < 0.0
         || duration > MAX_DURATION_SECONDS
@@ -814,18 +1076,24 @@ pub fn parse_whisper_verbose_json(
         return Err(ModelError::InvalidResponse);
     }
 
-    let duration_ms = parsed.duration.map(|seconds| (seconds * 1000.0).round() as u64);
-    let segments = parsed.segments.into_iter().map(|segment| {
-        swarai_core::TranscriptSegment {
-            start_ms: (segment.start * 1000.0).round() as u64,
-            end_ms: (segment.end * 1000.0).round() as u64,
-            text: segment.text,
-            // Whisper reports a language code, not a regional accent. Do not
-            // mislabel generic English as Indian English or infer Hinglish.
-            language: parsed.language.clone(),
-            confidence: None,
-        }
-    }).collect();
+    let duration_ms = parsed
+        .duration
+        .map(|seconds| (seconds * 1000.0).round() as u64);
+    let segments = parsed
+        .segments
+        .into_iter()
+        .map(|segment| {
+            swarai_core::TranscriptSegment {
+                start_ms: (segment.start * 1000.0).round() as u64,
+                end_ms: (segment.end * 1000.0).round() as u64,
+                text: segment.text,
+                // Whisper reports a language code, not a regional accent. Do not
+                // mislabel generic English as Indian English or infer Hinglish.
+                language: parsed.language.clone(),
+                confidence: None,
+            }
+        })
+        .collect();
 
     Ok(swarai_core::Transcription {
         text: parsed.text,
@@ -835,7 +1103,6 @@ pub fn parse_whisper_verbose_json(
         model: Some("whisper.cpp".into()),
     })
 }
-
 
 #[cfg(test)]
 mod whisper_response_tests {
@@ -862,24 +1129,36 @@ mod whisper_response_tests {
     #[test]
     fn rejects_non_finite_or_reversed_timestamps() {
         let json = r#"{"text":"bad","segments":[{"start":2.0,"end":1.0,"text":"bad"}]}"#;
-        assert!(matches!(parse_whisper_verbose_json(json), Err(ModelError::InvalidResponse)));
+        assert!(matches!(
+            parse_whisper_verbose_json(json),
+            Err(ModelError::InvalidResponse)
+        ));
     }
 
     #[test]
     fn rejects_provider_output_with_excessive_duration_or_segment_count() {
         let too_long = r#"{"text":"bad","duration":90000,"segments":[]}"#;
-        assert!(matches!(parse_whisper_verbose_json(too_long), Err(ModelError::InvalidResponse)));
+        assert!(matches!(
+            parse_whisper_verbose_json(too_long),
+            Err(ModelError::InvalidResponse)
+        ));
 
-        let past_duration = r#"{"text":"bad","duration":1.0,"segments":[{"start":0.0,"end":2.0,"text":"bad"}]}"#;
-        assert!(matches!(parse_whisper_verbose_json(past_duration), Err(ModelError::InvalidResponse)));
+        let past_duration =
+            r#"{"text":"bad","duration":1.0,"segments":[{"start":0.0,"end":2.0,"text":"bad"}]}"#;
+        assert!(matches!(
+            parse_whisper_verbose_json(past_duration),
+            Err(ModelError::InvalidResponse)
+        ));
     }
 
     #[test]
     fn rejects_malformed_provider_json() {
-        assert!(matches!(parse_whisper_verbose_json("{"), Err(ModelError::InvalidResponse)));
+        assert!(matches!(
+            parse_whisper_verbose_json("{"),
+            Err(ModelError::InvalidResponse)
+        ));
     }
 }
-
 
 /// Configuration for a locally installed whisper.cpp HTTP server.
 ///
@@ -926,12 +1205,16 @@ impl WhisperServerConfig {
             }
             return Ok(None);
         }
-        let executable = executable.ok_or_else(|| ModelError::InvalidConfiguration(
-            "SWARAI_WHISPER_SERVER_BIN is required when Whisper STT is enabled".into()
-        ))?;
-        let model = model.ok_or_else(|| ModelError::InvalidConfiguration(
-            "SWARAI_WHISPER_MODEL is required when Whisper STT is enabled".into()
-        ))?;
+        let executable = executable.ok_or_else(|| {
+            ModelError::InvalidConfiguration(
+                "SWARAI_WHISPER_SERVER_BIN is required when Whisper STT is enabled".into(),
+            )
+        })?;
+        let model = model.ok_or_else(|| {
+            ModelError::InvalidConfiguration(
+                "SWARAI_WHISPER_MODEL is required when Whisper STT is enabled".into(),
+            )
+        })?;
         let port = parse_bounded_env("SWARAI_WHISPER_PORT", 18080, 1, u16::MAX as u64)? as u16;
         let threads = parse_bounded_env("SWARAI_WHISPER_THREADS", 2, 1, 4)? as usize;
         let config = Self::new(executable, model, port, threads)?;
@@ -939,10 +1222,14 @@ impl WhisperServerConfig {
         if let Some(manifest) = std::env::var_os("SWARAI_WHISPER_MANIFEST") {
             let root = std::env::var_os("SWARAI_WHISPER_INTEGRITY_ROOT")
                 .map(PathBuf::from)
-                .ok_or_else(|| ModelError::InvalidConfiguration(
-                    "SWARAI_WHISPER_INTEGRITY_ROOT is required with SWARAI_WHISPER_MANIFEST".into()
-                ))?;
-            let verified = verify_file_manifest(&root, &PathBuf::from(manifest), "SWARAI_WHISPER_MANIFEST")?;
+                .ok_or_else(|| {
+                    ModelError::InvalidConfiguration(
+                        "SWARAI_WHISPER_INTEGRITY_ROOT is required with SWARAI_WHISPER_MANIFEST"
+                            .into(),
+                    )
+                })?;
+            let verified =
+                verify_file_manifest(&root, &PathBuf::from(manifest), "SWARAI_WHISPER_MANIFEST")?;
             require_manifest_entry(&verified, &root, "executable", &config.executable)?;
             require_manifest_entry(&verified, &root, "model", &config.model)?;
         }
@@ -959,10 +1246,14 @@ impl WhisperServerConfig {
     pub fn command(&self) -> Command {
         let mut command = Command::new(&self.executable);
         command
-            .arg("--host").arg("127.0.0.1")
-            .arg("--port").arg(self.port.to_string())
-            .arg("--model").arg(&self.model)
-            .arg("--threads").arg(self.threads.to_string())
+            .arg("--host")
+            .arg("127.0.0.1")
+            .arg("--port")
+            .arg(self.port.to_string())
+            .arg("--model")
+            .arg(&self.model)
+            .arg("--threads")
+            .arg(self.threads.to_string())
             .arg("--no-gpu")
             .stdin(Stdio::null())
             .stdout(Stdio::null())
@@ -977,7 +1268,8 @@ mod whisper_server_config_tests {
 
     #[test]
     fn server_command_is_loopback_cpu_only_and_argument_safe() {
-        let root = std::env::temp_dir().join(format!("swarai-whisper-config-{}", std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("swarai-whisper-config-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         let binary = root.join("whisper-server");
         let model = root.join("ggml-tiny.bin");
@@ -986,17 +1278,31 @@ mod whisper_server_config_tests {
 
         let config = WhisperServerConfig::new(&binary, &model, 18081, 3).unwrap();
         let command = config.command();
-        let args: Vec<String> = command.get_args().map(|v| v.to_string_lossy().into_owned()).collect();
-        assert_eq!(args, vec![
-            "--host", "127.0.0.1", "--port", "18081", "--model",
-            model.to_str().unwrap(), "--threads", "3", "--no-gpu"
-        ]);
+        let args: Vec<String> = command
+            .get_args()
+            .map(|v| v.to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(
+            args,
+            vec![
+                "--host",
+                "127.0.0.1",
+                "--port",
+                "18081",
+                "--model",
+                model.to_str().unwrap(),
+                "--threads",
+                "3",
+                "--no-gpu"
+            ]
+        );
         let _ = std::fs::remove_dir_all(root);
     }
 
     #[test]
     fn server_config_rejects_missing_model_and_zero_port() {
-        let root = std::env::temp_dir().join(format!("swarai-whisper-invalid-{}", std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("swarai-whisper-invalid-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         let binary = root.join("whisper-server");
         std::fs::write(&binary, b"placeholder").unwrap();
@@ -1008,7 +1314,6 @@ mod whisper_server_config_tests {
     }
 }
 
-
 #[cfg(test)]
 mod bounded_worker_protocol_tests {
     use super::*;
@@ -1017,7 +1322,10 @@ mod bounded_worker_protocol_tests {
     #[test]
     fn reads_newline_delimited_worker_message() {
         let mut input = Cursor::new(b"{\"ready\":true}\n".to_vec());
-        assert_eq!(read_bounded_worker_line(&mut input).unwrap().as_deref(), Some("{\"ready\":true}\n"));
+        assert_eq!(
+            read_bounded_worker_line(&mut input).unwrap().as_deref(),
+            Some("{\"ready\":true}\n")
+        );
         assert_eq!(read_bounded_worker_line(&mut input).unwrap(), None);
     }
 
@@ -1035,7 +1343,6 @@ mod bounded_worker_protocol_tests {
         assert_eq!(error.kind(), std::io::ErrorKind::InvalidData);
     }
 }
-
 
 /// Owns one local Whisper.cpp server process. A successful start means the
 /// TCP listener is accepting connections; it does not verify model quality
@@ -1100,7 +1407,6 @@ impl Drop for WhisperServer {
     }
 }
 
-
 #[cfg(test)]
 mod whisper_response_body_tests {
     use super::*;
@@ -1131,7 +1437,6 @@ mod whisper_response_body_tests {
     }
 }
 
-
 /// Blocking HTTP transport for one supervised local whisper.cpp server.
 /// The server process is retained for the lifetime of this adapter.
 pub struct WhisperRecognizer {
@@ -1153,7 +1458,9 @@ impl WhisperRecognizer {
             .connect_timeout(Duration::from_secs(5))
             .timeout(request_timeout)
             .build()
-            .map_err(|error| ModelError::ProcessFailed(format!("HTTP client setup failed: {error}")))?;
+            .map_err(|error| {
+                ModelError::ProcessFailed(format!("HTTP client setup failed: {error}"))
+            })?;
         let recognizer = Self {
             _server: Mutex::new(server),
             client,
@@ -1168,9 +1475,11 @@ impl WhisperRecognizer {
         let probe = whisper_readiness_audio();
         recognizer
             .recognize(&probe, &swarai_core::RecognitionOptions::default())
-            .map_err(|error| ModelError::ProcessFailed(format!(
-                "Whisper inference readiness probe failed: {error}"
-            )))?;
+            .map_err(|error| {
+                ModelError::ProcessFailed(format!(
+                    "Whisper inference readiness probe failed: {error}"
+                ))
+            })?;
         Ok(recognizer)
     }
 }
@@ -1226,22 +1535,32 @@ impl swarai_core::SpeechRecognizer for WhisperRecognizer {
             form = form.text("prompt", prompt.clone());
         }
 
-        let mut response = self.client.post(&self.endpoint).multipart(form).send()
-            .map_err(|error| swarai_core::SwarError::Inference(format!("Whisper request failed: {error}")))?;
+        let response = self
+            .client
+            .post(&self.endpoint)
+            .multipart(form)
+            .send()
+            .map_err(|error| {
+                swarai_core::SwarError::Inference(format!("Whisper request failed: {error}"))
+            })?;
         if !response.status().is_success() {
             return Err(swarai_core::SwarError::Inference(format!(
-                "Whisper returned HTTP {}", response.status()
+                "Whisper returned HTTP {}",
+                response.status()
             )));
         }
 
         use std::io::Read;
         let mut body = Vec::with_capacity(16 * 1024);
-        response.take((MAX_WHISPER_RESPONSE_BYTES + 1) as u64)
+        response
+            .take((MAX_WHISPER_RESPONSE_BYTES + 1) as u64)
             .read_to_end(&mut body)
-            .map_err(|error| swarai_core::SwarError::Inference(format!("Whisper response read failed: {error}")))?;
+            .map_err(|error| {
+                swarai_core::SwarError::Inference(format!("Whisper response read failed: {error}"))
+            })?;
         if body.len() > MAX_WHISPER_RESPONSE_BYTES {
             return Err(swarai_core::SwarError::Inference(
-                "Whisper response exceeded 1 MiB".into()
+                "Whisper response exceeded 1 MiB".into(),
             ));
         }
 
@@ -1249,7 +1568,6 @@ impl swarai_core::SpeechRecognizer for WhisperRecognizer {
             .map_err(|error| swarai_core::SwarError::Inference(error.to_string()))
     }
 }
-
 
 fn whisper_language_parameter(mode: swarai_core::LanguageMode) -> &'static str {
     match mode {
@@ -1280,10 +1598,22 @@ mod whisper_language_mapping_tests {
     use super::*;
     #[test]
     fn maps_language_modes_explicitly() {
-        assert_eq!(whisper_language_parameter(swarai_core::LanguageMode::Auto), "auto");
-        assert_eq!(whisper_language_parameter(swarai_core::LanguageMode::HindiIn), "hi");
-        assert_eq!(whisper_language_parameter(swarai_core::LanguageMode::EnglishIn), "en");
-        assert_eq!(whisper_language_parameter(swarai_core::LanguageMode::HinglishIn), "auto");
+        assert_eq!(
+            whisper_language_parameter(swarai_core::LanguageMode::Auto),
+            "auto"
+        );
+        assert_eq!(
+            whisper_language_parameter(swarai_core::LanguageMode::HindiIn),
+            "hi"
+        );
+        assert_eq!(
+            whisper_language_parameter(swarai_core::LanguageMode::EnglishIn),
+            "en"
+        );
+        assert_eq!(
+            whisper_language_parameter(swarai_core::LanguageMode::HinglishIn),
+            "auto"
+        );
     }
 }
 
@@ -1306,7 +1636,8 @@ mod mithi_configuration_tests {
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let root = std::env::temp_dir().join(format!("swarai-config-test-{}-{nonce}", std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("swarai-config-test-{}-{nonce}", std::process::id()));
         let model = root.join("model");
         let worker = root.join("worker.py");
         std::fs::create_dir_all(&model).unwrap();

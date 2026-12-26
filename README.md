@@ -19,15 +19,25 @@ It is an independent product—not a wrapper around a single speech API and not 
 
 ## Current implementation
 
-- Rust workspace with shared core types and Axum API.
-- Experimental Mithi Tiny process adapter for local CPU TTS.
-- Provider-neutral Rust speech-recognition contract plus an optional Whisper.cpp process adapter and HTTP inference client. The Axum application initializes this backend when both executable and model paths are configured; actual model inference and recognition quality remain unverified.
-- POST /v1/audio/speech returns WAV audio for Hindi (hi) or English (en), with charvi, satvik and experimental kavi_deep voices.
-- One synthesis at a time by default, with a bounded text length and configurable CPU thread count.
+- Rust workspace with shared core types (`swarai-core`), model adapters (`swarai-models`), and Axum REST/WebSocket API (`swarai-api`).
+- ElevenLabs-compatible and SwarAI-native API surface:
+  - Models (`GET /v1/models`)
+  - Voices & consent-first custom profiles (`GET/POST/DELETE /v1/voices`, `POST /v1/voices/add`, `GET/POST /v1/voices/{voice_id}/settings`)
+  - Pronunciation dictionaries (`GET/POST/DELETE /v1/pronunciation-dictionaries`)
+  - TTS with sentence-level streaming and multi-format output (`POST /v1/audio/speech`, `POST /v1/text-to-speech/{voice_id}`, `POST /v1/text-to-speech/{voice_id}/stream`, `WS /v1/text-to-speech/{voice_id}/stream-input`, `WS /v1/realtime`)
+  - STT (`POST /v1/audio/transcriptions` raw WAV, `POST /v1/speech-to-text` raw WAV or multipart/form-data)
+  - Optional constant-time API key auth (`SWARAI_API_KEYS`), usage & subscription telemetry (`GET /v1/usage`, `GET /v1/user/subscription`, `GET /metrics`)
+- Efficiency features built in pure Rust (zero FFmpeg requirement):
+  - Bounded byte-budget LRU + TTL synthesis cache with zero-copy `Bytes` hits and singleflight coalescing
+  - Devanagari/Latin sentence chunking for low Time-To-First-Audio (TTFA) streaming
+  - Automatic Hindi / Indian English / Hinglish language detection and mixed-script span routing
+  - Pure-Rust PCM WAV, linear resampling (8/16/22.05/24 kHz), pitch/speed DSP, silence trimming, click-free concatenation, and ITU-T G.711 μ-law 8 kHz telephony output
+  - Configurable persistent Mithi Tiny worker pool (`SWARAI_TTS_CONCURRENCY`), optional RAM-backed scratch dir (`/dev/shm` default on Linux), optional queue wait (`SWARAI_TTS_QUEUE_WAIT_MS`), and thin-LTO release profile
+- Experimental Mithi Tiny process adapter for local CPU TTS and optional supervised loopback Whisper.cpp HTTP adapter for STT.
 - Model weights are installed separately; the API does not silently download them.
-- A lightweight browser-based Studio is served at `/` by the Rust API; it provides TTS generation, WAV transcription upload and engine configuration status without a separate frontend build.
+- Single-file, zero-build **SwarAI Studio** UI served at `/` with tabs for TTS, STT, Voices & Consent Cloning, Pronunciation Dictionaries, and live Models & Metrics telemetry.
 
-The TTS adapter is not yet a finished voice product. Mithi Tiny is compact and commercially permissive under its declared Apache-2.0 model licence, but has flatter prosody than larger systems, limited voices, no native Hinglish mode and no published MOS evaluation. Peak RAM, latency and real-time factor remain unmeasured on the factory server.
+The TTS adapter is not yet a finished voice product. Mithi Tiny is compact and commercially permissive under its declared Apache-2.0 model licence, but has flatter prosody than larger systems, limited voices, no native Hinglish model weights, and no published MOS evaluation. Custom voice profiles currently apply DSP settings layered on built-in voices with explicit consent and SHA-256 sample provenance (`cloning_backend: "dsp_profile"`) until a neural speaker-embedding backend is configured. Peak RAM, latency and real-time factor remain unmeasured on the factory server.
 
 ## Initial product scope
 
@@ -69,9 +79,7 @@ The health endpoint is available at http://127.0.0.1:8787/health. Set SWARAI_BIN
 
 ## API
 
-POST /v1/audio/speech returns a WAV file. Supported language values are currently hi and en; supported voices are charvi, satvik and kavi_deep.
-
-POST /v1/audio/transcriptions accepts a raw PCM WAV body (16-bit, mono/stereo, 8–48 kHz, maximum 25 MiB / 10 minutes). Use `X-SwarAI-Language: auto|hindi_in|english_in|hinglish_in` and optional `X-SwarAI-Prompt` headers. The endpoint validates audio and request options. It returns `503 stt_not_configured` when no Whisper backend is configured; when configured, it dispatches inference through the local adapter. See [docs/AUDIO_API.md](docs/AUDIO_API.md) for the full contract.
+See [docs/AUDIO_API.md](docs/AUDIO_API.md) for the complete REST, streaming, WebSocket, auth, error-envelope, and environment-variable contract.
 
 ## Deployment
 
@@ -83,7 +91,7 @@ See docs/MODEL_LICENSE_REGISTER.md and docs/MODEL_PACK_MITHI_TINY.md. Model weig
 
 ## Development status
 
-SwarAI now has an experimental offline TTS adapter and an optional Whisper.cpp STT adapter behind a bounded WAV API. Actual inference, Hindi/Indian-English/Hinglish quality, real-time streaming, robust model lifecycle recovery, authentication, API keys, metering, Studio UI, Pipecat adapter, security hardening and target-host benchmarks remain open.
+SwarAI now exposes the full voice-platform API surface (TTS, sentence streaming, WebSocket stream-input, STT raw + multipart, voices, consent profiles, pronunciation dictionaries, models, auth, caching, metrics, and Studio UI). Neural zero-shot voice cloning weights, real-model Hindi/Indian-English/Hinglish quality evaluations, Pipecat adapter, multi-tenant PostgreSQL persistence, TLS termination, and target-host benchmarks remain open.
 
 See docs/ARCHITECTURE.md, docs/AUDIO_API.md, docs/VOICE_REQUIREMENTS.md, docs/MODEL_EVALUATION.md, docs/ROADMAP.md, docs/STT_IMPLEMENTATION_PLAN.md and docs/MODEL_LICENSE_REGISTER.md.
 
