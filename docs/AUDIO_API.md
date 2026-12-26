@@ -131,5 +131,12 @@ Accepted audio is uncompressed 16-bit PCM WAV, mono or stereo, 8–48 kHz, max 2
 | `SWARAI_TTS_CACHE_MB` | `64` (0–1024) | Bounded LRU + TTL audio cache byte budget (`0` disables) |
 | `SWARAI_TTS_CACHE_TTL_SECS` | `3600` (10–86400) | Cache entry TTL |
 | `SWARAI_STT_CONCURRENCY` | `1` (1–4) | Concurrent STT requests |
+| `SWARAI_CLONE_DIR` | unset (uses `dsp_profile`) | Directory containing `clone_engine.py` for zero-shot neural voice cloning |
+| `SWARAI_CLONE_PYTHON` | `SWARAI_PYTHON` or `python3` | Python interpreter for `clone_worker.py` |
+| `SWARAI_CLONE_SCRIPT` | `/opt/swarai/runtime/clone_worker.py` | Path to persistent clone worker script |
+| `SWARAI_CLONE_MANIFEST` | unset | Optional SHA-256 manifest for clone model directory |
+| `SWARAI_CLONE_THREADS` | `2` (1–8) | CPU threads passed to `CloneEngine` |
+| `SWARAI_CLONE_TIMEOUT_SECS` | `180` (5–600) | Startup/request deadline for clone worker |
+| `SWARAI_CLONE_DEVICE` | `cpu` | Device string passed to `CloneEngine` (`cpu`, `cuda`, etc.) |
 | `SWARAI_WHISPER_SERVER_BIN` / `SWARAI_WHISPER_MODEL` | unset | Supervised loopback `whisper-server` executable and weights |
 | `SWARAI_WHISPER_STARTUP_TIMEOUT_SECS` / `SWARAI_WHISPER_REQUEST_TIMEOUT_SECS` | `120` / `120` | Whisper startup and request deadlines |

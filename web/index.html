@@ -2,57 +2,60 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23162447'/%3E%3Cpath d='M4 16h3l3-7 4 14 4-17 4 15 3-5h3' stroke='%237f95ff' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <title>SwarAI Studio — Voice Intelligence Engine</title>
 <style>
-:root{color-scheme:dark;--bg:#090d18;--panel:#121a2d;--panel2:#0d1424;--line:#24314c;--line2:#33456b;--muted:#90a0bc;--ink:#edf3ff;--accent:#7f95ff;--accent2:#5be0b5;--warn:#f0b85b;--bad:#ff8080;--radius:14px}
+:root{color-scheme:dark;--bg:#090d18;--panel:#121a2d;--panel2:#0d1424;--line:#24314c;--line2:#33456b;--muted:#90a0bc;--ink:#edf3ff;--accent:#7f95ff;--accent2:#5be0b5;--warn:#f0b85b;--bad:#ff8080;--radius:13px}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 12% 0%,#1a274c 0,transparent 46%),radial-gradient(ellipse at 90% 10%,#102a2c 0,transparent 38%),var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
-main{max-width:1160px;margin:0 auto;padding:24px 20px 64px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
-.brand-wrap{display:flex;align-items:center;gap:12px}
-.mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#253874,#123e3a);border:1px solid var(--line2);display:grid;place-items:center;flex-shrink:0}
-.brand{font-size:22px;font-weight:750;letter-spacing:-.5px;line-height:1.1}.brand span{color:var(--accent)}
-.sub,.hint{color:var(--muted);font-size:12px}
-.top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.api-key{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
-.api-key input{background:transparent;border:0;color:var(--ink);font-size:12px;width:130px;padding:4px;outline:none}
-.status{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 12px;font-size:12px;display:flex;align-items:center;gap:7px}
+body{margin:0;background:radial-gradient(ellipse at 12% 0%,#1a274c 0,transparent 46%),radial-gradient(ellipse at 90% 10%,#102a2c 0,transparent 38%),var(--bg);color:var(--ink);font:13.5px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+main{max-width:1180px;margin:0 auto;padding:16px 18px 42px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.brand-wrap{display:flex;align-items:center;gap:10px}
+.mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#253874,#123e3a);border:1px solid var(--line2);display:grid;place-items:center;flex-shrink:0}
+.brand{font-size:20px;font-weight:750;letter-spacing:-.5px;line-height:1.1}.brand span{color:var(--accent)}
+.sub,.hint{color:var(--muted);font-size:11.5px}
+.top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.api-key{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.api-key input{background:transparent;border:0;color:var(--ink);font-size:12px;width:130px;padding:3px;outline:none}
+.status{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:5px 11px;font-size:12px;display:flex;align-items:center;gap:7px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--warn)}.dot.ok{background:var(--accent2)}.dot.err{background:var(--bad)}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:12px}
-.tab{background:transparent;color:var(--muted);border:1px solid transparent;border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer;margin:0;transition:.15s}
-.tab:hover{color:var(--ink);background:#151f36}
-.tab.active{color:var(--ink);background:var(--panel);border-color:var(--line2)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;border-bottom:1px solid var(--line);padding-bottom:9px}
+.tab{background:transparent;color:var(--muted);border:1px solid transparent;border-radius:9px;padding:6px 12px;font-weight:600;cursor:pointer;margin:0;font-size:12.5px}
+.tab:hover{color:var(--ink);background:#151f36}.tab.active{color:var(--ink);background:var(--panel);border-color:var(--line2)}
 .view{display:none}.view.active{display:block}
-.grid{display:grid;grid-template-columns:1.25fr .95fr;gap:16px}
-.grid-even{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.panel{background:linear-gradient(165deg,#151f36,#0f1729);border:1px solid var(--line);border-radius:var(--radius);padding:18px;min-width:0}
-.panel h2{margin:0 0 4px;font-size:17px}.panel h3{margin:0 0 6px;font-size:14px}
-.panel p{margin:0 0 14px;color:var(--muted);font-size:12.5px}
-label{display:block;font-size:12px;color:#c2cfe6;margin:10px 0 5px;font-weight:500}
-textarea,select,input[type=text],input[type=file]{width:100%;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;padding:9px 11px;font:inherit}
-textarea{min-height:118px;resize:vertical}select{height:39px}
-input[type=range]{width:100%;accent-color:var(--accent)}
-.range-row{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
-.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.row>*{flex:1;min-width:130px}
-button{border:0;border-radius:9px;background:var(--accent);color:#090d18;font-weight:700;padding:9px 15px;cursor:pointer;margin-top:12px;font-size:13px}
+.grid{display:grid;grid-template-columns:1.25fr .95fr;gap:14px}
+.grid-even{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.panel{background:linear-gradient(165deg,#151f36,#0f1729);border:1px solid var(--line);border-radius:var(--radius);padding:15px;min-width:0}
+.panel h2{margin:0 0 3px;font-size:16px}.panel h3{margin:0 0 5px;font-size:13px}
+.panel p{margin:0 0 10px;color:var(--muted);font-size:12px}
+label{display:block;font-size:11.5px;color:#c2cfe6;margin:8px 0 4px;font-weight:500}
+textarea,select,input[type=text],input[type=file]{width:100%;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:8px;padding:7px 10px;font:inherit}
+textarea{min-height:92px;resize:vertical}select{height:35px}
+input[type=range]{width:100%;accent-color:var(--accent);margin:1px 0 4px}
+.range-row{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
+button{border:0;border-radius:8px;background:var(--accent);color:#090d18;font-weight:700;padding:8px 13px;cursor:pointer;margin-top:9px;font-size:12.5px}
 button:hover{filter:brightness(1.06)}button:disabled{opacity:.5;cursor:wait}
 .secondary{background:#22304d;color:var(--ink)}.mint{background:var(--accent2);color:#071a16}.danger{background:#472229;color:#ffb4b4}
-.btn-sm{padding:6px 10px;font-size:12px;margin-top:8px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.badge{font-size:11px;border:1px solid var(--line2);background:#0c1322;color:#cfe0ff;border-radius:999px;padding:3px 9px}
+.btn-sm{padding:5px 9px;font-size:11.5px;margin-top:6px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.badge{font-size:10.5px;border:1px solid var(--line2);background:#0c1322;color:#cfe0ff;border-radius:999px;padding:2px 8px}
 .badge.ok{border-color:#266d59;color:var(--accent2)}.badge.warn{border-color:#6d5426;color:var(--warn)}
-.result{margin-top:12px;padding:11px 12px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);min-height:42px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.result{margin-top:9px;padding:9px 11px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);min-height:36px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px}
 .result:empty:before{content:"Results will appear here.";color:#657695}
-audio{width:100%;margin-top:12px}
-.card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px}
-.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:14px}
-.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px}
-.kpi .val{font-size:22px;font-weight:750;letter-spacing:-.5px;margin-top:2px}
-.bar{height:8px;border-radius:999px;background:#1a253d;overflow:hidden;margin-top:8px}.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%}
-.check{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:12px;color:#c9d6ec}.check input{margin-top:2px}
-.footer{margin-top:24px;color:var(--muted);font-size:11.5px;text-align:center}
+audio{width:100%;margin-top:9px;height:36px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;margin-bottom:10px}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px}
+.kpi .val{font-size:19px;font-weight:750;letter-spacing:-.4px;margin-top:2px}
+.bar{height:7px;border-radius:999px;background:#1a253d;overflow:hidden;margin-top:6px}.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%}
+.check{display:flex;align-items:flex-start;gap:7px;margin-top:8px;font-size:11.5px;color:#c9d6ec}.check input{margin-top:2px}
+.hist-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-top:1px solid var(--line);flex-wrap:wrap}
+.hist-item:first-child{border-top:0}
+.log{max-height:190px;overflow:auto;font:11.5px/1.5 ui-monospace,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px;margin-top:9px;white-space:pre-wrap}
+.footer{margin-top:18px;color:var(--muted);font-size:11px;text-align:center}
 @media(max-width:820px){.grid,.grid-even{grid-template-columns:1fr}}
 </style>
 </head>
@@ -60,7 +63,7 @@ audio{width:100%;margin-top:12px}
 <header class="top">
   <div class="brand-wrap">
     <div class="mark" aria-hidden="true">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
         <path d="M3 12h2l2-5 3 10 3-13 3 12 2-4h3" stroke="#7f95ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </div>
@@ -81,6 +84,7 @@ audio{width:100%;margin-top:12px}
 <nav class="tabs" role="tablist">
   <button class="tab active" data-tab="tts" type="button">Text to Speech</button>
   <button class="tab" data-tab="stt" type="button">Speech to Text</button>
+  <button class="tab" data-tab="ws" type="button">Realtime WS</button>
   <button class="tab" data-tab="voices" type="button">Voices &amp; Cloning</button>
   <button class="tab" data-tab="dicts" type="button">Pronunciation</button>
   <button class="tab" data-tab="system" type="button">Models &amp; Metrics</button>
@@ -90,7 +94,7 @@ audio{width:100%;margin-top:12px}
   <div class="grid">
     <div class="panel">
       <h2>Text to Speech</h2>
-      <p>Supports Hindi, Indian English, and automatic Hinglish code-switch routing with chunked streaming and zero-copy LRU caching.</p>
+      <p>Hindi, Indian English &amp; automatic Hinglish code-switch routing with streaming, LRU caching, and in-browser PCM/μ-law playback.</p>
       <label for="ttsText">Text (up to 4,000 chars)</label>
       <textarea id="ttsText" maxlength="4000" placeholder="नमस्ते sir! Your order is ready. क्या मैं delivery schedule confirm कर सकती हूँ?"></textarea>
       <div class="row">
@@ -110,9 +114,10 @@ audio{width:100%;margin-top:12px}
             <option value="wav_24000">WAV 24 kHz (Studio)</option>
             <option value="wav_16000">WAV 16 kHz (VoIP)</option>
             <option value="wav_22050">WAV 22.05 kHz</option>
-            <option value="pcm_24000">Raw PCM 24 kHz</option>
-            <option value="pcm_16000">Raw PCM 16 kHz</option>
-            <option value="ulaw_8000">G.711 μ-law 8 kHz (SIP)</option>
+            <option value="pcm_24000">Raw PCM 24 kHz (Playable)</option>
+            <option value="pcm_16000">Raw PCM 16 kHz (Playable)</option>
+            <option value="pcm_8000">Raw PCM 8 kHz (Playable)</option>
+            <option value="ulaw_8000">G.711 μ-law 8 kHz (SIP, Playable)</option>
           </select>
         </div>
         <div><label for="ttsDict">Pronunciation Dictionary</label><select id="ttsDict"><option value="">None</option></select></div>
@@ -120,7 +125,7 @@ audio{width:100%;margin-top:12px}
       <div class="actions">
         <button id="speak" type="button">Generate speech</button>
         <button id="streamSpeak" class="mint" type="button">Stream sentences</button>
-        <a id="downloadLink" class="hint" download="swarai.wav" hidden style="margin-top:12px;color:var(--accent2)">Download audio</a>
+        <a id="downloadLink" class="hint" download="swarai.wav" hidden style="margin-top:9px;color:var(--accent2)">Download audio</a>
       </div>
       <div id="ttsBadges" class="badges"></div>
       <div id="ttsResult" class="result" role="status"></div>
@@ -129,35 +134,30 @@ audio{width:100%;margin-top:12px}
 
     <div class="panel">
       <h2>Voice Settings</h2>
-      <p>Tune speed, pitch, and ElevenLabs-compatible voice profile parameters.</p>
+      <p>Speed &amp; pitch run in pure-Rust DSP. Stability/similarity/style are stored for API compatibility.</p>
       <label for="speed">Speaking speed</label>
       <div class="range-row"><span>0.5×</span><strong id="speedVal">1.00×</strong><span>2.0×</span></div>
       <input id="speed" type="range" min="0.5" max="2.0" step="0.05" value="1.0">
-
       <label for="pitch">Pitch shift (semitones)</label>
       <div class="range-row"><span>-6 st</span><strong id="pitchVal">0.0 st</strong><span>+6 st</span></div>
       <input id="pitch" type="range" min="-6" max="6" step="0.5" value="0">
-
       <label for="stability">Stability</label>
       <div class="range-row"><span>Expressive</span><strong id="stabilityVal">0.50</strong><span>Consistent</span></div>
       <input id="stability" type="range" min="0" max="1" step="0.05" value="0.5">
-
       <label for="similarity">Similarity boost</label>
       <div class="range-row"><span>Low</span><strong id="similarityVal">0.75</strong><span>High</span></div>
       <input id="similarity" type="range" min="0" max="1" step="0.05" value="0.75">
-
       <label for="style">Style exaggeration</label>
       <div class="range-row"><span>Neutral</span><strong id="styleVal">0.00</strong><span>High</span></div>
       <input id="style" type="range" min="0" max="1" step="0.05" value="0">
-
       <div class="actions">
         <button id="saveSettings" class="secondary btn-sm" type="button">Save as voice default</button>
         <button id="resetSettings" class="secondary btn-sm" type="button">Reset</button>
       </div>
       <div id="settingsStatus" class="hint" role="status"></div>
-      <div class="card" style="margin-top:14px">
+      <div class="card" style="margin-top:10px">
         <h3>REST &amp; Streaming API</h3>
-        <div class="hint" style="font-family:ui-monospace,monospace;line-height:1.6">
+        <div class="hint" style="font-family:ui-monospace,monospace;line-height:1.5">
           POST /v1/text-to-speech/{voice_id}<br>
           POST /v1/text-to-speech/{voice_id}/stream<br>
           WS &nbsp;/v1/text-to-speech/{voice_id}/stream-input<br>
@@ -166,12 +166,19 @@ audio{width:100%;margin-top:12px}
       </div>
     </div>
   </div>
+  <div class="panel" style="margin-top:12px">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <div><h3>Session History &amp; Replay</h3><span class="hint">In-memory only — cleared on reload.</span></div>
+      <button id="clearHistory" class="secondary btn-sm" type="button" style="flex:0 0 auto;margin-top:0">Clear</button>
+    </div>
+    <div id="historyList" class="hint" style="margin-top:6px">No generations yet in this session.</div>
+  </div>
 </section>
 
 <section id="tab-stt" class="view">
   <div class="panel">
     <h2>Speech to Text</h2>
-    <p>Transcribe 16-bit PCM WAV recordings via <code>/v1/speech-to-text</code> (supports raw WAV or multipart/form-data) with segment playback.</p>
+    <p>Transcribe 16-bit PCM WAV recordings via <code>/v1/speech-to-text</code> (raw WAV or multipart/form-data) with segment playback.</p>
     <div class="grid-even">
       <div>
         <label for="audioFile">Choose WAV file</label>
@@ -200,28 +207,60 @@ audio{width:100%;margin-top:12px}
   </div>
 </section>
 
+<section id="tab-ws" class="view">
+  <div class="panel">
+    <h2>Realtime WebSocket Streaming Tester</h2>
+    <p>Connects to <code>WS /v1/text-to-speech/{voice_id}/stream-input</code> (ElevenLabs-compatible text-in / base64-audio-out protocol) and plays received PCM/μ-law frames via Web Audio.</p>
+    <div class="row">
+      <div><label for="wsVoice">Voice</label><select id="wsVoice"></select></div>
+      <div><label for="wsFormat">Format</label>
+        <select id="wsFormat">
+          <option value="pcm_24000">pcm_24000</option>
+          <option value="pcm_16000">pcm_16000</option>
+          <option value="pcm_8000">pcm_8000</option>
+          <option value="ulaw_8000">ulaw_8000</option>
+        </select>
+      </div>
+      <div><label for="wsLang">Language</label>
+        <select id="wsLang"><option value="auto">auto</option><option value="hinglish">hinglish</option><option value="hi">hi</option><option value="en">en</option></select>
+      </div>
+    </div>
+    <label for="wsText">Text chunk to stream</label>
+    <textarea id="wsText" placeholder="Namaste! This text is streamed over WebSocket sentence by sentence."></textarea>
+    <div class="actions">
+      <button id="wsConnect" type="button">Connect</button>
+      <button id="wsSend" class="mint" type="button" disabled>Send &amp; flush</button>
+      <button id="wsClose" class="secondary" type="button" disabled>End stream (EOS)</button>
+      <span id="wsState" class="badge">Disconnected</span>
+    </div>
+    <div id="wsLog" class="log">WebSocket session log will appear here.</div>
+  </div>
+</section>
+
 <section id="tab-voices" class="view">
   <div class="grid">
     <div class="panel">
       <h2>Voice Library</h2>
-      <p>Built-in and consent-verified custom voice profiles served by <code>GET /v1/voices</code>.</p>
+      <p>Built-in and consent-verified custom voices served by <code>GET /v1/voices</code>. <span id="cloneModeNote" class="badge">checking backend…</span></p>
       <div id="voiceCards" class="cards"></div>
     </div>
     <div class="panel">
       <h2>Create Voice Profile (Consent-First)</h2>
-      <p>Registers a speaker profile with explicit consent attestation and sample SHA-256 provenance. Until a neural speaker-embedding backend is installed, profiles use DSP tuning on a built-in base voice.</p>
-      <label for="vName">Voice name</label><input id="vName" type="text" maxlength="80" placeholder="e.g. Priya Reception">
-      <label for="vDesc">Description</label><input id="vDesc" type="text" maxlength="200" placeholder="Calm Hindi/English support agent">
+      <p>Saves explicit consent attestation + SHA-256 provenance. Uses <code>neural_zero_shot</code> when <code>SWARAI_CLONE_DIR</code> &amp; <code>SWARAI_DATA_DIR</code> are set, else <code>dsp_profile</code>.</p>
       <div class="row">
+        <div><label for="vName">Voice name</label><input id="vName" type="text" maxlength="80" placeholder="Priya Reception"></div>
         <div><label for="vBase">Base voice</label><select id="vBase"><option value="charvi">Charvi</option><option value="satvik">Satvik</option><option value="kavi_deep">Kavi Deep</option></select></div>
-        <div><label for="vPitch">Default pitch (st)</label><input id="vPitch" type="text" value="0.0"></div>
-        <div><label for="vSpeed">Default speed</label><input id="vSpeed" type="text" value="1.0"></div>
       </div>
       <div class="row">
-        <div><label for="vSpeaker">Speaker full name (required)</label><input id="vSpeaker" type="text" placeholder="Authorized speaker"></div>
+        <div><label for="vDesc">Description</label><input id="vDesc" type="text" maxlength="200" placeholder="Support agent"></div>
+        <div><label for="vPitch">Pitch (st)</label><input id="vPitch" type="text" value="0.0"></div>
+        <div><label for="vSpeed">Speed</label><input id="vSpeed" type="text" value="1.0"></div>
+      </div>
+      <div class="row">
+        <div><label for="vSpeaker">Speaker name (required)</label><input id="vSpeaker" type="text" placeholder="Authorized speaker"></div>
         <div><label for="vRef">Consent reference</label><input id="vRef" type="text" placeholder="Agreement / ticket ID"></div>
       </div>
-      <label for="vSample">Optional reference WAV (SHA-256 hashed only)</label>
+      <label for="vSample">Reference WAV (stored privately when SWARAI_DATA_DIR is set; deleted on revoke)</label>
       <input id="vSample" type="file" accept=".wav,audio/wav">
       <label class="check"><input id="vConsent" type="checkbox"><span>I confirm explicit, recorded permission from the speaker to create and use this voice profile.</span></label>
       <button id="createVoice" type="button">Create voice profile</button>
@@ -251,29 +290,41 @@ audio{width:100%;margin-top:12px}
 </section>
 
 <section id="tab-system" class="view">
-  <div class="panel" style="margin-bottom:16px">
+  <div class="panel" style="margin-bottom:12px">
     <div class="row" style="justify-content:space-between;align-items:center">
-      <div><h2>Live Efficiency &amp; Usage Telemetry</h2><p style="margin:0">Atomic metrics from <code>GET /v1/usage</code> (Prometheus format at <code>GET /metrics</code>).</p></div>
-      <button id="refreshSys" class="secondary btn-sm" type="button" style="flex:0 0 auto;margin-top:0">Refresh</button>
+      <div><h2>Live Efficiency &amp; Usage Telemetry</h2><p style="margin:0">Atomic metrics from <code>GET /v1/usage</code> &amp; Prometheus <code>GET /metrics</code>.</p></div>
+      <div class="actions" style="flex:0 0 auto">
+        <label class="check" style="margin:0"><input id="autoRefresh" type="checkbox"><span>Auto (5s)</span></label>
+        <button id="refreshSys" class="secondary btn-sm" type="button" style="margin:0">Refresh</button>
+        <a id="metricsLink" class="hint" href="/metrics" target="_blank" rel="noopener" style="color:var(--accent2)">/metrics</a>
+      </div>
     </div>
-    <div class="kpi-grid" style="margin-top:14px">
+    <div class="kpi-grid" style="margin-top:10px">
       <div class="kpi"><div class="hint">TTS Requests</div><div class="val" id="kTts">0</div></div>
       <div class="kpi"><div class="hint">Cache Hit Ratio</div><div class="val" id="kHit">0%</div></div>
       <div class="kpi"><div class="hint">Coalesced Flights</div><div class="val" id="kCoal">0</div></div>
       <div class="kpi"><div class="hint">Avg TTS Latency</div><div class="val" id="kLat">0 ms</div></div>
-      <div class="kpi"><div class="hint">Characters Synthesized</div><div class="val" id="kChars">0</div></div>
+      <div class="kpi"><div class="hint">Characters</div><div class="val" id="kChars">0</div></div>
       <div class="kpi"><div class="hint">STT Requests</div><div class="val" id="kStt">0</div></div>
-      <div class="kpi"><div class="hint">Active WS Sessions</div><div class="val" id="kWs">0</div></div>
+      <div class="kpi"><div class="hint">Active WS</div><div class="val" id="kWs">0</div></div>
       <div class="kpi"><div class="hint">Cache Entries</div><div class="val" id="kEntries">0</div></div>
     </div>
     <div class="hint">LRU Audio Cache Memory: <span id="cacheText">0 / 0 MiB</span></div>
     <div class="bar"><i id="cacheBar"></i></div>
   </div>
-  <div class="panel">
-    <h2>Models &amp; Runtime Status</h2>
-    <p>Configured backends reported by <code>GET /v1/models</code> and <code>GET /health</code>. Experimental adapters require target-host benchmarks before production claims.</p>
-    <div id="modelCards" class="cards" style="margin-bottom:12px"></div>
-    <div id="details" class="result">Loading…</div>
+  <div class="grid">
+    <div class="panel">
+      <h2>Models &amp; Runtime Status</h2>
+      <p>Configured backends reported by <code>GET /v1/models</code> and <code>GET /health</code>.</p>
+      <div id="modelCards" class="cards" style="margin-bottom:10px"></div>
+      <div id="details" class="result">Loading…</div>
+    </div>
+    <div class="panel">
+      <h2>API Key Helper (Local)</h2>
+      <p>Generate a strong random API key in your browser for <code>SWARAI_API_KEYS</code> (nothing is sent anywhere).</p>
+      <button id="genKey" class="secondary btn-sm" type="button">Generate API key</button>
+      <div id="genKeyOut" class="result" style="font-family:ui-monospace,monospace"></div>
+    </div>
   </div>
 </section>
 
@@ -282,7 +333,7 @@ audio{width:100%;margin-top:12px}
 <script>
 const $=id=>document.getElementById(id);
 let playerUrl=null,sttAudioUrl=null,sttPlaybackEnd=null,recordedWav=null,mediaRecorder=null,recordedChunks=[],recordLimitTimer=null,activeStream=null;
-let voicesCache=[],dictsCache=[];
+let voicesCache=[],dictsCache=[],historyItems=[],autoTimer=null,ws=null,wsCtx=null;
 
 const keyEl=$('apiKey');
 keyEl.value=sessionStorage.getItem('swarai_api_key')||'';
@@ -302,15 +353,36 @@ document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>
 function getSettings(){return{speed:Number($('speed').value),pitch_semitones:Number($('pitch').value),stability:Number($('stability').value),similarity_boost:Number($('similarity').value),style:Number($('style').value),use_speaker_boost:false}}
 function setSettings(s){if(!s)return;$('speed').value=s.speed??1;$('pitch').value=s.pitch_semitones??0;$('stability').value=s.stability??0.5;$('similarity').value=s.similarity_boost??0.75;$('style').value=s.style??0;['speed','pitch','stability','similarity','style'].forEach(id=>$(id).dispatchEvent(new Event('input')))}
 $('resetSettings').addEventListener('click',()=>setSettings({speed:1,pitch_semitones:0,stability:0.5,similarity_boost:0.75,style:0}));
-
 function badge(text,cls=''){const el=document.createElement('span');el.className='badge '+cls;el.textContent=text;return el}
+
+// Pure-JS decoders for raw Int16 PCM and ITU-T G.711 mu-law 8 kHz playback.
+function decodeMulawByte(u){u=(~u)&0xff;const sign=u&0x80,exp=(u>>4)&0x07,mant=u&0x0f;let t=((mant<<3)+0x84)<<exp;t-=0x84;return sign?-t:t}
+function pcmOrMulawToWavBlob(buf,fmt){
+  const rate=fmt.endsWith('24000')?24000:fmt.endsWith('22050')?22050:fmt.endsWith('16000')?16000:8000;
+  let pcm;
+  if(fmt==='ulaw_8000'){const src=new Uint8Array(buf);pcm=new Int16Array(src.length);for(let i=0;i<src.length;i++)pcm[i]=decodeMulawByte(src[i])}
+  else{pcm=new Int16Array(buf.slice(0,buf.byteLength-(buf.byteLength%2)))}
+  const wav=new ArrayBuffer(44+pcm.length*2),v=new DataView(wav),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+pcm.length*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,pcm.length*2,true);
+  for(let i=0;i<pcm.length;i++)v.setInt16(44+i*2,pcm[i],true);
+  return new Blob([wav],{type:'audio/wav'});
+}
+async function playAudioBlob(blob,fmt){
+  const playable=fmt.startsWith('wav')?blob:pcmOrMulawToWavBlob(await blob.arrayBuffer(),fmt);
+  if(playerUrl)URL.revokeObjectURL(playerUrl);
+  playerUrl=URL.createObjectURL(playable);
+  $('player').src=playerUrl;$('player').hidden=false;
+  return playable;
+}
 
 async function refreshHealth(){
   try{
     const r=await fetch('/health',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);
     const h=await r.json();
     $('dot').className='dot ok';$('health').textContent='API online · v'+h.version;
-    $('details').textContent=`Status: ${h.status}\nTTS configured: ${h.tts_configured?'Yes':'No'} (workers: ${h.tts_concurrency})\nSTT configured: ${h.stt_configured?'Yes':'No'}\nStreaming / WebSocket: ${h.streaming_enabled?'On':'Off'} / ${h.websocket_enabled?'On':'Off'}\nAPI key auth: ${h.auth_enabled?'Enabled':'Open (loopback dev)'}\nCache: ${h.cache_entries} entries (budget ${h.cache_max_mb} MiB)\nVoices: ${h.voices_count} · Dictionaries: ${h.dictionaries_count}`;
+    $('cloneModeNote').textContent=h.voice_cloning_configured?'neural_zero_shot enabled':'dsp_profile mode (set SWARAI_CLONE_DIR for neural)';
+    $('cloneModeNote').className='badge '+(h.voice_cloning_configured?'ok':'warn');
+    $('details').textContent=`Status: ${h.status}\nTTS configured: ${h.tts_configured?'Yes':'No'} (workers: ${h.tts_concurrency})\nVoice cloning adapter: ${h.voice_cloning_configured?'Configured':'Not configured (dsp_profile fallback)'}\nSTT configured: ${h.stt_configured?'Yes':'No'}\nStreaming / WebSocket: ${h.streaming_enabled?'On':'Off'} / ${h.websocket_enabled?'On':'Off'}\nAPI key auth: ${h.auth_enabled?'Enabled':'Open (loopback dev)'}\nCache: ${h.cache_entries} entries (budget ${h.cache_max_mb} MiB)\nVoices: ${h.voices_count} · Dictionaries: ${h.dictionaries_count}`;
   }catch(e){$('dot').className='dot err';$('health').textContent='API unavailable';$('details').textContent='Could not reach /health: '+e.message}
 }
 
@@ -318,23 +390,25 @@ async function refreshVoices(){
   try{
     const r=await fetch('/v1/voices',{headers:authHeaders(),cache:'no-store'});if(!r.ok)return;
     const data=await r.json();voicesCache=data.voices||[];
-    const sel=$('ttsVoice'),prev=sel.value;sel.textContent='';
-    for(const v of voicesCache){const o=document.createElement('option');o.value=v.voice_id;o.textContent=`${v.name} (${v.category})`;sel.appendChild(o)}
-    if(voicesCache.some(v=>v.voice_id===prev))sel.value=prev;
+    for(const sid of ['ttsVoice','wsVoice']){
+      const sel=$(sid),prev=sel.value;sel.textContent='';
+      for(const v of voicesCache){const o=document.createElement('option');o.value=v.voice_id;o.textContent=`${v.name} (${v.category})`;sel.appendChild(o)}
+      if(voicesCache.some(v=>v.voice_id===prev))sel.value=prev;
+    }
     const box=$('voiceCards');box.textContent='';
     for(const v of voicesCache){
       const c=document.createElement('div');c.className='card';
       const h=document.createElement('h3');h.textContent=v.name;
       const d=document.createElement('div');d.className='hint';d.textContent=v.description||v.voice_id;
       const bs=document.createElement('div');bs.className='badges';
-      bs.append(badge(v.category),badge(v.cloning_backend,v.cloning_backend==='builtin'?'ok':'warn'));
+      bs.append(badge(v.category),badge(v.cloning_backend,v.cloning_backend==='builtin'||v.cloning_backend==='neural_zero_shot'?'ok':'warn'));
       if(v.consent)bs.append(badge('consent ✓','ok'));
       const act=document.createElement('div');act.className='actions';
       const use=document.createElement('button');use.className='secondary btn-sm';use.type='button';use.textContent='Use in TTS';
       use.onclick=()=>{$('ttsVoice').value=v.voice_id;setSettings(v.settings);document.querySelector('[data-tab="tts"]').click()};
       act.appendChild(use);
       if(v.category==='cloned'){
-        const del=document.createElement('button');del.className='danger btn-sm';del.type='button';del.textContent='Delete';
+        const del=document.createElement('button');del.className='danger btn-sm';del.type='button';del.textContent='Revoke';
         del.onclick=async()=>{await fetch('/v1/voices/'+encodeURIComponent(v.voice_id),{method:'DELETE',headers:authHeaders()});refreshVoices();refreshHealth()};
         act.appendChild(del);
       }
@@ -347,14 +421,14 @@ async function refreshDicts(){
   try{
     const r=await fetch('/v1/pronunciation-dictionaries',{headers:authHeaders(),cache:'no-store'});if(!r.ok)return;
     const data=await r.json();dictsCache=data.pronunciation_dictionaries||[];
-    const sel=$('ttsDict'),prev=sel.value;sel.textContent='';const noneOpt=document.createElement('option');noneOpt.value='';noneOpt.textContent='None';sel.appendChild(noneOpt);
+    const sel=$('ttsDict'),prev=sel.value;sel.textContent='';const none=document.createElement('option');none.value='';none.textContent='None';sel.appendChild(none);
     const box=$('dictCards');box.textContent='';
     for(const d of dictsCache){
       const o=document.createElement('option');o.value=d.id;o.textContent=d.name;sel.appendChild(o);
       const c=document.createElement('div');c.className='card';
       const h=document.createElement('h3');h.textContent=d.name;
       const desc=document.createElement('div');desc.className='hint';desc.textContent=`${d.rules.length} rules · ${d.version_id}`;
-      const list=document.createElement('div');list.className='hint';list.style.marginTop='6px';
+      const list=document.createElement('div');list.className='hint';list.style.marginTop='5px';
       list.textContent=d.rules.slice(0,5).map(r=>`${r.string_to_replace} → ${r.alias||r.phoneme}`).join(' · ');
       const del=document.createElement('button');del.className='danger btn-sm';del.type='button';del.textContent='Delete';
       del.onclick=async()=>{await fetch('/v1/pronunciation-dictionaries/'+encodeURIComponent(d.id),{method:'DELETE',headers:authHeaders()});refreshDicts();refreshHealth()};
@@ -367,22 +441,14 @@ async function refreshDicts(){
 async function refreshSystem(){
   await refreshHealth();
   try{
-    const [ur,mr]=await Promise.all([
-      fetch('/v1/usage',{headers:authHeaders(),cache:'no-store'}),
-      fetch('/v1/models',{headers:authHeaders(),cache:'no-store'})
-    ]);
+    const [ur,mr]=await Promise.all([fetch('/v1/usage',{headers:authHeaders(),cache:'no-store'}),fetch('/v1/models',{headers:authHeaders(),cache:'no-store'})]);
     if(ur.ok){
       const u=await ur.json();
-      $('kTts').textContent=u.tts_requests_total;
-      $('kHit').textContent=Math.round((u.tts_cache_hit_ratio||0)*100)+'%';
-      $('kCoal').textContent=u.tts_coalesced_total;
-      $('kLat').textContent=Math.round(u.tts_avg_latency_ms||0)+' ms';
-      $('kChars').textContent=u.tts_characters_total;
-      $('kStt').textContent=u.stt_requests_total;
-      $('kWs').textContent=u.ws_sessions_active;
-      $('kEntries').textContent=u.cache_entries;
-      const used=(u.cache_used_bytes/1048576).toFixed(2),max=(u.cache_max_bytes/1048576).toFixed(0);
-      $('cacheText').textContent=`${used} / ${max} MiB`;
+      $('kTts').textContent=u.tts_requests_total;$('kHit').textContent=Math.round((u.tts_cache_hit_ratio||0)*100)+'%';
+      $('kCoal').textContent=u.tts_coalesced_total;$('kLat').textContent=Math.round(u.tts_avg_latency_ms||0)+' ms';
+      $('kChars').textContent=u.tts_characters_total;$('kStt').textContent=u.stt_requests_total;
+      $('kWs').textContent=u.ws_sessions_active;$('kEntries').textContent=u.cache_entries;
+      $('cacheText').textContent=`${(u.cache_used_bytes/1048576).toFixed(2)} / ${(u.cache_max_bytes/1048576).toFixed(0)} MiB`;
       $('cacheBar').style.width=(u.cache_max_bytes?Math.min(100,u.cache_used_bytes*100/u.cache_max_bytes):0)+'%';
     }
     if(mr.ok){
@@ -392,13 +458,38 @@ async function refreshSystem(){
         const h=document.createElement('h3');h.textContent=m.name;
         const d=document.createElement('div');d.className='hint';d.textContent=m.description;
         const bs=document.createElement('div');bs.className='badges';
-        bs.append(badge(m.configured?'configured':'not configured',m.configured?'ok':'warn'),badge(m.license),badge(m.can_do_text_to_speech?'TTS':'STT'));
+        bs.append(badge(m.configured?'configured':'not configured',m.configured?'ok':'warn'),badge(m.license));
         c.append(h,d,bs);box.appendChild(c);
       }
     }
   }catch(_){}
 }
 $('refreshSys').addEventListener('click',refreshSystem);
+$('autoRefresh').addEventListener('change',()=>{
+  if(autoTimer){clearInterval(autoTimer);autoTimer=null}
+  if($('autoRefresh').checked)autoTimer=setInterval(refreshSystem,5000);
+});
+$('genKey').addEventListener('click',()=>{
+  const bytes=new Uint8Array(24);crypto.getRandomValues(bytes);
+  const key='swr_'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  $('genKeyOut').textContent=`SWARAI_API_KEYS=${key}\n# Pass header: xi-api-key: ${key}`;
+});
+
+function renderHistory(){
+  const box=$('historyList');box.textContent='';
+  if(!historyItems.length){box.textContent='No generations yet in this session.';return}
+  for(const item of historyItems){
+    const row=document.createElement('div');row.className='hist-item';
+    const info=document.createElement('div');
+    const title=document.createElement('div');title.textContent=`${item.voice} · ${item.text.slice(0,55)}${item.text.length>55?'…':''}`;
+    const meta=document.createElement('div');meta.className='hint';meta.textContent=`${item.fmt} · ${item.lang||'auto'} · ${item.cache||'stream'} · ${item.ms} ms`;
+    info.append(title,meta);
+    const play=document.createElement('button');play.type='button';play.className='secondary btn-sm';play.textContent='Replay';
+    play.onclick=async()=>{await playAudioBlob(item.blob,item.fmt);$('player').play().catch(()=>{})};
+    row.append(info,play);box.appendChild(row);
+  }
+}
+$('clearHistory').addEventListener('click',()=>{historyItems=[];renderHistory()});
 
 async function synthesize(streamMode){
   const text=$('ttsText').value.trim(),voice=$('ttsVoice').value||'charvi',fmt=$('ttsFormat').value,dict=$('ttsDict').value;
@@ -418,11 +509,10 @@ async function synthesize(streamMode){
     if(lat)badges.appendChild(badge('Server: '+lat+' ms'));
     if(chars)badges.appendChild(badge(chars+' chars'));
     const blob=await r.blob(),ms=Math.round(performance.now()-t0);
-    if(playerUrl)URL.revokeObjectURL(playerUrl);
-    playerUrl=URL.createObjectURL(blob);
-    $('downloadLink').href=playerUrl;$('downloadLink').download='swarai-'+fmt+(fmt.startsWith('wav')?'.wav':fmt.startsWith('ulaw')?'.ulaw':'.pcm');$('downloadLink').hidden=false;
-    if(fmt.startsWith('wav')){$('player').src=playerUrl;$('player').hidden=false;out.textContent=`Ready · ${(blob.size/1024).toFixed(1)} KB · ${ms} ms total`}
-    else{out.textContent=`Generated raw ${fmt} (${(blob.size/1024).toFixed(1)} KB) in ${ms} ms — use Download audio to inspect or pipe to telephony.`}
+    await playAudioBlob(blob,fmt);
+    $('downloadLink').href=URL.createObjectURL(blob);$('downloadLink').download='swarai-'+fmt+(fmt.startsWith('wav')?'.wav':fmt.startsWith('ulaw')?'.ulaw':'.pcm');$('downloadLink').hidden=false;
+    out.textContent=`Ready (${fmt}) · ${(blob.size/1024).toFixed(1)} KB · ${ms} ms total`;
+    historyItems.unshift({voice,text,fmt,lang,cache,ms,blob});historyItems=historyItems.slice(0,12);renderHistory();
   }catch(e){out.textContent='TTS error: '+e.message}finally{$('speak').disabled=false;$('streamSpeak').disabled=false}
 }
 $('speak').addEventListener('click',()=>synthesize(false));
@@ -434,6 +524,40 @@ $('saveSettings').addEventListener('click',async()=>{
   $('settingsStatus').textContent=r.ok?'Saved default settings for '+voice+'.':'Failed to save settings.';
   if(r.ok)refreshVoices();
 });
+
+// Realtime WebSocket streaming tester
+function wsLog(line){const el=$('wsLog');el.textContent+=`\n[${new Date().toLocaleTimeString()}] ${line}`;el.scrollTop=el.scrollHeight}
+$('wsConnect').addEventListener('click',()=>{
+  if(ws)ws.close();
+  const voice=$('wsVoice').value||'charvi',fmt=$('wsFormat').value,proto=location.protocol==='https:'?'wss':'ws';
+  const key=keyEl.value.trim(),qp=`output_format=${encodeURIComponent(fmt)}`+(key?`&xi_api_key=${encodeURIComponent(key)}`:'');
+  const url=`${proto}://${location.host}/v1/text-to-speech/${encodeURIComponent(voice)}/stream-input?${qp}`;
+  $('wsLog').textContent='Connecting to '+url.replace(/xi_api_key=[^&]+/,'xi_api_key=***');
+  ws=new WebSocket(url);wsCtx=new (window.AudioContext||window.webkitAudioContext)();
+  ws.onopen=()=>{$('wsState').textContent='Connected';$('wsState').className='badge ok';$('wsSend').disabled=false;$('wsClose').disabled=false;wsLog('Connected.')};
+  ws.onmessage=async ev=>{
+    const d=JSON.parse(ev.data||'{}');
+    if(d.error)wsLog('ERROR: '+d.error);
+    else if(d.audio){
+      const raw=Uint8Array.from(atob(d.audio),c=>c.charCodeAt(0));
+      wsLog(`Audio frame: ${raw.length} bytes · cache=${d.cache||'-'} · lang=${d.language||'-'} · ${d.latency_ms??0} ms`);
+      try{
+        const wav=pcmOrMulawToWavBlob(raw.buffer,d.output_format||fmt);
+        const decoded=await wsCtx.decodeAudioData(await wav.arrayBuffer());
+        const src=wsCtx.createBufferSource();src.buffer=decoded;src.connect(wsCtx.destination);src.start();
+      }catch(_){}
+    }
+    if(d.isFinal)wsLog('Stream complete (isFinal=true).');
+  };
+  ws.onclose=()=>{$('wsState').textContent='Disconnected';$('wsState').className='badge';$('wsSend').disabled=true;$('wsClose').disabled=true;wsLog('Closed.')};
+  ws.onerror=()=>wsLog('WebSocket error.');
+});
+$('wsSend').addEventListener('click',()=>{
+  if(!ws||ws.readyState!==1)return;
+  const text=$('wsText').value.trim();if(!text)return;
+  ws.send(JSON.stringify({text,language_code:$('wsLang').value,flush:true}));wsLog('Sent: '+text);
+});
+$('wsClose').addEventListener('click',()=>{if(ws&&ws.readyState===1){ws.send(JSON.stringify({text:''}));wsLog('Sent EOS.')}});
 
 $('createVoice').addEventListener('click',async()=>{
   const out=$('voiceStatus'),fd=new FormData();
@@ -453,9 +577,7 @@ $('createVoice').addEventListener('click',async()=>{
 
 $('createDict').addEventListener('click',async()=>{
   const out=$('dictStatus');
-  const rules=$('dRules').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
-    const [k,v]=l.split('=');return{string_to_replace:(k||'').trim(),alias:(v||'').trim()};
-  });
+  const rules=$('dRules').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const [k,v]=l.split('=');return{string_to_replace:(k||'').trim(),alias:(v||'').trim()}});
   try{
     const r=await fetch('/v1/pronunciation-dictionaries',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({name:$('dName').value.trim(),description:$('dDesc').value.trim(),rules})});
     const d=await r.json().catch(()=>({message:'Invalid response'}));
@@ -513,13 +635,8 @@ $('transcribe').addEventListener('click',async()=>{
     for(const s of (d.segments||[])){
       const row=document.createElement('div');row.style.borderTop='1px solid var(--line)';row.style.padding='8px 0';
       const t=document.createElement('span');t.className='hint';t.textContent=`${(s.start_ms/1000).toFixed(2)}–${(s.end_ms/1000).toFixed(2)} s`;
-      const txt=document.createElement('div');txt.textContent=s.text||'';
-      row.append(t,txt);
-      if(s.end_ms>s.start_ms){
-        const play=document.createElement('button');play.type='button';play.className='secondary btn-sm';play.textContent='Play segment';
-        play.onclick=async()=>{sttPlaybackEnd=s.end_ms/1000;p.currentTime=Math.max(0,s.start_ms/1000);await p.play().catch(()=>{})};
-        row.appendChild(play);
-      }
+      const txt=document.createElement('div');txt.textContent=s.text||'';row.append(t,txt);
+      if(s.end_ms>s.start_ms){const play=document.createElement('button');play.type='button';play.className='secondary btn-sm';play.textContent='Play segment';play.onclick=async()=>{sttPlaybackEnd=s.end_ms/1000;p.currentTime=Math.max(0,s.start_ms/1000);await p.play().catch(()=>{})};row.appendChild(play)}
       out.appendChild(row);
     }
   }catch(e){out.textContent='STT error: '+e.message}finally{b.disabled=false}

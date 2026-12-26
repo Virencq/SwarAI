@@ -33,6 +33,6 @@ jobs:
         with:
           python-version: "3.11"
       - name: Check Python worker syntax
-        run: python -m py_compile runtime/mithi_worker.py
+        run: python -m py_compile runtime/mithi_worker.py runtime/clone_worker.py
       - name: Run Python protocol tests
         run: python -m unittest discover -s tests -v

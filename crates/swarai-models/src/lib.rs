@@ -13,6 +13,9 @@ use std::{
     time::{Duration, Instant},
 };
 
+pub mod clone;
+pub use clone::VoiceCloneEngine;
+
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use swarai_core::SpeechRecognizer;
@@ -235,7 +238,10 @@ fn read_bounded_worker_line<R: BufRead>(reader: &mut R) -> std::io::Result<Optio
         .map_err(|error| std::io::Error::new(std::io::ErrorKind::InvalidData, error))
 }
 
-fn read_worker_responses(output: ChildStdout, sender: mpsc::Sender<Result<String, String>>) {
+pub(crate) fn read_worker_responses(
+    output: ChildStdout,
+    sender: mpsc::Sender<Result<String, String>>,
+) {
     let mut reader = BufReader::new(output);
     loop {
         match read_bounded_worker_line(&mut reader) {
@@ -347,7 +353,7 @@ struct ModelManifestFile {
 /// Verify a bounded JSON manifest against files contained by the model directory.
 /// Paths must be relative and may not escape the canonical model root, including
 /// through symlinks. Hashing is streamed so large model files do not load in RAM.
-fn verify_file_manifest(
+pub(crate) fn verify_file_manifest(
     root_dir: &std::path::Path,
     manifest_path: &std::path::Path,
     setting_name: &str,
@@ -512,7 +518,7 @@ pub fn parse_bounded_env(
         .map_err(|reason| ModelError::InvalidConfiguration(format!("{name} {reason}")))
 }
 
-fn default_temp_dir() -> PathBuf {
+pub(crate) fn default_temp_dir() -> PathBuf {
     if let Some(dir) = std::env::var_os("SWARAI_TTS_TMP_DIR") {
         let p = PathBuf::from(dir);
         if p.is_dir() {
@@ -803,7 +809,9 @@ impl swarai_core::SpeechSynthesizer for MithiTiny {
 static NEXT_OUTPUT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
 /// Allocate a dedicated per-request directory rather than a predictable shared file.
-fn create_output_location(base_dir: &std::path::Path) -> Result<(PathBuf, PathBuf), ModelError> {
+pub(crate) fn create_output_location(
+    base_dir: &std::path::Path,
+) -> Result<(PathBuf, PathBuf), ModelError> {
     for _ in 0..32 {
         let sequence = NEXT_OUTPUT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let directory = base_dir.join(format!("swarai-tts-{}-{sequence}", std::process::id()));
@@ -936,7 +944,7 @@ mod tests {
 
 /// Validate generated TTS output structurally before returning it to an API caller.
 /// Keep the same bounded PCM contract used at the STT ingress boundary.
-fn validate_tts_wav(audio: &[u8]) -> Result<(), ModelError> {
+pub(crate) fn validate_tts_wav(audio: &[u8]) -> Result<(), ModelError> {
     swarai_core::validate_pcm_wav(audio, 25 * 1024 * 1024, 10 * 60 * 1000)
         .map(|_| ())
         .map_err(|_| ModelError::MissingOutput)

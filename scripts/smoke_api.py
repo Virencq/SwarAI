@@ -179,6 +179,48 @@ def main() -> int:
         if not isinstance(result, dict) or result.get("error") != "stt_not_configured":
             raise AssertionError("unexpected unconfigured-STT error envelope")
 
+    status, _ = request("/favicon.ico")
+    require_status("favicon endpoint", status, 204)
+
+    status, models = request("/v1/models")
+    require_status("models endpoint", status, 200)
+    if not isinstance(models, list) or len(models) < 3:
+        raise AssertionError("models endpoint must return at least 3 model entries")
+
+    status, voices = request("/v1/voices")
+    require_status("voices endpoint", status, 200)
+    if not isinstance(voices, dict) or not isinstance(voices.get("voices"), list):
+        raise AssertionError("voices endpoint must return a voices array")
+
+    status, consent_err = request(
+        "/v1/voices", "POST",
+        json.dumps({"name": "NoConsent", "speaker_name": "Test", "consent_confirmed": False}).encode(),
+        "application/json",
+    )
+    require_status("reject voice clone without consent", status, 400)
+    if not isinstance(consent_err, dict) or consent_err.get("error") != "invalid_voice_request":
+        raise AssertionError("unexpected missing-consent error envelope")
+
+    status, dicts = request("/v1/pronunciation-dictionaries")
+    require_status("pronunciation dictionaries endpoint", status, 200)
+    if not isinstance(dicts, dict) or not isinstance(dicts.get("pronunciation_dictionaries"), list):
+        raise AssertionError("dictionaries endpoint must return pronunciation_dictionaries array")
+
+    status, usage = request("/v1/usage")
+    require_status("usage endpoint", status, 200)
+    if not isinstance(usage, dict) or "tts_cache_hit_ratio" not in usage:
+        raise AssertionError("usage endpoint missing telemetry fields")
+
+    status, sub = request("/v1/user/subscription")
+    require_status("subscription endpoint", status, 200)
+    if not isinstance(sub, dict) or sub.get("tier") != "self_hosted":
+        raise AssertionError("unexpected subscription payload")
+
+    status, prom = request("/metrics")
+    require_status("prometheus metrics endpoint", status, 200)
+    if not isinstance(prom, bytes) or b"swarai_tts_requests_total" not in prom:
+        raise AssertionError("prometheus metrics output missing expected counter")
+
     if ARGS.live_tts:
         check_live_tts(health)
     if ARGS.audio is not None:

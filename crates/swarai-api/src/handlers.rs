@@ -32,7 +32,7 @@ use swarai_core::{
     audio::{self, AudioOutputFormat},
     text as swar_text, validate_pcm_wav,
 };
-use swarai_models::{MithiTiny, ModelError};
+use swarai_models::{MithiTiny, ModelError, VoiceCloneEngine};
 use tokio::sync::{Semaphore, mpsc};
 
 pub const MAX_AUDIO_BYTES: usize = 25 * 1024 * 1024;
@@ -71,6 +71,7 @@ impl TtsBackend for MithiTiny {
 #[derive(Clone)]
 pub struct AppState {
     pub tts: Option<Arc<dyn TtsBackend>>,
+    pub clone_engine: Option<Arc<VoiceCloneEngine>>,
     pub recognizer: Option<Arc<dyn SpeechRecognizer>>,
     pub tts_slots: Arc<Semaphore>,
     pub stt_slots: Arc<Semaphore>,
@@ -89,6 +90,7 @@ pub struct HealthResponse {
     version: &'static str,
     tts_configured: bool,
     stt_configured: bool,
+    voice_cloning_configured: bool,
     streaming_enabled: bool,
     websocket_enabled: bool,
     auth_enabled: bool,
@@ -139,6 +141,10 @@ pub async fn studio() -> Html<&'static str> {
     Html(include_str!("../../../web/index.html"))
 }
 
+pub async fn favicon() -> StatusCode {
+    StatusCode::NO_CONTENT
+}
+
 pub async fn health(State(state): State<AppState>) -> Json<HealthResponse> {
     let tts_concurrency = state.tts.as_ref().map(|t| t.concurrency()).unwrap_or(0);
     Json(HealthResponse {
@@ -147,6 +153,7 @@ pub async fn health(State(state): State<AppState>) -> Json<HealthResponse> {
         version: env!("CARGO_PKG_VERSION"),
         tts_configured: state.tts.is_some(),
         stt_configured: state.recognizer.is_some(),
+        voice_cloning_configured: state.clone_engine.is_some(),
         streaming_enabled: true,
         websocket_enabled: true,
         auth_enabled: state.auth_enabled,
@@ -265,8 +272,26 @@ pub async fn models(State(state): State<AppState>) -> Json<Vec<ModelInfo>> {
             max_characters_request_subscribed_user: 0,
             configured: state.recognizer.is_some(),
             experimental: true,
-            languages: indian_langs,
+            languages: indian_langs.clone(),
             license: "MIT".into(),
+        },
+        ModelInfo {
+            model_id: "swarai_zero_shot_clone_v1".into(),
+            name: "SwarAI Zero-Shot Voice Clone Adapter v1".into(),
+            description:
+                "Optional persistent Python worker (SWARAI_CLONE_DIR) for consent-verified zero-shot voice cloning from stored WAV reference samples.".into(),
+            can_do_text_to_speech: true,
+            can_do_speech_to_text: false,
+            can_do_voice_conversion: true,
+            can_use_style: false,
+            can_use_speaker_boost: false,
+            serves_pro_voices: false,
+            max_characters_request_free_user: MAX_TTS_CHARS,
+            max_characters_request_subscribed_user: MAX_TTS_CHARS,
+            configured: state.clone_engine.is_some(),
+            experimental: true,
+            languages: indian_langs,
+            license: "Operator-selected model".into(),
         },
     ])
 }
@@ -451,6 +476,7 @@ pub async fn create_voice_any(
             consent_confirmed,
             consent_reference,
             sample_bytes.as_deref(),
+            state.clone_engine.is_some(),
         ) {
             Ok(profile) => (StatusCode::CREATED, Json(profile)).into_response(),
             Err(msg) => error_response(StatusCode::BAD_REQUEST, "invalid_voice_request", msg),
@@ -505,6 +531,7 @@ pub async fn create_voice_any(
         payload.consent_confirmed,
         payload.consent_reference,
         sample_bytes.as_deref(),
+        state.clone_engine.is_some(),
     ) {
         Ok(profile) => (StatusCode::CREATED, Json(profile)).into_response(),
         Err(msg) => error_response(StatusCode::BAD_REQUEST, "invalid_voice_request", msg),
@@ -810,9 +837,17 @@ async fn synthesize_cached_chunk(
             };
             let owned_text = chunk_text.to_owned();
             let code_switch = req.code_switch_hinglish;
+            let clone_pair = state
+                .clone_engine
+                .clone()
+                .zip(state.store.sample_path(&req.voice_id));
             let result = tokio::task::spawn_blocking(move || {
                 let _permit = slot_permit;
-                engine.synthesize(&owned_text, &synth_opts, code_switch)
+                if let Some((clone_engine, ref_wav)) = clone_pair {
+                    clone_engine.synthesize_cloned(&owned_text, &ref_wav, &synth_opts)
+                } else {
+                    engine.synthesize(&owned_text, &synth_opts, code_switch)
+                }
             })
             .await;
 

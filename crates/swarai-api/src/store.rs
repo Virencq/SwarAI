@@ -28,6 +28,7 @@ struct StoreInner {
     voices: BTreeMap<String, VoiceProfile>,
     dictionaries: BTreeMap<String, PronunciationDictionary>,
     data_file: Option<PathBuf>,
+    sample_dir: Option<PathBuf>,
     next_id: u64,
 }
 
@@ -216,6 +217,10 @@ impl PlatformStore {
     pub fn new(data_file: Option<PathBuf>) -> Self {
         let mut voices = builtin_voices();
         let mut dictionaries = default_dictionaries();
+        let sample_dir = data_file
+            .as_ref()
+            .and_then(|p| p.parent())
+            .map(|parent| parent.join("voice_samples"));
 
         if let Some(ref path) = data_file {
             if let Ok(bytes) = std::fs::read(path) {
@@ -242,9 +247,22 @@ impl PlatformStore {
                 voices,
                 dictionaries,
                 data_file,
+                sample_dir,
                 next_id: 1,
             })),
         }
+    }
+
+    pub fn sample_path(&self, voice_id: &str) -> Option<PathBuf> {
+        if !voice_id
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+        {
+            return None;
+        }
+        let guard = self.inner.read().ok()?;
+        let path = guard.sample_dir.as_ref()?.join(format!("{voice_id}.wav"));
+        path.is_file().then_some(path)
     }
 
     pub fn list_voices(&self, category: Option<&str>, search: Option<&str>) -> Vec<VoiceProfile> {
@@ -298,8 +316,8 @@ impl PlatformStore {
     }
 
     /// Register a consent-verified custom voice profile.
-    /// Until a neural speaker-embedding backend is installed, custom profiles
-    /// layer validated DSP voice settings on top of a chosen built-in base voice.
+    /// Stores the validated WAV reference sample under `SWARAI_DATA_DIR/voice_samples/`
+    /// when configured (0600 on Unix) so neural zero-shot cloning backends can use it.
     #[allow(clippy::too_many_arguments)]
     pub fn create_voice(
         &self,
@@ -312,6 +330,7 @@ impl PlatformStore {
         consent_confirmed: bool,
         consent_reference: Option<String>,
         sample_bytes: Option<&[u8]>,
+        neural_clone_available: bool,
     ) -> Result<VoiceProfile, &'static str> {
         if name.trim().is_empty() || name.chars().count() > 80 {
             return Err("Voice name must be between 1 and 80 characters.");
@@ -336,6 +355,27 @@ impl PlatformStore {
         }
         guard.next_id += 1;
         let voice_id = make_slug_id("voice", &name, guard.next_id);
+
+        let mut sample_persisted = false;
+        if let (Some(bytes), Some(dir)) = (sample_bytes, guard.sample_dir.as_ref()) {
+            if std::fs::create_dir_all(dir).is_ok() {
+                let target = dir.join(format!("{voice_id}.wav"));
+                let tmp = dir.join(format!("{voice_id}.wav.tmp"));
+                if write_private_file(&tmp, bytes).is_ok() && std::fs::rename(&tmp, &target).is_ok()
+                {
+                    sample_persisted = true;
+                } else {
+                    let _ = std::fs::remove_file(&tmp);
+                }
+            }
+        }
+
+        let cloning_backend = if neural_clone_available && sample_persisted {
+            "neural_zero_shot"
+        } else {
+            "dsp_profile"
+        };
+
         let profile = VoiceProfile {
             voice_id: voice_id.clone(),
             name: name.trim().to_owned(),
@@ -346,7 +386,7 @@ impl PlatformStore {
             labels,
             settings: settings.clamped(),
             experimental: true,
-            cloning_backend: "dsp_profile".into(),
+            cloning_backend: cloning_backend.into(),
             consent: Some(ConsentRecord {
                 speaker_name: speaker_name.trim().to_owned(),
                 consent_confirmed: true,
@@ -374,6 +414,15 @@ impl PlatformStore {
             .map_err(|_| "Voice store lock poisoned.")?;
         let removed = guard.voices.remove(voice_id).is_some();
         if removed {
+            // Revoke stored reference audio immediately on voice deletion.
+            if let Some(ref dir) = guard.sample_dir {
+                if voice_id
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+                {
+                    let _ = std::fs::remove_file(dir.join(format!("{voice_id}.wav")));
+                }
+            }
             if let Some(ref path) = guard.data_file {
                 let _ = persist_atomic(path, &guard);
             }
@@ -470,6 +519,21 @@ impl PlatformStore {
     }
 }
 
+fn write_private_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    use std::io::Write;
+    let mut opts = std::fs::OpenOptions::new();
+    opts.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.mode(0o600);
+    }
+    let mut file = opts.open(path)?;
+    file.write_all(bytes)?;
+    file.flush()?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -489,6 +553,7 @@ mod tests {
                     false,
                     None,
                     None,
+                    false,
                 )
                 .is_err()
         );
@@ -508,11 +573,45 @@ mod tests {
                 true,
                 Some("consent-2026-01".into()),
                 Some(b"sample-bytes"),
+                false,
             )
             .unwrap();
         assert_eq!(created.category, VoiceCategory::Cloned);
+        assert_eq!(created.cloning_backend, "dsp_profile");
         assert!(created.consent.unwrap().source_sample_sha256.is_some());
         assert!(store.delete_voice("charvi").is_err());
         assert!(store.delete_voice(&created.voice_id).unwrap());
+    }
+
+    #[test]
+    fn persists_consented_sample_and_deletes_on_revoke() {
+        let nonce = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let dir = std::env::temp_dir().join(format!("swarai-store-{}-{nonce}", std::process::id()));
+        let store = PlatformStore::new(Some(dir.join("swarai_store.json")));
+        let created = store
+            .create_voice(
+                "Cloned Demo".into(),
+                "Neural voice".into(),
+                "charvi".into(),
+                BTreeMap::new(),
+                VoiceSettings::default(),
+                "Priya".into(),
+                true,
+                Some("signed-01".into()),
+                Some(b"RIFFfakewav"),
+                true,
+            )
+            .unwrap();
+        assert_eq!(created.cloning_backend, "neural_zero_shot");
+        let sample = store
+            .sample_path(&created.voice_id)
+            .expect("sample persisted");
+        assert!(sample.is_file());
+        assert!(store.delete_voice(&created.voice_id).unwrap());
+        assert!(!sample.exists());
+        let _ = std::fs::remove_dir_all(dir);
     }
 }

@@ -22,13 +22,16 @@ use std::{
 };
 use store::PlatformStore;
 use swarai_core::SpeechRecognizer;
-use swarai_models::{MithiTiny, WhisperRecognizer, WhisperServerConfig, parse_bounded_env};
+use swarai_models::{
+    MithiTiny, VoiceCloneEngine, WhisperRecognizer, WhisperServerConfig, parse_bounded_env,
+};
 use tokio::sync::Semaphore;
 
 pub fn build_router(state: AppState, auth: ApiKeyAuth) -> Router {
     Router::new()
         // Studio UI & observability
         .route("/", get(handlers::studio))
+        .route("/favicon.ico", get(handlers::favicon))
         .route("/health", get(handlers::health))
         .route("/metrics", get(handlers::metrics))
         // Models & usage
@@ -131,6 +134,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mithi = MithiTiny::from_env_checked()?;
     let tts_concurrency = mithi.as_ref().map(|m| m.concurrency()).unwrap_or(1);
     let tts: Option<Arc<dyn TtsBackend>> = mithi.map(|m| Arc::new(m) as Arc<dyn TtsBackend>);
+    let clone_engine = VoiceCloneEngine::from_env_checked()?.map(Arc::new);
+    let clone_enabled = clone_engine.is_some();
 
     let stt_concurrency = parse_bounded_env("SWARAI_STT_CONCURRENCY", 1, 1, 4)? as usize;
     let queue_wait_ms = parse_bounded_env("SWARAI_TTS_QUEUE_WAIT_MS", 0, 0, 60_000)?;
@@ -142,6 +147,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let state = AppState {
         tts,
+        clone_engine,
         recognizer,
         tts_slots: Arc::new(Semaphore::new(tts_concurrency)),
         stt_slots: Arc::new(Semaphore::new(stt_concurrency)),
@@ -157,8 +163,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let listener = tokio::net::TcpListener::bind(address).await?;
 
     println!(
-        "SwarAI Voice Intelligence Engine listening on http://{address} (auth={}, cache={} MiB, tts_concurrency={tts_concurrency})",
+        "SwarAI Voice Intelligence Engine listening on http://{address} (auth={}, clone={}, cache={} MiB, tts_concurrency={tts_concurrency})",
         if auth_enabled { "on" } else { "off" },
+        if clone_enabled { "on" } else { "off" },
         cache_mb
     );
     axum::serve(listener, app)
@@ -236,6 +243,7 @@ mod tests {
             tts: Some(Arc::new(MockTts {
                 calls: calls.clone(),
             })),
+            clone_engine: None,
             recognizer: Some(Arc::new(MockStt)),
             tts_slots: Arc::new(Semaphore::new(2)),
             stt_slots: Arc::new(Semaphore::new(1)),
