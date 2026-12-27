@@ -35,12 +35,13 @@ It is an independent product—not a wrapper around a single speech API and not 
   - Configurable persistent Mithi Tiny worker pool (`SWARAI_TTS_CONCURRENCY`), optional RAM-backed scratch dir (`/dev/shm` default on Linux), optional queue wait (`SWARAI_TTS_QUEUE_WAIT_MS`), and thin-LTO release profile
 - Experimental Mithi Tiny process adapter for local CPU TTS, pluggable persistent zero-shot voice-cloning worker (`runtime/clone_worker.py` via `SWARAI_CLONE_DIR`), and optional supervised loopback Whisper.cpp HTTP adapter for STT.
 - Model weights are installed separately; the API does not silently download them.
-- Single-file, zero-build **SwarAI Studio** UI served at `/` with tabs for TTS, STT, Voices & Consent Cloning, Pronunciation Dictionaries, and live Models & Metrics telemetry.
+- Single-file, zero-build **SwarAI Studio** UI served at `/` with tabs for TTS (with session history/replay and in-browser PCM/μ-law playback), Realtime WS streaming tester, STT, Voices & Consent Cloning, Pronunciation Dictionaries, and live Models & Metrics telemetry.
+- Dependency-free evaluation and benchmark tooling: TTS latency/cache/TTFA benchmark (`tools/benchmark_tts.py`) and offline STT evaluation CLI (`tools/evaluate_stt.py`).
 
 ### Current reality check (pre-production)
 
 - **Mithi Tiny (CPU baseline):** compact and commercially permissive under its declared Apache-2.0 model licence, but has flatter prosody, limited voices, no native Hinglish weights, and no published MOS evaluation.
-- **Voice cloning (`SWARAI_CLONE_DIR`):** the Rust supervision adapter, consent/SHA-256 provenance tracking, `0600` sample storage, and sample revocation are implemented, but no concrete `clone_engine.py` model pack is bundled yet. Without `SWARAI_CLONE_DIR`, custom voices use `cloning_backend: "dsp_profile"`.
+- **Voice cloning (`SWARAI_CLONE_DIR`):** the Rust supervision adapter, consent/SHA-256 provenance tracking, `0600` sample storage (`SWARAI_DATA_DIR/voice_samples/`), and immediate sample revocation on delete are implemented, but no concrete `clone_engine.py` model pack is bundled yet. Profiles use `neural_zero_shot` only when both `SWARAI_CLONE_DIR` and `SWARAI_DATA_DIR` are configured with a stored sample; otherwise they use `cloning_backend: "dsp_profile"`.
 - **Audio DSP:** `apply_pitch_and_speed()` currently uses playback-rate resampling (pitch changes alter duration) and 8 kHz μ-law downsampling has no anti-aliasing filter yet. See [docs/LAUNCH_AND_LICENSING_PLAN.md](docs/LAUNCH_AND_LICENSING_PLAN.md) for the full audit and 14-day sellable demo plan.
 - **Benchmarks:** peak RAM, TTFA, latency, and real-time factor remain unmeasured on target hardware.
 
