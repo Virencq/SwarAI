@@ -33,11 +33,16 @@ It is an independent product—not a wrapper around a single speech API and not 
   - Automatic Hindi / Indian English / Hinglish language detection and mixed-script span routing
   - Pure-Rust PCM WAV, linear resampling (8/16/22.05/24 kHz), pitch/speed DSP, silence trimming, click-free concatenation, and ITU-T G.711 μ-law 8 kHz telephony output
   - Configurable persistent Mithi Tiny worker pool (`SWARAI_TTS_CONCURRENCY`), optional RAM-backed scratch dir (`/dev/shm` default on Linux), optional queue wait (`SWARAI_TTS_QUEUE_WAIT_MS`), and thin-LTO release profile
-- Experimental Mithi Tiny process adapter for local CPU TTS and optional supervised loopback Whisper.cpp HTTP adapter for STT.
+- Experimental Mithi Tiny process adapter for local CPU TTS, pluggable persistent zero-shot voice-cloning worker (`runtime/clone_worker.py` via `SWARAI_CLONE_DIR`), and optional supervised loopback Whisper.cpp HTTP adapter for STT.
 - Model weights are installed separately; the API does not silently download them.
 - Single-file, zero-build **SwarAI Studio** UI served at `/` with tabs for TTS, STT, Voices & Consent Cloning, Pronunciation Dictionaries, and live Models & Metrics telemetry.
 
-The TTS adapter is not yet a finished voice product. Mithi Tiny is compact and commercially permissive under its declared Apache-2.0 model licence, but has flatter prosody than larger systems, limited voices, no native Hinglish model weights, and no published MOS evaluation. Custom voice profiles currently apply DSP settings layered on built-in voices with explicit consent and SHA-256 sample provenance (`cloning_backend: "dsp_profile"`) until a neural speaker-embedding backend is configured. Peak RAM, latency and real-time factor remain unmeasured on the factory server.
+### Current reality check (pre-production)
+
+- **Mithi Tiny (CPU baseline):** compact and commercially permissive under its declared Apache-2.0 model licence, but has flatter prosody, limited voices, no native Hinglish weights, and no published MOS evaluation.
+- **Voice cloning (`SWARAI_CLONE_DIR`):** the Rust supervision adapter, consent/SHA-256 provenance tracking, `0600` sample storage, and sample revocation are implemented, but no concrete `clone_engine.py` model pack is bundled yet. Without `SWARAI_CLONE_DIR`, custom voices use `cloning_backend: "dsp_profile"`.
+- **Audio DSP:** `apply_pitch_and_speed()` currently uses playback-rate resampling (pitch changes alter duration) and 8 kHz μ-law downsampling has no anti-aliasing filter yet. See [docs/LAUNCH_AND_LICENSING_PLAN.md](docs/LAUNCH_AND_LICENSING_PLAN.md) for the full audit and 14-day sellable demo plan.
+- **Benchmarks:** peak RAM, TTFA, latency, and real-time factor remain unmeasured on target hardware.
 
 ## Initial product scope
 
@@ -47,35 +52,35 @@ The TTS adapter is not yet a finished voice product. Mithi Tiny is compact and c
 4. Voice design controls: speaking rate, style, emotion and pronunciation where supported by the selected model.
 5. Automatic language identification and Hindi/English/Hinglish routing.
 6. Developer API, API keys, usage metering and a lightweight studio UI.
-7. Integration adapter for our Independent AI Agent Platform, Pipecat, VoiceLink and WACRM.
+7. Integration adapters for **Orbito**, **AgentsOS**, **WACRM**, Pipecat, and VoiceLink.
 
 ## Architecture at a glance
 
 ```text
-Studio / Client SDK / Voice Agents
-              |
-       REST + WebSocket
-              |
-       SwarAI Rust API
-              |
-  Session + Streaming Orchestrator
-       /        |         \
-    TTS       STT       Voice Profiles
-     |         |              |
-  Model adapters / inference backends
-              |
-      Audio DSP + codecs
+Studio / Orbito / WACRM / AgentsOS / Voice Agents
+                      |
+               REST + WebSocket
+                      |
+               SwarAI Rust API
+                      |
+          Session + Streaming Orchestrator
+               /        |         \
+            TTS       STT       Voice Profiles
+             |         |              |
+          Model adapters / inference backends
+                      |
+              Audio DSP + codecs
 ```
 
 ## Quick start
 
-Requires a stable Rust toolchain. For the experimental TTS model pack and Python environment, follow docs/MODEL_PACK_MITHI_TINY.md.
+Requires a stable Rust toolchain. For the experimental TTS model pack and Python environment, follow [docs/MODEL_PACK_MITHI_TINY.md](docs/MODEL_PACK_MITHI_TINY.md).
 
 ```bash
 cargo run -p swarai-api
 ```
 
-The health endpoint is available at http://127.0.0.1:8787/health. Set SWARAI_BIND to change the bind address. Without SWARAI_MITHI_DIR, the speech endpoint reports that TTS is not configured.
+The health endpoint is available at `http://127.0.0.1:8787/health`. Set `SWARAI_BIND` to change the bind address. Without `SWARAI_MITHI_DIR`, the speech endpoint reports that TTS is not configured.
 
 ## API
 
@@ -83,17 +88,19 @@ See [docs/AUDIO_API.md](docs/AUDIO_API.md) for the complete REST, streaming, Web
 
 ## Deployment
 
-See docs/FACTORY_SERVER_DEPLOYMENT.md for the Ubuntu Server profile targeting the i5-7500U / 12 GB RAM host. It defines a staged 1 → 2 → 3 call benchmark and explicitly treats concurrency as unvalidated until load tests pass.
+See [docs/FACTORY_SERVER_DEPLOYMENT.md](docs/FACTORY_SERVER_DEPLOYMENT.md) for the Ubuntu Server profile targeting the i5-7500U / 12 GB RAM host. It defines a staged 1 → 2 → 3 call benchmark and explicitly treats concurrency as unvalidated until load tests pass.
 
-## Licensing
+## Licensing & launch strategy
 
-See docs/MODEL_LICENSE_REGISTER.md and docs/MODEL_PACK_MITHI_TINY.md. Model weights, voice datasets, tokenizers and third-party dependencies are reviewed separately. Do not use Piper Hindi voice packs in a paid product without resolving their non-commercial dataset terms. Automated voice deployments must disclose AI-generated speech where required and comply with applicable telecom, privacy and consent requirements.
+No repository `LICENSE` file has been added yet while SwarAI remains private. See [docs/LAUNCH_AND_LICENSING_PLAN.md](docs/LAUNCH_AND_LICENSING_PLAN.md) for the recommended **open-core split** (Apache-2.0 runtime + proprietary multi-tenant cloud/enterprise layer), pipeline audit, and monetization plan.
+
+See [docs/MODEL_LICENSE_REGISTER.md](docs/MODEL_LICENSE_REGISTER.md) and [docs/MODEL_PACK_MITHI_TINY.md](docs/MODEL_PACK_MITHI_TINY.md) for third-party weight terms. Model weights, voice datasets, tokenizers and third-party dependencies are reviewed separately. Do not use Piper Hindi voice packs or non-commercial cloning models (e.g., XTTS-v2 CPML) in a paid product without resolving commercial rights. Automated voice deployments must disclose AI-generated speech where required and comply with applicable telecom, privacy and consent requirements.
 
 ## Development status
 
-SwarAI now exposes the full voice-platform API surface (TTS, sentence streaming, WebSocket stream-input, STT raw + multipart, voices, consent profiles, pronunciation dictionaries, models, auth, caching, metrics, and Studio UI). Neural zero-shot voice cloning weights, real-model Hindi/Indian-English/Hinglish quality evaluations, Pipecat adapter, multi-tenant PostgreSQL persistence, TLS termination, and target-host benchmarks remain open.
+SwarAI exposes the full voice-platform API surface (TTS, sentence streaming, WebSocket stream-input, STT raw + multipart, voices, consent profiles, sample revocation, pronunciation dictionaries, models, auth, caching, metrics, and Studio UI). A concrete `clone_engine.py` model pack, anti-aliased telephony resampling, real-model Hindi/Indian-English/Hinglish quality evaluations, Pipecat adapter, multi-tenant PostgreSQL persistence, TLS termination, and target-host benchmarks remain open.
 
-See docs/ARCHITECTURE.md, docs/AUDIO_API.md, docs/VOICE_REQUIREMENTS.md, docs/MODEL_EVALUATION.md, docs/ROADMAP.md, docs/STT_IMPLEMENTATION_PLAN.md and docs/MODEL_LICENSE_REGISTER.md.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/AUDIO_API.md](docs/AUDIO_API.md), [docs/LAUNCH_AND_LICENSING_PLAN.md](docs/LAUNCH_AND_LICENSING_PLAN.md), [docs/VOICE_REQUIREMENTS.md](docs/VOICE_REQUIREMENTS.md), [docs/MODEL_EVALUATION.md](docs/MODEL_EVALUATION.md), [docs/ROADMAP.md](docs/ROADMAP.md), [docs/STT_IMPLEMENTATION_PLAN.md](docs/STT_IMPLEMENTATION_PLAN.md) and [docs/MODEL_LICENSE_REGISTER.md](docs/MODEL_LICENSE_REGISTER.md).
 
 ## Project
 
