@@ -169,7 +169,65 @@ pub fn encode_pcm_i16_into(samples: &[i16], out: &mut Vec<u8>) {
     }
 }
 
+/// Second-order Direct Form II Transposed biquad low-pass filter state.
+struct BiquadLowpass {
+    b0: f64,
+    b1: f64,
+    b2: f64,
+    a1: f64,
+    a2: f64,
+    z1: f64,
+    z2: f64,
+}
+
+impl BiquadLowpass {
+    fn new(sample_rate_hz: f64, cutoff_hz: f64, q: f64) -> Self {
+        let w0 = 2.0 * std::f64::consts::PI * cutoff_hz / sample_rate_hz;
+        let cos_w0 = w0.cos();
+        let alpha = w0.sin() / (2.0 * q);
+        let a0 = 1.0 + alpha;
+        Self {
+            b0: ((1.0 - cos_w0) * 0.5) / a0,
+            b1: (1.0 - cos_w0) / a0,
+            b2: ((1.0 - cos_w0) * 0.5) / a0,
+            a1: (-2.0 * cos_w0) / a0,
+            a2: (1.0 - alpha) / a0,
+            z1: 0.0,
+            z2: 0.0,
+        }
+    }
+
+    #[inline]
+    fn process(&mut self, x: f64) -> f64 {
+        let y = self.b0 * x + self.z1;
+        self.z1 = self.b1 * x - self.a1 * y + self.z2;
+        self.z2 = self.b2 * x - self.a2 * y;
+        y
+    }
+}
+
+/// Apply a zero-dependency 4th-order Butterworth low-pass filter in `f64` precision.
+/// Used automatically before downsampling to prevent high-frequency fold-back aliasing
+/// (notably on Hindi sibilants resampled from 24 kHz to 8 kHz telephony).
+fn lowpass_butterworth_4th(samples: &[i16], sample_rate_hz: u32, cutoff_hz: f64) -> Vec<f64> {
+    let sr = sample_rate_hz as f64;
+    if samples.is_empty() || sr <= 0.0 || cutoff_hz <= 0.0 || cutoff_hz >= 0.49 * sr {
+        return samples.iter().map(|&s| s as f64).collect();
+    }
+    // Exact 4th-order Butterworth cascaded biquad Q factors: 1/(2 cos(pi/8)), 1/(2 cos(3pi/8)).
+    let mut s1 = BiquadLowpass::new(sr, cutoff_hz, 0.541_196_100_146_197);
+    let mut s2 = BiquadLowpass::new(sr, cutoff_hz, 1.306_562_964_876_376_6);
+    let mut out = Vec::with_capacity(samples.len());
+    for &sample in samples {
+        let y = s2.process(s1.process(sample as f64));
+        out.push(y);
+    }
+    out
+}
+
 /// Fast linear resampling for mono 16-bit PCM with clamping.
+/// When downsampling (`dst_rate < src_rate`), runs a 4th-order Butterworth
+/// anti-aliasing low-pass filter at `0.42 * dst_rate` first (e.g., ~3.36 kHz for 8 kHz μ-law).
 pub fn resample_linear(samples: &[i16], src_rate: u32, dst_rate: u32) -> Vec<i16> {
     if samples.is_empty() || src_rate == 0 || dst_rate == 0 {
         return Vec::new();
@@ -181,16 +239,65 @@ pub fn resample_linear(samples: &[i16], src_rate: u32, dst_rate: u32) -> Vec<i16
     let dst_len = ((samples.len() as f64) / ratio).round().max(1.0) as usize;
     let last = (samples.len() - 1) as f64;
     let mut out = Vec::with_capacity(dst_len);
-    for i in 0..dst_len {
-        let pos = (i as f64 * ratio).min(last);
-        let idx = pos as usize;
-        let frac = pos - idx as f64;
-        let a = samples[idx] as f64;
-        let b = samples[(idx + 1).min(samples.len() - 1)] as f64;
-        let val = (a + (b - a) * frac).round().clamp(-32768.0, 32767.0);
-        out.push(val as i16);
+    if dst_rate < src_rate {
+        let cutoff_hz = (0.42 * dst_rate as f64).min(0.45 * src_rate as f64);
+        let filtered = lowpass_butterworth_4th(samples, src_rate, cutoff_hz);
+        let last_idx = filtered.len() - 1;
+        for i in 0..dst_len {
+            let pos = (i as f64 * ratio).min(last);
+            let idx = pos as usize;
+            let frac = pos - idx as f64;
+            let a = filtered[idx];
+            let b = filtered[(idx + 1).min(last_idx)];
+            let val = (a + (b - a) * frac).round().clamp(-32768.0, 32767.0);
+            out.push(val as i16);
+        }
+    } else {
+        for i in 0..dst_len {
+            let pos = (i as f64 * ratio).min(last);
+            let idx = pos as usize;
+            let frac = pos - idx as f64;
+            let a = samples[idx] as f64;
+            let b = samples[(idx + 1).min(samples.len() - 1)] as f64;
+            let val = (a + (b - a) * frac).round().clamp(-32768.0, 32767.0);
+            out.push(val as i16);
+        }
     }
     out
+}
+
+/// Normalize mono 16-bit PCM loudness toward `target_rms` with bounded gain `[0.25, 4.0]`
+/// and a hard peak ceiling (`30_000` ≈ -0.77 dBFS) to avoid clipping when stitching
+/// multi-language spans. Very quiet/silent buffers (`rms < 120`) are left unchanged so
+/// noise floors are never boosted.
+pub fn normalize_rms_i16(samples: &[i16], target_rms: f32) -> Vec<i16> {
+    if samples.is_empty() || !target_rms.is_finite() || target_rms <= 0.0 {
+        return samples.to_vec();
+    }
+    let mut sum_sq = 0.0f64;
+    let mut peak = 0.0f64;
+    for &sample in samples {
+        let s = sample as f64;
+        sum_sq += s * s;
+        let abs = s.abs();
+        if abs > peak {
+            peak = abs;
+        }
+    }
+    let rms = (sum_sq / samples.len() as f64).sqrt();
+    if rms < 120.0 || peak <= 0.0 {
+        return samples.to_vec();
+    }
+    let desired_gain = (target_rms as f64 / rms).clamp(0.25, 4.0);
+    let max_safe_gain = 30_000.0 / peak;
+    let gain = desired_gain.min(max_safe_gain);
+    if (gain - 1.0).abs() < 0.02 {
+        return samples.to_vec();
+    }
+    samples
+        .iter()
+        .map(|&s| ((s as f64) * gain).round().clamp(-32768.0, 32767.0) as i16)
+        .collect()
 }
 
 /// Lightweight pitch & speed adjustment using playback-rate scaling.
@@ -437,5 +544,62 @@ mod tests {
         assert!((faster.len() as i32 - 1_200).abs() <= 2);
         let neutral = apply_pitch_and_speed(&samples, 0.0, 1.0);
         assert_eq!(neutral.len(), samples.len());
+    }
+
+    fn rms(samples: &[i16]) -> f64 {
+        let sum_sq: f64 = samples.iter().map(|&s| (s as f64) * (s as f64)).sum();
+        (sum_sq / samples.len().max(1) as f64).sqrt()
+    }
+
+    #[test]
+    fn downsampling_attenuates_aliasing_tones_and_preserves_speech_band() {
+        let speech_24k = sine_pcm(24_000, 1_000.0, 4_800);
+        let alias_24k = sine_pcm(24_000, 6_000.0, 4_800);
+
+        let speech_8k = resample_linear(&speech_24k, 24_000, 8_000);
+        let alias_8k = resample_linear(&alias_24k, 24_000, 8_000);
+
+        // Skip initial filter transient when measuring steady-state RMS.
+        let speech_ratio = rms(&speech_8k[100..]) / rms(&speech_24k[300..]);
+        let alias_ratio = rms(&alias_8k[100..]) / rms(&alias_24k[300..]);
+
+        assert!(speech_ratio > 0.85, "speech band attenuated too much: {speech_ratio}");
+        assert!(alias_ratio < 0.12, "aliasing tone not attenuated enough: {alias_ratio}");
+    }
+
+    #[test]
+    fn normalize_rms_balances_spans_without_clipping() {
+        let quiet = sine_pcm(24_000, 300.0, 2_400)
+            .into_iter()
+            .map(|s| s / 8)
+            .collect::<Vec<_>>();
+        let very_quiet = sine_pcm(24_000, 300.0, 2_400)
+            .into_iter()
+            .map(|s| s / 16)
+            .collect::<Vec<_>>();
+        let loud = sine_pcm(24_000, 300.0, 2_400);
+        let silent = vec![10i16; 400];
+
+        let norm_quiet = normalize_rms_i16(&quiet, 3_800.0);
+        let norm_very_quiet = normalize_rms_i16(&very_quiet, 3_800.0);
+        let norm_loud = normalize_rms_i16(&loud, 3_800.0);
+        let norm_silent = normalize_rms_i16(&silent, 3_800.0);
+
+        assert!((rms(&norm_quiet) - 3_800.0).abs() < 250.0);
+        assert!((rms(&norm_very_quiet) / rms(&very_quiet) - 4.0).abs() < 0.05);
+        assert!((rms(&norm_loud) - 3_800.0).abs() < 250.0);
+        assert_eq!(norm_silent, silent);
+
+        let spiky = {
+            let mut v = sine_pcm(24_000, 300.0, 2_400)
+                .into_iter()
+                .map(|s| s / 10)
+                .collect::<Vec<_>>();
+            v[100] = 15_000;
+            v
+        };
+        let norm_spiky = normalize_rms_i16(&spiky, 5_000.0);
+        let peak = norm_spiky.iter().map(|s| s.unsigned_abs()).max().unwrap_or(0);
+        assert!(peak <= 30_000, "peak exceeded ceiling: {peak}");
     }
 }
