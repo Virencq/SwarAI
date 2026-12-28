@@ -1,0 +1,197 @@
+{
+  "clips": [
+    {
+      "name": "english_in-slash-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "slash",
+      "text": "Use a 1/2 inch spacer.",
+      "wall_s": 9.996,
+      "duration_s": 1.65,
+      "full_sha256": "bd714143dc5197bd62324f627d4482dbb3b8ddd50b8208a6c0f1a1ed8fe4700c",
+      "phone_sha256": "8088071e0cf8484a03ae38bd6d15fec85c77cdf1cbf7ed5a63ebf358f4f00c34",
+      "swift": "Use a half inch space.",
+      "whisper_tiny": "Use a half-inch spacer."
+    },
+    {
+      "name": "english_in-fraction_glyph-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "fraction_glyph",
+      "text": "Use a ½ inch spacer.",
+      "wall_s": 1.119,
+      "duration_s": 1.75,
+      "full_sha256": "80512ca08882d2cb4937e0fbbfae9d31da192ff64512b597309c2193b093a21d",
+      "phone_sha256": "3085adf2accd4182574667b53c4881f37b9e5ec7781e36c09ca6e0e11def54cb",
+      "swift": "User half inch spaserv.",
+      "whisper_tiny": "Use a half inch spacer."
+    },
+    {
+      "name": "english_in-decimal-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "decimal",
+      "text": "Use a 0.5 inch spacer.",
+      "wall_s": 1.948,
+      "duration_s": 2.275,
+      "full_sha256": "95c9b1e86e73178c09342fd0c3fb1f14f71a1220b92e31318a3d17c7693b3154",
+      "phone_sha256": "5382f08705dc1ca1acc31e99735eadda8e76526024c4c055c290d9777c577748",
+      "swift": "Use 0.5 inch spaserv.",
+      "whisper_tiny": "Use a 0.5 inch spacer."
+    },
+    {
+      "name": "english_in-spoken-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "spoken",
+      "text": "Use a half inch spacer.",
+      "wall_s": 1.371,
+      "duration_s": 1.65,
+      "full_sha256": "bd714143dc5197bd62324f627d4482dbb3b8ddd50b8208a6c0f1a1ed8fe4700c",
+      "phone_sha256": "8088071e0cf8484a03ae38bd6d15fec85c77cdf1cbf7ed5a63ebf358f4f00c34",
+      "swift": "Use a half inch space.",
+      "whisper_tiny": "Use a half-inch spacer."
+    },
+    {
+      "name": "hinglish_in-slash-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "slash",
+      "text": "Spacer का size 1/2 inch रखें।",
+      "wall_s": 2.623,
+      "duration_s": 2.25,
+      "full_sha256": "83016d98da318c105061b40773ce0fe89fc45abc09f4e46336b16620b20b92b0",
+      "phone_sha256": "209df107e9171e243ef8b9f196580cccc6f68feaf62d7cf408af5cf45d711000",
+      "swift": "Spaceer ka size aadha inch rakhen.",
+      "whisper_tiny": "Spicer gassai's adhain trakin."
+    },
+    {
+      "name": "hinglish_in-fraction_glyph-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "fraction_glyph",
+      "text": "Spacer का size ½ inch रखें।",
+      "wall_s": 1.698,
+      "duration_s": 2.55,
+      "full_sha256": "ae260aeeedf1858be1d1a3403584bb34ddecad7fa530a0e3a03c1916ae7af175",
+      "phone_sha256": "c42368eddeaf92dcab108939bf7f4c35ca715f4281673fc076e13f38366352bf",
+      "swift": "Speaker ka size of half inch rakhen.",
+      "whisper_tiny": "Spisa Gasizer Hoth Intraking"
+    },
+    {
+      "name": "hinglish_in-decimal-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "decimal",
+      "text": "Spacer का size 0.5 inch रखें।",
+      "wall_s": 2.566,
+      "duration_s": 3.375,
+      "full_sha256": "665087479b903d8880e954cdc5a167bce9f8c428089a192d14d74c8bbe007691",
+      "phone_sha256": "779453f06ec10ed8fd14bdc5abe29a24847fbefa8a0806fab90038add67ae57f",
+      "swift": "Spaceer ka size shoony dashamlav paanch inch rakhen.",
+      "whisper_tiny": "Spicer's size is shown near 10.5% in 5.5%"
+    },
+    {
+      "name": "hinglish_in-spoken-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "spoken",
+      "text": "Spacer का size आधा इंच रखें।",
+      "wall_s": 1.642,
+      "duration_s": 2.275,
+      "full_sha256": "821cd3ba2cdbc2839c321b2c3871382f78f6ee9ce33fd8c8c80c600ab376af76",
+      "phone_sha256": "2d5203d4037168909a957a34b188a85e8e2dbf185a44e576da92bc323b0eb64d",
+      "swift": "Spaceer ka size aadha inch rakhen.",
+      "whisper_tiny": "Spicer's size adhainchrake"
+    },
+    {
+      "name": "hinglish_in-slash_three_quarters-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "slash_three_quarters",
+      "text": "Spacer का size 3/4 inch रखें।",
+      "wall_s": 9.3,
+      "duration_s": 2.7,
+      "full_sha256": "a9adf6799be97d2be64bbc45f094fa8069d6c01e6b60860662709196da397ac5",
+      "phone_sha256": "c0c95eb6778485de25f238c50cfadbdea1d86e945362fa47b1a7feb3d539b382",
+      "swift": "Spaceer ka size tin chauthai inch rakhen.",
+      "whisper_tiny": "Spacer gas size denjo Thai intricate."
+    },
+    {
+      "name": "hinglish_in-spoken_three_quarters-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "spoken_three_quarters",
+      "text": "Spacer का size तीन चौथाई इंच रखें।",
+      "wall_s": 2.48,
+      "duration_s": 2.65,
+      "full_sha256": "aca53037919e457f9308149c3f0d2b19ae62e3b9e53cf94566a09a3b7d07fec6",
+      "phone_sha256": "f6fe8fb73881e53aa325ec772b739af46198eea98bd9c72cb39901ea5347b7a6",
+      "swift": "Spaceer ka size tin chauddhai inch rakhen.",
+      "whisper_tiny": "Spacer gas size dinjota injura king."
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "baseline": "e04f0c07c1d4cad9c1bb8b1e1b7590f195085b34",
+  "scope": "actual Rust preview endpoint, Ahana only, fictional manufacturing instructions, cloud Linux CPU, not human review",
+  "phone_transform": "FFmpeg 8 kHz mono G.711 mu-law, 300 Hz highpass and 3400 Hz lowpass",
+  "pronunciation_trace": [
+    "en '1/2 inch' 'Use a half inch spacer.' 'jˈuz ɐ hˈæf ˈɪnʧ spˈAsəɹ.'",
+    "en '½ inch' 'Use a ½ inch spacer.' 'jˈuz ɐ ə hˈæf ˈɪnʧ spˈAsəɹ.'",
+    "en '0.5 inch' 'Use a zero point five inch spacer.' 'jˈuz ɐ zˈɪɹO pˈYnt fˈIv ˈɪnʧ spˈAsəɹ.'",
+    "en 'half inch' 'Use a half inch spacer.' 'jˈuz ɐ hˈæf ˈɪnʧ spˈAsəɹ.'",
+    "en 'आधा इंच' 'Use a आधा इंच spacer.' 'jˈuz ɐ (hi)ˈadʰa(Anus) (hi)ˈic(Anus) spˈAsəɹ.'",
+    "en '3/4 inch' 'Use a three quarters inch spacer.' 'jˈuz ɐ θɹˈi kwˈɔɹTəɹz ˈɪnʧ spˈAsəɹ.'",
+    "en '३/४ इंच' 'Use a three quarters इंच spacer.' 'jˈuz ɐ θɹˈi kwˈɔɹTəɹz (hi)ˈic(Anus) spˈAsəɹ.'",
+    "hi '1/2 inch' 'Spacer का size आधा inch रखें।' 'spˈAsəɹ kaː sˈIz ˈaːdʰaː ˈɪnʧ ɾˈʌkʰẽː.'",
+    "hi '½ inch' 'Spacer का size ½ inch रखें।' 'spˈAsəɹ kaː sˈIz ɐ hˈɑːf ˈɪnʧ ɾˈʌkʰẽː.'",
+    "hi '0.5 inch' 'Spacer का size शून्य दशमलव पाँच inch रखें।' 'spˈAsəɹ kaː sˈIz ʃˈuːnjə dˈʌʃəmˌələʋ pˈãnc ˈɪnʧ ɾˈʌkʰẽː.'",
+    "hi 'half inch' 'Spacer का size half inch रखें।' 'spˈAsəɹ kaː sˈIz hˈæf ˈɪnʧ ɾˈʌkʰẽː.'",
+    "hi 'आधा इंच' 'Spacer का size आधा इंच रखें।' 'spˈAsəɹ kaː sˈIz ˈaːdʰaː ˈĩc ɾˈʌkʰẽː.'",
+    "hi '3/4 inch' 'Spacer का size तीन चौथाई inch रखें।' 'spˈAsəɹ kaː sˈIz tˈiːn cɔːtʰˈaːi ˈɪnʧ ɾˈʌkʰẽː.'",
+    "hi '३/४ इंच' 'Spacer का size तीन चौथाई इंच रखें।' 'spˈAsəɹ kaː sˈIz tˈiːn cɔːtʰˈaːi ˈĩc ɾˈʌkʰẽː.'",
+    "hi '1/2 inch' 'कुल आधा inch है।' 'kˈʊl ˈaːdʰaː ˈɪnʧ hɛː.'",
+    "hi '½ inch' 'कुल ½ inch है।' 'kˈʊl ɐ hˈɑːf ˈɪnʧ hɛː.'",
+    "hi '0.5 inch' 'कुल शून्य दशमलव पाँच inch है।' 'kˈʊl ʃˈuːnjə dˈʌʃəmˌələʋ pˈãnc ˈɪnʧ hɛː.'",
+    "hi 'half inch' 'कुल half inch है।' 'kˈʊl hˈæf ˈɪnʧ hɛː.'",
+    "hi 'आधा इंच' 'कुल आधा इंच है।' 'kˈʊl ˈaːdʰaː ˈĩc hɛː.'",
+    "hi '3/4 inch' 'कुल तीन चौथाई inch है।' 'kˈʊl tˈiːn cɔːtʰˈaːi ˈɪnʧ hɛː.'",
+    "hi '३/४ इंच' 'कुल तीन चौथाई इंच है।' 'kˈʊl tˈiːn cɔːtʰˈaːi ˈĩc hɛː.'"
+  ]
+}

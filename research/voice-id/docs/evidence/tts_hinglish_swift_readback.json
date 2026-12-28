@@ -1,0 +1,208 @@
+{
+  "human": {
+    "human-0-g711": {
+      "text": "Doston, batch mein nested aur multi level if statement ke spoken tutorial mein aapka svaagat hai. Is tutorial mein ham nimnalikhit ke baare mein sikhenge.",
+      "sha256": "f957609005738cc043e5888909f0cfafe6617f3bce618f57687a8f5565446b68",
+      "seconds": 0.941
+    },
+    "human-0": {
+      "text": "Doston, dash mein nested aur multi level if statement ke spoken tutorial mein aapka svaagat hai. Is tutorial mein ham nimn ke baare mein sikhenge.",
+      "sha256": "f74ba4cd1b5de903991821a3ed9854f36cb3ac1c794b8474310336f2699ec597",
+      "seconds": 0.864
+    },
+    "human-1-g711": {
+      "text": "Nested if else aur multi level if else statement. Ham yah kuchh udaahran upyog karke karenge. Is tutorial ke anusaar ke lie aapko Linux operating system se parichit hona chaahie.",
+      "sha256": "e1983ed15f186f20b1229240b682a8a3c8dd42c01d036898c941f9599d4667f7",
+      "seconds": 1.164
+    },
+    "human-1": {
+      "text": "Nested if else aur multi level if else statement. Ham yah kuchh udaahran upyog karke karenge. Is tutorial ke anusaar ke lie aapko Linux operating system se parichit hona chaahie.",
+      "sha256": "fb9e6155d660d41ec1a9b765f67b100e13875ab3d045a76d530a6e775e584298",
+      "seconds": 1.057
+    }
+  },
+  "pocket": {
+    "inspection_sequence-mixed-a-g711": {
+      "text": "Calibration report side inspection ke pahle bhejie.",
+      "sha256": "1d3a307b8cbc6df0a1b6c5fc0a3f86a06bdf9648933dd713e9cc74106e240a49",
+      "seconds": 0.78
+    },
+    "inspection_sequence-mixed-a": {
+      "text": "Calibration report side inspection ke pahle bhejie.",
+      "sha256": "f3bd0fb703dd008fded9069eecbecb8538b53eb79c2eb35780ff57ec6a6c1588",
+      "seconds": 0.712
+    },
+    "inspection_sequence-mixed-b-g711": {
+      "text": "Calibration report side inspection ke baad bhejie.",
+      "sha256": "1383761f2aae2bb11fc315e72a0be4620d2fcd7463ea2238960e2675fd178c54",
+      "seconds": 0.709
+    },
+    "inspection_sequence-mixed-b": {
+      "text": "Calibration report side inspection ke baad bhejie.",
+      "sha256": "0fb4e8b2009e7ee883ef012b6aa8a0b179a7d69c509ff19aafccc1813c876cfc",
+      "seconds": 0.673
+    },
+    "inspection_sequence-roman-a-g711": {
+      "text": "Kalabration report side inspection ki pihaav bhi jae.",
+      "sha256": "6941c609a924328cb374f0ee20c754b35253e483025201f3b25b5a596dc8ae86",
+      "seconds": 0.673
+    },
+    "inspection_sequence-roman-a": {
+      "text": "Kalabration report, side inspection key p haldi jae.",
+      "sha256": "8aadb5013daf925419184f812bee476c4c10df528d2c9cb37729c2d96bb40107",
+      "seconds": 0.735
+    },
+    "inspection_sequence-roman-b-g711": {
+      "text": "Kalabration report site inspection key bad bijaay.",
+      "sha256": "a4e2f4adef2fddfe3f7cfd8ddae3c5741638593e8cd634f336487afae10fdb8c",
+      "seconds": 0.667
+    },
+    "inspection_sequence-roman-b": {
+      "text": "Kalabration report site inspection key bad bijaay.",
+      "sha256": "0166a6ddc4b0995da30a6d1fbe8212a13332fd5109b10916a3253901f0b10f28",
+      "seconds": 0.713
+    },
+    "installation_window-mixed-a-g711": {
+      "text": "Service lift abhi istemaal kijie installation theme oopar intazaar kar rahi hai.",
+      "sha256": "4e02c675e5d250d028190c1f55d42a9239e64216f15dbbaa9fea52aa2df03e2f",
+      "seconds": 0.759
+    },
+    "installation_window-mixed-a": {
+      "text": "Service lift abhi istemaal kijie installation team oopar intazaar kar rahi hai.",
+      "sha256": "6114fa3b48a1efd76e383865c251521f28872177eca02fcf5aaad1bca8a37f00",
+      "seconds": 0.817
+    },
+    "installation_window-mixed-b-g711": {
+      "text": "Service lift abhi istemaal mat kijie installation theme oopar intazaar kar rahi hai.",
+      "sha256": "7f7d97dce537e3bbf386d801a45003dd83832588bdeb8b958047f41a18b8fbe6",
+      "seconds": 0.735
+    },
+    "installation_window-mixed-b": {
+      "text": "Service lift abhi istemaal mat kijie installation theme oopar intazaar kar rahi hai.",
+      "sha256": "75b62509c09b761d4a7a062573b1f6ce8de541134a64dc00191028ca496da108",
+      "seconds": 0.783
+    },
+    "installation_window-roman-a-g711": {
+      "text": "Service lift abhi istemaal kijie installation team upper intazaar car raahe hey.",
+      "sha256": "f94650693c84ca9fc1fb0406c24a8f210b5e246517ab50b9da8d0a06e7f86ce9",
+      "seconds": 0.664
+    },
+    "installation_window-roman-a": {
+      "text": "Service lift abhi istemaal kijie installation team upper intazaar car raahe hey.",
+      "sha256": "de6029bef186ce01418c0a2b667477aca1dad435902c78afdc69af394afbbb90",
+      "seconds": 0.718
+    },
+    "installation_window-roman-b-g711": {
+      "text": "Service lift b hi istemaal mat ki jae. Installation team upper intazaar car raahe hey.",
+      "sha256": "dc20b3f20f4991cc3b5ff70fdc6a689da14dd9fcc1cf08a6e13daf5189aa8b96",
+      "seconds": 0.817
+    },
+    "installation_window-roman-b": {
+      "text": "Service lift abhi istemaal mat ki jae. Installation team upper intazaar car raahe hey.",
+      "sha256": "c6f356450593e889476e855cf5764c2ece8155373f0425d494e4ef084139c69c",
+      "seconds": 0.693
+    },
+    "job_reference-mixed-a-g711": {
+      "text": "Demo booking ke lie reference code it's chaar saat nau hain.",
+      "sha256": "151cf2efc4ed93cefa99fc5a7ade56ace79377ee66f14e2417c1114bf1561e46",
+      "seconds": 0.686
+    },
+    "job_reference-mixed-a": {
+      "text": "Demo booking ke lie reference code its chaar saat nau hai.",
+      "sha256": "36e5b74b8b2b387680a02ee693eb4fe34aa7149a027ac8bed8cef46ec2d679f4",
+      "seconds": 0.656
+    },
+    "job_reference-mixed-b-g711": {
+      "text": "Demo booking ke lie reference code H saat chaar nau hai.",
+      "sha256": "1ed0779b5378838f27050c70ff2cb4d64afcbeb2a3df58e50593166d9bb1bcee",
+      "seconds": 0.72
+    },
+    "job_reference-mixed-b": {
+      "text": "Demo booking ke lie reference code H saat chaar nau hai.",
+      "sha256": "8181caed84b963658b4a9840368364deff79d4f1fa1fd4261caac3c21274e329",
+      "seconds": 0.76
+    },
+    "job_reference-roman-a-g711": {
+      "text": "Demo booking ki live reference code hi chair set nau hai.",
+      "sha256": "f1df20705ad2a16181d49f3db90ef82614d99ba890a25eb94a8f75f0c4bb45e8",
+      "seconds": 0.67
+    },
+    "job_reference-roman-a": {
+      "text": "Demo booking key, live reference code, hi chair set nauhen.",
+      "sha256": "97d3ffc036d637e4375f0ab5330faf73e636e2635f53ff099748b38656e962e1",
+      "seconds": 0.694
+    },
+    "job_reference-roman-b-g711": {
+      "text": "Demo booking ki live reference code, he sat chair nau hain.",
+      "sha256": "6ace6a50347f2af7f9a6be94021f9d31e22fcc5afde963ddd32485834a0ee203",
+      "seconds": 0.691
+    },
+    "job_reference-roman-b": {
+      "text": "Demo booking key, live reference code, he sat chair nau hain.",
+      "sha256": "a75c44aabbdb65b2d068161ac942b4f06831bdec77af5a6b1416c55f4664342e",
+      "seconds": 0.632
+    },
+    "service_fee-mixed-a-g711": {
+      "text": "Service visit ki kul fee pandrah hazaar rupe hai.",
+      "sha256": "e2f840e1cc96401fd2d1f4782395cb9d6863e32d889955b94ddf949595bfa8f2",
+      "seconds": 0.669
+    },
+    "service_fee-mixed-a": {
+      "text": "Service visit ki kul fee pandrah hazaar rupe hai.",
+      "sha256": "4047d417274d9bf0102569931a1d26e8cddc9fe26625daf29924c992a6d9f1fb",
+      "seconds": 0.773
+    },
+    "service_fee-mixed-b-g711": {
+      "text": "Service visit ki kul fee pachaas hazaar rupe hai.",
+      "sha256": "3d08e20d667a6383936b6f6899c3ff13292ba57d09e22c5d3a22894bb64a942c",
+      "seconds": 0.715
+    },
+    "service_fee-mixed-b": {
+      "text": "Service visit ki kul fee pachaas hazaar rupe hai.",
+      "sha256": "304c33745f236faf247e7f5d2910490844c684d7290b7b1452eeb3346d9de268",
+      "seconds": 0.688
+    },
+    "service_fee-roman-a-g711": {
+      "text": "Service visit key ko fee pandrah hazaar rupe hey.",
+      "sha256": "d6c419acc6a17a9c886ec23dcb33a4e133d82c0c95b3405a297f85d3c69e52e5",
+      "seconds": 0.725
+    },
+    "service_fee-roman-a": {
+      "text": "Service visit keyco fee pandrah hazaar rupe hey.",
+      "sha256": "4de1878b1f930a91ff3cc98dcb4f98550094002a6af9639b29aed34e6b2e7215",
+      "seconds": 0.697
+    },
+    "service_fee-roman-b-g711": {
+      "text": "Service visit keyco fee patches has our rupe hey.",
+      "sha256": "62657203520d535bd1da843c6f804bfd26571014ade91b236a262537bca126ae",
+      "seconds": 0.684
+    },
+    "service_fee-roman-b": {
+      "text": "Service visit keyco fee patches has our rupe hey.",
+      "sha256": "60fe1cf52336c8d8151dee187565e32dfac570f8830fb30eef9f7b7400b14d1d",
+      "seconds": 0.788
+    }
+  },
+  "indic_tiny": {
+    "job_reference-mixed-a-g711": {
+      "text": "Demo booking ke lie reference ko h chaar saat nau hai.",
+      "sha256": "8e5f4fca8d0a4d696a7cb507f6370e63d3a639a16b3e173ee9e4cf7a1ec2330f",
+      "seconds": 0.67
+    },
+    "job_reference-mixed-b-g711": {
+      "text": "Demo booking ke lie reference code h saat chaar nau hai.",
+      "sha256": "6a4907225dcbf24e8cf46b96649c86e9d89608f2eb6130e41b495ded34c511e4",
+      "seconds": 0.637
+    },
+    "job_reference-roman-a-g711": {
+      "text": "Demo booking ke lie reference code h chaar saat nau hai.",
+      "sha256": "0b24cfe483183241f72cc852fceb64ab2f232e91f205998a9488b25532028bd2",
+      "seconds": 0.697
+    },
+    "job_reference-roman-b-g711": {
+      "text": "Demo booking ke lie reference code h saat chaar nau hai.",
+      "sha256": "aa7ab09fff8084694bb899f74358d38c35efe3085b800f912794cf3a3512566a",
+      "seconds": 0.614
+    }
+  }
+}

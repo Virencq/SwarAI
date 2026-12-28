@@ -1,0 +1,218 @@
+[
+  {
+    "id": "dispatch_regression",
+    "text": "Please dispatch se pehle battery backup check kar lijiye.",
+    "hindi": {
+      "se": [
+        "से"
+      ],
+      "pehle": [
+        "पहले"
+      ],
+      "kar": [
+        "कर"
+      ],
+      "lijiye": [
+        "लीजिए",
+        "लीजिये"
+      ]
+    }
+  },
+  {
+    "id": "warranty_variant",
+    "text": "Aap warranty certificate email kar dijiye, aur receipt sambhal kar rakhiye.",
+    "hindi": {
+      "aap": [
+        "आप"
+      ],
+      "kar": [
+        "कर"
+      ],
+      "dijiye": [
+        "दीजिए",
+        "दीजिये"
+      ],
+      "aur": [
+        "और"
+      ],
+      "sambhal": [
+        "संभाल",
+        "सम्भाल"
+      ],
+      "rakhiye": [
+        "रखिए",
+        "रखिये"
+      ]
+    }
+  },
+  {
+    "id": "negation",
+    "text": "Kal inspection se pahle packing mat kholiye.",
+    "hindi": {
+      "kal": [
+        "कल"
+      ],
+      "se": [
+        "से"
+      ],
+      "pahle": [
+        "पहले"
+      ],
+      "mat": [
+        "मत"
+      ],
+      "kholiye": [
+        "खोलिए",
+        "खोलिये"
+      ]
+    },
+    "critical": [
+      "mat",
+      "pahle"
+    ]
+  },
+  {
+    "id": "negative_shipment",
+    "text": "Agar payment nhi aaya, toh dispatch abhi mat kijiye.",
+    "hindi": {
+      "agar": [
+        "अगर"
+      ],
+      "nhi": [
+        "नहीं",
+        "नही"
+      ],
+      "aaya": [
+        "आया"
+      ],
+      "toh": [
+        "तो"
+      ],
+      "abhi": [
+        "अभी"
+      ],
+      "mat": [
+        "मत"
+      ],
+      "kijiye": [
+        "कीजिए",
+        "कीजिये"
+      ]
+    },
+    "critical": [
+      "nhi",
+      "mat"
+    ]
+  },
+  {
+    "id": "code_amount_date",
+    "text": "Kripya ₹1,25,000 ka balance 21 March tak UPI se bhejiye. Model OT-750 hai.",
+    "hindi": {
+      "kripya": [
+        "कृपया"
+      ],
+      "ka": [
+        "का"
+      ],
+      "tak": [
+        "तक"
+      ],
+      "se": [
+        "से"
+      ],
+      "bhejiye": [
+        "भेजिए",
+        "भेजिये"
+      ],
+      "hai": [
+        "है"
+      ]
+    },
+    "critical": [
+      "bhejiye"
+    ]
+  },
+  {
+    "id": "english_controls",
+    "text": "Is the invoice for Neway OT-750 on hold? Please WhatsApp or email support@example.com.",
+    "hindi": {}
+  },
+  {
+    "id": "support_contact",
+    "text": "Is receipt ko online verify kar dein: https://example.com/order/NW-51",
+    "hindi": {
+      "is": [
+        "इस"
+      ],
+      "ko": [
+        "को"
+      ],
+      "kar": [
+        "कर"
+      ],
+      "dein": [
+        "दें"
+      ]
+    }
+  },
+  {
+    "id": "business_outcome",
+    "text": "Pehle delivery slot confirm kijiye, phir engineer ko call kar lijiye.",
+    "hindi": {
+      "pehle": [
+        "पहले"
+      ],
+      "kijiye": [
+        "कीजिए",
+        "कीजिये"
+      ],
+      "phir": [
+        "फिर"
+      ],
+      "ko": [
+        "को"
+      ],
+      "kar": [
+        "कर"
+      ],
+      "lijiye": [
+        "लीजिए",
+        "लीजिये"
+      ]
+    }
+  },
+  {
+    "id": "spelling_variants",
+    "text": "Krupya kal tak proforma invoice bhej dijiye, hamein dispatch date chahiye.",
+    "hindi": {
+      "krupya": [
+        "कृपया"
+      ],
+      "kal": [
+        "कल"
+      ],
+      "tak": [
+        "तक"
+      ],
+      "bhej": [
+        "भेज"
+      ],
+      "dijiye": [
+        "दीजिए",
+        "दीजिये"
+      ],
+      "hamein": [
+        "हमें"
+      ],
+      "chahiye": [
+        "चाहिए",
+        "चाहिये"
+      ]
+    }
+  },
+  {
+    "id": "mixed_script_control",
+    "text": "कृपया NW-51 का quotation sales@example.com पर भेजें।",
+    "hindi": {}
+  }
+]

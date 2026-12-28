@@ -1,0 +1,189 @@
+{
+  "clips": [
+    {
+      "name": "hi-p806-f2_female_professional",
+      "case": "hi-p806",
+      "language": "hinglish_in",
+      "voice": "f2_female_professional",
+      "script": "Demo booking के लिए reference code है: पी, जैसे Papa, फिर आठ, शून्य, छह।",
+      "duration_s": 6.45,
+      "full_sha256": "868a54151500a6b98c2ee54d062cd5fc028118c4d229fb4872d3cad827f091b7",
+      "phone_sha256": "0cd6aefc92b5c1cb320041a013cefc7977473cec33b7e3179bcba3f340a96ef3",
+      "swift": "Demo booking ke lie reference code hai. P jaise papa phir aath shoony chhah.",
+      "whisper_tiny": "Demo Booking is a reference code, P. Like Papa, P.R.A.T. Shunya, Cheh.",
+      "expected_code": "P806",
+      "strict_exact_code": {
+        "swift": true,
+        "whisper_tiny": false
+      }
+    },
+    {
+      "name": "hi-p806-m1_male_natural",
+      "case": "hi-p806",
+      "language": "hinglish_in",
+      "voice": "m1_male_natural",
+      "script": "Demo booking के लिए reference code है: पी, जैसे Papa, फिर आठ, शून्य, छह।",
+      "duration_s": 6.125,
+      "full_sha256": "ff892feaaebaedd8af6c88df3d69dd7532bc12b1fbe8274916578299887ebda0",
+      "phone_sha256": "16d11a200d342bc92b448e5adcfb8e17019602c0af24cdfccc13433c7eddef3d",
+      "swift": "Demo booking ke lie reference code hai. P jaise papa phir aath shoony chhah.",
+      "whisper_tiny": "Demo booking for reference code, P. Like Papa, Fire Art, Shunya, Che.",
+      "expected_code": "P806",
+      "strict_exact_code": {
+        "swift": true,
+        "whisper_tiny": false
+      }
+    },
+    {
+      "name": "hi-p860-f2_female_professional",
+      "case": "hi-p860",
+      "language": "hinglish_in",
+      "voice": "f2_female_professional",
+      "script": "Demo booking के लिए reference code है: पी, जैसे Papa, फिर आठ, छह, शून्य।",
+      "duration_s": 6.35,
+      "full_sha256": "3562459692adfb3cddddc809cc657b2ea1d09dd40260ac3ed88d434d662d26d9",
+      "phone_sha256": "7cd43f40bcc58bba4559683dfe1574d4ae855586461df278082c9dc78fbafec8",
+      "swift": "Demo booking ke lie reference code hai. P jaise papa phir aath chhah shoony.",
+      "whisper_tiny": "Demo booking for reference code, P. Like Papa, F.R.E.R.E.R.E.",
+      "expected_code": "P860",
+      "strict_exact_code": {
+        "swift": true,
+        "whisper_tiny": false
+      }
+    },
+    {
+      "name": "hi-p860-m1_male_natural",
+      "case": "hi-p860",
+      "language": "hinglish_in",
+      "voice": "m1_male_natural",
+      "script": "Demo booking के लिए reference code है: पी, जैसे Papa, फिर आठ, छह, शून्य।",
+      "duration_s": 6.425,
+      "full_sha256": "7734da6c29ea3cc3cda392bdb5c081a7c2590376448c2d2cdf2999dd167b9417",
+      "phone_sha256": "f19c20ca940c7fa995a74d40c3c17e530cb6df44279d7ed628967c26db858aa7",
+      "swift": "Demo booking ke lie reference code hai p jaise papa phir aath chhah shoony.",
+      "whisper_tiny": "Demo booking for reference code, P. such asi poppa fir art kshunya",
+      "expected_code": "P860",
+      "strict_exact_code": {
+        "swift": true,
+        "whisper_tiny": false
+      }
+    },
+    {
+      "name": "en-p806-f2_female_professional",
+      "case": "en-p806",
+      "language": "hinglish_in",
+      "voice": "f2_female_professional",
+      "script": "Demo booking के लिए reference code है: पी, जैसे Papa, फिर eight, zero, six।",
+      "duration_s": 6.45,
+      "full_sha256": "8552e3d1864d4b26fecec7fb6989c4c3fc390f5175ba6a44e11834116f6c6d1c",
+      "phone_sha256": "028e44ba3597f9117be6c3244b198dbf2ffc26d8c94ced9ee8ef34885e9c28d3",
+      "swift": "Demo booking ke lie reference code hai. P jaise papa phir 8 0 6.",
+      "whisper_tiny": "Demo booking for reference code, P. Like Papa for 8th, 0, 6th",
+      "expected_code": "P806",
+      "strict_exact_code": {
+        "swift": true,
+        "whisper_tiny": false
+      }
+    },
+    {
+      "name": "en-p806-m1_male_natural",
+      "case": "en-p806",
+      "language": "hinglish_in",
+      "voice": "m1_male_natural",
+      "script": "Demo booking के लिए reference code है: पी, जैसे Papa, फिर eight, zero, six।",
+      "duration_s": 6.075,
+      "full_sha256": "b8dd7d977e0aa213e5f532a2c54a2993167c99f1f2734c26043885bfb0c6c654",
+      "phone_sha256": "5905bdbf41fd28d1e871b9c4f8954d3f388d1c4f74060a37d042f5d33cceb712",
+      "swift": "Demo booking ke lie reference code hai p jaise papa phir 06.",
+      "whisper_tiny": "Demo booking keley reference code is P.J. Poppa for 8-ZO-6",
+      "expected_code": "P806",
+      "strict_exact_code": {
+        "swift": false,
+        "whisper_tiny": false
+      }
+    },
+    {
+      "name": "en-p860-f2_female_professional",
+      "case": "en-p860",
+      "language": "hinglish_in",
+      "voice": "f2_female_professional",
+      "script": "Demo booking के लिए reference code है: पी, जैसे Papa, फिर eight, six, zero।",
+      "duration_s": 6.325,
+      "full_sha256": "e68d877cada626c747ee9423e6aa5dcf13399c4cc03feb9a37fdd9f4eb1efef0",
+      "phone_sha256": "7880df4626b33c08cac1d1b0227f770553142a4b87083a0adb4f1a5f689ba1b0",
+      "swift": "Demo booking ke lie reference code hai p jaise poppa phir 860.",
+      "whisper_tiny": "Demo booking kali is reference code. P. J. Poppa for 8-6-0",
+      "expected_code": "P860",
+      "strict_exact_code": {
+        "swift": true,
+        "whisper_tiny": false
+      }
+    },
+    {
+      "name": "en-p860-m1_male_natural",
+      "case": "en-p860",
+      "language": "hinglish_in",
+      "voice": "m1_male_natural",
+      "script": "Demo booking के लिए reference code है: पी, जैसे Papa, फिर eight, six, zero।",
+      "duration_s": 6.15,
+      "full_sha256": "513a91d268208f83c71c91a12f65508892263dbf6ec3ab707174641377117ab5",
+      "phone_sha256": "cf3c71b154885bfec74de10ddffa206d0dcd79bf58f597ce414071ffd779806a",
+      "swift": "Demo booking ke lie reference code hai p jaise papa phir 860.",
+      "whisper_tiny": "Demo booking for reference code, P. Like Papa for 8-6-0",
+      "expected_code": "P860",
+      "strict_exact_code": {
+        "swift": true,
+        "whisper_tiny": true
+      }
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "method": "Pinned Flash through loopback Rust API; mono 8 kHz G.711 mu-law with 300–3400 Hz filter. Two pinned offline judges received identical phone WAVs and used Hindi transcription for every mixed-script clip.",
+  "score_rule": "Strict manual reading of machine transcripts: explicit P and three unambiguous cardinal digits in correct order. An extra letter in the prefix, ordinal digit forms or guessing from Papa do not count.",
+  "result": {
+    "Hindi digits": {
+      "swift": 4,
+      "whisper_tiny": 0
+    },
+    "English digits": {
+      "swift": 3,
+      "whisper_tiny": 1
+    }
+  }
+}

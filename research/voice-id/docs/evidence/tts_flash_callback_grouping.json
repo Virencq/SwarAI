@@ -1,0 +1,331 @@
+{
+  "clips": [
+    {
+      "name": "0106-compact-ahana",
+      "wording": "compact",
+      "voice": "Ahana",
+      "language": "english_in",
+      "text": "Call back at +1 202 555 0106.",
+      "expected_number": "+12025550106",
+      "wav_sha256": "b3e35fa8182c86962165809cac0ec6b67766e4111612cc32aa33b94e8b4a7674",
+      "phone_sha256": "8f024ffdb5fc326f2cbe8eff5e3ee403ae64a39331369e356816124fb7cfc187",
+      "audio_seconds": 7.95,
+      "swift": "Callback at plus 1 02255 05 0 1 0 6.",
+      "whisper_tiny": "call back at plus 1, 2, 0, 2, 5, 5, 5, 0, 1, 0, 6.",
+      "recorded_number": {
+        "swift": "+102255050106",
+        "whisper_tiny": "+12025550106"
+      },
+      "exact_readback": {
+        "swift": false,
+        "whisper_tiny": true
+      }
+    },
+    {
+      "name": "0106-compact-nakul",
+      "wording": "compact",
+      "voice": "Nakul",
+      "language": "english_in",
+      "text": "Call back at +1 202 555 0106.",
+      "expected_number": "+12025550106",
+      "wav_sha256": "8f996972e3a50c868763e0f29205df821f701488eebfd5d120d09ed7ea28cdc7",
+      "phone_sha256": "8333296563f56388f73cb614488242fc7b7a5b51ee00703fafded3495d906257",
+      "audio_seconds": 7.85,
+      "swift": "Callback at plus 1 02255 05 0 1 0 6.",
+      "whisper_tiny": "call back at plus 1, 2, 0, 2, 5, 5, 0, 1, 0, 6.",
+      "recorded_number": {
+        "swift": "+102255050106",
+        "whisper_tiny": "+1202550106"
+      },
+      "exact_readback": {
+        "swift": false,
+        "whisper_tiny": false
+      }
+    },
+    {
+      "name": "0106-comma-ahana",
+      "wording": "comma",
+      "voice": "Ahana",
+      "language": "english_in",
+      "text": "Call back at plus one, two zero two, five five five, zero one zero six.",
+      "expected_number": "+12025550106",
+      "wav_sha256": "89f0c762b52d4769cd696a5f724377f17b7862b07d056a4665d7889a9d2a1782",
+      "phone_sha256": "4bf3b1b2162906a7a01f57fd02004b0ef6a71e762070924f922b09553e350c5d",
+      "audio_seconds": 5.975,
+      "swift": "Call back at plus 1 02 0 255 05 01 0 6.",
+      "whisper_tiny": "call back at plus 1, 2, 0, 2, 5, 5, 0, 1, 0, 6.",
+      "recorded_number": {
+        "swift": "+1020255050106",
+        "whisper_tiny": "+1202550106"
+      },
+      "exact_readback": {
+        "swift": false,
+        "whisper_tiny": false
+      }
+    },
+    {
+      "name": "0106-comma-nakul",
+      "wording": "comma",
+      "voice": "Nakul",
+      "language": "english_in",
+      "text": "Call back at plus one, two zero two, five five five, zero one zero six.",
+      "expected_number": "+12025550106",
+      "wav_sha256": "74309099f257ff99f564531e4aa7afffaae7948845e4b1576f3127c6b4eb323f",
+      "phone_sha256": "3c37c4d6fd1939fcb63886d90cead08d2ee90337c703cb053306730be3a6a213",
+      "audio_seconds": 5.625,
+      "swift": "Callback at plus 1 02 0 255 05 01 0 6.",
+      "whisper_tiny": "call back at plus 1, 2, 0, 2, 5, 5, 5, 0, 1, 0, 6.",
+      "recorded_number": {
+        "swift": "+1020255050106",
+        "whisper_tiny": "+12025550106"
+      },
+      "exact_readback": {
+        "swift": false,
+        "whisper_tiny": true
+      }
+    },
+    {
+      "name": "0106-sentences-ahana",
+      "wording": "sentences",
+      "voice": "Ahana",
+      "language": "english_in",
+      "text": "Call back at plus one. Two zero two. Five five five. Zero one zero six.",
+      "expected_number": "+12025550106",
+      "wav_sha256": "f96dc4d01632a4f363af32fde5a4be8065805a5e06195c7471a2d00a3cb0d639",
+      "phone_sha256": "2a1681bb723519f9831332a80673d9b501d9b1caf9e03a5ba4a386c20bbee6f3",
+      "audio_seconds": 5.95,
+      "swift": "Call back at plus 1 02 02 0555 0 01 0 6.",
+      "whisper_tiny": "call back at plus 1 2 0 2 5 5 5 0 1 0 6",
+      "recorded_number": {
+        "swift": "+10202055500106",
+        "whisper_tiny": "+12025550106"
+      },
+      "exact_readback": {
+        "swift": false,
+        "whisper_tiny": true
+      }
+    },
+    {
+      "name": "0106-sentences-nakul",
+      "wording": "sentences",
+      "voice": "Nakul",
+      "language": "english_in",
+      "text": "Call back at plus one. Two zero two. Five five five. Zero one zero six.",
+      "expected_number": "+12025550106",
+      "wav_sha256": "10fe4e927b650b5f130ebf19db5efe0421ef0b5c752fa5d3723a7e3e0a3c7c56",
+      "phone_sha256": "5ba44c19b6910a8e44c8bff5608f0eef8787d626ff8afe65ccc804078961bfa6",
+      "audio_seconds": 5.825,
+      "swift": "Callback at plus 1 02 02 0555 0 1 0 6.",
+      "whisper_tiny": "call back at plus 1 2 0 2 5 5 0 1 0 6",
+      "recorded_number": {
+        "swift": "+1020205550106",
+        "whisper_tiny": "+1202550106"
+      },
+      "exact_readback": {
+        "swift": false,
+        "whisper_tiny": false
+      }
+    },
+    {
+      "name": "0160-compact-ahana",
+      "wording": "compact",
+      "voice": "Ahana",
+      "language": "english_in",
+      "text": "Call back at +1 202 555 0160.",
+      "expected_number": "+12025550160",
+      "wav_sha256": "c4c07b3841fb957352e081a40e311e7d7a2d1652cd0ad2ce729b48d9ec3ff2a4",
+      "phone_sha256": "4f77401447bbdbe685ff99503c3290b669d09d67fd53d6f134d8606b5119e878",
+      "audio_seconds": 8.4,
+      "swift": "Call back at plus 1 02 0255 05 016 0.",
+      "whisper_tiny": "call back at plus 1, 2, 0, 2, 5, 5, 5, 0, 1, 6, 0.",
+      "recorded_number": {
+        "swift": "+1020255050160",
+        "whisper_tiny": "+12025550160"
+      },
+      "exact_readback": {
+        "swift": false,
+        "whisper_tiny": true
+      }
+    },
+    {
+      "name": "0160-compact-nakul",
+      "wording": "compact",
+      "voice": "Nakul",
+      "language": "english_in",
+      "text": "Call back at +1 202 555 0160.",
+      "expected_number": "+12025550160",
+      "wav_sha256": "c2c7064818c870306df2d72247263553e052981c96d5bee5a25f674e00515598",
+      "phone_sha256": "d3f0604d57ae146979a8757010a82c4073b086cc62dcb1e19420d86a3830e1e6",
+      "audio_seconds": 8.075,
+      "swift": "Call back at plus 1 02 0255 05 016 0.",
+      "whisper_tiny": "call back at plus 1, 2, 0, 2, 5, 5, 0, 1, 6, 0.",
+      "recorded_number": {
+        "swift": "+1020255050160",
+        "whisper_tiny": "+1202550160"
+      },
+      "exact_readback": {
+        "swift": false,
+        "whisper_tiny": false
+      }
+    },
+    {
+      "name": "0160-comma-ahana",
+      "wording": "comma",
+      "voice": "Ahana",
+      "language": "english_in",
+      "text": "Call back at plus one, two zero two, five five five, zero one six zero.",
+      "expected_number": "+12025550160",
+      "wav_sha256": "9e76cff89a2808a5bde906880634b357d9ffca73a970c5f9c6b5974681fbbe76",
+      "phone_sha256": "2dfb87c7a1dfd174d65ec2ce92da8ec8219043bbeb35a0d61fd9876dcc205e53",
+      "audio_seconds": 5.825,
+      "swift": "Call back at plus 1 02 0255 05 0160.",
+      "whisper_tiny": "call back at plus 1, 2, 0, 2, 5, 5, 5, 0, 1, 6, 0.",
+      "recorded_number": {
+        "swift": "+1020255050160",
+        "whisper_tiny": "+12025550160"
+      },
+      "exact_readback": {
+        "swift": false,
+        "whisper_tiny": true
+      }
+    },
+    {
+      "name": "0160-comma-nakul",
+      "wording": "comma",
+      "voice": "Nakul",
+      "language": "english_in",
+      "text": "Call back at plus one, two zero two, five five five, zero one six zero.",
+      "expected_number": "+12025550160",
+      "wav_sha256": "8180ddc646cd25d1c02610db72cda2009b5c5f5d39ceb30fbd0eca87b48cda67",
+      "phone_sha256": "0c28ae6a9540ef929c690e84d0a5c0d34fcd84bf75e0aa4377647ed357b137a3",
+      "audio_seconds": 5.675,
+      "swift": "Call back at plus 1 02 0255 05 0 1 0 0.",
+      "whisper_tiny": "call back at plus 1, 2, 0, 2, 5, 5, 5, 0, 1, 6, 0.",
+      "recorded_number": {
+        "swift": "+1020255050100",
+        "whisper_tiny": "+12025550160"
+      },
+      "exact_readback": {
+        "swift": false,
+        "whisper_tiny": true
+      }
+    },
+    {
+      "name": "0160-sentences-ahana",
+      "wording": "sentences",
+      "voice": "Ahana",
+      "language": "english_in",
+      "text": "Call back at plus one. Two zero two. Five five five. Zero one six zero.",
+      "expected_number": "+12025550160",
+      "wav_sha256": "ec40fca9d547087da21d5e16e2a7276ffafcbdec876316c7771ecd50e560dc78",
+      "phone_sha256": "b7c1de45730c9fd8d83c36c7d67c7bfecc513cd6c0b921e331a23feb33c94e90",
+      "audio_seconds": 5.95,
+      "swift": "Call back at plus 1 02 0255 0516 0.",
+      "whisper_tiny": "call back at plus 1 2 0 2 5 5 0 1 6 0",
+      "recorded_number": {
+        "swift": "+102025505160",
+        "whisper_tiny": "+1202550160"
+      },
+      "exact_readback": {
+        "swift": false,
+        "whisper_tiny": false
+      }
+    },
+    {
+      "name": "0160-sentences-nakul",
+      "wording": "sentences",
+      "voice": "Nakul",
+      "language": "english_in",
+      "text": "Call back at plus one. Two zero two. Five five five. Zero one six zero.",
+      "expected_number": "+12025550160",
+      "wav_sha256": "83f063e1bcb1b49395ad61cb2291aeb72d4521f7434a1c348fbc893901aae53d",
+      "phone_sha256": "9a52c1ba95dac36186ae97fc64cfb197757a8eb254cfe0b8f83545bd109e2e42",
+      "audio_seconds": 5.9,
+      "swift": "Callback at plus 1 02 0255 05 0160.",
+      "whisper_tiny": "call back at plus 1, 2, 0, 2, 5, 5, 5, 0, 1, 6, 0.",
+      "recorded_number": {
+        "swift": "+1020255050160",
+        "whisper_tiny": "+12025550160"
+      },
+      "exact_readback": {
+        "swift": false,
+        "whisper_tiny": true
+      }
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "totals": {
+    "compact": {
+      "clips": 4,
+      "swift": 0,
+      "whisper_tiny": 2,
+      "both": 0
+    },
+    "comma": {
+      "clips": 4,
+      "swift": 0,
+      "whisper_tiny": 3,
+      "both": 0
+    },
+    "sentences": {
+      "clips": 4,
+      "swift": 0,
+      "whisper_tiny": 2,
+      "both": 0
+    }
+  },
+  "prior_compact_0106_comparison": [
+    {
+      "voice": "Ahana",
+      "same_full_and_phone_bytes": true,
+      "same_decoder_transcripts": true,
+      "whisper_tiny_exact": true
+    },
+    {
+      "voice": "Nakul",
+      "same_full_and_phone_bytes": true,
+      "same_decoder_transcripts": true,
+      "whisper_tiny_exact": false
+    }
+  ],
+  "human_listening": false,
+  "production_model_selected": false,
+  "score_policy": "The spoken plus and every digit must match after stripping separators.",
+  "audio_format": "Full preview: 24 kHz mono PCM16. Readback: 8 kHz mono G.711 mulaw, 300–3400 Hz."
+}

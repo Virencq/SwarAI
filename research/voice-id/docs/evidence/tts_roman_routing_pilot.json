@@ -1,0 +1,261 @@
+{
+  "corpus": {
+    "train_sha256": "d17e256c92604bbadd4fcbcc7e82035985349551f9889e39afabbde8be8bc85f",
+    "held_out_sha256": "decd0dfd90c03f4366af82360e4b52d01214435beb5e1b519784bd294770faa2",
+    "name": "lingo-iitgn/COMI-LINGUA",
+    "revision": "f02e16a1a513cdf29cfaf20b19c007dd89d8083a",
+    "train_file": "LID_train.csv",
+    "held_out_file": "LID_test.csv"
+  },
+  "unique_train_rows": 4337,
+  "held_out_rows": 204,
+  "cross_split_duplicates_removed": 596,
+  "within_test_duplicates_removed": 1,
+  "comparisons": {
+    "all_latin_keep": {
+      "hi_routed": 0,
+      "hi_kept": 2574,
+      "en_routed_to_hi": 0,
+      "en_kept": 1077,
+      "hindi_route_precision": null,
+      "hindi_route_recall": 0.0,
+      "english_false_route_rate": 0.0
+    },
+    "word_majority": {
+      "hi_routed": 2257,
+      "hi_kept": 317,
+      "en_routed_to_hi": 50,
+      "en_kept": 1027,
+      "hindi_route_precision": 0.978327,
+      "hindi_route_recall": 0.876845,
+      "english_false_route_rate": 0.046425
+    },
+    "conservative": {
+      "hi_routed": 1998,
+      "hi_kept": 576,
+      "en_routed_to_hi": 3,
+      "en_kept": 1074,
+      "hindi_route_precision": 0.998501,
+      "hindi_route_recall": 0.776224,
+      "english_false_route_rate": 0.002786
+    }
+  },
+  "diagnostic_probes": {
+    "Please dispatch se pehle battery backup check kar lijiye.": [
+      [
+        "Please",
+        "keep"
+      ],
+      [
+        "dispatch",
+        "keep"
+      ],
+      [
+        "se",
+        "hi"
+      ],
+      [
+        "pehle",
+        "hi"
+      ],
+      [
+        "battery",
+        "keep"
+      ],
+      [
+        "backup",
+        "keep"
+      ],
+      [
+        "check",
+        "keep"
+      ],
+      [
+        "kar",
+        "hi"
+      ],
+      [
+        "lijiye.",
+        "hi"
+      ]
+    ],
+    "Aap warranty details email kar dijiye, aur quotation bhej dijiye.": [
+      [
+        "Aap",
+        "hi"
+      ],
+      [
+        "warranty",
+        "keep"
+      ],
+      [
+        "details",
+        "keep"
+      ],
+      [
+        "email",
+        "keep"
+      ],
+      [
+        "kar",
+        "hi"
+      ],
+      [
+        "dijiye,",
+        "hi"
+      ],
+      [
+        "aur",
+        "hi"
+      ],
+      [
+        "quotation",
+        "keep"
+      ],
+      [
+        "bhej",
+        "hi"
+      ],
+      [
+        "dijiye.",
+        "hi"
+      ]
+    ],
+    "Payment of ₹1,25,000 via UPI on 21 March. Order NW-51.": [
+      [
+        "Payment",
+        "keep"
+      ],
+      [
+        "of",
+        "keep"
+      ],
+      [
+        "₹1,25,000",
+        "keep"
+      ],
+      [
+        "via",
+        "keep"
+      ],
+      [
+        "UPI",
+        "keep"
+      ],
+      [
+        "on",
+        "keep"
+      ],
+      [
+        "21",
+        "keep"
+      ],
+      [
+        "March.",
+        "keep"
+      ],
+      [
+        "Order",
+        "keep"
+      ],
+      [
+        "NW-51.",
+        "keep"
+      ]
+    ],
+    "Please share OT-750 and WhatsApp support@example.com.": [
+      [
+        "Please",
+        "keep"
+      ],
+      [
+        "share",
+        "keep"
+      ],
+      [
+        "OT-750",
+        "keep"
+      ],
+      [
+        "and",
+        "keep"
+      ],
+      [
+        "WhatsApp",
+        "keep"
+      ],
+      [
+        "support@example.com.",
+        "keep"
+      ]
+    ]
+  },
+  "speech_check": {
+    "model": "Oomni/mithi-v2-flash",
+    "revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+    "voice": "ahana",
+    "language": "hi",
+    "seed": 101,
+    "threads": 2,
+    "manual_transliteration": {
+      "aap": "आप",
+      "kar": "कर",
+      "dijiye": "दीजिए",
+      "aur": "और",
+      "bhej": "भेज"
+    },
+    "renders": {
+      "roman": {
+        "text": "Aap warranty details email kar dijiye, aur quotation bhej dijiye.",
+        "duration_s": 5.025,
+        "files": {
+          "roman.wav": "93d6dbf171419a1fa00bbdba3ff23dd7f7feb654aa1482d660247fddc424a108",
+          "roman-g711.wav": "50a4508aa5fd9c0417046c7ed08cf47dd376d00b691723a607b92e43cf3f3987"
+        }
+      },
+      "routed": {
+        "text": "आप warranty details email कर दीजिए, और quotation भेज दीजिए.",
+        "duration_s": 4.275,
+        "files": {
+          "routed.wav": "af4cb3080a466c308a34c3a71c57aec3a6342e85fc9dbb39967ea4e30931989b",
+          "routed-g711.wav": "5f97163d6216bd251e7254a9a76731bcf1a9ec1ea8a56e02b6bd3c57b0860e06"
+        }
+      }
+    },
+    "phone_readback": {
+      "model": "Systran/faster-whisper-small",
+      "revision": "536b0662742c02347bc0e980a01041f333bce120",
+      "settings": {
+        "compute_type": "int8",
+        "cpu_threads": 2,
+        "beam_size": 5,
+        "temperature": 0,
+        "vad": false
+      },
+      "rows": {
+        "roman-g711.wav": {
+          "auto": {
+            "language": "hi",
+            "text": "अप वार्दिन्ती दीटेयल्स, e-mail कार्ट देज्याई और खोटेशन बेज देज्याई"
+          },
+          "hi": {
+            "language": "hi",
+            "text": "अप वार्दिन्ती दीटेयल्स, e-mail कार्ट देज्याई और खोटेशन बेज देज्याई"
+          },
+          "sha256": "50a4508aa5fd9c0417046c7ed08cf47dd376d00b691723a607b92e43cf3f3987"
+        },
+        "routed-g711.wav": {
+          "auto": {
+            "language": "hi",
+            "text": "आप वारेंटी दीटेल्स e-mail कर दीजे और कोटेशन भेज दीजे"
+          },
+          "hi": {
+            "language": "hi",
+            "text": "आप वारेंटी दीटेल्स e-mail कर दीजे और कोटेशन भेज दीजे"
+          },
+          "sha256": "5f97163d6216bd251e7254a9a76731bcf1a9ec1ea8a56e02b6bd3c57b0860e06"
+        }
+      }
+    }
+  }
+}

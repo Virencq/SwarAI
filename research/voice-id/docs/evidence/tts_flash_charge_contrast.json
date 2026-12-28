@@ -1,0 +1,171 @@
+{
+  "clips": [
+    {
+      "name": "quote-includes-mixed-nakul",
+      "text": "Quotation में delivery charge शामिल है।",
+      "language": "hinglish",
+      "voice": "nakul",
+      "full_sha256": "1d84ad7a8fd9c35e768bcae84ed2a446255857a022c88cb897825d6820867e4d",
+      "phone_sha256": "0fe1352595ed340aa4b0e5231fd83c4a3f469547c576f1c47072b17d67bea1e7",
+      "duration_s": 2.225,
+      "wall_s": 18.58,
+      "source": "previous byte-identical control 30f1a4e",
+      "swift": "Quotation mein delivery charge shaamil hai.",
+      "whisper_tiny": "Coetition is available in delivery charge."
+    },
+    {
+      "name": "quote-excludes-mixed-nakul",
+      "text": "Quotation में delivery charge शामिल नहीं है।",
+      "language": "hinglish",
+      "voice": "nakul",
+      "full_sha256": "b62df212dd17704731378b1dc4b1c1bcd79e7be41fdfcab85cf9d7c62b5db44f",
+      "phone_sha256": "475280afebe47237ece49ab7a45247f5f4a3ba241fffe2c1565079b6de716572",
+      "duration_s": 2.525,
+      "wall_s": 22.018,
+      "source": "previous byte-identical control 30f1a4e",
+      "swift": "Quotation mein delivery charge shaamil nahin hai.",
+      "whisper_tiny": "kotesin med delivery charge shamil Yes."
+    },
+    {
+      "name": "separate-ahana",
+      "source": "Rust route",
+      "text": "इस quotation का delivery charge अलग से देना होगा।",
+      "language": "hinglish",
+      "voice": "ahana",
+      "wall_s": 57.716,
+      "duration_s": 3.15,
+      "full_sha256": "33c99faf8f011b2beac9a53944baa1ba7666f435a9c7c1196196245405b8fd5a",
+      "phone_sha256": "9214b050822b16b15556f9e20d9222fb39a08024a6d8472e7ac2326b9ebff60a",
+      "swift": "Is quotation ka delivery charge alag se dena hoga.",
+      "whisper_tiny": "..is quotation of the delivery charge alakse denahoga."
+    },
+    {
+      "name": "separate-vaidehi",
+      "source": "Rust route",
+      "text": "इस quotation का delivery charge अलग से देना होगा।",
+      "language": "hinglish",
+      "voice": "vaidehi",
+      "wall_s": 25.46,
+      "duration_s": 3.15,
+      "full_sha256": "f48329649891c028cf7b40be2c68bc931a973b9b813fa9140102d428f908c41e",
+      "phone_sha256": "c92c2bd33a7b6fdc1127f6edd34589e82b88260c63f37506194b9f4fe3fbaa37",
+      "swift": "Is quotation ka delivery charge alag se dena hoga.",
+      "whisper_tiny": "this quotation of delivery charge alakse denahoga."
+    },
+    {
+      "name": "separate-anirban",
+      "source": "Rust route",
+      "text": "इस quotation का delivery charge अलग से देना होगा।",
+      "language": "hinglish",
+      "voice": "anirban",
+      "wall_s": 27.353,
+      "duration_s": 3.075,
+      "full_sha256": "078ccb1cf02605995ee953f98fe311082cc3b2e23caa4c02b6149e75581ebf63",
+      "phone_sha256": "141c4f1cade4f61429d223e68eb14fb2cc6f96511285d1f98b4010c5bee53322",
+      "swift": "Is quotation ka delivery charge alag se dena hoga.",
+      "whisper_tiny": "this quotation ke delivery charge alakse denahoga."
+    },
+    {
+      "name": "separate-nakul",
+      "source": "Rust route",
+      "text": "इस quotation का delivery charge अलग से देना होगा।",
+      "language": "hinglish",
+      "voice": "nakul",
+      "wall_s": 24.378,
+      "duration_s": 2.95,
+      "full_sha256": "616602df885761dc7073b2d63606fd46ed0e3b442cdbba459be2c13267cc48ee",
+      "phone_sha256": "09850401df7814665bbe355d4c891293bdfd32fbbcd74f5d6c193a9e451be00f",
+      "swift": "Is quotation ka delivery charge alag se dena hoga.",
+      "whisper_tiny": "個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個個"
+    },
+    {
+      "name": "included-ahana",
+      "source": "Rust route",
+      "text": "इस quotation में delivery charge पहले से शामिल है।",
+      "language": "hinglish",
+      "voice": "ahana",
+      "wall_s": 27.313,
+      "duration_s": 3.225,
+      "full_sha256": "a3ef61cda782cdac46d9ec246a23aeb6f9c6aca0e6b9699651478cde9c4ea5d7",
+      "phone_sha256": "dc030269300affc3128fa6ab0140678d63668af405bbe730b9faaecfc732c9db",
+      "swift": "Is quotation mein delivery charge pahle se shaamil hai.",
+      "whisper_tiny": "..is quotation mail delivery charge Pehle Sishamil."
+    },
+    {
+      "name": "included-vaidehi",
+      "source": "Rust route",
+      "text": "इस quotation में delivery charge पहले से शामिल है।",
+      "language": "hinglish",
+      "voice": "vaidehi",
+      "wall_s": 17.563,
+      "duration_s": 3.3,
+      "full_sha256": "de4191d224916266eba96f7fca08b9dc774a8e5a48bc51a4079b6ee109b3ea61",
+      "phone_sha256": "d8d379ceed718a95cd2f28753fcf4b7628f01f1aa7c9d3b6a0405468c4a38c06",
+      "swift": "Is quotation mein delivery charge pahle se shaamil hai.",
+      "whisper_tiny": "This quotation is called Delivery Charge Pehle Si Shamil."
+    },
+    {
+      "name": "included-anirban",
+      "source": "Rust route",
+      "text": "इस quotation में delivery charge पहले से शामिल है।",
+      "language": "hinglish",
+      "voice": "anirban",
+      "wall_s": 16.413,
+      "duration_s": 3.125,
+      "full_sha256": "f4804cb25562a6824d1ee1e035e477c1584c734d98bd7a8b75e27e6b9c640d45",
+      "phone_sha256": "6eb9e7239c8640a30355a6f6635d77d32ef3f0cb4de034cb89a7d513649dacd3",
+      "swift": "Is quotation mein delivery charge pahle se shaamil hai.",
+      "whisper_tiny": "this quotation in delivery charge, palace isamil."
+    },
+    {
+      "name": "included-nakul",
+      "source": "Rust route",
+      "text": "इस quotation में delivery charge पहले से शामिल है।",
+      "language": "hinglish",
+      "voice": "nakul",
+      "wall_s": 24.13,
+      "duration_s": 3.1,
+      "full_sha256": "9136504cfbd3169582b1caaf5ad92978c692b2830253e1cd2043481d7667d526",
+      "phone_sha256": "df4114a81e75cd9582ebd0bb56f378a830d5756c60e2b25149b54af8008492a3",
+      "swift": "Is quotation mein delivery charge pahle se shaamil hai.",
+      "whisper_tiny": "this quotation in delivery charge palace isamil."
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101
+}

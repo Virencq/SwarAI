@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "purpose": "Repeatable subjective and objective TTS evaluation for the four SwarAI product voices.",
+  "languages": [
+    "hi",
+    "en-IN",
+    "hinglish"
+  ],
+  "voice_ids": [
+    "m1_male_natural",
+    "m2_male_professional",
+    "f1_female_natural",
+    "f2_female_professional"
+  ],
+  "evaluation_rules": {
+    "same_text_for_every_voice": true,
+    "do_not_normalize_or_rewrite_text_between_candidates": true,
+    "record_model_version_and_voice_asset_sha256": true,
+    "record_native_speaker_ratings": true,
+    "required_ratings_scale": "1-5",
+    "required_metrics": [
+      "intelligibility",
+      "pronunciation",
+      "Indian_accent_naturalness",
+      "voice_identity_distinction",
+      "telephone_band_clarity",
+      "prosody_and_pacing"
+    ]
+  },
+  "samples": [
+    {
+      "id": "hi_greeting_01",
+      "language": "hi",
+      "text": "नमस्कार, मैं SwarAI से बोल रहा हूँ। क्या अभी दो मिनट बात करना सुविधाजनक रहेगा?",
+      "tags": [
+        "greeting",
+        "naturalness"
+      ]
+    },
+    {
+      "id": "hi_confirmation_01",
+      "language": "hi",
+      "text": "जी, आपकी जानकारी मिल गई है। मैं इसे दोबारा जाँचकर आपको सही अपडेट दूँगा।",
+      "tags": [
+        "confirmation",
+        "politeness"
+      ]
+    },
+    {
+      "id": "hi_numbers_01",
+      "language": "hi",
+      "text": "आपका ऑर्डर 2487 है। कुल राशि एक लाख चालीस हज़ार रुपये है, जीएसटी अलग से लगेगा।",
+      "tags": [
+        "numbers",
+        "currency",
+        "business"
+      ]
+    },
+    {
+      "id": "hi_date_time_01",
+      "language": "hi",
+      "text": "डिलीवरी मंगलवार, 15 दिसंबर को सुबह साढ़े दस बजे निर्धारित है।",
+      "tags": [
+        "date",
+        "time"
+      ]
+    },
+    {
+      "id": "hi_medical_01",
+      "language": "hi",
+      "text": "इस ऑपरेशन टेबल में इलेक्ट्रो-हाइड्रोलिक ऊँचाई नियंत्रण, बैटरी बैकअप और ट्रेंडेलेंबर्ग पोज़िशन उपलब्ध है।",
+      "tags": [
+        "medical",
+        "technical"
+      ]
+    },
+    {
+      "id": "hi_medical_02",
+      "language": "hi",
+      "text": "ओटी एलईडी सर्जिकल लाइट की रोशनी और फोकस को सर्जरी की आवश्यकता के अनुसार समायोजित किया जा सकता है।",
+      "tags": [
+        "medical",
+        "technical"
+      ]
+    },
+    {
+      "id": "en_greeting_01",
+      "language": "en-IN",
+      "text": "Good morning. I am calling from Neway regarding your enquiry for an operating table.",
+      "tags": [
+        "greeting",
+        "business"
+      ]
+    },
+    {
+      "id": "en_numbers_01",
+      "language": "en-IN",
+      "text": "The quoted price is one lakh forty thousand rupees, excluding GST. The quotation is valid for fifteen days.",
+      "tags": [
+        "currency",
+        "numbers",
+        "business"
+      ]
+    },
+    {
+      "id": "en_acronyms_01",
+      "language": "en-IN",
+      "text": "Please share the GST number, purchase order, delivery address, and the authorised person's contact details.",
+      "tags": [
+        "acronyms",
+        "business"
+      ]
+    },
+    {
+      "id": "en_medical_01",
+      "language": "en-IN",
+      "text": "The table supports Trendelenburg, reverse Trendelenburg, lateral tilt, and height adjustment.",
+      "tags": [
+        "medical",
+        "technical"
+      ]
+    },
+    {
+      "id": "en_medical_02",
+      "language": "en-IN",
+      "text": "Our OT LED light uses a low-heat design and provides adjustable illumination for surgical procedures.",
+      "tags": [
+        "medical",
+        "technical"
+      ]
+    },
+    {
+      "id": "en_long_01",
+      "language": "en-IN",
+      "text": "Before dispatch, our team checks the actuator movement, emergency battery backup, electrical connections, packaging, and the final inspection report.",
+      "tags": [
+        "long_sentence",
+        "technical"
+      ]
+    },
+    {
+      "id": "hinglish_greeting_01",
+      "language": "hinglish",
+      "text": "Namaste sir, main Neway se call kar raha hoon. Aapne OT table ke liye enquiry bheji thi, kya abhi baat ho sakti hai?",
+      "tags": [
+        "greeting",
+        "code_switching"
+      ]
+    },
+    {
+      "id": "hinglish_followup_01",
+      "language": "hinglish",
+      "text": "Sir, quotation aapko WhatsApp par share kar diya hai. Please ek baar check karke bata dijiye agar koi clarification chahiye.",
+      "tags": [
+        "code_switching",
+        "business"
+      ]
+    },
+    {
+      "id": "hinglish_numbers_01",
+      "language": "hinglish",
+      "text": "Total amount one lakh forty thousand rupees hai, GST extra. Delivery ka expected time fifteen working days rahega.",
+      "tags": [
+        "code_switching",
+        "currency",
+        "numbers"
+      ]
+    },
+    {
+      "id": "hinglish_medical_01",
+      "language": "hinglish",
+      "text": "Is OT table mein height adjustment aur Trendelenburg movement electrically controlled hai, aur power cut hone par battery backup bhi available hai.",
+      "tags": [
+        "code_switching",
+        "medical",
+        "technical"
+      ]
+    },
+    {
+      "id": "hinglish_empathy_01",
+      "language": "hinglish",
+      "text": "Koi dikkat nahi sir, main samajh sakta hoon. Aap jab free hon, hum tab call schedule kar lenge.",
+      "tags": [
+        "code_switching",
+        "empathetic"
+      ]
+    },
+    {
+      "id": "hinglish_closing_01",
+      "language": "hinglish",
+      "text": "Thank you sir. Main details message kar deta hoon. Have a good day.",
+      "tags": [
+        "code_switching",
+        "closing"
+      ]
+    },
+    {
+      "id": "hinglish_mixed_script_01",
+      "language": "hinglish",
+      "text": "नमस्ते, आपका purchase order मिल गया है। कृपया delivery address और GST number confirm कर दीजिए।",
+      "tags": [
+        "code_switching",
+        "mixed_script",
+        "business"
+      ]
+    },
+    {
+      "id": "hinglish_mixed_script_02",
+      "language": "hinglish",
+      "text": "अगर power cut हो जाए, तो battery backup चालू रहेगा। कृपया dispatch से पहले OT table का final test कर लें।",
+      "tags": [
+        "code_switching",
+        "mixed_script",
+        "technical"
+      ]
+    }
+  ]
+}

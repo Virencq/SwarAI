@@ -1,0 +1,288 @@
+{
+  "revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "dependencies": {
+    "misaki": "0.9.4",
+    "espeakng-loader": "0.2.4",
+    "phonemizer-fork": "3.3.2",
+    "spacy": "3.8.21"
+  },
+  "espeak_en_in_available": false,
+  "rows": {
+    "quotation/roman": {
+      "text": "OT table ka quotation WhatsApp par bhej diya hai.",
+      "language": "hi",
+      "normalized": "OT table ka quotation WhatsApp par bhej diya hai.",
+      "runs": [
+        {
+          "g2p": "en",
+          "text": "OT table ka quotation WhatsApp par bhej diya hai",
+          "raw_phones": "ˌOtˈi tˈAbᵊl kˈɑ kwˌOtˈAʃən wˌʌtsˈæp pˈɑɹ bˈɛʤ dˈɪjə hˈI"
+        }
+      ],
+      "phones": "ˌOtˈi tˈAbᵊl kˈɑ kwˌOtˈAʃən wˌʌtsˈæp pˈɑɹ bˈɛʤ dˈɪjə hˈI.",
+      "word_groups": [
+        "OT",
+        "table",
+        "ka",
+        "quotation",
+        "WhatsApp",
+        "par",
+        "bhej",
+        "diya",
+        "hai."
+      ],
+      "phone_group_count": 9,
+      "uses_word_context": true
+    },
+    "quotation/mixed": {
+      "text": "OT table का quotation WhatsApp पर भेज दिया है।",
+      "language": "hi",
+      "normalized": "OT table का quotation WhatsApp पर भेज दिया है।",
+      "runs": [
+        {
+          "g2p": "en",
+          "text": "OT table",
+          "raw_phones": "ˌOtˈi tˈAbᵊl"
+        },
+        {
+          "g2p": "hi",
+          "text": "का",
+          "raw_phones": "kaː"
+        },
+        {
+          "g2p": "en",
+          "text": "quotation WhatsApp",
+          "raw_phones": "kwˌOtˈAʃən wˌʌtsˈæp"
+        },
+        {
+          "g2p": "hi",
+          "text": "पर भेज दिया है",
+          "raw_phones": "pˈʌɾ bʰˈeːɟ dˈɪjaː hɛː"
+        }
+      ],
+      "phones": "ˌOtˈi tˈAbᵊl kaː kwˌOtˈAʃən wˌʌtsˈæp pˈʌɾ bʰˈeːɟ dˈɪjaː hɛː.",
+      "word_groups": [
+        "OT",
+        "table",
+        "का",
+        "quotation",
+        "WhatsApp",
+        "पर",
+        "भेज",
+        "दिया",
+        "है."
+      ],
+      "phone_group_count": 9,
+      "uses_word_context": true
+    },
+    "quotation/spoken": {
+      "text": "ओटी टेबल का कोटेशन वॉट्सऐप पर भेज दिया है।",
+      "language": "hi",
+      "normalized": "ओटी टेबल का कोटेशन वॉट्सऐप पर भेज दिया है।",
+      "runs": [
+        {
+          "g2p": "hi",
+          "text": "ओटी टेबल का कोटेशन वॉट्सऐप पर भेज दिया है",
+          "raw_phones": "ˈoːʈi ʈˈeːbəl kaː koːʈˈeːʃən ʋˌɔʈsəˈɛːp pˈʌɾ bʰˈeːɟ dˈɪjaː hɛː"
+        }
+      ],
+      "phones": "ˈoːʈi ʈˈeːbəl kaː koːʈˈeːʃən ʋˌɔʈsəˈɛːp pˈʌɾ bʰˈeːɟ dˈɪjaː hɛː.",
+      "word_groups": [
+        "ओटी",
+        "टेबल",
+        "का",
+        "कोटेशन",
+        "वॉट्सऐप",
+        "पर",
+        "भेज",
+        "दिया",
+        "है."
+      ],
+      "phone_group_count": 9,
+      "uses_word_context": true
+    },
+    "dispatch/roman": {
+      "text": "Please dispatch se pehle battery backup check kar lijiye.",
+      "language": "hi",
+      "normalized": "Please dispatch se pehle battery backup check kar lijiye.",
+      "runs": [
+        {
+          "g2p": "en",
+          "text": "Please dispatch se pehle battery backup check kar lijiye",
+          "raw_phones": "plˈiz dəspˈæʧ sˈi pˈAᵊl bˈæTəɹi bˈækˌʌp ʧˈɛk kˈɑɹ lˈɪʤɪˌI"
+        }
+      ],
+      "phones": "plˈiz dəspˈæʧ sˈi pˈAᵊl bˈæTəɹi bˈækˌʌp ʧˈɛk kˈɑɹ lˈɪʤɪˌI.",
+      "word_groups": [
+        "Please",
+        "dispatch",
+        "se",
+        "pehle",
+        "battery",
+        "backup",
+        "check",
+        "kar",
+        "lijiye."
+      ],
+      "phone_group_count": 9,
+      "uses_word_context": true
+    },
+    "dispatch/mixed": {
+      "text": "Please dispatch से पहले battery backup check कर लीजिए।",
+      "language": "hi",
+      "normalized": "Please dispatch से पहले battery backup check कर लीजिए।",
+      "runs": [
+        {
+          "g2p": "en",
+          "text": "Please dispatch",
+          "raw_phones": "plˈiz dəspˈæʧ"
+        },
+        {
+          "g2p": "hi",
+          "text": "से पहले",
+          "raw_phones": "seː pˈʌhəlˌeː"
+        },
+        {
+          "g2p": "en",
+          "text": "battery backup check",
+          "raw_phones": "bˈæTəɹi bˈækˌʌp ʧˈɛk"
+        },
+        {
+          "g2p": "hi",
+          "text": "कर लीजिए",
+          "raw_phones": "kˈʌɾ lˈiːɟɪˌeː"
+        }
+      ],
+      "phones": "plˈiz dəspˈæʧ seː pˈʌhəlˌeː bˈæTəɹi bˈækˌʌp ʧˈɛk kˈʌɾ lˈiːɟɪˌeː.",
+      "word_groups": [
+        "Please",
+        "dispatch",
+        "से",
+        "पहले",
+        "battery",
+        "backup",
+        "check",
+        "कर",
+        "लीजिए."
+      ],
+      "phone_group_count": 9,
+      "uses_word_context": true
+    },
+    "dispatch/spoken": {
+      "text": "प्लीज़ डिस्पैच से पहले बैटरी बैकअप चेक कर लीजिए।",
+      "language": "hi",
+      "normalized": "प्लीज डिस्पैच से पहले बैटरी बैकअप चेक कर लीजिए।",
+      "runs": [
+        {
+          "g2p": "hi",
+          "text": "प्लीज़ डिस्पैच से पहले बैटरी बैकअप चेक कर लीजिए",
+          "raw_phones": "plˈiːz ɖɪspˈɛːc seː pˈʌhəlˌeː bˈɛːʈɾˌi bˈɛːkəˌəp cˈeːk kˈʌɾ lˈiːɟɪˌeː"
+        }
+      ],
+      "phones": "plˈiːz ɖɪspˈɛːc seː pˈʌhəlˌeː bˈɛːʈɾˌi bˈɛːkəˌəp cˈeːk kˈʌɾ lˈiːɟɪˌeː.",
+      "word_groups": [
+        "प्लीज़",
+        "डिस्पैच",
+        "से",
+        "पहले",
+        "बैटरी",
+        "बैकअप",
+        "चेक",
+        "कर",
+        "लीजिए."
+      ],
+      "phone_group_count": 9,
+      "uses_word_context": true
+    },
+    "english-control": {
+      "text": "Please check the battery backup before dispatch.",
+      "language": "en",
+      "normalized": "Please check the battery backup before dispatch.",
+      "runs": [
+        {
+          "g2p": "en",
+          "text": "Please check the battery backup before dispatch",
+          "raw_phones": "plˈiz ʧˈɛk ðə bˈæTəɹi bˈækˌʌp bəfˈɔɹ dəspˈæʧ"
+        }
+      ],
+      "phones": "plˈiz ʧˈɛk ðə bˈæTəɹi bˈækˌʌp bəfˈɔɹ dəspˈæʧ.",
+      "word_groups": [
+        "Please",
+        "check",
+        "the",
+        "battery",
+        "backup",
+        "before",
+        "dispatch."
+      ],
+      "phone_group_count": 7,
+      "uses_word_context": true
+    },
+    "english-amount-date": {
+      "text": "The warranty starts on 21 March. The balance is ₹1,25,000.",
+      "language": "en",
+      "normalized": "The warranty starts on twenty one March. The balance is one lakh twenty five thousand rupees.",
+      "runs": [
+        {
+          "g2p": "en",
+          "text": "The warranty starts on twenty one March",
+          "raw_phones": "ðə wˈɔɹənti stˈɑɹts ˌɔn twˈɛnti wˈʌn mˈɑɹʧ"
+        },
+        {
+          "g2p": "en",
+          "text": "The balance is one lakh twenty five thousand rupees",
+          "raw_phones": "ðə bˈæləns ɪz wˈʌn lˈɑk twˈɛnti fˈIv θˈWzᵊnd ɹupˈiz"
+        }
+      ],
+      "phones": "ðə wˈɔɹənti stˈɑɹts ˌɔn twˈɛnti wˈʌn mˈɑɹʧ. ðə bˈæləns ɪz wˈʌn lˈɑk twˈɛnti fˈIv θˈWzᵊnd ɹupˈiz.",
+      "word_groups": [
+        "The",
+        "warranty",
+        "starts",
+        "on",
+        "twenty",
+        "one",
+        "March.",
+        "The",
+        "balance",
+        "is",
+        "one",
+        "lakh",
+        "twenty",
+        "five",
+        "thousand",
+        "rupees."
+      ],
+      "phone_group_count": 16,
+      "uses_word_context": true
+    },
+    "hindi-loanword": {
+      "text": "नमस्ते, आपका ऑर्डर कल भेजा जाएगा।",
+      "language": "hi",
+      "normalized": "नमस्ते, आपका ऑर्डर कल भेजा जाएगा।",
+      "runs": [
+        {
+          "g2p": "hi",
+          "text": "नमस्ते",
+          "raw_phones": "nəmˈʌsteː"
+        },
+        {
+          "g2p": "hi",
+          "text": "आपका ऑर्डर कल भेजा जाएगा",
+          "raw_phones": "ˌaːpkˌaː ˈɔɾɖəɾ kˈʌl bʰˈeːɟaː ɟaːˈeːɡaː"
+        }
+      ],
+      "phones": "nəmˈʌsteː, ˌaːpkˌaː ˈɔɾɖəɾ kˈʌl bʰˈeːɟaː ɟaːˈeːɡaː.",
+      "word_groups": [
+        "नमस्ते,",
+        "आपका",
+        "ऑर्डर",
+        "कल",
+        "भेजा",
+        "जाएगा."
+      ],
+      "phone_group_count": 6,
+      "uses_word_context": true
+    }
+  }
+}

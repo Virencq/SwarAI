@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SwarAI Voice Library</title>
+<style>body{font:16px system-ui;background:#f5f7fa;color:#17212c;margin:0}main{max-width:800px;margin:40px auto;padding:20px}section{background:white;border:1px solid #dce2e8;border-radius:12px;padding:20px;margin:12px 0}input,button{font:inherit;padding:10px;border:1px solid #b9c4ce;border-radius:6px}button{background:#176b55;color:white;cursor:pointer}label{display:block;margin:10px 0}input[type=text],input[type=password]{max-width:100%;box-sizing:border-box}small{color:#526170}</style></head>
+<body><main><a href="/admin">Platform Admin</a> · <a href="/studio">SwarAI Studio</a><h1>Voice Library</h1><p>Local operator administration. Manage existing preview voices.</p><section><label for="key">Operator API key</label><input id="key" type="password" autocomplete="off"><button id="load">Load voices</button> <button id="lock">Lock</button><p id="status" role="status"></p></section><div id="voices"></div></main>
+<script>
+const el=id=>document.getElementById(id);let credential='',generation=0;const audioUrls=new Set();
+function clearAudio(){for(const audio of el('voices').querySelectorAll('audio')){audio.pause();audio.removeAttribute('src');audio.load();}for(const url of audioUrls)URL.revokeObjectURL(url);audioUrls.clear();}
+async function request(method,body){
+ const response=await fetch('/v1/admin/voices',{method,headers:{Authorization:'Bearer '+credential,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+ if(!response.ok)throw new Error('Request failed ('+response.status+')');
+ return response.status===204?null:response.json();
+}
+function lock(){clearAudio();generation++;credential='';el('key').value='';el('voices').replaceChildren();el('status').textContent='Locked';}
+el('lock').onclick=lock;
+el('load').onclick=async()=>{
+ clearAudio();const current=++generation;credential=el('key').value;el('key').value='';el('voices').replaceChildren();
+ try{const data=await request('GET');if(current!==generation)return;
+ for(const voice of data.voices){
+  const panel=document.createElement('section'),title=document.createElement('h2');title.textContent=voice.voice_id;
+  const label=document.createElement('label');label.textContent='Display name';
+  const name=document.createElement('input');name.type='text';name.maxLength=100;name.value=voice.display_name;label.append(document.createElement('br'),name);
+  const activeLabel=document.createElement('label'),active=document.createElement('input');active.type='checkbox';active.checked=voice.enabled;activeLabel.append(active,' Enabled');
+  const save=document.createElement('button');save.textContent='Save changes';
+  save.onclick=async()=>{if(current!==generation)return;save.disabled=true;try{await request('POST',{voice_id:voice.voice_id,display_name:name.value,enabled:active.checked});if(current===generation)el('status').textContent='Saved '+voice.voice_id;}catch(e){if(current===generation)el('status').textContent=e.message;}finally{save.disabled=false;}};
+  const language=document.createElement('select');
+  for(const [value,text] of [['hi','Hindi'],['en','English']])language.append(new Option(text,value));
+  const script=document.createElement('textarea');script.rows=3;script.maxLength=1000;script.style.width='100%';script.value='नमस्कार, मैं आपकी सहायता के लिए उपलब्ध हूँ।';
+  language.onchange=()=>{script.value=language.value==='hi'?'नमस्कार, मैं आपकी सहायता के लिए उपलब्ध हूँ।':'Hello, I am available to assist you today.';};
+  const preview=document.createElement('button');preview.textContent='Generate preview';
+  const audio=document.createElement('audio');audio.controls=true;audio.hidden=true;audio.style.maxWidth='100%';
+  let url=null;
+  preview.onclick=async()=>{
+   if(current!==generation)return;
+   if(!script.value.trim()){el('status').textContent='Enter preview text';return;}
+   preview.disabled=true;
+   try{
+    const response=await fetch('/v1/audio/speech',{method:'POST',headers:{Authorization:'Bearer '+credential,'Content-Type':'application/json'},body:JSON.stringify({text:script.value,language:language.value,voice:voice.voice_id}),cache:'no-store'});
+    if(!response.ok)throw new Error('Preview failed ('+response.status+'). Save enabled status first.');
+    if(!response.headers.get('Content-Type')?.startsWith('audio/wav'))throw new Error('Unexpected audio format');
+    const blob=await response.blob();if(current!==generation)return;
+    if(url){URL.revokeObjectURL(url);audioUrls.delete(url);}
+    url=URL.createObjectURL(blob);audioUrls.add(url);audio.src=url;audio.hidden=false;el('status').textContent='Preview ready';
+   }catch(e){if(current===generation)el('status').textContent=e.message;}finally{preview.disabled=false;}
+  };
+  panel.append(title,label,activeLabel,save,document.createElement('hr'),language,script,preview,audio);el('voices').append(panel);
+ }
+ el('status').textContent='Loaded '+data.voices.length+' voices';
+ }catch(e){if(current===generation){lock();el('status').textContent=e.message;}}
+};
+window.addEventListener('pagehide',lock);
+</script></body></html>

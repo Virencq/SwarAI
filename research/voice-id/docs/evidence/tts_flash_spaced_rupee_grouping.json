@@ -1,0 +1,189 @@
+{
+  "clips": [
+    {
+      "name": "english_in-narrow-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "narrow",
+      "text": "The total is ₹12 500 including GST.",
+      "wall_s": 13.536,
+      "duration_s": 4.025,
+      "full_sha256": "888333beaa6e57d571dda541948fb361c128e879163dfbd7438f683fb5900c36",
+      "phone_sha256": "63140b68b777903122879155c1f6cda539c729095a94444f7463eb03e4160b32",
+      "swift": "The total is 12 rupees 500 including GST.",
+      "whisper_tiny": "The total is 12 rupees 500 including GST."
+    },
+    {
+      "name": "english_in-nbsp-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "nbsp",
+      "text": "The total is ₹12 500 including GST.",
+      "wall_s": 4.51,
+      "duration_s": 4.025,
+      "full_sha256": "888333beaa6e57d571dda541948fb361c128e879163dfbd7438f683fb5900c36",
+      "phone_sha256": "63140b68b777903122879155c1f6cda539c729095a94444f7463eb03e4160b32",
+      "swift": "The total is 12 rupees 500 including GST.",
+      "whisper_tiny": "The total is 12 rupees 500 including GST."
+    },
+    {
+      "name": "english_in-space-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "space",
+      "text": "The total is ₹12 500 including GST.",
+      "wall_s": 4.316,
+      "duration_s": 4.025,
+      "full_sha256": "888333beaa6e57d571dda541948fb361c128e879163dfbd7438f683fb5900c36",
+      "phone_sha256": "63140b68b777903122879155c1f6cda539c729095a94444f7463eb03e4160b32",
+      "swift": "The total is 12 rupees 500 including GST.",
+      "whisper_tiny": "The total is 12 rupees 500 including GST."
+    },
+    {
+      "name": "english_in-comma-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "comma",
+      "text": "The total is ₹12,500 including GST.",
+      "wall_s": 4.135,
+      "duration_s": 4.175,
+      "full_sha256": "2aa9da57306d395b0204d7ae8b8decf101e7717880cc34ff6c6940b86617e3be",
+      "phone_sha256": "b8490723a6bacfea02640bffa64674c04fe53ac477c8ca64190186b6f87bb1b3",
+      "swift": "The total is 12500 rupees including GST.",
+      "whisper_tiny": "The total is 12,500 rupees including GST."
+    },
+    {
+      "name": "hinglish_in-narrow-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "narrow",
+      "text": "Total ₹12 500 है, GST शामिल है।",
+      "wall_s": 3.902,
+      "duration_s": 3.425,
+      "full_sha256": "c85c35e49255a11d5b9174c37fb6e306f832375906a01892b156263acc3aff52",
+      "phone_sha256": "2b41690eaa5f21a9a569899bb2b02a5b957e15397c9b85c8e6f49be124a2ac93",
+      "swift": "Total baarah rupe paanch sau hai GST shaamil hai.",
+      "whisper_tiny": "2-2 rupee 5 soya, GST Shyamil."
+    },
+    {
+      "name": "hinglish_in-nbsp-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "nbsp",
+      "text": "Total ₹12 500 है, GST शामिल है।",
+      "wall_s": 3.108,
+      "duration_s": 3.425,
+      "full_sha256": "c85c35e49255a11d5b9174c37fb6e306f832375906a01892b156263acc3aff52",
+      "phone_sha256": "2b41690eaa5f21a9a569899bb2b02a5b957e15397c9b85c8e6f49be124a2ac93",
+      "swift": "Total baarah rupe paanch sau hai GST shaamil hai.",
+      "whisper_tiny": "2-2 rupee 5 soya, GST Shyamil."
+    },
+    {
+      "name": "hinglish_in-space-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "space",
+      "text": "Total ₹12 500 है, GST शामिल है।",
+      "wall_s": 3.06,
+      "duration_s": 3.425,
+      "full_sha256": "c85c35e49255a11d5b9174c37fb6e306f832375906a01892b156263acc3aff52",
+      "phone_sha256": "2b41690eaa5f21a9a569899bb2b02a5b957e15397c9b85c8e6f49be124a2ac93",
+      "swift": "Total baarah rupe paanch sau hai GST shaamil hai.",
+      "whisper_tiny": "2-2 rupee 5 soya, GST Shyamil."
+    },
+    {
+      "name": "hinglish_in-comma-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "comma",
+      "text": "Total ₹12,500 है, GST शामिल है।",
+      "wall_s": 2.836,
+      "duration_s": 3.825,
+      "full_sha256": "f8df2d8f1e8f1db2927069c0af1820179edaf9ae718c3d3a2272ba612acf99c8",
+      "phone_sha256": "597c54b9c875b0db8d7daa9356d98679ecec108c3de423e90c3dd74a51412bb0",
+      "swift": "Total baarah hazaar paanch sau rupe hai, GST shaamil hai.",
+      "whisper_tiny": "Total Baalahazar 500 rupee, GST Shyamil."
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "baseline": "d349c9e69963a60ff03f903860da10b47d9d395b",
+  "scope": "one preview voice, two languages; fictional quotes; no human listening",
+  "platform": "Linux development CPU, not factory hardware",
+  "phone_transform": "FFmpeg mono 8 kHz G.711 mu-law, 300 Hz highpass and 3400 Hz lowpass",
+  "decoder_settings": "forced English or Hindi; offline; two CPU threads; int8; beam 5; no VAD",
+  "hash_findings": [
+    "In each language, plain space, NBSP and narrow NBSP were byte-identical.",
+    "In each language, valid comma grouping produced a different WAV."
+  ],
+  "pronunciation_trace": [
+    "en '₹12\\u202f500' 'The total is twelve rupees five hundred including GST.' 'ðə tˈOTᵊl ɪz twˈɛlv ɹupˈiz fˈIv hˈʌndɹəd ɪnklˈudɪŋ ʤˌiˌɛstˈi.'",
+    "en '₹12\\xa0500' 'The total is twelve rupees five hundred including GST.' 'ðə tˈOTᵊl ɪz twˈɛlv ɹupˈiz fˈIv hˈʌndɹəd ɪnklˈudɪŋ ʤˌiˌɛstˈi.'",
+    "en '₹12 500' 'The total is twelve rupees five hundred including GST.' 'ðə tˈOTᵊl ɪz twˈɛlv ɹupˈiz fˈIv hˈʌndɹəd ɪnklˈudɪŋ ʤˌiˌɛstˈi.'",
+    "en '₹12,500' 'The total is twelve thousand five hundred rupees including GST.' 'ðə tˈOTᵊl ɪz twˈɛlv θˈWzᵊnd fˈIv hˈʌndɹəd ɹupˈiz ɪnklˈudɪŋ ʤˌiˌɛstˈi.'",
+    "en '₹ बकाया' 'The total is बकाया including GST.' 'ðə tˈOTᵊl ɪz (hi)bəkˈaja(Anus) ɪnklˈudɪŋ ʤˌiˌɛstˈi.'",
+    "en '₹१\\u202f२५\\u202f०००' 'The total is one rupees twenty five zero, zero, zero including GST.' 'ðə tˈOTᵊl ɪz wˈʌn ɹupˈiz twˈɛnti fˈIv zˈɪɹO, zˈɪɹO, zˈɪɹO ɪnklˈudɪŋ ʤˌiˌɛstˈi.'",
+    "en '₹१,२५,०००' 'The total is one lakh twenty five thousand rupees including GST.' 'ðə tˈOTᵊl ɪz wˈʌn lˈɑk twˈɛnti fˈIv θˈWzᵊnd ɹupˈiz ɪnklˈudɪŋ ʤˌiˌɛstˈi.'",
+    "en '₹7\\u2009500' 'The total is seven rupees five hundred including GST.' 'ðə tˈOTᵊl ɪz sˈɛvən ɹupˈiz fˈIv hˈʌndɹəd ɪnklˈudɪŋ ʤˌiˌɛstˈi.'",
+    "en '₹7,500' 'The total is seven thousand five hundred rupees including GST.' 'ðə tˈOTᵊl ɪz sˈɛvən θˈWzᵊnd fˈIv hˈʌndɹəd ɹupˈiz ɪnklˈudɪŋ ʤˌiˌɛstˈi.'",
+    "en '₹125 0.5' 'The total is one hundred twenty five rupees zero point five including GST.' 'ðə tˈOTᵊl ɪz wˈʌn hˈʌndɹəd twˈɛnti fˈIv ɹupˈiz zˈɪɹO pˈYnt fˈIv ɪnklˈudɪŋ ʤˌiˌɛstˈi.'",
+    "en '₹ 12\\u202f500.75' 'The total is twelve rupees five hundred point seven five including GST.' 'ðə tˈOTᵊl ɪz twˈɛlv ɹupˈiz fˈIv hˈʌndɹəd pˈYnt sˈɛvən fˈIv ɪnklˈudɪŋ ʤˌiˌɛstˈi.'",
+    "hi '₹12\\u202f500' 'Total बारह रुपये पाँच सौ है, GST शामिल है।' 'tˈOTᵊl bˈaːɾəh ɾˈʊpjˌeː pˈãnc sˈɔː hɛː, ʤˌiˌɛstˈi ʃˈaːmɪl hɛː.'",
+    "hi '₹12\\xa0500' 'Total बारह रुपये पाँच सौ है, GST शामिल है।' 'tˈOTᵊl bˈaːɾəh ɾˈʊpjˌeː pˈãnc sˈɔː hɛː, ʤˌiˌɛstˈi ʃˈaːmɪl hɛː.'",
+    "hi '₹12 500' 'Total बारह रुपये पाँच सौ है, GST शामिल है।' 'tˈOTᵊl bˈaːɾəh ɾˈʊpjˌeː pˈãnc sˈɔː hɛː, ʤˌiˌɛstˈi ʃˈaːmɪl hɛː.'",
+    "hi '₹12,500' 'Total बारह हजार पाँच सौ रुपये है, GST शामिल है।' 'tˈOTᵊl bˈaːɾəh həɟˈaːɾ pˈãnc sˈɔː ɾˈʊpjˌeː hɛː, ʤˌiˌɛstˈi ʃˈaːmɪl hɛː.'",
+    "hi '₹ बकाया' 'Total बकाया है, GST शामिल है।' 'tˈOTᵊl bəkˈaːjaː hɛː, ʤˌiˌɛstˈi ʃˈaːmɪl hɛː.'",
+    "hi '₹१\\u202f२५\\u202f०००' 'Total एक रुपया पच्चीस शून्य, शून्य, शून्य है, GST शामिल है।' 'tˈOTᵊl ˈeːk ɾˈʊpjˌaː pəcːˈiːs ʃˈuːnjə, ʃˈuːnjə, ʃˈuːnjə hɛː, ʤˌiˌɛstˈi ʃˈaːmɪl hɛː.'",
+    "hi '₹१,२५,०००' 'Total एक लाख पच्चीस हजार रुपये है, GST शामिल है।' 'tˈOTᵊl ˈeːk lˈaːkʰ pəcːˈiːs həɟˈaːɾ ɾˈʊpjˌeː hɛː, ʤˌiˌɛstˈi ʃˈaːmɪl hɛː.'",
+    "hi '₹7\\u2009500' 'Total सात रुपये पाँच सौ है, GST शामिल है।' 'tˈOTᵊl sˈaːt ɾˈʊpjˌeː pˈãnc sˈɔː hɛː, ʤˌiˌɛstˈi ʃˈaːmɪl hɛː.'",
+    "hi '₹7,500' 'Total सात हजार पाँच सौ रुपये है, GST शामिल है।' 'tˈOTᵊl sˈaːt həɟˈaːɾ pˈãnc sˈɔː ɾˈʊpjˌeː hɛː, ʤˌiˌɛstˈi ʃˈaːmɪl hɛː.'",
+    "hi '₹125 0.5' 'Total एक सौ पच्चीस रुपये शून्य दशमलव पाँच है, GST शामिल है।' 'tˈOTᵊl ˈeːk sˈɔː pəcːˈiːs ɾˈʊpjˌeː ʃˈuːnjə dˈʌʃəmˌələʋ pˈãnc hɛː, ʤˌiˌɛstˈi ʃˈaːmɪl hɛː.'",
+    "hi '₹ 12\\u202f500.75' 'Total बारह रुपये पाँच सौ दशमलव सात पाँच है, GST शामिल है।' 'tˈOTᵊl bˈaːɾəh ɾˈʊpjˌeː pˈãnc sˈɔː dˈʌʃəmˌələʋ sˈaːt pˈãnc hɛː, ʤˌiˌɛstˈi ʃˈaːmɪl hɛː.'",
+    "hi '₹12\\u202f500' 'कुल बारह रुपये पाँच सौ है।' 'kˈʊl bˈaːɾəh ɾˈʊpjˌeː pˈãnc sˈɔː hɛː.'",
+    "hi '₹12\\xa0500' 'कुल बारह रुपये पाँच सौ है।' 'kˈʊl bˈaːɾəh ɾˈʊpjˌeː pˈãnc sˈɔː hɛː.'",
+    "hi '₹12 500' 'कुल बारह रुपये पाँच सौ है।' 'kˈʊl bˈaːɾəh ɾˈʊpjˌeː pˈãnc sˈɔː hɛː.'",
+    "hi '₹12,500' 'कुल बारह हजार पाँच सौ रुपये है।' 'kˈʊl bˈaːɾəh həɟˈaːɾ pˈãnc sˈɔː ɾˈʊpjˌeː hɛː.'",
+    "hi '₹ बकाया' 'कुल बकाया है।' 'kˈʊl bəkˈaːjaː hɛː.'",
+    "hi '₹१\\u202f२५\\u202f०००' 'कुल एक रुपया पच्चीस शून्य, शून्य, शून्य है।' 'kˈʊl ˈeːk ɾˈʊpjˌaː pəcːˈiːs ʃˈuːnjə, ʃˈuːnjə, ʃˈuːnjə hɛː.'",
+    "hi '₹१,२५,०००' 'कुल एक लाख पच्चीस हजार रुपये है।' 'kˈʊl ˈeːk lˈaːkʰ pəcːˈiːs həɟˈaːɾ ɾˈʊpjˌeː hɛː.'",
+    "hi '₹7\\u2009500' 'कुल सात रुपये पाँच सौ है।' 'kˈʊl sˈaːt ɾˈʊpjˌeː pˈãnc sˈɔː hɛː.'",
+    "hi '₹7,500' 'कुल सात हजार पाँच सौ रुपये है।' 'kˈʊl sˈaːt həɟˈaːɾ pˈãnc sˈɔː ɾˈʊpjˌeː hɛː.'",
+    "hi '₹125 0.5' 'कुल एक सौ पच्चीस रुपये शून्य दशमलव पाँच है।' 'kˈʊl ˈeːk sˈɔː pəcːˈiːs ɾˈʊpjˌeː ʃˈuːnjə dˈʌʃəmˌələʋ pˈãnc hɛː.'",
+    "hi '₹ 12\\u202f500.75' 'कुल बारह रुपये पाँच सौ दशमलव सात पाँच है।' 'kˈʊl bˈaːɾəh ɾˈʊpjˌeː pˈãnc sˈɔː dˈʌʃəmˌələʋ sˈaːt pˈãnc hɛː.'"
+  ]
+}

@@ -7,6 +7,20 @@ SwarAI is our lightweight voice technology platform for building, serving and ma
 
 It is an independent product—not a wrapper around a single speech API and not a clone of another vendor's interface.
 
+## Main branch: choose the service profile
+
+All ongoing development belongs on `main`. The two previously divergent APIs are kept as separate Cargo workspaces so that the existing modular API is not replaced by incompatible SaaS routes or authentication.
+
+| Profile | Start | Purpose |
+|---|---|---|
+| SaaS / AgentOS | `./Start-SwarAI.ps1 -RequireSTT` (Windows PowerShell) | Multilingual STT/TTS, persistent customer keys, registration, admin, native streaming and WebRTC where configured |
+| Modular API | `cargo run -p swarai-api` | Existing modular API, caching, voice cloning and compatible streaming endpoints |
+| Voice ID research | See [research/voice-id/README.md](research/voice-id/README.md) | Experimental speech and pronunciation evaluation, not a production service |
+
+Only run one service on port 8787 at a time. The root Windows startup script builds `saas/Cargo.toml` while retaining the original project-local models, worker paths and LOCALAPPDATA state. For SaaS API details use [saas/README.md](saas/README.md); for its live smoke checks use `python saas/scripts/smoke_api.py --help`. The root documentation below describes the modular API.
+
+See [docs/BRANCH_CONSOLIDATION.md](docs/BRANCH_CONSOLIDATION.md) for the branch map, limitations and local verification commands.
+
 ## Product principles
 
 - **Resource-first:** small runtime, lazy model loading, bounded memory, CPU-first operation and optional GPU acceleration.

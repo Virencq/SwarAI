@@ -1,0 +1,340 @@
+{
+  "clips": [
+    {
+      "name": "plain-in-f1_female_natural",
+      "case": "plain-in",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "script": "The price includes GST.",
+      "duration_s": 1.8,
+      "full_sha256": "b716fa0365237a74fbfa7cd5a2c0b907f7b270836e0afc80fb86b296a2d88e43",
+      "phone_sha256": "f599b3dc18ef5c3c87779ffd6665335395e90ca37f716d514d20335cd902b5f5",
+      "swift": "The price includes GST.",
+      "whisper_tiny": "The price includes GST.",
+      "correct": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    },
+    {
+      "name": "plain-in-f2_female_professional",
+      "case": "plain-in",
+      "language": "english_in",
+      "voice": "f2_female_professional",
+      "script": "The price includes GST.",
+      "duration_s": 1.8,
+      "full_sha256": "afcc36d69a6d548e761f85c75714dcbdebf33e961896798fe568c752dab33312",
+      "phone_sha256": "1f02ead0683f851127b336b5b6c163fbb560185660028d05c86d384d74e4047f",
+      "swift": "The price includes GST.",
+      "whisper_tiny": "The price includes GST.",
+      "correct": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    },
+    {
+      "name": "plain-in-m1_male_natural",
+      "case": "plain-in",
+      "language": "english_in",
+      "voice": "m1_male_natural",
+      "script": "The price includes GST.",
+      "duration_s": 1.75,
+      "full_sha256": "691f6f3c6123c3d27e801530fca03e22749ccf9285afb7acfaf3a09ac5688309",
+      "phone_sha256": "fa6bf76e27e809500f22be31d4ae2070f839bb4c13dd67320ad0f2de74bb5488",
+      "swift": "The price includes GST.",
+      "whisper_tiny": "the price includes GST.",
+      "correct": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    },
+    {
+      "name": "plain-in-m2_male_professional",
+      "case": "plain-in",
+      "language": "english_in",
+      "voice": "m2_male_professional",
+      "script": "The price includes GST.",
+      "duration_s": 1.775,
+      "full_sha256": "32d819c6736de246d2c4388d9a1f7471f4cb8372f0524c95869edc084187c815",
+      "phone_sha256": "ef47e348375f8c7cdea4b03bd6d654ac6b05ee9850c9815304fcf7f326f287b3",
+      "swift": "The price includes GST.",
+      "whisper_tiny": "The price includes GST.",
+      "correct": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    },
+    {
+      "name": "plain-out-f1_female_natural",
+      "case": "plain-out",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "script": "The price excludes GST.",
+      "duration_s": 1.875,
+      "full_sha256": "5cff00e38a300e3cc3e7bcba4d2c41f6fd12f54f5845052aefc7f7fcc32fd190",
+      "phone_sha256": "28be74140b9e42e8b3908bdd5287d1fc09b35f5f05101e0bca037677a4c5331b",
+      "swift": "The price includes GST.",
+      "whisper_tiny": "the price excludes GST.",
+      "correct": {
+        "swift": false,
+        "whisper_tiny": true,
+        "both": false
+      }
+    },
+    {
+      "name": "plain-out-f2_female_professional",
+      "case": "plain-out",
+      "language": "english_in",
+      "voice": "f2_female_professional",
+      "script": "The price excludes GST.",
+      "duration_s": 1.875,
+      "full_sha256": "cc513b8b57b51e58c5618699325a1d00fae7b4e83dd0f6382c2bfb9ae9232cdf",
+      "phone_sha256": "dedb72b3327fbc9be8f20f1262e7e17dffedb5bfae9034606c84a64ad1fa9001",
+      "swift": "The price includes GST.",
+      "whisper_tiny": "the price excludes GST.",
+      "correct": {
+        "swift": false,
+        "whisper_tiny": true,
+        "both": false
+      }
+    },
+    {
+      "name": "plain-out-m1_male_natural",
+      "case": "plain-out",
+      "language": "english_in",
+      "voice": "m1_male_natural",
+      "script": "The price excludes GST.",
+      "duration_s": 1.8,
+      "full_sha256": "c84f0a4cc51a46cef54b99352b73ade630da9b7b60fa34cd65149480f53fe9a3",
+      "phone_sha256": "f5e9583618969b25c5c8a5aa7ccfbca77d5068fbecf2841956b4c8417ae4b641",
+      "swift": "The price excludes GST.",
+      "whisper_tiny": "The price excludes GST.",
+      "correct": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    },
+    {
+      "name": "plain-out-m2_male_professional",
+      "case": "plain-out",
+      "language": "english_in",
+      "voice": "m2_male_professional",
+      "script": "The price excludes GST.",
+      "duration_s": 1.825,
+      "full_sha256": "b8d3a2869fc1ba7266fe784615f08241536b63d50b761dc63841decf1c1d39bf",
+      "phone_sha256": "d288e4824d41b2ddf54cecb8c493a3d25ad03dd65a6c4342f6a3bc0db0bf8a89",
+      "swift": "The price includes GST.",
+      "whisper_tiny": "The price excludes GST.",
+      "correct": {
+        "swift": false,
+        "whisper_tiny": true,
+        "both": false
+      }
+    },
+    {
+      "name": "explicit-in-f1_female_natural",
+      "case": "explicit-in",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "script": "GST is already in the price.",
+      "duration_s": 2.05,
+      "full_sha256": "90e0e54bd7267b424d2ac99add1f2db42aed6770445d53d001abc6087a0b6320",
+      "phone_sha256": "05e1d6851f5c6ec1f4b41619ff925b8d0049d8c85ca529c30f0be4927019786c",
+      "swift": "GST is already in the price.",
+      "whisper_tiny": "GST is already in the price.",
+      "correct": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    },
+    {
+      "name": "explicit-in-f2_female_professional",
+      "case": "explicit-in",
+      "language": "english_in",
+      "voice": "f2_female_professional",
+      "script": "GST is already in the price.",
+      "duration_s": 2.025,
+      "full_sha256": "7e5f1d4c6ff68942ca4157b3558d91538f94d2ba36934959beba3135ddeeba44",
+      "phone_sha256": "0372f73f325f9127f850bc8d9a6a330531f0134402afd85b027d1fdc981c49c8",
+      "swift": "GST is already in the price.",
+      "whisper_tiny": "GST is already in the price.",
+      "correct": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    },
+    {
+      "name": "explicit-in-m1_male_natural",
+      "case": "explicit-in",
+      "language": "english_in",
+      "voice": "m1_male_natural",
+      "script": "GST is already in the price.",
+      "duration_s": 1.925,
+      "full_sha256": "6cbbb4b6602d4e493c4fb58bfefecf21670010482982b43f71bff18b25e69071",
+      "phone_sha256": "ab8145a99c2399766581ee8674980dd88e1eb026c8550138b2823d6a4daa4ffa",
+      "swift": "GST is already in the price.",
+      "whisper_tiny": "GST is already in the price.",
+      "correct": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    },
+    {
+      "name": "explicit-in-m2_male_professional",
+      "case": "explicit-in",
+      "language": "english_in",
+      "voice": "m2_male_professional",
+      "script": "GST is already in the price.",
+      "duration_s": 1.925,
+      "full_sha256": "f0cce06909e9f61befd101f87610cda1c0b64225d5d062414d0130b724bacced",
+      "phone_sha256": "4515d954439aafc83aecc27e62f381c925bf936aa4707a71f08f4effd04c8f2d",
+      "swift": "GST is already in the price.",
+      "whisper_tiny": "GST is already in the price.",
+      "correct": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    },
+    {
+      "name": "explicit-out-f1_female_natural",
+      "case": "explicit-out",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "script": "GST will be added to the price.",
+      "duration_s": 1.95,
+      "full_sha256": "d32a38f636351ab69642dc50557281d04d26a306ac1ed7bffc8eb79dd650f784",
+      "phone_sha256": "f9f7ec7efa0f56fe4534bffae6443c102cf0a12155ba6ea741621cee1c84d633",
+      "swift": "GST will be added to the price.",
+      "whisper_tiny": "GST will be added to the price.",
+      "correct": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    },
+    {
+      "name": "explicit-out-f2_female_professional",
+      "case": "explicit-out",
+      "language": "english_in",
+      "voice": "f2_female_professional",
+      "script": "GST will be added to the price.",
+      "duration_s": 1.95,
+      "full_sha256": "a71a51a94366c42ec0a331ada2e4e9b2e7fc0c440563d8dfeeb508a0ce50d06c",
+      "phone_sha256": "799683e231bfe5d41d072710d4b54c4b0e65056beb8a1d65216c4ff18cfac315",
+      "swift": "GST will be added to the price.",
+      "whisper_tiny": "GST will be added to the price.",
+      "correct": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    },
+    {
+      "name": "explicit-out-m1_male_natural",
+      "case": "explicit-out",
+      "language": "english_in",
+      "voice": "m1_male_natural",
+      "script": "GST will be added to the price.",
+      "duration_s": 1.9,
+      "full_sha256": "bffba139e57f68385ede3189b9c787bfb990783fad2aca92e92c6cdcaa93ef36",
+      "phone_sha256": "d565aa9f2f675e774a69b3c818fceca326aeaaf790e3b77a7e7b5de6033d1ab3",
+      "swift": "GST will be added to the price.",
+      "whisper_tiny": "GST will be added to the price.",
+      "correct": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    },
+    {
+      "name": "explicit-out-m2_male_professional",
+      "case": "explicit-out",
+      "language": "english_in",
+      "voice": "m2_male_professional",
+      "script": "GST will be added to the price.",
+      "duration_s": 1.925,
+      "full_sha256": "208d6167275b9038a809ba9295e3bf7d73623c3534eb25ef2ce85be458d884d5",
+      "phone_sha256": "5491a3a7012c65962e3eddeaa274fbb48d89c8429d11f781130c18b569d0c615",
+      "swift": "GST will be added to the price.",
+      "whisper_tiny": "GST will be added to the price.",
+      "correct": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "input_base_commit": "99b9b09d734f6e390cac8ae3b0add53201964b6a",
+  "input_route": "POST /v1/audio/speech/flash-preview",
+  "audio_pipeline": "24 kHz PCM16 mono to 8 kHz G.711 mu-law mono; 300 Hz high-pass and 3400 Hz low-pass",
+  "decode": "CPU int8, beam 5, temperature 0, no VAD or previous-text conditioning, English forced",
+  "assessment": "Offline diagnostic, not human or verified phone-call quality.",
+  "totals": {
+    "plain-in": {
+      "swift": 4,
+      "whisper_tiny": 4,
+      "both": 4
+    },
+    "plain-out": {
+      "swift": 1,
+      "whisper_tiny": 4,
+      "both": 1
+    },
+    "explicit-in": {
+      "swift": 4,
+      "whisper_tiny": 4,
+      "both": 4
+    },
+    "explicit-out": {
+      "swift": 4,
+      "whisper_tiny": 4,
+      "both": 4
+    }
+  }
+}

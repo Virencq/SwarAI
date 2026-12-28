@@ -1,0 +1,275 @@
+{
+  "exact_target": "B017",
+  "comparison": "leading zero and letter identity",
+  "clips": [
+    {
+      "name": "compact-Ahana",
+      "wording": "compact",
+      "voice": "Ahana",
+      "language": "hinglish_in",
+      "text": "कृपया part code B017 नोट करें।",
+      "frames": 93600,
+      "wav_sha256": "21c440fb7aeae9fd0ec1e11d4dd7c3b1f73b420a62bde6db9b17e5a6ccb1161a",
+      "phone_sha256": "a8b06528a49dc99b132030c44954b98db04c44d68a3d593d97ef3be3f9d686e9",
+      "swift": "Krpaya paath code bhi shoony ek saat note karen.",
+      "whisper_tiny": "Kripyapad ko bishunya et satnotkari.",
+      "audio_seconds": 3.9,
+      "exact_readback": {
+        "swift": false,
+        "whisper_tiny": false
+      }
+    },
+    {
+      "name": "compact-Vaidehi",
+      "wording": "compact",
+      "voice": "Vaidehi",
+      "language": "hinglish_in",
+      "text": "कृपया part code B017 नोट करें।",
+      "frames": 96600,
+      "wav_sha256": "28a4d247b6a102fec6c034bdfc72578f48d3ab76277b12bbe149e3a25ef12932",
+      "phone_sha256": "d321d5e881725c5082e797c2edbc7c9b742ec0dfd94d97ee60a57e9b0a6a8e0e",
+      "swift": "Krpaya path code bhi shoony ek saat note karen.",
+      "whisper_tiny": "Kripyapat Code B. Shunya 1-7 note Karai.",
+      "audio_seconds": 4.025,
+      "exact_readback": {
+        "swift": false,
+        "whisper_tiny": true
+      }
+    },
+    {
+      "name": "compact-Anirban",
+      "wording": "compact",
+      "voice": "Anirban",
+      "language": "hinglish_in",
+      "text": "कृपया part code B017 नोट करें।",
+      "frames": 91200,
+      "wav_sha256": "e798f82e8916de2a212ab61ccf4995736d47b772eb09b7144c158f59de249514",
+      "phone_sha256": "9b0056101432742bff16b3bf225ebb65c3d7316536848e0d129d77c2a8872bf8",
+      "swift": "Krpaya part code bhi shoony ek saat note karen.",
+      "whisper_tiny": "Kripeya Part Code B. Shunya 1-7 note kare.",
+      "audio_seconds": 3.8,
+      "exact_readback": {
+        "swift": false,
+        "whisper_tiny": true
+      }
+    },
+    {
+      "name": "compact-Nakul",
+      "wording": "compact",
+      "voice": "Nakul",
+      "language": "hinglish_in",
+      "text": "कृपया part code B017 नोट करें।",
+      "frames": 89400,
+      "wav_sha256": "043a3c67459ddd9c21e43a808778800dc867c33d1661ac73795b720beff86861",
+      "phone_sha256": "594120450676286e798cb7d15cefcd035098e439665d3a6e6327ec0a1c92ca10",
+      "swift": "Krpaya part code bhi shoony ek saat note karen.",
+      "whisper_tiny": "Kripya apart could be shunya, 1-7 note kare.",
+      "audio_seconds": 3.725,
+      "exact_readback": {
+        "swift": false,
+        "whisper_tiny": false
+      }
+    },
+    {
+      "name": "spoken-Ahana",
+      "wording": "spoken",
+      "voice": "Ahana",
+      "language": "hinglish_in",
+      "text": "कृपया part code B zero one seven नोट करें।",
+      "frames": 81000,
+      "wav_sha256": "e2a47b67b7ba0f11152400cf0d57f2f8fa060be8eff07ab0e4fb2c0897bc6fff",
+      "phone_sha256": "a2a122e40237a870eb666d8c9a41a61791682fda8040c99fc06c1288cfcc5a48",
+      "swift": "Krpaya paat code b 017 note karen.",
+      "whisper_tiny": "Kripyapat Code B, 017 note karen.",
+      "audio_seconds": 3.375,
+      "exact_readback": {
+        "swift": true,
+        "whisper_tiny": true
+      }
+    },
+    {
+      "name": "spoken-Vaidehi",
+      "wording": "spoken",
+      "voice": "Vaidehi",
+      "language": "hinglish_in",
+      "text": "कृपया part code B zero one seven नोट करें।",
+      "frames": 73200,
+      "wav_sha256": "ed4d62ebd42702e7091a84e62d3d9370bb2035a7910c17eb1bbceef0a469a5c8",
+      "phone_sha256": "102bdeb96cf7450e0cb4dec1d3acf79a8c1fb3bf49d13d1fb3f44dd1a7ba6876",
+      "swift": "Krpaya paath code b 017 note karen.",
+      "whisper_tiny": "Kripia Part Code B017 note kare.",
+      "audio_seconds": 3.05,
+      "exact_readback": {
+        "swift": true,
+        "whisper_tiny": true
+      }
+    },
+    {
+      "name": "spoken-Anirban",
+      "wording": "spoken",
+      "voice": "Anirban",
+      "language": "hinglish_in",
+      "text": "कृपया part code B zero one seven नोट करें।",
+      "frames": 70800,
+      "wav_sha256": "def92d42014d6f3819664e59b563c8d8c1d5939911b94f6516c3809f7c360e4c",
+      "phone_sha256": "88a77fdae23ce1ae3b2b5c9d44870ab103a0d7bf249fd6125e1f077177f2f862",
+      "swift": "Krpaya part code bhi 017 note karen.",
+      "whisper_tiny": "Kripya Part Kod B-017 Note Karek",
+      "audio_seconds": 2.95,
+      "exact_readback": {
+        "swift": false,
+        "whisper_tiny": true
+      }
+    },
+    {
+      "name": "spoken-Nakul",
+      "wording": "spoken",
+      "voice": "Nakul",
+      "language": "hinglish_in",
+      "text": "कृपया part code B zero one seven नोट करें।",
+      "frames": 73200,
+      "wav_sha256": "c9583bc2f258c7b63dd59511dcff9c4534a2f1f9772e53e0b88394803a7177f4",
+      "phone_sha256": "d128cbd3cb3b6fea9bc4cba41e540c4ab353eebbb479d87c2180561c00a47e7f",
+      "swift": "Krpaya part code b 017 note karen.",
+      "whisper_tiny": "Kripeya Part Code B017 Note Curry",
+      "audio_seconds": 3.05,
+      "exact_readback": {
+        "swift": true,
+        "whisper_tiny": true
+      }
+    },
+    {
+      "name": "explicit-Ahana",
+      "wording": "explicit",
+      "voice": "Ahana",
+      "language": "hinglish_in",
+      "text": "कृपया part code नोट करें। Letter B for Bombay. Digits zero, one, seven.",
+      "frames": 163200,
+      "wav_sha256": "cfb8966fece19314967ea3cc86cf7dba754ba286fc1089e3b6f20f2193fbdf95",
+      "phone_sha256": "d46d22859f83344aa8f0a3c9e14e1ae1a4293c01745ae422d123ad233325379b",
+      "swift": "Krpaya paath code note karen. Letter B for Bombay. Digit 017.",
+      "whisper_tiny": "Kripia Part Code Note Curry, let her be for Bombay, Digital 017.",
+      "audio_seconds": 6.8,
+      "exact_readback": {
+        "swift": true,
+        "whisper_tiny": false
+      }
+    },
+    {
+      "name": "explicit-Vaidehi",
+      "wording": "explicit",
+      "voice": "Vaidehi",
+      "language": "hinglish_in",
+      "text": "कृपया part code नोट करें। Letter B for Bombay. Digits zero, one, seven.",
+      "frames": 154200,
+      "wav_sha256": "63671cff06ce1e54be53a65ec3fdff06bd319b56e18204fac19ad04b598a08ae",
+      "phone_sha256": "536e136e56db149a01e37b8310b764a9cddefc0d2a49992a673e2b6e984b23bf",
+      "swift": "Krpaya paath code note karen. Letter b for Bombay. Digit 017.",
+      "whisper_tiny": "Let her be for Bombay, Digits 0-1-7",
+      "audio_seconds": 6.425,
+      "exact_readback": {
+        "swift": true,
+        "whisper_tiny": false
+      }
+    },
+    {
+      "name": "explicit-Anirban",
+      "wording": "explicit",
+      "voice": "Anirban",
+      "language": "hinglish_in",
+      "text": "कृपया part code नोट करें। Letter B for Bombay. Digits zero, one, seven.",
+      "frames": 147600,
+      "wav_sha256": "a544cc4fc4343d294e08ef1307f0f7c344fda7a0a0f1038d312d0fb927b43825",
+      "phone_sha256": "14c60ddaafbf45a95590b74a15f74a497754071b33f9f07a9e37a27ec5739cff",
+      "swift": "Krpaya part code note karen. Letter b for Bombay. Digit 017.",
+      "whisper_tiny": "Kripia Part Code Note Karay, Letter B for Bombay, Digits 0-1-7",
+      "audio_seconds": 6.15,
+      "exact_readback": {
+        "swift": true,
+        "whisper_tiny": true
+      }
+    },
+    {
+      "name": "explicit-Nakul",
+      "wording": "explicit",
+      "voice": "Nakul",
+      "language": "hinglish_in",
+      "text": "कृपया part code नोट करें। Letter B for Bombay. Digits zero, one, seven.",
+      "frames": 141600,
+      "wav_sha256": "83b325e3f92a5d56c852b1d5e2c12bebe0279f76e113d65a0494ca3bf164a8d3",
+      "phone_sha256": "100ff7e0cfa4dcf3c8a3bf3388f8a645a7be12afd6acf38a63f0b912007721fc",
+      "swift": "Krpaya part code note karen. Letter b for Bombay, digits 017.",
+      "whisper_tiny": "Kripeya Part Code Note Kare, let her be for Bombay, digits 0-1-7",
+      "audio_seconds": 5.9,
+      "exact_readback": {
+        "swift": true,
+        "whisper_tiny": false
+      }
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "method": {
+    "audio": "24 kHz mono PCM16, converted offline to 8 kHz mono G.711 mu-law; both decoders received the same phone-band signal resampled to 16 kHz",
+    "scoring": "Conservative manual scoring of recorded transcripts, not human listening. Require unambiguous standalone B and all three ordered digits 0, 1, 7 including leading zero. Recognize clear standalone Hindi shunya as zero. Do not infer the letter from bhi, 'let her be', or Bombay alone.",
+    "scope": "One unseen synthetic part code; no runtime change, timing benchmark or speech provider approval."
+  },
+  "summary": {
+    "compact": {
+      "swift_exact": 0,
+      "whisper_tiny_exact": 2,
+      "both_exact": 0,
+      "audio_seconds_min": 3.725,
+      "audio_seconds_max": 4.025
+    },
+    "spoken": {
+      "swift_exact": 3,
+      "whisper_tiny_exact": 4,
+      "both_exact": 3,
+      "audio_seconds_min": 2.95,
+      "audio_seconds_max": 3.375
+    },
+    "explicit": {
+      "swift_exact": 4,
+      "whisper_tiny_exact": 1,
+      "both_exact": 1,
+      "audio_seconds_min": 5.9,
+      "audio_seconds_max": 6.8
+    }
+  }
+}

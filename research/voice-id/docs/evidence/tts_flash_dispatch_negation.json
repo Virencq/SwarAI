@@ -1,0 +1,155 @@
+{
+  "clips": [
+    {
+      "name": "roman-latin",
+      "language": "english_in",
+      "text": "Parcel nahi bhejna.",
+      "voice": "Ahana",
+      "duration_s": 1.4,
+      "full_sha256": "0f9ab420872376c07424768b0604c204eb92d09ad9dd1ef2b51f963121763bc5",
+      "phone_sha256": "583d2882644ccf470cb54626f5bfa8a4ee227529e314cc48563141bd835d140c",
+      "swift": "Paasil nahin bhejna.",
+      "whisper_tiny": "Pasal na hai bejna."
+    },
+    {
+      "name": "roman-mixed",
+      "language": "hinglish_in",
+      "text": "अभी parcel nahin bhejna।",
+      "voice": "Ahana",
+      "duration_s": 1.75,
+      "full_sha256": "5179e9052123e1bb26c7156a92c5a9fc31fae7d399578197c5756cecceb53992",
+      "phone_sha256": "6d8a317ea707709d87e80df688cfae7c4cd9997da332397d71457d699854f32a",
+      "swift": "Abhi parcel line bechana.",
+      "whisper_tiny": "now he parcel nahin bedna."
+    },
+    {
+      "name": "mixed-no-send",
+      "language": "hinglish_in",
+      "text": "अभी parcel नहीं भेजना।",
+      "voice": "Ahana",
+      "duration_s": 1.625,
+      "full_sha256": "2e070784f7faea2e520a4a5881bb115ac87194080c382ce93ae4b2a167592d7a",
+      "phone_sha256": "e8b548e19499bd0d5930fb2f70f3965a804744fb2d54bd908e349ddfd7fe98e7",
+      "swift": "Abhi parcel nahin bhejna",
+      "whisper_tiny": "Now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now, now"
+    },
+    {
+      "name": "mixed-send",
+      "language": "hinglish_in",
+      "text": "अभी parcel भेजना।",
+      "voice": "Ahana",
+      "duration_s": 1.35,
+      "full_sha256": "b54fdff50b6c82914177e30d0dfe4c4fee65c463b4c696e30d9db6d342eb0b43",
+      "phone_sha256": "4078cb71b23c98d184c639cabefdbd03c9f405f9c55aa6b14f81347739062c56",
+      "swift": "Abhi parcel bhejna.",
+      "whisper_tiny": "Now, we will have a parcel Vijna."
+    },
+    {
+      "name": "english-no-send",
+      "language": "english_in",
+      "text": "Do not send the parcel yet.",
+      "voice": "Ahana",
+      "duration_s": 1.75,
+      "full_sha256": "3292e0f68df92b4e971ee6f3c987b834d4ed0c36c475783eec73759a5b3d20a1",
+      "phone_sha256": "9f58136f66542ab13e182892836dd0daa9ac6f46ca04237f2afffac019e7cc9b",
+      "swift": "Do not send the parcel yet.",
+      "whisper_tiny": "Do not send the parcel yet."
+    },
+    {
+      "name": "english-send",
+      "language": "english_in",
+      "text": "Send the parcel now.",
+      "voice": "Ahana",
+      "duration_s": 1.225,
+      "full_sha256": "f425fe557e7f85fb571558e976774a9d54044e1dd519ddf921a175867b6b2bb8",
+      "phone_sha256": "8936b5606297484e27110ad0f62624ef394f0fb35b04f4790140bfd515d8d0a0",
+      "swift": "Send the parcel now.",
+      "whisper_tiny": "Send the parcel now."
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "development_source": "763656ccb0ff474692cf65b40dca3943d121ca5f",
+  "route": "/v1/audio/speech/flash-preview",
+  "phone_conversion": "mono 8000 Hz; highpass 300 Hz; lowpass 3400 Hz; G.711 mu-law",
+  "frontend": [
+    {
+      "text": "Parcel nahi bhejna.",
+      "normalized": "Parcel nahi bhejna.",
+      "phonemes": "pˈɑɹsᵊl nˈɑhI bˈɛʤnə."
+    },
+    {
+      "text": "अभी parcel nahin bhejna।",
+      "normalized": "अभी parcel nahin bhejna।",
+      "phonemes": "ˈʌbʰi pˈɑɹsᵊl nˈæhɪn bˈɛʤnə."
+    },
+    {
+      "text": "अभी parcel नहीं भेजना।",
+      "normalized": "अभी parcel नहीं भेजना।",
+      "phonemes": "ˈʌbʰi pˈɑɹsᵊl nˈʌhĩ bʰˈeːɟnˌaː."
+    },
+    {
+      "text": "अभी parcel भेजना।",
+      "normalized": "अभी parcel भेजना।",
+      "phonemes": "ˈʌbʰi pˈɑɹsᵊl bʰˈeːɟnˌaː."
+    }
+  ],
+  "guard_result": {
+    "roman-latin": {
+      "http_before": 200,
+      "http_after": 400,
+      "error": "flash_preview_roman_prohibition"
+    },
+    "roman-mixed": {
+      "http_before": 200,
+      "http_after": 400,
+      "error": "flash_preview_roman_prohibition"
+    },
+    "controls": [
+      "mixed-no-send",
+      "mixed-send",
+      "english-no-send",
+      "english-send"
+    ],
+    "controls_full_and_phone_byte_identical": true,
+    "rust_workspace_tests_passed": 71,
+    "chromium_css_width": 390,
+    "chromium_real_wavs": 12
+  },
+  "interpretation": "Both Roman spellings route their Hindi phrase through English pronunciation. The two decoders disagree on the Roman outputs, and one loops on the Devanagari negative control. Both correctly read the English contrast. These are automatic phone-band diagnostics, not native listening, factory performance, production voice rights or voice acceptance."
+}

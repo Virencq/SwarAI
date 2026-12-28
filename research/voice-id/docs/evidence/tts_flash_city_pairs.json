@@ -1,0 +1,709 @@
+{
+  "clips": [
+    {
+      "name": "hindi_in-f1_female_natural-bhiwani-city",
+      "language": "hindi_in",
+      "voice": "f1_female_natural",
+      "expected_city": "bhiwani",
+      "style": "city",
+      "text": "कृपया पार्सल भिवानी भेज दीजिए।",
+      "expected_region": null,
+      "source_sha256": "82d3e4cd61d25d4b84451e7d53c9de8f6ff07d426034b0bbc400bd41594445da",
+      "phone_sha256": "46baf23779174d4da44b704215db5b360ac252649f2b7da4e0927d9b09490ddd",
+      "source_seconds": 2.1,
+      "swift": "Krpaya parcel bhivaani bhej dijie.",
+      "whisper_tiny": "Kripia parcel birwani bheesh dj.",
+      "swift_city": "correct",
+      "swift_region": null,
+      "whisper_tiny_city": "unclear",
+      "whisper_tiny_region": null
+    },
+    {
+      "name": "hindi_in-f1_female_natural-bhiwani-city_state",
+      "language": "hindi_in",
+      "voice": "f1_female_natural",
+      "expected_city": "bhiwani",
+      "style": "city_state",
+      "text": "कृपया पार्सल भिवानी, हरियाणा, भेज दीजिए।",
+      "expected_region": "Haryana",
+      "source_sha256": "e1feca4ee2b74f947d3a9e535de32747f253babe9ac5d924d9926457637fb6dc",
+      "phone_sha256": "54ac0aae762696a34c67b6aa40a1c2f65622252c156ee0450150ca8c77383926",
+      "source_seconds": 3.55,
+      "swift": "Krpaya parcel bhivaani hariyaana bhej dijie.",
+      "whisper_tiny": "Kripia parcel Bhivani, Hariana, Veer D.J.",
+      "swift_city": "correct",
+      "swift_region": true,
+      "whisper_tiny_city": "correct",
+      "whisper_tiny_region": true
+    },
+    {
+      "name": "hindi_in-f1_female_natural-bhiwandi-city",
+      "language": "hindi_in",
+      "voice": "f1_female_natural",
+      "expected_city": "bhiwandi",
+      "style": "city",
+      "text": "कृपया पार्सल भिवंडी भेज दीजिए।",
+      "expected_region": null,
+      "source_sha256": "5d91ef0124bdd2806f0823a84140f31b147d09ad6e8c56a9b1560b0da6ad0c07",
+      "phone_sha256": "755cd59010448d84a380575bc1238f49a6e21417832c095a72cfd3f7f1cc2d58",
+      "source_seconds": 2.175,
+      "swift": "Krpaya parcel bhivandi bhej dijie.",
+      "whisper_tiny": "Kripia parcel viwandi bheesh dj.",
+      "swift_city": "correct",
+      "swift_region": null,
+      "whisper_tiny_city": "unclear",
+      "whisper_tiny_region": null
+    },
+    {
+      "name": "hindi_in-f1_female_natural-bhiwandi-city_state",
+      "language": "hindi_in",
+      "voice": "f1_female_natural",
+      "expected_city": "bhiwandi",
+      "style": "city_state",
+      "text": "कृपया पार्सल भिवंडी, महाराष्ट्र, भेज दीजिए।",
+      "expected_region": "Maharashtra",
+      "source_sha256": "3108076cfbc4735589cfa55149e8204d0a0c3bcf368c32c4c35600189bedaaf5",
+      "phone_sha256": "796cf71028a77d6ab832316af8cfeba55fde14b35e37ecec676de3f1f297f882",
+      "source_seconds": 3.475,
+      "swift": "Krpaya parcel bhivandi mahaaraashtr bhej dijie.",
+      "whisper_tiny": "Kripia parcel Bhivandi, Maharashtra Bhijadee.",
+      "swift_city": "correct",
+      "swift_region": true,
+      "whisper_tiny_city": "correct",
+      "whisper_tiny_region": true
+    },
+    {
+      "name": "hindi_in-f2_female_professional-bhiwani-city",
+      "language": "hindi_in",
+      "voice": "f2_female_professional",
+      "expected_city": "bhiwani",
+      "style": "city",
+      "text": "कृपया पार्सल भिवानी भेज दीजिए।",
+      "expected_region": null,
+      "source_sha256": "b7e11c2710769bea3f7d9186fe667a7b748bde70388a76fd38804b43d0c72332",
+      "phone_sha256": "378abb1b5848d5484875a23bbdea46ff344529d57d3e81bc7fb8ed6c7624fea4",
+      "source_seconds": 2.125,
+      "swift": "Krpaya parcel bhivaani bhej dijie.",
+      "whisper_tiny": "Kripia parcel birwani bheesh dj.",
+      "swift_city": "correct",
+      "swift_region": null,
+      "whisper_tiny_city": "unclear",
+      "whisper_tiny_region": null
+    },
+    {
+      "name": "hindi_in-f2_female_professional-bhiwandi-city",
+      "language": "hindi_in",
+      "voice": "f2_female_professional",
+      "expected_city": "bhiwandi",
+      "style": "city",
+      "text": "कृपया पार्सल भिवंडी भेज दीजिए।",
+      "expected_region": null,
+      "source_sha256": "f1482eb0b634fc7fa60a9e380d03caf224e1ee1f9215a269c86747ecd651dc15",
+      "phone_sha256": "cdc0a88478efcf387cfa8d0bc2f97b0061faf425a0c92d61c0824e281ce899ea",
+      "source_seconds": 2.175,
+      "swift": "Krpaya parcel bhivandi bhej dijie.",
+      "whisper_tiny": "Kripaya parcel B1D BHDJ",
+      "swift_city": "correct",
+      "swift_region": null,
+      "whisper_tiny_city": "unclear",
+      "whisper_tiny_region": null
+    },
+    {
+      "name": "hindi_in-m1_male_natural-bhiwani-city",
+      "language": "hindi_in",
+      "voice": "m1_male_natural",
+      "expected_city": "bhiwani",
+      "style": "city",
+      "text": "कृपया पार्सल भिवानी भेज दीजिए।",
+      "expected_region": null,
+      "source_sha256": "a3742e7d462ce6643cf160187aa1f6771c942b1505fbe488d24afd62539718f3",
+      "phone_sha256": "ad2c3678f6a9fcdce3757e72f731839421a68746ae3c13e688e13b7b1dc9285c",
+      "source_seconds": 2.05,
+      "swift": "Krpaya parcel bhivaani bhej dijie.",
+      "whisper_tiny": "Kripeya parcel Bhivani Bhesh dj.",
+      "swift_city": "correct",
+      "swift_region": null,
+      "whisper_tiny_city": "correct",
+      "whisper_tiny_region": null
+    },
+    {
+      "name": "hindi_in-m1_male_natural-bhiwandi-city",
+      "language": "hindi_in",
+      "voice": "m1_male_natural",
+      "expected_city": "bhiwandi",
+      "style": "city",
+      "text": "कृपया पार्सल भिवंडी भेज दीजिए।",
+      "expected_region": null,
+      "source_sha256": "4ce5adde2e525cc5eb101762647612507d2528e5717de3ae1754f8925f5ec9b7",
+      "phone_sha256": "1a3007bf4764718749306238639d07d8f55e648b817524853b89b9670c2ed829",
+      "source_seconds": 2.075,
+      "swift": "Krpaya parcel bhivandi bhej dijie.",
+      "whisper_tiny": "Kripeya Parsal Bhivandee Bhesh Vijay.",
+      "swift_city": "correct",
+      "swift_region": null,
+      "whisper_tiny_city": "correct",
+      "whisper_tiny_region": null
+    },
+    {
+      "name": "hindi_in-m2_male_professional-bhiwani-city",
+      "language": "hindi_in",
+      "voice": "m2_male_professional",
+      "expected_city": "bhiwani",
+      "style": "city",
+      "text": "कृपया पार्सल भिवानी भेज दीजिए।",
+      "expected_region": null,
+      "source_sha256": "9860bfa86e3efa14cbb490ea73489148c3b11a6acb5552f45af8443a6373cb35",
+      "phone_sha256": "7b68a444f5061fe97d2e5f5d34496595d37fa8901267f5b6af8cb56c6f5e8bdd",
+      "source_seconds": 2.05,
+      "swift": "Krpaya parcel bhivaani bhej dijie.",
+      "whisper_tiny": "Kripeya parcel Bhivani Bhesh Dijee.",
+      "swift_city": "correct",
+      "swift_region": null,
+      "whisper_tiny_city": "correct",
+      "whisper_tiny_region": null
+    },
+    {
+      "name": "hindi_in-m2_male_professional-bhiwandi-city",
+      "language": "hindi_in",
+      "voice": "m2_male_professional",
+      "expected_city": "bhiwandi",
+      "style": "city",
+      "text": "कृपया पार्सल भिवंडी भेज दीजिए।",
+      "expected_region": null,
+      "source_sha256": "6976a80fdfbe026780ae4c5d32977a9d2dd9ee8eeb9b84398e6bb1db42c58564",
+      "phone_sha256": "ab6cecae43b1ed82b26832664ea47943b05a8243e35d7d78f74f49d716252e66",
+      "source_seconds": 2.05,
+      "swift": "Krpaya parcel vivandi bhej dijie.",
+      "whisper_tiny": "Kripeya Parsal Bhivandi Bhesh Dijee.",
+      "swift_city": "unclear",
+      "swift_region": null,
+      "whisper_tiny_city": "correct",
+      "whisper_tiny_region": null
+    },
+    {
+      "name": "english_in-f1_female_natural-bhiwani-city",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "expected_city": "bhiwani",
+      "style": "city",
+      "text": "Please send the parcel to Bhiwani.",
+      "expected_region": null,
+      "source_sha256": "0eb59793549a139bfb55926d49c0585a154b7f446099bc37279092384c9b6e30",
+      "phone_sha256": "8982ae781387b6f1dc7d0a0cd43e5f5ba107dfa5a3432252f378a239be691df8",
+      "source_seconds": 1.925,
+      "swift": "Please send the parcel to bhivaani.",
+      "whisper_tiny": "Please send the parcel to B1i.",
+      "swift_city": "correct",
+      "swift_region": null,
+      "whisper_tiny_city": "unclear",
+      "whisper_tiny_region": null
+    },
+    {
+      "name": "english_in-f1_female_natural-bhiwani-city_state",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "expected_city": "bhiwani",
+      "style": "city_state",
+      "text": "Please send the parcel to Bhiwani, Haryana.",
+      "expected_region": "Haryana",
+      "source_sha256": "9e1e9b29176386f2231e1e1ef8618b504fdf8dc70fe72c8a23e0dc5c54b5b696",
+      "phone_sha256": "1d2863254335235065a71aa3bd42d3433f01036f668e00161fb691a356f440df",
+      "source_seconds": 2.9,
+      "swift": "Please send the parcel to bhivaani, hariyaana.",
+      "whisper_tiny": "Please send the parcel to Bhivani, Haryana.",
+      "swift_city": "correct",
+      "swift_region": true,
+      "whisper_tiny_city": "correct",
+      "whisper_tiny_region": true
+    },
+    {
+      "name": "english_in-f1_female_natural-bhiwandi-city",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "expected_city": "bhiwandi",
+      "style": "city",
+      "text": "Please send the parcel to Bhiwandi.",
+      "expected_region": null,
+      "source_sha256": "d3118440ecb8d9a386a3a1637f64f84826dc766e5dd1024a2125198aecdd29ff",
+      "phone_sha256": "0cfe59cc3ac0df84e5a0490b1636cafce0aa0018cf2054f29da5840d9890316e",
+      "source_seconds": 1.95,
+      "swift": "Please send the parcel to bivaani.",
+      "whisper_tiny": "Please send the parcel to be one day.",
+      "swift_city": "other_city",
+      "swift_region": null,
+      "whisper_tiny_city": "unclear",
+      "whisper_tiny_region": null
+    },
+    {
+      "name": "english_in-f1_female_natural-bhiwandi-city_state",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "expected_city": "bhiwandi",
+      "style": "city_state",
+      "text": "Please send the parcel to Bhiwandi, Maharashtra.",
+      "expected_region": "Maharashtra",
+      "source_sha256": "8a14cfa2777f150f1b2d367c25c7d886f93494a1c5aa9ecf7542dbf3f599d0c8",
+      "phone_sha256": "921b079cb423f884e0dbd99ea0e573c818cc965a8bc8f956140c93cbe58feaeb",
+      "source_seconds": 3.075,
+      "swift": "Please send the parcel to bhivaani, mahaaraashtr.",
+      "whisper_tiny": "Please send the parcel to Bhivani Maharashtra.",
+      "swift_city": "other_city",
+      "swift_region": true,
+      "whisper_tiny_city": "other_city",
+      "whisper_tiny_region": true
+    },
+    {
+      "name": "english_in-f2_female_professional-bhiwani-city",
+      "language": "english_in",
+      "voice": "f2_female_professional",
+      "expected_city": "bhiwani",
+      "style": "city",
+      "text": "Please send the parcel to Bhiwani.",
+      "expected_region": null,
+      "source_sha256": "6719c0ad1a1afd4d2b63a446c5c49cf83c63a07730bb3a63398417539f74a652",
+      "phone_sha256": "67a417cc86010f64ec52eb99b0633deaba56cb0b31773ab69ddc6bb7fdd5c449",
+      "source_seconds": 1.875,
+      "swift": "Please send the parcel to bhivaani.",
+      "whisper_tiny": "Please send the parcel to B1E.",
+      "swift_city": "correct",
+      "swift_region": null,
+      "whisper_tiny_city": "unclear",
+      "whisper_tiny_region": null
+    },
+    {
+      "name": "english_in-f2_female_professional-bhiwandi-city",
+      "language": "english_in",
+      "voice": "f2_female_professional",
+      "expected_city": "bhiwandi",
+      "style": "city",
+      "text": "Please send the parcel to Bhiwandi.",
+      "expected_region": null,
+      "source_sha256": "dfec6ce1f81a293799fbd7616c8dea8c19e140ef5f88b00d67e5b48d5136a420",
+      "phone_sha256": "cc838467a0f7e6004a35135f5f40b05f1c67146d7d1dd47d7cae99bb1014b894",
+      "source_seconds": 1.95,
+      "swift": "Please send the parcel to bhivaan.",
+      "whisper_tiny": "Please send the parcel to B1D.",
+      "swift_city": "unclear",
+      "swift_region": null,
+      "whisper_tiny_city": "unclear",
+      "whisper_tiny_region": null
+    },
+    {
+      "name": "english_in-m1_male_natural-bhiwani-city",
+      "language": "english_in",
+      "voice": "m1_male_natural",
+      "expected_city": "bhiwani",
+      "style": "city",
+      "text": "Please send the parcel to Bhiwani.",
+      "expected_region": null,
+      "source_sha256": "236f28c0b0f9f31a2c2a09c88fe30116cf4ae38f622addf5a0263f83f0aa30f1",
+      "phone_sha256": "96acb458e964c5f745baf6c67b35b0efbbd9e5acac74d8ca6c80a1ab04480d2e",
+      "source_seconds": 1.775,
+      "swift": "Please send the parcel to bhivaani.",
+      "whisper_tiny": "Please send the parcel to B1i.",
+      "swift_city": "correct",
+      "swift_region": null,
+      "whisper_tiny_city": "unclear",
+      "whisper_tiny_region": null
+    },
+    {
+      "name": "english_in-m1_male_natural-bhiwandi-city",
+      "language": "english_in",
+      "voice": "m1_male_natural",
+      "expected_city": "bhiwandi",
+      "style": "city",
+      "text": "Please send the parcel to Bhiwandi.",
+      "expected_region": null,
+      "source_sha256": "fab8402b6895174fa9694f9b3b7d41653c818b744d88da5ec27a428719a112d7",
+      "phone_sha256": "458366fba59f7735753f01cb8c35782097e760bbba6add3c8cd09998ed8c3e4d",
+      "source_seconds": 1.8,
+      "swift": "Please send the parcel to bivandhi.",
+      "whisper_tiny": "Please send the parcel to B1D.",
+      "swift_city": "unclear",
+      "swift_region": null,
+      "whisper_tiny_city": "unclear",
+      "whisper_tiny_region": null
+    },
+    {
+      "name": "english_in-m2_male_professional-bhiwani-city",
+      "language": "english_in",
+      "voice": "m2_male_professional",
+      "expected_city": "bhiwani",
+      "style": "city",
+      "text": "Please send the parcel to Bhiwani.",
+      "expected_region": null,
+      "source_sha256": "5f7f7e75874a784843ef3ff4b67a38e12fc0a5086eac5ab26ab20f89f078e75a",
+      "phone_sha256": "33d29d5d7ae856432314b1e9ef3101fc66350035430e9ae65782558d272d4996",
+      "source_seconds": 1.8,
+      "swift": "Please send the parcel to bhivaani.",
+      "whisper_tiny": "Please send the parcel to Bivani.",
+      "swift_city": "correct",
+      "swift_region": null,
+      "whisper_tiny_city": "correct",
+      "whisper_tiny_region": null
+    },
+    {
+      "name": "english_in-m2_male_professional-bhiwandi-city",
+      "language": "english_in",
+      "voice": "m2_male_professional",
+      "expected_city": "bhiwandi",
+      "style": "city",
+      "text": "Please send the parcel to Bhiwandi.",
+      "expected_region": null,
+      "source_sha256": "4160061d847001029475de433aadc8ff691c4f270b3c554829c78459b7453ec0",
+      "phone_sha256": "e340c374e8a10a5d889b389e2433d295f511073748c5d68b8f20d105cfc74866",
+      "source_seconds": 1.85,
+      "swift": "Please send the parcel to bhivaan.",
+      "whisper_tiny": "Please send the parcel to B1D.",
+      "swift_city": "unclear",
+      "swift_region": null,
+      "whisper_tiny_city": "unclear",
+      "whisper_tiny_region": null
+    },
+    {
+      "name": "hinglish_in-f1_female_natural-bhiwani-city",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected_city": "bhiwani",
+      "style": "city",
+      "text": "Please parcel भिवानी भेज दीजिए।",
+      "expected_region": null,
+      "source_sha256": "a17bef14326b30fc74eed2c6e4fddec283e0116904d78c882cda269a5d7c3351",
+      "phone_sha256": "4f26cf0de19f010e675e879323a7004973ee5b531a38fa209f21efa1ff838663",
+      "source_seconds": 2.1,
+      "swift": "Please parcel bhivaani bhej dijie.",
+      "whisper_tiny": "Please parcel Bhivani Bhesh Vijay.",
+      "swift_city": "correct",
+      "swift_region": null,
+      "whisper_tiny_city": "correct",
+      "whisper_tiny_region": null
+    },
+    {
+      "name": "hinglish_in-f1_female_natural-bhiwani-city_state",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected_city": "bhiwani",
+      "style": "city_state",
+      "text": "Please parcel भिवानी, हरियाणा, भेज दीजिए।",
+      "expected_region": "Haryana",
+      "source_sha256": "dc022bda5ff9f9a3b4d433a6631ef9c7f9b27713909631ae30b0d0f6122515cf",
+      "phone_sha256": "68d797e8c3a79574090b706d912f283548d3160bef49ba5055c368b27282258f",
+      "source_seconds": 3.425,
+      "swift": "Please parcel bhivaani hariyaana bhej dijie.",
+      "whisper_tiny": "Please parcel Bhivani, Hariyaana, Bheed Vij Vijay.",
+      "swift_city": "correct",
+      "swift_region": true,
+      "whisper_tiny_city": "correct",
+      "whisper_tiny_region": true
+    },
+    {
+      "name": "hinglish_in-f1_female_natural-bhiwandi-city",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected_city": "bhiwandi",
+      "style": "city",
+      "text": "Please parcel भिवंडी भेज दीजिए।",
+      "expected_region": null,
+      "source_sha256": "b4462fbd48e9e1f4bf2ee6d2ce616969b66d439f9af6049b80777bbce5214576",
+      "phone_sha256": "113af093a70f882d489edc347b801714354358f2e1bac0e3f1b6b83ba9bc85de",
+      "source_seconds": 2.125,
+      "swift": "Please parcel bhivandi bhej dijie.",
+      "whisper_tiny": "Please passel Bhivandee Bhish Vijay.",
+      "swift_city": "correct",
+      "swift_region": null,
+      "whisper_tiny_city": "correct",
+      "whisper_tiny_region": null
+    },
+    {
+      "name": "hinglish_in-f1_female_natural-bhiwandi-city_state",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected_city": "bhiwandi",
+      "style": "city_state",
+      "text": "Please parcel भिवंडी, महाराष्ट्र, भेज दीजिए।",
+      "expected_region": "Maharashtra",
+      "source_sha256": "24c3e461cf1e7669787c261e095e36c4bd8729f31dce2dc2e1b10d03cc232599",
+      "phone_sha256": "0ad7581b873faffb7c79e0a6383c6e43f8a2b15eabf3608621e98a491ebea5ea",
+      "source_seconds": 3.725,
+      "swift": "Please parcel bhivandi mahaaraashtr bhej dijie.",
+      "whisper_tiny": "Please passel Bhivandi Maharashtra Bheed Vij Dheet.",
+      "swift_city": "correct",
+      "swift_region": true,
+      "whisper_tiny_city": "correct",
+      "whisper_tiny_region": true
+    },
+    {
+      "name": "hinglish_in-f2_female_professional-bhiwani-city",
+      "language": "hinglish_in",
+      "voice": "f2_female_professional",
+      "expected_city": "bhiwani",
+      "style": "city",
+      "text": "Please parcel भिवानी भेज दीजिए।",
+      "expected_region": null,
+      "source_sha256": "a9b949ce032bb6fd0b7412be1001f08a14889fe9c168aecd804ddd6d66a02671",
+      "phone_sha256": "5ab6169028a5374be6bd68b987e5ec5c2f209433f95729109772a2faee2c756d",
+      "source_seconds": 2.0,
+      "swift": "Please parcel bhivaani bhej dijie.",
+      "whisper_tiny": "Please parcel birwani bhej bhej.",
+      "swift_city": "correct",
+      "swift_region": null,
+      "whisper_tiny_city": "unclear",
+      "whisper_tiny_region": null
+    },
+    {
+      "name": "hinglish_in-f2_female_professional-bhiwandi-city",
+      "language": "hinglish_in",
+      "voice": "f2_female_professional",
+      "expected_city": "bhiwandi",
+      "style": "city",
+      "text": "Please parcel भिवंडी भेज दीजिए।",
+      "expected_region": null,
+      "source_sha256": "00d298342b5f7021c0a683b7e870f51139eced1652c1bb78954f4b4141dd384d",
+      "phone_sha256": "16fbdccd7234282707d70b39d3ee695bcdd97101370220d8d58439e7e9af8a9e",
+      "source_seconds": 2.05,
+      "swift": "Please parcel bhivandi bhej dijie.",
+      "whisper_tiny": "Please passive you and leave HDJ.",
+      "swift_city": "correct",
+      "swift_region": null,
+      "whisper_tiny_city": "unclear",
+      "whisper_tiny_region": null
+    },
+    {
+      "name": "hinglish_in-m1_male_natural-bhiwani-city",
+      "language": "hinglish_in",
+      "voice": "m1_male_natural",
+      "expected_city": "bhiwani",
+      "style": "city",
+      "text": "Please parcel भिवानी भेज दीजिए।",
+      "expected_region": null,
+      "source_sha256": "4a82114fc56606eb1ba8d153e648b6d73c0a0427a24d6f1290843261ce48c72d",
+      "phone_sha256": "509bede811fb3142e65005bfb422549f7ee26c7281709c3e0c923a1028f4e2d1",
+      "source_seconds": 1.975,
+      "swift": "Please parcel bhivaani bhej dijie.",
+      "whisper_tiny": "Please passel Bhivani Bh HDG.",
+      "swift_city": "correct",
+      "swift_region": null,
+      "whisper_tiny_city": "correct",
+      "whisper_tiny_region": null
+    },
+    {
+      "name": "hinglish_in-m1_male_natural-bhiwandi-city",
+      "language": "hinglish_in",
+      "voice": "m1_male_natural",
+      "expected_city": "bhiwandi",
+      "style": "city",
+      "text": "Please parcel भिवंडी भेज दीजिए।",
+      "expected_region": null,
+      "source_sha256": "ce624d20879e0df4d7e090211094bf7aabf98f4e54cc1113d02a0a7a15d0527b",
+      "phone_sha256": "9064644bd0d4c521815bb04af45bd5bda232a100b1a03d7f5b8e4245b0c6e818",
+      "source_seconds": 2.1,
+      "swift": "Please parcel bhivanni bhej dijie.",
+      "whisper_tiny": "Please parcel Bhivani Bhesh Vijay.",
+      "swift_city": "unclear",
+      "swift_region": null,
+      "whisper_tiny_city": "other_city",
+      "whisper_tiny_region": null
+    },
+    {
+      "name": "hinglish_in-m2_male_professional-bhiwani-city",
+      "language": "hinglish_in",
+      "voice": "m2_male_professional",
+      "expected_city": "bhiwani",
+      "style": "city",
+      "text": "Please parcel भिवानी भेज दीजिए।",
+      "expected_region": null,
+      "source_sha256": "dad8125e65e596d65a4ada86551475acde344ee8a305adb5b870c655b9358dfe",
+      "phone_sha256": "de287644fdca6af1ca11c75d9b8478d554b7c15282143126bbf46d50176188ee",
+      "source_seconds": 1.925,
+      "swift": "Please parcel bhivaani bhej dijie.",
+      "whisper_tiny": "Please parcel Bhivani Bhesh dj.",
+      "swift_city": "correct",
+      "swift_region": null,
+      "whisper_tiny_city": "correct",
+      "whisper_tiny_region": null
+    },
+    {
+      "name": "hinglish_in-m2_male_professional-bhiwandi-city",
+      "language": "hinglish_in",
+      "voice": "m2_male_professional",
+      "expected_city": "bhiwandi",
+      "style": "city",
+      "text": "Please parcel भिवंडी भेज दीजिए।",
+      "expected_region": null,
+      "source_sha256": "117dd8238f3c3a277bf65510a65691bd3cb1072b885bd0fd00f4e554b8104c94",
+      "phone_sha256": "035f7f1b0dc6732a857eaf73efdc5f43d5187bfbce9cbc714b3eed6367645ffa",
+      "source_seconds": 1.975,
+      "swift": "Please parcel vivandi bhej dijie.",
+      "whisper_tiny": "Please parcel Vivandi Bhesh Vijay.",
+      "swift_city": "unclear",
+      "swift_region": null,
+      "whisper_tiny_city": "unclear",
+      "whisper_tiny_region": null
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "repository_commit": "7a2039500cae1cc168f1ee8277388494eb1f91bd",
+  "synthetic": true,
+  "human_listening": false,
+  "phone_codec": "8 kHz mono G.711 mu-law encode/decode, 300–3400 Hz bandpass",
+  "scoring_scope": "Intended city only; the state cue does not rescue a wrong city. Checks do not score the complete instruction or naturalness.",
+  "candidate_effect": "No automatic rewrite or model selection. Manually including the state is redundant information, not proof of intelligibility.",
+  "frontend": {
+    "latin_en": [
+      {
+        "text": "Bhiwani",
+        "normalized": "Bhiwani",
+        "phonemes": "bɪwˈɑni"
+      },
+      {
+        "text": "Bhiwandi",
+        "normalized": "Bhiwandi",
+        "phonemes": "bɪwˈændi"
+      }
+    ],
+    "devanagari_hi": [
+      {
+        "text": "भिवानी",
+        "normalized": "भिवानी",
+        "phonemes": "bʰɪʋˈaːni"
+      },
+      {
+        "text": "भिवंडी",
+        "normalized": "भिवंडी",
+        "phonemes": "bʰɪʋˈʌɳɖi"
+      }
+    ],
+    "full_en": [
+      {
+        "text": "Please send the parcel to Bhiwani.",
+        "normalized": "Please send the parcel to Bhiwani.",
+        "phonemes": "plˈiz sˈɛnd ðə pˈɑɹsᵊl tə bɪwˈɑni."
+      },
+      {
+        "text": "Please send the parcel to Bhiwandi.",
+        "normalized": "Please send the parcel to Bhiwandi.",
+        "phonemes": "plˈiz sˈɛnd ðə pˈɑɹsᵊl tə bɪwˈændi."
+      }
+    ]
+  },
+  "accepted_city_spellings": {
+    "bhiwani": [
+      "bhiwani",
+      "bhivani",
+      "bhiwaani",
+      "bhivaani",
+      "bivani",
+      "bivaani",
+      "भिवानी",
+      "भीवानी"
+    ],
+    "bhiwandi": [
+      "bhiwandi",
+      "bhivandi",
+      "bhiwandee",
+      "bhivandee",
+      "भिवंडी",
+      "भिवण्डी"
+    ]
+  },
+  "accepted_region_spellings": {
+    "Haryana": [
+      "haryana",
+      "hariana",
+      "hariyaana",
+      "हरियाणा"
+    ],
+    "Maharashtra": [
+      "maharashtra",
+      "maharaashtr",
+      "महाराष्ट्र",
+      "mahaaraashtr"
+    ]
+  },
+  "counts": {
+    "hindi_in": {
+      "city": {
+        "samples": 8,
+        "both_city": 3,
+        "both_state": null
+      },
+      "city_state": {
+        "samples": 2,
+        "both_city": 2,
+        "both_state": 2
+      },
+      "ahana_city_only": {
+        "samples": 2,
+        "both_city": 0
+      }
+    },
+    "english_in": {
+      "city": {
+        "samples": 8,
+        "both_city": 1,
+        "both_state": null
+      },
+      "city_state": {
+        "samples": 2,
+        "both_city": 1,
+        "both_state": 2
+      },
+      "ahana_city_only": {
+        "samples": 2,
+        "both_city": 0
+      }
+    },
+    "hinglish_in": {
+      "city": {
+        "samples": 8,
+        "both_city": 4,
+        "both_state": null
+      },
+      "city_state": {
+        "samples": 2,
+        "both_city": 2,
+        "both_state": 2
+      },
+      "ahana_city_only": {
+        "samples": 2,
+        "both_city": 2
+      }
+    }
+  }
+}

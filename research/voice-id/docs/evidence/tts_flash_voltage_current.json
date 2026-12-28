@@ -1,0 +1,219 @@
+{
+  "clips": [
+    {
+      "name": "english_in-compact-ac",
+      "language": "english_in",
+      "text": "The label says 24 V AC.",
+      "voice": "f1_female_natural",
+      "expected_voltage": 24,
+      "expected_current": "ac",
+      "duration_s": 2.425,
+      "phone_sha256": "074c4cb3eea69548783a80d2c6b0cdb17e95aa7a296307873ff657fcd4ab8d81",
+      "full_sha256": "55bf2552c63412c67ea1f89b88f1fe5fb9aa3592eb160c2395811315752a79f5",
+      "swift": "The label says 24 VAC.",
+      "whisper_tiny": "The label says 24 VAC.",
+      "wording_set": "original_comparison"
+    },
+    {
+      "name": "english_in-compact-dc",
+      "language": "english_in",
+      "text": "The label says 24 V DC.",
+      "voice": "f1_female_natural",
+      "expected_voltage": 24,
+      "expected_current": "dc",
+      "duration_s": 2.5,
+      "phone_sha256": "5cc5b1f5254532aa96f1da25d18b3218fac75bea32194c19204c5d37ef6f87d1",
+      "full_sha256": "2799bd7e486fbccd7b2d9113ecd9737ef393cc2365323a9cf04eb764b3b6ea08",
+      "swift": "The label says 24 VDC.",
+      "whisper_tiny": "The label says 24VDC.",
+      "wording_set": "original_comparison"
+    },
+    {
+      "name": "english_in-spoken-ac",
+      "language": "english_in",
+      "text": "The label says twenty-four volts, alternating current.",
+      "voice": "f1_female_natural",
+      "expected_voltage": 24,
+      "expected_current": "ac",
+      "duration_s": 3.65,
+      "phone_sha256": "1d0bd0f911c158302cbd39c0bc69d5a34c146f505e712e72068afcb4a40eaca2",
+      "full_sha256": "8eedb7501950422c033b90d895c12f83f1dc790f7ecd24b53172c416b5421050",
+      "swift": "The label says 24 volts alterating current.",
+      "whisper_tiny": "The label says 24V, Alternating Current.",
+      "wording_set": "original_comparison"
+    },
+    {
+      "name": "english_in-spoken-dc",
+      "language": "english_in",
+      "text": "The label says twenty-four volts, direct current.",
+      "voice": "f1_female_natural",
+      "expected_voltage": 24,
+      "expected_current": "dc",
+      "duration_s": 3.475,
+      "phone_sha256": "79270b42db12d6556fbe08c586af5e4602f30b6d4cf833821b7c63c930f4ca72",
+      "full_sha256": "b0648432984a53ed6d173b8f86f0b37ec3898b2dc5c5b4b4c4515c0e24cae340",
+      "swift": "The labor says 24 volt direct current.",
+      "whisper_tiny": "The label says 24 volts direct current.",
+      "wording_set": "original_comparison"
+    },
+    {
+      "name": "hinglish_in-compact-ac",
+      "language": "hinglish_in",
+      "text": "इस label पर 24 V AC लिखा है।",
+      "voice": "f1_female_natural",
+      "expected_voltage": 24,
+      "expected_current": "ac",
+      "duration_s": 2.475,
+      "phone_sha256": "4cd50ed414e2aea34402e12ff6c7f980b3281eb576fa010daf7473c244f3ce92",
+      "full_sha256": "a3383f243b7910d2b0c1a6b33672011a099f95592b1ba3694e8e68b7cef4fde0",
+      "swift": "Is label par chaubis VAC likha hai.",
+      "whisper_tiny": "So, this label per Jobis VAC is written.",
+      "wording_set": "original_comparison"
+    },
+    {
+      "name": "hinglish_in-compact-dc",
+      "language": "hinglish_in",
+      "text": "इस label पर 24 V DC लिखा है।",
+      "voice": "f1_female_natural",
+      "expected_voltage": 24,
+      "expected_current": "dc",
+      "duration_s": 2.55,
+      "phone_sha256": "252f71e5356e05c86fdd6e0b234bfe8b7ffe6df54744cd0809bfd6cd53d4df25",
+      "full_sha256": "fc19730c3a16848c8e924a09473e74b7805879102511ec301aad3ede6e63fb29",
+      "swift": "Is label par chaubis VDC likha hai.",
+      "whisper_tiny": "This label per jobis vdc is written.",
+      "wording_set": "original_comparison"
+    },
+    {
+      "name": "hinglish_in-spoken-ac",
+      "language": "hinglish_in",
+      "text": "इस label पर चौबीस वोल्ट, alternating current लिखा है।",
+      "voice": "f1_female_natural",
+      "expected_voltage": 24,
+      "expected_current": "ac",
+      "duration_s": 3.8,
+      "phone_sha256": "21f69e7cb56a75c91d19f69d8b3cc0393cf28bf06cad2b12276296563363c83b",
+      "full_sha256": "08f7d4a6940a1203bb4d335373bfba1a0534a83a69673ad063b628ba01ef50af",
+      "swift": "Is label par chaubis volt alternating current likha hai.",
+      "whisper_tiny": "This label per jobby's vault, alternateing current leka hai.",
+      "wording_set": "original_comparison"
+    },
+    {
+      "name": "hinglish_in-spoken-dc",
+      "language": "hinglish_in",
+      "text": "इस label पर चौबीस वोल्ट, direct current लिखा है।",
+      "voice": "f1_female_natural",
+      "expected_voltage": 24,
+      "expected_current": "dc",
+      "duration_s": 3.425,
+      "phone_sha256": "7f4691f214f0f94a0b931fefecc4e1e2c460d8d2913eb0858c864a307f9e31a9",
+      "full_sha256": "6824972f30ab36dc0fc3e185101a374efa2d1d32b04bf52745998ce013e3628c",
+      "swift": "Is label par chaubis volt direct current likha hai.",
+      "whisper_tiny": "So, this label per choppy svolte direct current likaya.",
+      "wording_set": "original_comparison"
+    },
+    {
+      "name": "english-number-hinglish_in-compact-ac",
+      "language": "hinglish_in",
+      "text": "इस label पर twenty-four volts AC लिखा है।",
+      "voice": "f1_female_natural",
+      "expected_voltage": 24,
+      "expected_current": "ac",
+      "duration_s": 3.05,
+      "phone_sha256": "dbe4e69b5fb3313e85485e720f13af3a339aaeb420f1f6770ce61d6f573908c7",
+      "full_sha256": "8130204171bab677509c7913a33303527d60d0bd701d2c2a31f06eeb362b105f",
+      "swift": "Is label par 24 volts AC likha hai.",
+      "whisper_tiny": "It is label per 24 volts AC lika hai.",
+      "wording_set": "mixed_script_english_voltage"
+    },
+    {
+      "name": "english-number-hinglish_in-compact-dc",
+      "language": "hinglish_in",
+      "text": "इस label पर twenty-four volts DC लिखा है।",
+      "voice": "f1_female_natural",
+      "expected_voltage": 24,
+      "expected_current": "dc",
+      "duration_s": 3.025,
+      "phone_sha256": "e2d3df18b3a724cabe13addc571fcf7857ffed8973f567e9d4fddf9554e45c8b",
+      "full_sha256": "1719e0906059a71e1e1c8908c9e188286c533c82c6bc93bfe20c6662b71ca2ad",
+      "swift": "Is label par 24 volts DC likha hai.",
+      "whisper_tiny": "S label per 24 volts DC lekar hai.",
+      "wording_set": "mixed_script_english_voltage"
+    },
+    {
+      "name": "english-number-hinglish_in-spoken-ac",
+      "language": "hinglish_in",
+      "text": "इस label पर twenty-four volts alternating current लिखा है।",
+      "voice": "f1_female_natural",
+      "expected_voltage": 24,
+      "expected_current": "ac",
+      "duration_s": 3.925,
+      "phone_sha256": "3e2d2761e2e1c085825377776ecedf81f4d3d519428fdd3bbc2c0135cb9c3fd2",
+      "full_sha256": "8ed55dd3555ddcdc82b6bd0c068930a0a4f10f545b95b94dcdc990866b741bc8",
+      "swift": "Is label par 24 volt Alternating Current likha hai.",
+      "whisper_tiny": "This label per 24 volts alternating current leka hai.",
+      "wording_set": "mixed_script_english_voltage"
+    },
+    {
+      "name": "english-number-hinglish_in-spoken-dc",
+      "language": "hinglish_in",
+      "text": "इस label पर twenty-four volts direct current लिखा है।",
+      "voice": "f1_female_natural",
+      "expected_voltage": 24,
+      "expected_current": "dc",
+      "duration_s": 3.425,
+      "phone_sha256": "f7afe9ff6dffa8e1b110f65e524ba03100e60b7d37e1decf7c8ab80f4243c8e3",
+      "full_sha256": "0b91553b81c15c83cb3581c1ca88c22d3551a45bea50dc99fc1ab0c03bbce167",
+      "swift": "Is label par 24 volt direct current likha hai.",
+      "whisper_tiny": "So, this label per 24 volts direct current lika hai.",
+      "wording_set": "mixed_script_english_voltage"
+    }
+  ],
+  "route": "/v1/audio/speech/flash-preview",
+  "development_source": "77d62250975da09879d7c36322cd386cd98789e5",
+  "phone_conversion": "mono 8 kHz, low pass 3400 Hz, high pass 300 Hz, one G.711 mu-law encode/decode",
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "findings": {
+    "counting_rule": "Both offline recognizers must preserve the voltage number, volts (or recognized V in VAC/VDC), and current type. Grammatical errors outside the rating do not count.",
+    "english_original_both_readers": "4/4 ratings; spelling out the current type was not needed for these clips.",
+    "hinglish_original_both_readers": "0/4 complete ratings: Tiny distinguished AC from DC but did not preserve 24. Swift recovered all four ratings.",
+    "hinglish_english_voltage_both_readers": "4/4 ratings with twenty-four volts as an English phrase, including both AC/DC abbreviations.",
+    "limits": "Synthetic label text, one voice (Ahana), one voltage and seed, local development CPU. These automated transcripts are not human listening or device-label verification. No rewriting or model change."
+  }
+}

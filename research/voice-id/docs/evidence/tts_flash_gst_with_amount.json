@@ -1,0 +1,338 @@
+{
+  "clips": [
+    {
+      "name": "plain-in-f1_female_natural",
+      "case": "plain-in",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "script": "The quote is eighteen thousand seven hundred and fifty rupees and includes GST.",
+      "duration_s": 5.2,
+      "full_sha256": "b0e7d69939df0acb67ef965bd4629860a4dadfe3e0afc21b71ac6b49ed06891c",
+      "phone_sha256": "e4c5f77a724fbd963168bd471101ca036306329e724260a36966c7bc124d7677",
+      "swift": "The court is 18,750 rupees and includes GST.",
+      "whisper_tiny": "The quote is 18,750 rupees and includes GST.",
+      "strict_amount_and_tax": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    },
+    {
+      "name": "plain-in-f2_female_professional",
+      "case": "plain-in",
+      "language": "english_in",
+      "voice": "f2_female_professional",
+      "script": "The quote is eighteen thousand seven hundred and fifty rupees and includes GST.",
+      "duration_s": 5.45,
+      "full_sha256": "439641388061dcdde3ca8a94e1fa42eb8ad87e17917bc82ee3e688de28769e96",
+      "phone_sha256": "4a5812c0ad195fa4ba8b1e93b022de45fb7091f05cca2963b1b30715c1102568",
+      "swift": "The court is 18,750 rupees and includes GST.",
+      "whisper_tiny": "The quote is 18,750 rupees and includes GST.",
+      "strict_amount_and_tax": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    },
+    {
+      "name": "plain-in-m1_male_natural",
+      "case": "plain-in",
+      "language": "english_in",
+      "voice": "m1_male_natural",
+      "script": "The quote is eighteen thousand seven hundred and fifty rupees and includes GST.",
+      "duration_s": 5.05,
+      "full_sha256": "5309d1358620bfa089e667fad3115bf6c95a95d1fac113d27fae785a7eb23465",
+      "phone_sha256": "ce3a04fd9d092352ab80842f0faa0f6dd4066c084a296d236c521f685a45d52f",
+      "swift": "The quote is 18,750 rupees and includes GST.",
+      "whisper_tiny": "The quote is 18,750 rupees and includes GST.",
+      "strict_amount_and_tax": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    },
+    {
+      "name": "plain-in-m2_male_professional",
+      "case": "plain-in",
+      "language": "english_in",
+      "voice": "m2_male_professional",
+      "script": "The quote is eighteen thousand seven hundred and fifty rupees and includes GST.",
+      "duration_s": 5.075,
+      "full_sha256": "7da822246a0a1b51472f86d3dd2b54875955f5c3fb49fbfed3300b7bc3df9149",
+      "phone_sha256": "31de9874d21e8b4a4ce10c5c5c9d85fdd161a488b5f4491f0aa0aec159e86c25",
+      "swift": "The quote is 18,750 rupees and includes GST.",
+      "whisper_tiny": "The quote is 18,750 rupees and includes GST.",
+      "strict_amount_and_tax": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    },
+    {
+      "name": "plain-out-f1_female_natural",
+      "case": "plain-out",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "script": "The quote is eighteen thousand seven hundred and fifty rupees and excludes GST.",
+      "duration_s": 5.325,
+      "full_sha256": "6d601caf62c7199d3f643401b3700d7a3e9783c5acc19f7322ee8f95897e965c",
+      "phone_sha256": "ab3576218968923e5cfb336ef2e1332044a8026f82b6427d40a4fc80b58a1472",
+      "swift": "The court is 18,750 rupees and includes GST.",
+      "whisper_tiny": "The quote is 18,750 rupees and excludes GST.",
+      "strict_amount_and_tax": {
+        "swift": false,
+        "whisper_tiny": true,
+        "both": false
+      }
+    },
+    {
+      "name": "plain-out-f2_female_professional",
+      "case": "plain-out",
+      "language": "english_in",
+      "voice": "f2_female_professional",
+      "script": "The quote is eighteen thousand seven hundred and fifty rupees and excludes GST.",
+      "duration_s": 5.075,
+      "full_sha256": "152abba1ee054add38a845f0653a64a6112c3a28e72dc1b54a22337df51813fb",
+      "phone_sha256": "d310f43ecb661722490c9cf2b38f844bd218c8aa0989a40d24ec789356d56e66",
+      "swift": "The court is 18,750 rupees and includes GST.",
+      "whisper_tiny": "The quote is 18,750 rupees and excludes GST.",
+      "strict_amount_and_tax": {
+        "swift": false,
+        "whisper_tiny": true,
+        "both": false
+      }
+    },
+    {
+      "name": "plain-out-m1_male_natural",
+      "case": "plain-out",
+      "language": "english_in",
+      "voice": "m1_male_natural",
+      "script": "The quote is eighteen thousand seven hundred and fifty rupees and excludes GST.",
+      "duration_s": 4.925,
+      "full_sha256": "dea132742913361d22f5d6880ef89f49d6b9b0919c1eb2aeb22fe3cf4399dc6b",
+      "phone_sha256": "ccbb6f981292dc684fb772a83cc1460c5f1586ed806f84ba180a8e7e1df683c8",
+      "swift": "The court is 18,750 rupees and exclusive GST.",
+      "whisper_tiny": "The quote is 18,750 rupees and excludes GST.",
+      "strict_amount_and_tax": {
+        "swift": false,
+        "whisper_tiny": true,
+        "both": false
+      }
+    },
+    {
+      "name": "plain-out-m2_male_professional",
+      "case": "plain-out",
+      "language": "english_in",
+      "voice": "m2_male_professional",
+      "script": "The quote is eighteen thousand seven hundred and fifty rupees and excludes GST.",
+      "duration_s": 5.275,
+      "full_sha256": "87871a4210a9d0acce4d47c3a877f3b92667f26232e3b241f66e36320a056017",
+      "phone_sha256": "e70125c0b463752d1a862d3dab0bcc25b84c8671a91f3f165ff9f7679f1b9e4f",
+      "swift": "The quote is 18,750 rupees and includes GST.",
+      "whisper_tiny": "The quote is 18,750 rupees and excludes GST.",
+      "strict_amount_and_tax": {
+        "swift": false,
+        "whisper_tiny": true,
+        "both": false
+      }
+    },
+    {
+      "name": "explicit-in-f1_female_natural",
+      "case": "explicit-in",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "script": "The quote is eighteen thousand seven hundred and fifty rupees. GST is already in the price.",
+      "duration_s": 6.375,
+      "full_sha256": "490edd23a2b5e2fb5fccee1b6bdfce49ba645fcdff3c0862cbeb3895fff23464",
+      "phone_sha256": "4005d7372140f44dcede6d5820bddb21718169098a14953abf2b85e52105cbd3",
+      "swift": "The court is 18,750 rupees. GST is already in the price.",
+      "whisper_tiny": "The quote is 18700 and 50 Rupees. GST is already in the price.",
+      "strict_amount_and_tax": {
+        "swift": true,
+        "whisper_tiny": false,
+        "both": false
+      }
+    },
+    {
+      "name": "explicit-in-f2_female_professional",
+      "case": "explicit-in",
+      "language": "english_in",
+      "voice": "f2_female_professional",
+      "script": "The quote is eighteen thousand seven hundred and fifty rupees. GST is already in the price.",
+      "duration_s": 5.925,
+      "full_sha256": "08643752b67aa8e24e7fa595527f02dd9877491ca5568efc3af8c99e89e416f7",
+      "phone_sha256": "51cce681f11167e3bac8fa5cfea69bdefdf766dd18e52b84912e0d219b33fdf9",
+      "swift": "The court is 18,750 rupees. GST is already in the price.",
+      "whisper_tiny": "The quote is 18,750 rupees, GST is already in the price.",
+      "strict_amount_and_tax": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    },
+    {
+      "name": "explicit-in-m1_male_natural",
+      "case": "explicit-in",
+      "language": "english_in",
+      "voice": "m1_male_natural",
+      "script": "The quote is eighteen thousand seven hundred and fifty rupees. GST is already in the price.",
+      "duration_s": 5.75,
+      "full_sha256": "e9c811026ef486e65f9a56581ab26aa44610e7aa6b2b7fb759167b6aa11dca5a",
+      "phone_sha256": "c6dd887a4a0311db1a3e14ac5feb375664f175b7fa8d5bba6e3f94cbc43c6580",
+      "swift": "The quote is 18,750 rupees. GST is already in the price.",
+      "whisper_tiny": "The quote is 18,750 rupees, GST is already in the price.",
+      "strict_amount_and_tax": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    },
+    {
+      "name": "explicit-in-m2_male_professional",
+      "case": "explicit-in",
+      "language": "english_in",
+      "voice": "m2_male_professional",
+      "script": "The quote is eighteen thousand seven hundred and fifty rupees. GST is already in the price.",
+      "duration_s": 5.7,
+      "full_sha256": "f78126c5116e3c65e69ebaa60a8a1bee46207518ba9acb05c98a58ea7843a74b",
+      "phone_sha256": "879640227153fd25555a857b5e5cc3e1b6c0cfc9b53be9c3cc502f56eb2c33df",
+      "swift": "The quote is 18,750 rupees. GST is already in the price.",
+      "whisper_tiny": "The quote is 18,750 rupees, GST is already in the price.",
+      "strict_amount_and_tax": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    },
+    {
+      "name": "explicit-out-f1_female_natural",
+      "case": "explicit-out",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "script": "The quote is eighteen thousand seven hundred and fifty rupees. GST will be added to the price.",
+      "duration_s": 6.225,
+      "full_sha256": "a20a0aa1ee0a97d77cfdede15ec5d670a8cc8393e7ae7e99c7b9db287550053e",
+      "phone_sha256": "4cdfbd5a5c94d0dbb12a68ffac1911bb6f4cecc399c5d14aeb7c2c02a58cfec8",
+      "swift": "The court is 18,750 rupees. GST will be added to the price.",
+      "whisper_tiny": "The quote is 18,750 rupees, GST will be added to the price.",
+      "strict_amount_and_tax": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    },
+    {
+      "name": "explicit-out-f2_female_professional",
+      "case": "explicit-out",
+      "language": "english_in",
+      "voice": "f2_female_professional",
+      "script": "The quote is eighteen thousand seven hundred and fifty rupees. GST will be added to the price.",
+      "duration_s": 5.9,
+      "full_sha256": "d31e50c46191e560d971914ab48f1434e8bd8ab478d8975c7b9144e40ac60fa9",
+      "phone_sha256": "9c7e3d6d8d228bb116cf7da44e1de8558638a55751c194e4bc6caef37402a5b7",
+      "swift": "The court is 18,750 rupees. GST will be added to the price.",
+      "whisper_tiny": "The quote is 18,750 rupees, GST will be added to the price.",
+      "strict_amount_and_tax": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    },
+    {
+      "name": "explicit-out-m1_male_natural",
+      "case": "explicit-out",
+      "language": "english_in",
+      "voice": "m1_male_natural",
+      "script": "The quote is eighteen thousand seven hundred and fifty rupees. GST will be added to the price.",
+      "duration_s": 5.775,
+      "full_sha256": "bc8962670a267d4ea7535ea87cec8e13776e1b7b83495f19f8df6e634d30a097",
+      "phone_sha256": "c1c6f7d2c9dfef0aeabc198e802058d5454fba71ef9f8f5b7e6505df26a6f79a",
+      "swift": "The quote is 18,750 rupees. GST will be added to the price.",
+      "whisper_tiny": "The quote is 18,750 rupees, GST will be added to the price.",
+      "strict_amount_and_tax": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    },
+    {
+      "name": "explicit-out-m2_male_professional",
+      "case": "explicit-out",
+      "language": "english_in",
+      "voice": "m2_male_professional",
+      "script": "The quote is eighteen thousand seven hundred and fifty rupees. GST will be added to the price.",
+      "duration_s": 5.7,
+      "full_sha256": "82cd49e16ee6b9c24e8f9762c069c353b52f4ae8d2aa9a2faf5c019fb9b7e968",
+      "phone_sha256": "a5eaab0a28c30f22ee4711fbc483f7f49a8a850d6dcdefc194447bc74b466487",
+      "swift": "The quote is 18,750 rupees. GST will be added to the price.",
+      "whisper_tiny": "The quote is 18,750 rupees, GST will be added to the price.",
+      "strict_amount_and_tax": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "api_source": "6fc0720b6b552aa45413e6f05ecea2e15e0007be",
+  "evaluation": "Count exact 18,750 plus an unambiguous tax clause; a split amount or malformed tax phrase is not a strict pass. This does not score the whole sentence.",
+  "audio": "HTTP preview 24 kHz mono PCM16; phone mono 8 kHz G.711 mu-law; no telephony",
+  "strict_counts": {
+    "plain-in": [
+      4,
+      4,
+      4
+    ],
+    "plain-out": [
+      0,
+      4,
+      0
+    ],
+    "explicit-in": [
+      4,
+      3,
+      3
+    ],
+    "explicit-out": [
+      4,
+      4,
+      4
+    ]
+  }
+}

@@ -1,0 +1,547 @@
+{
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "corpus": "meaning-v1",
+  "measurement": "direct worker, one request at a time; first WAV excluded from warm timing",
+  "trials": [
+    {
+      "trial": 1,
+      "threads": 1,
+      "load_s": 5.175,
+      "worker_peak_rss_kib": 1181520,
+      "first_wav": {
+        "clip": "warmup",
+        "audio_s": 1.85,
+        "worker_s": 2.941,
+        "rtf": 1.59,
+        "sha256": "550978e835c71057d051d8979470b550cb647266cf47a416f971f3c0839fc52d"
+      },
+      "warm_wavs": [
+        {
+          "clip": "ahana",
+          "audio_s": 2.65,
+          "worker_s": 3.345,
+          "rtf": 1.262,
+          "sha256": "54b56b349c6f65c79a5acb8140d37415cb0dc6bd5b54aaf11eac02afddedd7aa"
+        },
+        {
+          "clip": "vaidehi",
+          "audio_s": 3.875,
+          "worker_s": 4.111,
+          "rtf": 1.061,
+          "sha256": "9e8e3f0fd7cb1fe9abf260050f5538073959798ce4a8ea59d05383ddb77000f1"
+        },
+        {
+          "clip": "anirban",
+          "audio_s": 2.975,
+          "worker_s": 2.947,
+          "rtf": 0.991,
+          "sha256": "64210eac446411f1c34e0a06c8fbeb6a0407ae920d3bb68865524e12249a6fc7"
+        },
+        {
+          "clip": "nakul",
+          "audio_s": 4.325,
+          "worker_s": 4.6,
+          "rtf": 1.064,
+          "sha256": "b56631a78ca7bd2824d6441328aa5622a9312c94b5c833f89baaa8b90a27a5d2"
+        }
+      ]
+    },
+    {
+      "trial": 1,
+      "threads": 2,
+      "load_s": 4.176,
+      "worker_peak_rss_kib": 1227020,
+      "first_wav": {
+        "clip": "warmup",
+        "audio_s": 1.85,
+        "worker_s": 2.029,
+        "rtf": 1.097,
+        "sha256": "e212968ec4749ffbd4b121c93443b226a4705c354e79037e855ba6c985b5f509"
+      },
+      "warm_wavs": [
+        {
+          "clip": "ahana",
+          "audio_s": 2.65,
+          "worker_s": 2.394,
+          "rtf": 0.903,
+          "sha256": "5e98041aa0e85093a48255faeaa1133dea0bbe3e1a94b1ebde60059a19a3650a"
+        },
+        {
+          "clip": "vaidehi",
+          "audio_s": 3.875,
+          "worker_s": 2.476,
+          "rtf": 0.639,
+          "sha256": "31665d7eacd55c0b8c8f122773875e34c30b00846a0c80590bf5ecb9381ff7e0"
+        },
+        {
+          "clip": "anirban",
+          "audio_s": 2.975,
+          "worker_s": 1.827,
+          "rtf": 0.614,
+          "sha256": "000e6bdd66a0d31ca878c0845d69f9d252fb41cab895bf06f94cf5ef8e2ac6d6"
+        },
+        {
+          "clip": "nakul",
+          "audio_s": 4.325,
+          "worker_s": 2.833,
+          "rtf": 0.655,
+          "sha256": "9e9af5261f27aad045aa4988be7ea0a39e73aa0fc677ed8f11b33a51799e1526"
+        }
+      ]
+    },
+    {
+      "trial": 1,
+      "threads": 4,
+      "load_s": 4.447,
+      "worker_peak_rss_kib": 1219512,
+      "first_wav": {
+        "clip": "warmup",
+        "audio_s": 1.85,
+        "worker_s": 1.66,
+        "rtf": 0.897,
+        "sha256": "7f333957b7f8c40577299f1b0ad46b8a4a049379a24fe2237a0e0308f274ac24"
+      },
+      "warm_wavs": [
+        {
+          "clip": "ahana",
+          "audio_s": 2.65,
+          "worker_s": 1.771,
+          "rtf": 0.668,
+          "sha256": "8bb5ed16fe6d8446dbdfd98733ea4a310cdd1a75540873554d6864ad897c44a1"
+        },
+        {
+          "clip": "vaidehi",
+          "audio_s": 3.875,
+          "worker_s": 1.939,
+          "rtf": 0.5,
+          "sha256": "31665d7eacd55c0b8c8f122773875e34c30b00846a0c80590bf5ecb9381ff7e0"
+        },
+        {
+          "clip": "anirban",
+          "audio_s": 2.975,
+          "worker_s": 1.356,
+          "rtf": 0.456,
+          "sha256": "000e6bdd66a0d31ca878c0845d69f9d252fb41cab895bf06f94cf5ef8e2ac6d6"
+        },
+        {
+          "clip": "nakul",
+          "audio_s": 4.325,
+          "worker_s": 2.069,
+          "rtf": 0.478,
+          "sha256": "9e9af5261f27aad045aa4988be7ea0a39e73aa0fc677ed8f11b33a51799e1526"
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "threads": 4,
+      "load_s": 4.236,
+      "worker_peak_rss_kib": 1194640,
+      "first_wav": {
+        "clip": "warmup",
+        "audio_s": 1.85,
+        "worker_s": 2.002,
+        "rtf": 1.082,
+        "sha256": "7f333957b7f8c40577299f1b0ad46b8a4a049379a24fe2237a0e0308f274ac24"
+      },
+      "warm_wavs": [
+        {
+          "clip": "ahana",
+          "audio_s": 2.65,
+          "worker_s": 1.82,
+          "rtf": 0.687,
+          "sha256": "8bb5ed16fe6d8446dbdfd98733ea4a310cdd1a75540873554d6864ad897c44a1"
+        },
+        {
+          "clip": "vaidehi",
+          "audio_s": 3.875,
+          "worker_s": 1.709,
+          "rtf": 0.441,
+          "sha256": "31665d7eacd55c0b8c8f122773875e34c30b00846a0c80590bf5ecb9381ff7e0"
+        },
+        {
+          "clip": "anirban",
+          "audio_s": 2.975,
+          "worker_s": 1.329,
+          "rtf": 0.447,
+          "sha256": "000e6bdd66a0d31ca878c0845d69f9d252fb41cab895bf06f94cf5ef8e2ac6d6"
+        },
+        {
+          "clip": "nakul",
+          "audio_s": 4.325,
+          "worker_s": 2.028,
+          "rtf": 0.469,
+          "sha256": "9e9af5261f27aad045aa4988be7ea0a39e73aa0fc677ed8f11b33a51799e1526"
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "threads": 1,
+      "load_s": 4.363,
+      "worker_peak_rss_kib": 1185256,
+      "first_wav": {
+        "clip": "warmup",
+        "audio_s": 1.85,
+        "worker_s": 3.033,
+        "rtf": 1.64,
+        "sha256": "550978e835c71057d051d8979470b550cb647266cf47a416f971f3c0839fc52d"
+      },
+      "warm_wavs": [
+        {
+          "clip": "ahana",
+          "audio_s": 2.65,
+          "worker_s": 3.372,
+          "rtf": 1.273,
+          "sha256": "54b56b349c6f65c79a5acb8140d37415cb0dc6bd5b54aaf11eac02afddedd7aa"
+        },
+        {
+          "clip": "vaidehi",
+          "audio_s": 3.875,
+          "worker_s": 4.19,
+          "rtf": 1.081,
+          "sha256": "9e8e3f0fd7cb1fe9abf260050f5538073959798ce4a8ea59d05383ddb77000f1"
+        },
+        {
+          "clip": "anirban",
+          "audio_s": 2.975,
+          "worker_s": 3.015,
+          "rtf": 1.013,
+          "sha256": "64210eac446411f1c34e0a06c8fbeb6a0407ae920d3bb68865524e12249a6fc7"
+        },
+        {
+          "clip": "nakul",
+          "audio_s": 4.325,
+          "worker_s": 4.664,
+          "rtf": 1.078,
+          "sha256": "b56631a78ca7bd2824d6441328aa5622a9312c94b5c833f89baaa8b90a27a5d2"
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "threads": 2,
+      "load_s": 4.274,
+      "worker_peak_rss_kib": 1192132,
+      "first_wav": {
+        "clip": "warmup",
+        "audio_s": 1.85,
+        "worker_s": 2.56,
+        "rtf": 1.384,
+        "sha256": "e212968ec4749ffbd4b121c93443b226a4705c354e79037e855ba6c985b5f509"
+      },
+      "warm_wavs": [
+        {
+          "clip": "ahana",
+          "audio_s": 2.65,
+          "worker_s": 2.182,
+          "rtf": 0.823,
+          "sha256": "5e98041aa0e85093a48255faeaa1133dea0bbe3e1a94b1ebde60059a19a3650a"
+        },
+        {
+          "clip": "vaidehi",
+          "audio_s": 3.875,
+          "worker_s": 2.537,
+          "rtf": 0.655,
+          "sha256": "31665d7eacd55c0b8c8f122773875e34c30b00846a0c80590bf5ecb9381ff7e0"
+        },
+        {
+          "clip": "anirban",
+          "audio_s": 2.975,
+          "worker_s": 1.873,
+          "rtf": 0.629,
+          "sha256": "000e6bdd66a0d31ca878c0845d69f9d252fb41cab895bf06f94cf5ef8e2ac6d6"
+        },
+        {
+          "clip": "nakul",
+          "audio_s": 4.325,
+          "worker_s": 2.975,
+          "rtf": 0.688,
+          "sha256": "9e9af5261f27aad045aa4988be7ea0a39e73aa0fc677ed8f11b33a51799e1526"
+        }
+      ]
+    },
+    {
+      "trial": 3,
+      "threads": 2,
+      "load_s": 3.943,
+      "worker_peak_rss_kib": 1205980,
+      "first_wav": {
+        "clip": "warmup",
+        "audio_s": 1.85,
+        "worker_s": 2.222,
+        "rtf": 1.201,
+        "sha256": "e212968ec4749ffbd4b121c93443b226a4705c354e79037e855ba6c985b5f509"
+      },
+      "warm_wavs": [
+        {
+          "clip": "ahana",
+          "audio_s": 2.65,
+          "worker_s": 2.759,
+          "rtf": 1.041,
+          "sha256": "5e98041aa0e85093a48255faeaa1133dea0bbe3e1a94b1ebde60059a19a3650a"
+        },
+        {
+          "clip": "vaidehi",
+          "audio_s": 3.875,
+          "worker_s": 2.79,
+          "rtf": 0.72,
+          "sha256": "31665d7eacd55c0b8c8f122773875e34c30b00846a0c80590bf5ecb9381ff7e0"
+        },
+        {
+          "clip": "anirban",
+          "audio_s": 2.975,
+          "worker_s": 2.484,
+          "rtf": 0.835,
+          "sha256": "000e6bdd66a0d31ca878c0845d69f9d252fb41cab895bf06f94cf5ef8e2ac6d6"
+        },
+        {
+          "clip": "nakul",
+          "audio_s": 4.325,
+          "worker_s": 3.61,
+          "rtf": 0.835,
+          "sha256": "9e9af5261f27aad045aa4988be7ea0a39e73aa0fc677ed8f11b33a51799e1526"
+        }
+      ]
+    },
+    {
+      "trial": 3,
+      "threads": 4,
+      "load_s": 4.138,
+      "worker_peak_rss_kib": 1205120,
+      "first_wav": {
+        "clip": "warmup",
+        "audio_s": 1.85,
+        "worker_s": 2.105,
+        "rtf": 1.138,
+        "sha256": "7f333957b7f8c40577299f1b0ad46b8a4a049379a24fe2237a0e0308f274ac24"
+      },
+      "warm_wavs": [
+        {
+          "clip": "ahana",
+          "audio_s": 2.65,
+          "worker_s": 1.928,
+          "rtf": 0.727,
+          "sha256": "8bb5ed16fe6d8446dbdfd98733ea4a310cdd1a75540873554d6864ad897c44a1"
+        },
+        {
+          "clip": "vaidehi",
+          "audio_s": 3.875,
+          "worker_s": 1.825,
+          "rtf": 0.471,
+          "sha256": "31665d7eacd55c0b8c8f122773875e34c30b00846a0c80590bf5ecb9381ff7e0"
+        },
+        {
+          "clip": "anirban",
+          "audio_s": 2.975,
+          "worker_s": 1.468,
+          "rtf": 0.494,
+          "sha256": "000e6bdd66a0d31ca878c0845d69f9d252fb41cab895bf06f94cf5ef8e2ac6d6"
+        },
+        {
+          "clip": "nakul",
+          "audio_s": 4.325,
+          "worker_s": 2.338,
+          "rtf": 0.541,
+          "sha256": "9e9af5261f27aad045aa4988be7ea0a39e73aa0fc677ed8f11b33a51799e1526"
+        }
+      ]
+    },
+    {
+      "trial": 3,
+      "threads": 1,
+      "load_s": 4.056,
+      "worker_peak_rss_kib": 1216520,
+      "first_wav": {
+        "clip": "warmup",
+        "audio_s": 1.85,
+        "worker_s": 3.006,
+        "rtf": 1.625,
+        "sha256": "550978e835c71057d051d8979470b550cb647266cf47a416f971f3c0839fc52d"
+      },
+      "warm_wavs": [
+        {
+          "clip": "ahana",
+          "audio_s": 2.65,
+          "worker_s": 3.684,
+          "rtf": 1.39,
+          "sha256": "54b56b349c6f65c79a5acb8140d37415cb0dc6bd5b54aaf11eac02afddedd7aa"
+        },
+        {
+          "clip": "vaidehi",
+          "audio_s": 3.875,
+          "worker_s": 4.137,
+          "rtf": 1.068,
+          "sha256": "9e8e3f0fd7cb1fe9abf260050f5538073959798ce4a8ea59d05383ddb77000f1"
+        },
+        {
+          "clip": "anirban",
+          "audio_s": 2.975,
+          "worker_s": 3.141,
+          "rtf": 1.056,
+          "sha256": "64210eac446411f1c34e0a06c8fbeb6a0407ae920d3bb68865524e12249a6fc7"
+        },
+        {
+          "clip": "nakul",
+          "audio_s": 4.325,
+          "worker_s": 5.11,
+          "rtf": 1.182,
+          "sha256": "b56631a78ca7bd2824d6441328aa5622a9312c94b5c833f89baaa8b90a27a5d2"
+        }
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "threads": 1,
+      "init_median_s": 4.363,
+      "first_median_s": 3.006,
+      "warm_median_s": 3.897,
+      "warm_median_rtf": 1.073,
+      "worker_peak_rss_mib_range": [
+        1153.8,
+        1188.0
+      ],
+      "same_thread_identical": 5
+    },
+    {
+      "threads": 2,
+      "init_median_s": 4.176,
+      "first_median_s": 2.222,
+      "warm_median_s": 2.51,
+      "warm_median_rtf": 0.704,
+      "worker_peak_rss_mib_range": [
+        1164.2,
+        1198.3
+      ],
+      "same_thread_identical": 5
+    },
+    {
+      "threads": 4,
+      "init_median_s": 4.236,
+      "first_median_s": 2.002,
+      "warm_median_s": 1.823,
+      "warm_median_rtf": 0.486,
+      "worker_peak_rss_mib_range": [
+        1166.6,
+        1190.9
+      ],
+      "same_thread_identical": 5
+    }
+  ],
+  "distinct_wav_hashes_by_clip": {
+    "warmup": 3,
+    "ahana": 3,
+    "vaidehi": 2,
+    "anirban": 2,
+    "nakul": 2
+  },
+  "environment": {
+    "cpu": "AMD EPYC 9V74",
+    "os": "Linux",
+    "torch": "2.8.0+cpu",
+    "python": "3.12.16"
+  },
+  "pcm_delta_vs_two_threads_trial_1": [
+    {
+      "clip": "warmup",
+      "two_thread_frames": 44400,
+      "comparisons": [
+        {
+          "threads": 1,
+          "frames": 44400,
+          "same_length_as_two_threads": true,
+          "max_absolute_pcm_delta": 1,
+          "changed_samples": 39
+        },
+        {
+          "threads": 4,
+          "frames": 44400,
+          "same_length_as_two_threads": true,
+          "max_absolute_pcm_delta": 1,
+          "changed_samples": 32
+        }
+      ]
+    },
+    {
+      "clip": "ahana",
+      "two_thread_frames": 63600,
+      "comparisons": [
+        {
+          "threads": 1,
+          "frames": 63600,
+          "same_length_as_two_threads": true,
+          "max_absolute_pcm_delta": 1,
+          "changed_samples": 59
+        },
+        {
+          "threads": 4,
+          "frames": 63600,
+          "same_length_as_two_threads": true,
+          "max_absolute_pcm_delta": 1,
+          "changed_samples": 42
+        }
+      ]
+    },
+    {
+      "clip": "vaidehi",
+      "two_thread_frames": 93000,
+      "comparisons": [
+        {
+          "threads": 1,
+          "frames": 93000,
+          "same_length_as_two_threads": true,
+          "max_absolute_pcm_delta": 1,
+          "changed_samples": 62
+        },
+        {
+          "threads": 4,
+          "frames": 93000,
+          "same_length_as_two_threads": true,
+          "max_absolute_pcm_delta": 0,
+          "changed_samples": 0
+        }
+      ]
+    },
+    {
+      "clip": "anirban",
+      "two_thread_frames": 71400,
+      "comparisons": [
+        {
+          "threads": 1,
+          "frames": 71400,
+          "same_length_as_two_threads": true,
+          "max_absolute_pcm_delta": 1,
+          "changed_samples": 57
+        },
+        {
+          "threads": 4,
+          "frames": 71400,
+          "same_length_as_two_threads": true,
+          "max_absolute_pcm_delta": 0,
+          "changed_samples": 0
+        }
+      ]
+    },
+    {
+      "clip": "nakul",
+      "two_thread_frames": 103800,
+      "comparisons": [
+        {
+          "threads": 1,
+          "frames": 103800,
+          "same_length_as_two_threads": true,
+          "max_absolute_pcm_delta": 1,
+          "changed_samples": 74
+        },
+        {
+          "threads": 4,
+          "frames": 103800,
+          "same_length_as_two_threads": true,
+          "max_absolute_pcm_delta": 0,
+          "changed_samples": 0
+        }
+      ]
+    }
+  ]
+}

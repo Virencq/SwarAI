@@ -1,0 +1,288 @@
+{
+  "repository_ref": "6901d6a7352ba4c20cb482af13499e591f615b53",
+  "purpose": "Synthetic INR paise preservation; offline decodes are diagnostic, not human acceptance.",
+  "clips": [
+    {
+      "name": "english_in-decimal_five-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "decimal_five",
+      "text": "The total is ₹250.05.",
+      "amount": "₹250.05",
+      "expected_paise": 25005,
+      "duration_s": 3.125,
+      "full_sha256": "13a1dc32b6ccb034c893a58931d996d7c7caaa81d871cdfb90861af7d1030d95",
+      "phone_sha256": "be6b9bbc299c3bea182484cff362d936f46d6ef4ad34ea6acb196e7250868e9c",
+      "swift": "The total is 250 rupees 5 paisa.",
+      "whisper_tiny": "The total is 250 rupees 5 pisa."
+    },
+    {
+      "name": "english_in-decimal_fifty-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "decimal_fifty",
+      "text": "The total is ₹250.50.",
+      "amount": "₹250.50",
+      "expected_paise": 25050,
+      "duration_s": 3.225,
+      "full_sha256": "957c152673fa4c88a626d280c8e57d408b42951ce40848d3f0611a6867248e00",
+      "phone_sha256": "27a23b2afc64fa31848aa154e7e77951cdb29aebfb4799c2e7393ff4bc8f826c",
+      "swift": "The total is 250 rupees 50 paisa.",
+      "whisper_tiny": "The total is 250 rupees 50 paisa."
+    },
+    {
+      "name": "english_in-words_five-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "words_five",
+      "text": "The total is two hundred fifty rupees and five paise.",
+      "amount": "two hundred fifty rupees and five paise",
+      "expected_paise": 25005,
+      "duration_s": 3.45,
+      "full_sha256": "72b8fedc38ee306013612c6e9bccec3ba4125b568304a69afb2b4793323ceb07",
+      "phone_sha256": "958132cc4419ca5891a06d4a4e8a0f7d47d61b4ae2748ae66accc82717c32323",
+      "swift": "The total is 250 rupees and 5 paisa.",
+      "whisper_tiny": "The total is 250 rupees and 5 pisa."
+    },
+    {
+      "name": "english_in-whole-ahana",
+      "language": "english_in",
+      "voice": "Ahana",
+      "variant": "whole",
+      "text": "The total is ₹250.",
+      "amount": "₹250",
+      "expected_paise": 25000,
+      "duration_s": 2.425,
+      "full_sha256": "4e0ac227851f52f3fb0a7b53f618f00a21571d2eacb839c05ac892e1c54bb400",
+      "phone_sha256": "9fcc887717f7a140b22ee96bcd6779d24bff1b7b32932e59c8133af94c2b440b",
+      "swift": "The total is 250 rupees.",
+      "whisper_tiny": "The total is 250 rupees."
+    },
+    {
+      "name": "hindi_in-decimal_five-ahana",
+      "language": "hindi_in",
+      "voice": "Ahana",
+      "variant": "decimal_five",
+      "text": "कुल ₹250.05 है।",
+      "amount": "₹250.05",
+      "expected_paise": 25005,
+      "duration_s": 2.575,
+      "full_sha256": "fb40a45293fc6a817a8e696a93a6c3b8350825e7d0e4cc05eb8c357e05d3950d",
+      "phone_sha256": "51426ce64479df324a61cb6cac2e48ed3ed0d82b772f97a8673a5943543260da",
+      "swift": "Kul do sau pachaas rupe paanch paise hain.",
+      "whisper_tiny": "Kunl 250 Rs. 5 p.c."
+    },
+    {
+      "name": "hindi_in-decimal_fifty-ahana",
+      "language": "hindi_in",
+      "voice": "Ahana",
+      "variant": "decimal_fifty",
+      "text": "कुल ₹250.50 है।",
+      "amount": "₹250.50",
+      "expected_paise": 25050,
+      "duration_s": 2.775,
+      "full_sha256": "d69069a69b5fa6a5d500a69e527bdb878d4893cd0921845600fecd23dea42695",
+      "phone_sha256": "863ba3dc935f167944cebf542fc4bb526ec1941a0aa72bfc368c3b22f6df13ae",
+      "swift": "Kul do sau pachaas rupe pachaas paise hain.",
+      "whisper_tiny": "Kunl 25 rupee 5 aspecti."
+    },
+    {
+      "name": "hindi_in-words_five-ahana",
+      "language": "hindi_in",
+      "voice": "Ahana",
+      "variant": "words_five",
+      "text": "कुल दो सौ पचास रुपये और पाँच पैसे है।",
+      "amount": "दो सौ पचास रुपये और पाँच पैसे",
+      "expected_paise": 25005,
+      "duration_s": 3.125,
+      "full_sha256": "2131ca283156f888eed3b09e9aff182e8df2de0f24aa48796a72c7fbc123e4dd",
+      "phone_sha256": "c9a336a090a77ba1fc4e06f36f36d029c4824376768ec7cf04379176974fb137",
+      "swift": "Kul do sau pachaas rupe aur paanch paise hain.",
+      "whisper_tiny": "1-275 rupee 5-5 pesé"
+    },
+    {
+      "name": "hindi_in-whole-ahana",
+      "language": "hindi_in",
+      "voice": "Ahana",
+      "variant": "devanagari_five",
+      "text": "कुल ₹२५०.०५ है।",
+      "amount": "₹२५०.०५",
+      "expected_paise": 25005,
+      "duration_s": 2.575,
+      "full_sha256": "fb40a45293fc6a817a8e696a93a6c3b8350825e7d0e4cc05eb8c357e05d3950d",
+      "phone_sha256": "51426ce64479df324a61cb6cac2e48ed3ed0d82b772f97a8673a5943543260da",
+      "swift": "Kul do sau pachaas rupe paanch paise hain.",
+      "whisper_tiny": "Kunl 250 Rs. 5 p.c."
+    },
+    {
+      "name": "hinglish_in-decimal_five-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "decimal_five",
+      "text": "Invoice का total ₹250.05 है।",
+      "amount": "₹250.05",
+      "expected_paise": 25005,
+      "duration_s": 3.45,
+      "full_sha256": "19bb011b21d2018fbc08fb5e863e4cd055a9380eca9096eb84180b09ab1e1799",
+      "phone_sha256": "65aa6aefc6753f6157328dd8f5f13c84620627095c4b5f39dd1dae845f001a10",
+      "swift": "Invoice ka total do sau pachaas rupe paanch paise hain.",
+      "whisper_tiny": "In voice's total 250-25% is 5 percent."
+    },
+    {
+      "name": "hinglish_in-decimal_fifty-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "decimal_fifty",
+      "text": "Invoice का total ₹250.50 है।",
+      "amount": "₹250.50",
+      "expected_paise": 25050,
+      "duration_s": 3.6,
+      "full_sha256": "9fe1b922944f90249ee891c8d676eb926a107daaf5cf9275669eaf0a5ea68d9e",
+      "phone_sha256": "173ecef7b76c8812f61706f870dd6554d1dbed0db156127fa635ba57a336a723",
+      "swift": "Invoice ka total do sau pachaas rupe pachaas paise hai.",
+      "whisper_tiny": "In voice's total 255 per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per per"
+    },
+    {
+      "name": "hinglish_in-words_five-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "words_five",
+      "text": "Invoice का total दो सौ पचास रुपये और पाँच पैसे है।",
+      "amount": "दो सौ पचास रुपये और पाँच पैसे",
+      "expected_paise": 25005,
+      "duration_s": 3.675,
+      "full_sha256": "002bb23e683c40a041977ad0daeb5eb1f4d265b521e68f4c3aa25c00493beaaf",
+      "phone_sha256": "7727c2c7664eeddae3cdb896c11d152d131eaba360c4a2ac51d52bf5eb35182b",
+      "swift": "Invoice ka total do sau pachaas rupe aur paanch paise hain.",
+      "whisper_tiny": "In voice's total 250 rupee and 5 pepsi."
+    },
+    {
+      "name": "hinglish_in-whole-ahana",
+      "language": "hinglish_in",
+      "voice": "Ahana",
+      "variant": "devanagari_five",
+      "text": "Invoice का total ₹२५०.०५ है।",
+      "amount": "₹२५०.०५",
+      "expected_paise": 25005,
+      "duration_s": 3.45,
+      "full_sha256": "19bb011b21d2018fbc08fb5e863e4cd055a9380eca9096eb84180b09ab1e1799",
+      "phone_sha256": "65aa6aefc6753f6157328dd8f5f13c84620627095c4b5f39dd1dae845f001a10",
+      "swift": "Invoice ka total do sau pachaas rupe paanch paise hain.",
+      "whisper_tiny": "In voice's total 250-25% is 5 percent."
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "fixture": {
+    "speech": "full WAV from loopback Rust Flash preview",
+    "phone": "mono G.711 mu-law 8000 Hz; 300–3400 Hz band",
+    "purpose": "Amounts in total paise; invented data. Readbacks are diagnostic only. No production voice or human acceptance."
+  },
+  "malformed_decimal": {
+    "english_frontend_text": "The total is two hundred fifty rupees five paise.fifty.",
+    "basis": "Pinned Flash pronunciation frontend; malformed retains a second number outside the currency amount.",
+    "baseline": {
+      "bad_english": {
+        "status": 200,
+        "mime": "audio/wav",
+        "text": "The total is ₹250.05.50.",
+        "language": "english_in",
+        "sha256": "f965104decb7c16b68ba5a89f08d65e06993ad80712bdcdf62c5a44ec5b042a7"
+      },
+      "bad_hinglish": {
+        "status": 200,
+        "mime": "audio/wav",
+        "text": "Invoice का total ₹२५०.०५.५० है।",
+        "language": "hinglish_in",
+        "sha256": "06411bd5fffa62a9b4009a561dfaf373db34cb0b08cff21577436ff4d0f43016"
+      },
+      "ok_english": {
+        "status": 200,
+        "mime": "audio/wav",
+        "text": "The total is ₹250.05. Next item: 50 caps.",
+        "language": "english_in",
+        "sha256": "58bfc4cd3d650894db26e6dccd3477b042f27203ec90848590085526408e340a"
+      },
+      "ok_hinglish": {
+        "status": 200,
+        "mime": "audio/wav",
+        "text": "Invoice का total ₹२५०.०५ है।",
+        "language": "hinglish_in",
+        "sha256": "19bb011b21d2018fbc08fb5e863e4cd055a9380eca9096eb84180b09ab1e1799"
+      }
+    },
+    "patched": {
+      "bad_english": {
+        "status": 400,
+        "mime": "application/json",
+        "text": "The total is ₹250.05.50.",
+        "language": "english_in",
+        "error": "flash_preview_split_rupee_decimal"
+      },
+      "bad_hinglish": {
+        "status": 400,
+        "mime": "application/json",
+        "text": "Invoice का total ₹२५०.०५.५० है।",
+        "language": "hinglish_in",
+        "error": "flash_preview_split_rupee_decimal"
+      },
+      "ok_english": {
+        "status": 200,
+        "mime": "audio/wav",
+        "text": "The total is ₹250.05. Next item: 50 caps.",
+        "language": "english_in",
+        "sha256": "58bfc4cd3d650894db26e6dccd3477b042f27203ec90848590085526408e340a"
+      },
+      "ok_hinglish": {
+        "status": 200,
+        "mime": "audio/wav",
+        "text": "Invoice का total ₹२५०.०५ है।",
+        "language": "hinglish_in",
+        "sha256": "19bb011b21d2018fbc08fb5e863e4cd055a9380eca9096eb84180b09ab1e1799"
+      }
+    },
+    "valid_controls_wav_unchanged": true,
+    "numeric_rewrite": false,
+    "studio_fixture_widths": [
+      320,
+      390,
+      1440
+    ],
+    "rust_tests_passed": 70
+  }
+}

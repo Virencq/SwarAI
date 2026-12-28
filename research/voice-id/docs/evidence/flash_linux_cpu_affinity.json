@@ -1,0 +1,68 @@
+{
+  "base": "f0fb62c99e6200dcc95b5ae63242d8acace9c9ac",
+  "scope": "Development Linux CPU only. One timing pair per affinity setting; CPU affinity and configured thread count both changed. Not a hardware or latency comparison, factory result, or production approval.",
+  "runs": [
+    {
+      "configured_tts_threads": 1,
+      "footprint": {
+        "scope": "Linux process lifetime peak resident memory; not combined peak memory",
+        "api_peak_rss_kib": 3488,
+        "worker_peak_rss_kib": 1058512,
+        "api_allowed_logical_cpus": 1,
+        "worker_allowed_logical_cpus": 1,
+        "api_suite_cpu_s": 0.0,
+        "worker_since_start_cpu_s": 9.9,
+        "worker_after_first_wav_cpu_s": 2.12,
+        "loopback_listener_verified": true
+      },
+      "timing_pair": {
+        "corpus": "comparison",
+        "sample": "hindi_in-f1_female_natural.wav",
+        "timing_host": {
+          "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+          "os": "Linux",
+          "os_release": "6.18.64",
+          "architecture": "x86_64"
+        },
+        "first_complete_wav_s": 8.799,
+        "repeat_complete_wav_s": 2.175,
+        "first_audio_duration_s": 2.6,
+        "repeat_audio_duration_s": 2.6,
+        "first_sha256": "eb4aab492294bd739d1d67f3000559d9c3725faa294383230d273103dbd39426",
+        "repeat_sha256": "eb4aab492294bd739d1d67f3000559d9c3725faa294383230d273103dbd39426"
+      },
+      "warm_rerun_refused": true
+    },
+    {
+      "configured_tts_threads": 2,
+      "footprint": {
+        "scope": "Linux process lifetime peak resident memory; not combined peak memory",
+        "api_peak_rss_kib": 3676,
+        "worker_peak_rss_kib": 1054352,
+        "api_allowed_logical_cpus": 2,
+        "worker_allowed_logical_cpus": 2,
+        "api_suite_cpu_s": 0.0,
+        "worker_since_start_cpu_s": 12.06,
+        "worker_after_first_wav_cpu_s": 2.5,
+        "loopback_listener_verified": true
+      },
+      "timing_pair": {
+        "corpus": "comparison",
+        "sample": "hindi_in-f1_female_natural.wav",
+        "timing_host": {
+          "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+          "os": "Linux",
+          "os_release": "6.18.64",
+          "architecture": "x86_64"
+        },
+        "first_complete_wav_s": 7.632,
+        "repeat_complete_wav_s": 1.266,
+        "first_audio_duration_s": 2.6,
+        "repeat_audio_duration_s": 2.6,
+        "first_sha256": "35a4d9cdf985e399f9c157cb34df84f4e2f6ce06a483c843e19e3cbab277ad1e",
+        "repeat_sha256": "35a4d9cdf985e399f9c157cb34df84f4e2f6ce06a483c843e19e3cbab277ad1e"
+      },
+      "warm_rerun_refused": true
+    }
+  ]
+}

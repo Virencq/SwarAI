@@ -1,0 +1,164 @@
+{
+  "clips": [
+    {
+      "text": "The fictional quotation is ₹2.5Cr.",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "name": "english_in-fractional-compact",
+      "style": "compact",
+      "expected_rupees": 25000000,
+      "full_sha256": "dbc9a75b61eab085c61916f46e94827da11eeff3a6303539207e4fa5a930c79f",
+      "phone_sha256": "2961ce3b17986fdfea3ffc862a184404b9990edc5abadc42d12ea2ac8cd4e7c9",
+      "duration_s": 3.5,
+      "swift": "The fictional quotation is 2.5 crore rupees.",
+      "whisper_tiny": "The fictional quotation is 2.5 crore rupees.",
+      "swift_exact": true,
+      "tiny_exact": true
+    },
+    {
+      "text": "The fictional quotation is ₹2,50,00,000.",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "name": "english_in-fractional-full",
+      "style": "full",
+      "expected_rupees": 25000000,
+      "full_sha256": "034dc27ac3e064316e0b5998ee5b64532fefb079bb574322aef8ae5c30432da9",
+      "phone_sha256": "1088320b30e69f3845b49f6788d9759ad1c86f435709b1d63ca13a6f2e32b0b3",
+      "duration_s": 3.55,
+      "swift": "The fictional quotation is 2 crore 50 lakh rupees.",
+      "whisper_tiny": "The fictional quotation is 2 crore 50 lakh rupees.",
+      "swift_exact": true,
+      "tiny_exact": true
+    },
+    {
+      "text": "The fictional quotation is ₹25Cr.",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "name": "english_in-integer-compact",
+      "style": "compact",
+      "expected_rupees": 250000000,
+      "full_sha256": "2b11777bea4a61ce82af41d56c68e40f0617d5cb1041294d621fe2926b861d31",
+      "phone_sha256": "34ef0b35b57c5a78a5909f1611b728f4354e105dac28a070a2dd2bf737a90a68",
+      "duration_s": 3.325,
+      "swift": "The fictional quotation is 25 crore rupees.",
+      "whisper_tiny": "The fictional quotation is 25 crore rupees.",
+      "swift_exact": true,
+      "tiny_exact": true
+    },
+    {
+      "text": "The fictional quotation is ₹25,00,00,000.",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "name": "english_in-integer-full",
+      "style": "full",
+      "expected_rupees": 250000000,
+      "full_sha256": "2b11777bea4a61ce82af41d56c68e40f0617d5cb1041294d621fe2926b861d31",
+      "phone_sha256": "34ef0b35b57c5a78a5909f1611b728f4354e105dac28a070a2dd2bf737a90a68",
+      "duration_s": 3.325,
+      "swift": "The fictional quotation is 25 crore rupees.",
+      "whisper_tiny": "The fictional quotation is 25 crore rupees.",
+      "swift_exact": true,
+      "tiny_exact": true
+    },
+    {
+      "text": "Demo quotation ₹2.5Cr का है।",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "name": "hinglish_in-fractional-compact",
+      "style": "compact",
+      "expected_rupees": 25000000,
+      "full_sha256": "e259c47be19fce2ef9feb93ff85a67838c0f531ef5c2d8d010e0ab95ec09ebd9",
+      "phone_sha256": "eab040452265e11e7dda7647280d6e71448fb57f216221d9d6ca68d6a119eb0d",
+      "duration_s": 3.575,
+      "swift": "Demo quotation do dashamlav paanch karod rupe ka hai.",
+      "whisper_tiny": "Demo quotation 2-15 karudrupaya ka hai.",
+      "swift_exact": true,
+      "tiny_exact": false
+    },
+    {
+      "text": "Demo quotation ₹2,50,00,000 का है।",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "name": "hinglish_in-fractional-full",
+      "style": "full",
+      "expected_rupees": 25000000,
+      "full_sha256": "92a1dce9418672847f692c81d082cc27e2c20bad67a0d84b06453e2968885ee0",
+      "phone_sha256": "7ef0fbddf7574359f2c8beb37d46cc6cd396bd111633e1cbdc1145d9736b5ec5",
+      "duration_s": 3.45,
+      "swift": "Demo quotation do karod pachaas laakh rupe ka hai.",
+      "whisper_tiny": "Demo quotation 2 karud 5-6 lakh rubega hai.",
+      "swift_exact": true,
+      "tiny_exact": false
+    },
+    {
+      "text": "Demo quotation ₹25Cr का है।",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "name": "hinglish_in-integer-compact",
+      "style": "compact",
+      "expected_rupees": 250000000,
+      "full_sha256": "7464ed4c16948b98ad8ff1521bdc25699e220f00dba184aa2079917f5d47d1b0",
+      "phone_sha256": "64994e4ada23fd812c73e3a77d75af36c27c6188a1d8f585fe6013c910d85d13",
+      "duration_s": 2.675,
+      "swift": "Demo quotation pachchis karod rupe ka hai.",
+      "whisper_tiny": "Demo quotation 50 karud rupe ka hai.",
+      "swift_exact": true,
+      "tiny_exact": false
+    },
+    {
+      "text": "Demo quotation ₹25,00,00,000 का है।",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "name": "hinglish_in-integer-full",
+      "style": "full",
+      "expected_rupees": 250000000,
+      "full_sha256": "7464ed4c16948b98ad8ff1521bdc25699e220f00dba184aa2079917f5d47d1b0",
+      "phone_sha256": "64994e4ada23fd812c73e3a77d75af36c27c6188a1d8f585fe6013c910d85d13",
+      "duration_s": 2.675,
+      "swift": "Demo quotation pachchis karod rupe ka hai.",
+      "whisper_tiny": "Demo quotation 50 karud rupe ka hai.",
+      "swift_exact": true,
+      "tiny_exact": false
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "api_commit": "1a6c78ea423b6fc5d704e98fe4c30a37c42ecf3c",
+  "phone_copy": "G.711 mu-law, 8 kHz mono; FFmpeg highpass 300 Hz, lowpass 3400 Hz",
+  "decision": "No rule or model change. Human listening required; readback is not a pronunciation or production test."
+}

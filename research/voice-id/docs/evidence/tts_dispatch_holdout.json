@@ -1,0 +1,143 @@
+{
+  "status": "pilot_only",
+  "fixture_id": "neway_dispatch_battery_backup_holdout",
+  "voice": "F1",
+  "steps": 5,
+  "supertonic_revision": "aafc6e32416a594460b32413efc49d7fe4ce6d46",
+  "device": "CPUExecutionProvider",
+  "runs": [
+    {
+      "variant": "roman",
+      "mode": "na",
+      "text": "Please dispatch se pehle battery backup check kar lijiye.",
+      "wav": "roman-na.wav",
+      "sha256": "93dea612a9b98abbd1cc9e6b2446728a34d7af436354ca40657193309538bb35",
+      "audio_seconds": 4.153,
+      "synthesis_seconds": 0.916,
+      "telephone_wav": "roman-na-g711.wav",
+      "telephone_sha256": "938757889f4d4cd734905c468319c0fcc9b37784159dce1954154b72f65b1a63"
+    },
+    {
+      "variant": "mixed",
+      "mode": "na",
+      "text": "Please dispatch से पहले battery backup check कर लीजिए।",
+      "wav": "mixed-na.wav",
+      "sha256": "42601f6b056b74457111b970c3ef497dbbdbb88a0cdd47fcb8cc3c09c49e64a6",
+      "audio_seconds": 4.059,
+      "synthesis_seconds": 0.868,
+      "telephone_wav": "mixed-na-g711.wav",
+      "telephone_sha256": "27493f4a4b56fa88320d23c33e3272571f25ee38cf27cfd21435e8f418accfaa"
+    },
+    {
+      "variant": "mixed",
+      "mode": "hi",
+      "text": "Please dispatch से पहले battery backup check कर लीजिए।",
+      "wav": "mixed-hi.wav",
+      "sha256": "2a760fee6a72e2f464bf92fdff9326c26b76485e55113574b92c72bf45e4f9e5",
+      "audio_seconds": 4.549,
+      "synthesis_seconds": 1.049,
+      "telephone_wav": "mixed-hi-g711.wav",
+      "telephone_sha256": "e2642871447d71268f5afa4ceed8c7ba1467930f1207dc525f4d96caa6c910c1"
+    },
+    {
+      "variant": "spoken",
+      "mode": "hi",
+      "text": "प्लीज़ डिस्पैच से पहले बैटरी बैकअप चेक कर लीजिए।",
+      "wav": "spoken-hi.wav",
+      "sha256": "eb7b3526817d8933b982e0c3413b499ae90d27fc73ceacc9833542eec4255c91",
+      "audio_seconds": 3.8,
+      "synthesis_seconds": 0.826,
+      "telephone_wav": "spoken-hi-g711.wav",
+      "telephone_sha256": "7c10db142ebff50a6320e471b09ef15d33343b03047be3677528217fd64ebc27"
+    }
+  ],
+  "readback": {
+    "mixed-hi-g711.wav": {
+      "auto": {
+        "language": "hi",
+        "text": "Please check the battery back up from this patch."
+      },
+      "hi": {
+        "language": "hi",
+        "text": "Please check the battery back up from this patch."
+      }
+    },
+    "mixed-hi.wav": {
+      "auto": {
+        "language": "hi",
+        "text": "PLEASE DISPARCH SE PEOPLE BATERY BACKUP CHECK HER LISIAE"
+      },
+      "hi": {
+        "language": "hi",
+        "text": "PLEASE DISPARCH SE PEOPLE BATERY BACKUP CHECK HER LISIAE"
+      }
+    },
+    "mixed-na-g711.wav": {
+      "auto": {
+        "language": "hi",
+        "text": "PLEASE DISPATCH SE PEOPLE BATTERY BACKUP CHECK HER LEAZE YET"
+      },
+      "hi": {
+        "language": "hi",
+        "text": "PLEASE DISPATCH SE PEOPLE BATTERY BACKUP CHECK HER LEAZE YET"
+      }
+    },
+    "mixed-na.wav": {
+      "auto": {
+        "language": "hi",
+        "text": "PLEASE DISPATCH SE PEOPLE BATTERY BACKUP CHECK HER LESIAE"
+      },
+      "hi": {
+        "language": "hi",
+        "text": "PLEASE DISPATCH SE PEOPLE BATTERY BACKUP CHECK HER LESIAE"
+      }
+    },
+    "roman-na-g711.wav": {
+      "auto": {
+        "language": "en",
+        "text": "Please dispatch CPL battery backup check carlogy"
+      },
+      "hi": {
+        "language": "hi",
+        "text": "Please dispatch CPL Battery Backup Check Carlogy"
+      }
+    },
+    "roman-na.wav": {
+      "auto": {
+        "language": "en",
+        "text": "Please dispatch CPL battery backup check carlogy."
+      },
+      "hi": {
+        "language": "hi",
+        "text": "Please dispatch CPIL Battery Backup Check Carlogy"
+      }
+    },
+    "spoken-hi-g711.wav": {
+      "auto": {
+        "language": "hi",
+        "text": "PLEASE DISPATSE BEHLE BATRY BAKUP CHECK HER LIEGE"
+      },
+      "hi": {
+        "language": "hi",
+        "text": "PLEASE DISPATSE BEHLE BATRY BAKUP CHECK HER LIEGE"
+      }
+    },
+    "spoken-hi.wav": {
+      "auto": {
+        "language": "hi",
+        "text": "PLEASE DISPATCH SE PELLY BATRY BAKUP CHECK HER LIEGE E."
+      },
+      "hi": {
+        "language": "hi",
+        "text": "PLEASE DISPATCH SE PELLY BATRY BAKUP CHECK HER LIEGE E."
+      }
+    }
+  },
+  "readback_settings": {
+    "repository": "Systran/faster-whisper-base",
+    "revision": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66",
+    "device": "local CPU int8",
+    "beam_size": 5,
+    "input_rate": 16000
+  }
+}

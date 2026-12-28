@@ -1,0 +1,197 @@
+{
+  "clips": [
+    {
+      "name": "en-left",
+      "text": "Label this parcel for the left side, not the right side.",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "expected_side": "left",
+      "duration_s": 3.575,
+      "phone_sha256": "1dcd263af9b6d83986918a2017649cb7520f550e166224e6da2adefbacb4c4e7",
+      "full_sha256": "265245a3d515e44a1fda7066c53c44c6d37d2a0178ef841e27f5110da27dc6f6",
+      "swift": "Label this parcel for the left side, not the right side.",
+      "whisper_tiny": "label this parcel for the left side, not the right side."
+    },
+    {
+      "name": "en-right",
+      "text": "Label this parcel for the right side, not the left side.",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "expected_side": "right",
+      "duration_s": 3.6,
+      "phone_sha256": "f952185ba3c15b9a12e4547093188ddfed97c904fd165788736b3e1ec0f4ae96",
+      "full_sha256": "18eae190795e6349b1da438f0b3ea3441483dd7ba83b8c1d01ef38f3d618239f",
+      "swift": "Label this parcel for the right side, not the left side.",
+      "whisper_tiny": "Leave this parcel for the right side, not the left side."
+    },
+    {
+      "name": "mix-latin-left",
+      "text": "इस parcel को left side के लिए भेजिए, right side के लिए नहीं।",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected_side": "left",
+      "duration_s": 3.9,
+      "phone_sha256": "0e92e042aaf03f6a7e9f141f3a6e02eaa87ce6bf0d9cab09fe4dc2f86da58fca",
+      "full_sha256": "00d9d8c5e289bd78529e15b1c01556f705592357e7fa221e5e16a5e292b1235f",
+      "swift": "Is parcel ko left side ke lie bheje right side ke lie nahin.",
+      "whisper_tiny": "This parcel is left side for the right side."
+    },
+    {
+      "name": "mix-latin-right",
+      "text": "इस parcel को right side के लिए भेजिए, left side के लिए नहीं।",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected_side": "right",
+      "duration_s": 3.9,
+      "phone_sha256": "dbdc1e16ba3eae57ea6616b0fbc314625d97ac738cf6f583ed523023a1270e40",
+      "full_sha256": "0a45c54e790fd11b226af0cbe0c973c9ab14a560e1b015e918d09495393fa756",
+      "swift": "Is paasal ko right side ke lie bheje, left side ke lie nahin.",
+      "whisper_tiny": "This parcel is right side for left side."
+    },
+    {
+      "name": "mix-hi-left",
+      "text": "इस parcel को बाईं तरफ के लिए भेजिए, दाईं तरफ के लिए नहीं।",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected_side": "left",
+      "duration_s": 4.125,
+      "phone_sha256": "70c99d7acf530211d88b4910623cd6709b62439c0d60fcb0e5acb7b169abd831",
+      "full_sha256": "f43e9bee78f9b0dac68a97aea368094f0fb95eae1f802311b8b064414ed0ef48",
+      "swift": "Is parcel ko baayin taraph ke lie bheje, daayin taraph ke lie nahin.",
+      "whisper_tiny": "This parcel is for buying tariff keliya bhi jee. Dying tariff keliya nahi."
+    },
+    {
+      "name": "mix-hi-right",
+      "text": "इस parcel को दाईं तरफ के लिए भेजिए, बाईं तरफ के लिए नहीं।",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected_side": "right",
+      "duration_s": 4.3,
+      "phone_sha256": "5ade3d2849160053ad7ed849bcfbcee11b02ebc41efb391190820e289d3fa362",
+      "full_sha256": "626815f741b59a5072f64b72b4ac9a520b5ab526052a9a5c4f17f5039baba8f8",
+      "swift": "Is parcel ko daayin taraph ke lie bhejie, baayin taraph ke lie nahin.",
+      "whisper_tiny": "this parcel ko dain tarof kalee bheji bain tarof kalee nahi"
+    },
+    {
+      "name": "hi-left",
+      "text": "इस पार्सल को बाईं तरफ के लिए भेजिए, दाईं तरफ के लिए नहीं।",
+      "language": "hindi_in",
+      "voice": "f1_female_natural",
+      "expected_side": "left",
+      "duration_s": 4.2,
+      "phone_sha256": "8234bcaacce16dd8c7617b8ad42e9c1592b35a39117fd5d8845bb4823880fdce",
+      "full_sha256": "0a7d78674f67381bef197a517953ba6994dc4dedb009f59659cce56a992a258c",
+      "swift": "Is parcel ko baayin taraph ke lie bhejiye, daayin taraph ke lie nahin.",
+      "whisper_tiny": "This parcel is for buying tarof for buying tarof for buying tarof"
+    },
+    {
+      "name": "hi-right",
+      "text": "इस पार्सल को दाईं तरफ के लिए भेजिए, बाईं तरफ के लिए नहीं।",
+      "language": "hindi_in",
+      "voice": "f1_female_natural",
+      "expected_side": "right",
+      "duration_s": 4.175,
+      "phone_sha256": "a4ccabb7e529db87d1ba798f6c860a1506d3974efa145796de3596b780629167",
+      "full_sha256": "57c91a25d80ff83dfa135be13d364e5118d3e9d3152339217e8fca8130c3daec",
+      "swift": "Is parcel ko daayin taraph ke lie bhejiye, baayin taraph ke lie nahin.",
+      "whisper_tiny": "this parcel ko dain tarof ki lie bheji bain tarof ki lie nahi"
+    },
+    {
+      "name": "mix-short-latin-left",
+      "text": "इस parcel के लिए सिर्फ left side चुनिए।",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected_side": "left",
+      "duration_s": 2.65,
+      "phone_sha256": "20a6af74436b1c3acc01769f41b8044245c2bc630a0043187281d67ca7b923f7",
+      "full_sha256": "e5d1b6dc841c23d27aa2843e0383544d16481177732c5dff409439a41f952dab",
+      "swift": "Is parcel ke lie sirf left side sunie.",
+      "whisper_tiny": "This parcel is left side chune."
+    },
+    {
+      "name": "mix-short-latin-right",
+      "text": "इस parcel के लिए सिर्फ right side चुनिए।",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected_side": "right",
+      "duration_s": 2.725,
+      "phone_sha256": "204f00a222ef5a58348596fee222e7141e0869d34e01016752259a9fbbdd3a6e",
+      "full_sha256": "6ef0c6d9dd1de7ec1a6690d1a9a77bcbb01c40f52f9b4e136a0424bc259df39a",
+      "swift": "Is parcel ke lie sirph right side chunie.",
+      "whisper_tiny": "This parcel for this parcel is the right side chune."
+    },
+    {
+      "name": "mix-short-hi-left",
+      "text": "इस parcel के लिए सिर्फ बाईं तरफ चुनिए।",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected_side": "left",
+      "duration_s": 2.7,
+      "phone_sha256": "aea9e1caf54e4d2b11271f3290e545bb6e7a602ad101d2e0c7c1e47714402fbb",
+      "full_sha256": "2905e1331c040a35c755dd1d31d16eaa71190a1ad1578f10835bfb940338c429",
+      "swift": "Is parcel ke lie sirph bain taraph chunie.",
+      "whisper_tiny": "This parcel is served by India."
+    },
+    {
+      "name": "mix-short-hi-right",
+      "text": "इस parcel के लिए सिर्फ दाईं तरफ चुनिए।",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected_side": "right",
+      "duration_s": 2.675,
+      "phone_sha256": "0d2055fcd8785f488fb81b74faf59ce56cb9573fb328f054183a00cafed3ad2c",
+      "full_sha256": "ed38368b00d62ed84878c34192ab4efa3fdd842dce3fe2835642d3686a9015bd",
+      "swift": "Is parcel ke lie sirf daayin taraph chunie.",
+      "whisper_tiny": "this parcel kali sif dine ter of chunee."
+    }
+  ],
+  "route": "/v1/audio/speech/flash-preview",
+  "development_source": "98d7523f460b66bfa55bfdb7af4ce2a30af607c3",
+  "phone_conversion": "mono 8 kHz, low pass 3400 Hz, high pass 300 Hz, one G.711 mu-law encode/decode",
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "diagnostic": {
+    "scope": "Fictional parcel labels, Ahana only. Offline decoder readback cannot establish speech quality or operator understanding.",
+    "english_contrast": "Both decoders retained the selected and excluded sides for both clips. One decoder changed an unrelated action word.",
+    "hinglish_latin_contrast": "Swift retained which side to use and which not to use. Tiny repeated both directions but omitted the negative on both clips.",
+    "hindi_word_contrast": "Swift preserved the side and negative for both Hindi and both mixed-script Devanagari takes. Tiny did not consistently recover the directional words, especially for left.",
+    "short_latin_followup": "Both decoders recovered the only mentioned side for both short Latin-side takes. Tiny omitted the exclusivity word; this is not a full meaning pass.",
+    "short_devanagari_followup": "Swift recovered both directions. Tiny did not consistently recover the Hindi side.",
+    "decision": "Offer the one-side English wording for manual listening only. Do not rewrite, remove negatives automatically, select a production voice, or advance acceptance."
+  }
+}

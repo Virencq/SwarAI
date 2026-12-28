@@ -1,0 +1,615 @@
+{
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "judges": [
+    {
+      "judge": "swift",
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "model_sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+    },
+    {
+      "judge": "whisper-tiny",
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  ],
+  "clips": [
+    {
+      "case": "after-latin",
+      "voice": "ahana",
+      "text": "Battery backup check के बाद ही dispatch करिए।",
+      "duration_s": 2.65,
+      "full_sha256": "5e98041aa0e85093a48255faeaa1133dea0bbe3e1a94b1ebde60059a19a3650a",
+      "phone_sha256": "427f54d6b385380d7ca1e52eae275aede1e7c1fd9762bc78351fc8b6fe9af9f5",
+      "swift": {
+        "transcript": "Battery backup check ke baad hi bas patch karie.",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": false
+        }
+      },
+      "whisper-tiny": {
+        "transcript": "Bahtree backup check about he dispatch currye",
+        "cues": {
+          "order": false,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      }
+    },
+    {
+      "case": "after-latin",
+      "voice": "vaidehi",
+      "text": "Battery backup check के बाद ही dispatch करिए।",
+      "duration_s": 2.575,
+      "full_sha256": "97bb2dd9498e026884c8cbd5cfdc3c775fba07533c4eb41a64898a3306087f11",
+      "phone_sha256": "3f55c0f40aef7b3627949bd6bfa1b1910e76f1e1d978d818f8f839bfb9a02532",
+      "swift": {
+        "transcript": "Battery backup check ke baad hi dispaanch karie.",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": false
+        }
+      },
+      "whisper-tiny": {
+        "transcript": "Bahtree backup check about he dispatch currye.",
+        "cues": {
+          "order": false,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      }
+    },
+    {
+      "case": "after-latin",
+      "voice": "anirban",
+      "text": "Battery backup check के बाद ही dispatch करिए।",
+      "duration_s": 2.4,
+      "full_sha256": "8612b000f894dd86317d7a954b953e3d2d832a5779eda8c267e035c7daf36201",
+      "phone_sha256": "f9aaf51eb4e72d78e1af03299b9e94e9fd40397466ca13c70dd12a33d1b0a22b",
+      "swift": {
+        "transcript": "Battery backup check ke baad hi das patch karie.",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": false
+        }
+      },
+      "whisper-tiny": {
+        "transcript": "Vatry back up check about he dispatch curry",
+        "cues": {
+          "order": false,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      }
+    },
+    {
+      "case": "after-latin",
+      "voice": "nakul",
+      "text": "Battery backup check के बाद ही dispatch करिए।",
+      "duration_s": 2.575,
+      "full_sha256": "27e884d193025c052312c665e43289438e887ae3e0328182ee18a36db8300298",
+      "phone_sha256": "b3b3fa85ecab82532e2af36ca750273bfc47e1869a60f01ca7e527e75fc814b2",
+      "swift": {
+        "transcript": "Battery backup check ke baad hi dispaanch karie.",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": false
+        }
+      },
+      "whisper-tiny": {
+        "transcript": "Baadri back up check about heat dispatch curry",
+        "cues": {
+          "order": false,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      }
+    },
+    {
+      "case": "after-spelled",
+      "voice": "ahana",
+      "text": "Battery backup check के बाद ही डिस्पैच करिए।",
+      "duration_s": 2.575,
+      "full_sha256": "7088653b72684af1c01a1366acbd4bbeb5b5d4b0f6353a5ba97fc3c1f92dedad",
+      "phone_sha256": "f45b453cab12aad14ec11f5e72288553de9ab851bf19e5227fcca4ce28597f01",
+      "swift": {
+        "transcript": "Battery backup check ke baad hi dispatch karie.",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      },
+      "whisper-tiny": {
+        "transcript": "Bahtri back up check about he dispatch curry",
+        "cues": {
+          "order": false,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      }
+    },
+    {
+      "case": "after-spelled",
+      "voice": "vaidehi",
+      "text": "Battery backup check के बाद ही डिस्पैच करिए।",
+      "duration_s": 2.6,
+      "full_sha256": "30bdd4072fe121151faab5460734a097fad1ad89ecb32fb269f7d646ad96db26",
+      "phone_sha256": "35e33af355bfcab8153e270fa680909b1e1fc473825bc510a511d5dc4c44e4e9",
+      "swift": {
+        "transcript": "Battery backup check ke baad hi dispatch karie.",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      },
+      "whisper-tiny": {
+        "transcript": "Bahtri back up check about he dispatch curry",
+        "cues": {
+          "order": false,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      }
+    },
+    {
+      "case": "after-spelled",
+      "voice": "anirban",
+      "text": "Battery backup check के बाद ही डिस्पैच करिए।",
+      "duration_s": 2.35,
+      "full_sha256": "52becc89dc4a56c05c2ad2d87c8c2cd85ff2bfc024b3657ae9d32d86f8a077e1",
+      "phone_sha256": "f5954bdb7ec724dc2d97735b5cb48a5b4910f75e713b4f280b3c7f5a97e8f642",
+      "swift": {
+        "transcript": "Battery backup check ke baad hi dispatch karie.",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      },
+      "whisper-tiny": {
+        "transcript": "Bahtri back up check about he dispatch.",
+        "cues": {
+          "order": false,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      }
+    },
+    {
+      "case": "after-spelled",
+      "voice": "nakul",
+      "text": "Battery backup check के बाद ही डिस्पैच करिए।",
+      "duration_s": 2.4,
+      "full_sha256": "a5883bb8c916eb97af7cd326dcebb756542a50c6a97b85a59e01b57b4d52449d",
+      "phone_sha256": "a6afc87bafb757ab965c9c044083a27b75869347459afbe72a86677163a3ea45",
+      "swift": {
+        "transcript": "Battery backup check ke baad hi dispatch karie.",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      },
+      "whisper-tiny": {
+        "transcript": "Vatry back up, check the Baadhi Dispatch",
+        "cues": {
+          "order": false,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      }
+    },
+    {
+      "case": "after-hindi",
+      "voice": "ahana",
+      "text": "Battery backup check के बाद ही माल भेजिए।",
+      "duration_s": 2.475,
+      "full_sha256": "9a97b212025435021d0f848643a0065cf0ae2d1bfd52dff1887d197b35bc84a0",
+      "phone_sha256": "be4d5f57bd4e8f894b7b3bfd48e36f3dd2c325d58453e7e068d431842ece09c0",
+      "swift": {
+        "transcript": "Battery backup check ke baad hi maal bhejie.",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      },
+      "whisper-tiny": {
+        "transcript": "Bahtri back up check about he mal Vijay.",
+        "cues": {
+          "order": false,
+          "negation_as_intended": true,
+          "action_word": false
+        }
+      }
+    },
+    {
+      "case": "after-hindi",
+      "voice": "vaidehi",
+      "text": "Battery backup check के बाद ही माल भेजिए।",
+      "duration_s": 2.475,
+      "full_sha256": "c7d2613653ee8a16f32419c656c1c5d1c8d52da36f2d749e5421cb8680683841",
+      "phone_sha256": "e64f30acd9e2390bf9a1f40716c3b4e49f9f4284f8628bd221e5d0dd1ab20a47",
+      "swift": {
+        "transcript": "Battery backup check ke baad hi maal bhejie.",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      },
+      "whisper-tiny": {
+        "transcript": "Vatry backup check about he mal Vijay.",
+        "cues": {
+          "order": false,
+          "negation_as_intended": true,
+          "action_word": false
+        }
+      }
+    },
+    {
+      "case": "after-hindi",
+      "voice": "anirban",
+      "text": "Battery backup check के बाद ही माल भेजिए।",
+      "duration_s": 2.35,
+      "full_sha256": "7599651654d23d31f6a2cf860a2899d207fecae4cec75b042ba6bd02ae00aa61",
+      "phone_sha256": "ac44717604cb4c85663ba86c1c4ea4a6df2c41c482e98bd2783446b1a0782ffc",
+      "swift": {
+        "transcript": "Battery backup check ke baad hi maal bhejen.",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      },
+      "whisper-tiny": {
+        "transcript": "Batry backup check about he mal Vijay.",
+        "cues": {
+          "order": false,
+          "negation_as_intended": true,
+          "action_word": false
+        }
+      }
+    },
+    {
+      "case": "after-hindi",
+      "voice": "nakul",
+      "text": "Battery backup check के बाद ही माल भेजिए।",
+      "duration_s": 2.325,
+      "full_sha256": "3347b94216f3f29e3a9b9e0b32bd23806ae4c0f70d664b410fed89e580615e26",
+      "phone_sha256": "16d7eeaa5be3611639bd7a6a735fb3305011802f3f57b4afabd0e663a9bccf7d",
+      "swift": {
+        "transcript": "Battery backup check ke baad hi maal bhejie.",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      },
+      "whisper-tiny": {
+        "transcript": "Baatri backup chick's body mal Vijay.",
+        "cues": {
+          "order": false,
+          "negation_as_intended": true,
+          "action_word": false
+        }
+      }
+    },
+    {
+      "case": "before-latin",
+      "voice": "ahana",
+      "text": "Battery backup check से पहले dispatch मत करिए।",
+      "duration_s": 2.825,
+      "full_sha256": "350e5ff7778aee34f80fc9640aa9960bd3905389c812020e34dd3dddd276d79e",
+      "phone_sha256": "c9aad46874dfe516dc86b5dffd3f707588fd54f358304efebeeb602ead175990",
+      "swift": {
+        "transcript": "Battery backup check se pahle dispaat mat karie.",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": false
+        }
+      },
+      "whisper-tiny": {
+        "transcript": "Bahtree backup cheek se pehle despatch mat karhi",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      }
+    },
+    {
+      "case": "before-latin",
+      "voice": "vaidehi",
+      "text": "Battery backup check से पहले dispatch मत करिए।",
+      "duration_s": 2.825,
+      "full_sha256": "0d84546ff4dbccc641e7a2e4e64a8c844aa18399c384563912bcb6f830eeedae",
+      "phone_sha256": "4660c17706277f748a9b13ab0ea60d28a34114cb68ccb8b6d3aacff9d7d2a2ad",
+      "swift": {
+        "transcript": "Battery backup check se pahle das paanch mat karie.",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": false
+        }
+      },
+      "whisper-tiny": {
+        "transcript": "Vatry backup cheksi pehle 10 paach mat kariye",
+        "cues": {
+          "order": false,
+          "negation_as_intended": true,
+          "action_word": false
+        }
+      }
+    },
+    {
+      "case": "before-latin",
+      "voice": "anirban",
+      "text": "Battery backup check से पहले dispatch मत करिए।",
+      "duration_s": 2.65,
+      "full_sha256": "6c009bc5678ed3a809121376fd8ed22dedf4f199670f26c9cc51a6cb8c8ed910",
+      "phone_sha256": "691b62d620f7e285aa807e8b7fa72c7e80a9adb6ff9792378a432ca9a6b5f9c5",
+      "swift": {
+        "transcript": "Battery backup check se pahle das paanch mat karie.",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": false
+        }
+      },
+      "whisper-tiny": {
+        "transcript": "Bahtri backup cheksi pehle 10 pač Motkari",
+        "cues": {
+          "order": false,
+          "negation_as_intended": false,
+          "action_word": false
+        }
+      }
+    },
+    {
+      "case": "before-latin",
+      "voice": "nakul",
+      "text": "Battery backup check से पहले dispatch मत करिए।",
+      "duration_s": 2.675,
+      "full_sha256": "91dd46ec3ad569602fb24d7bcbe70e27b2c6256162a0b7f9e17507467088dd36",
+      "phone_sha256": "7c4caf8875ee32e5771e41e58d070035f2427ac8bf2e2ea25cc31daf8e6254fb",
+      "swift": {
+        "transcript": "Battery backup check se pahle drshpaanch mat karie.",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": false
+        }
+      },
+      "whisper-tiny": {
+        "transcript": "Baadri back up cheksi pehle drespach matkar",
+        "cues": {
+          "order": false,
+          "negation_as_intended": false,
+          "action_word": false
+        }
+      }
+    },
+    {
+      "case": "before-spelled",
+      "voice": "ahana",
+      "text": "Battery backup check से पहले डिस्पैच मत करिए।",
+      "duration_s": 2.85,
+      "full_sha256": "634d51565c4c8db0384ed58ee3edd5ade84775cc729b7224991c036581750151",
+      "phone_sha256": "cbac9666c5247917d4a55217fcdde7f8ea26363308b295020358f2fbabb80a81",
+      "swift": {
+        "transcript": "Battery backup check se pahle dispatch mat karie.",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      },
+      "whisper-tiny": {
+        "transcript": "Bahtree backup cheksi pehali dispatch mat currye.",
+        "cues": {
+          "order": false,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      }
+    },
+    {
+      "case": "before-spelled",
+      "voice": "vaidehi",
+      "text": "Battery backup check से पहले डिस्पैच मत करिए।",
+      "duration_s": 2.85,
+      "full_sha256": "e6eaaeeb1b95b2c29dc38ae8cabb001e69cf258db67e8725bff5c4cffc498b7d",
+      "phone_sha256": "3bc4dbfa1d57b5ead720c245bb07c4d49eafd16357182208faa5063a27dcc57a",
+      "swift": {
+        "transcript": "Battery backup check se pahle despatch mat karie.",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      },
+      "whisper-tiny": {
+        "transcript": "Baatri backup chexi pehle dispatch mat currye",
+        "cues": {
+          "order": false,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      }
+    },
+    {
+      "case": "before-spelled",
+      "voice": "anirban",
+      "text": "Battery backup check से पहले डिस्पैच मत करिए।",
+      "duration_s": 2.65,
+      "full_sha256": "d95d777c02b85abc2693ba15008687f56da73b9b99134c5e20c85de4ac770712",
+      "phone_sha256": "6b3086a5f80f715f964a985a81c84d00e6bf557cd9e2b6848747239e121130d8",
+      "swift": {
+        "transcript": "Battery backup check se pahle despatch mat karie.",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      },
+      "whisper-tiny": {
+        "transcript": "Baatri backup cheksi pehle dispatch matkar.",
+        "cues": {
+          "order": false,
+          "negation_as_intended": false,
+          "action_word": true
+        }
+      }
+    },
+    {
+      "case": "before-spelled",
+      "voice": "nakul",
+      "text": "Battery backup check से पहले डिस्पैच मत करिए।",
+      "duration_s": 2.775,
+      "full_sha256": "ce2c9dee6ac49898c66d87ba5e483845e81d9509c2c28e2e6823229fa4bf420c",
+      "phone_sha256": "f2442d5acf70d1988fcd9c6b94c1c17da25930894f37b84e7ac93ff60e488979",
+      "swift": {
+        "transcript": "Baadri backup check se pahle dispatch mat karie.",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      },
+      "whisper-tiny": {
+        "transcript": "Baadri back up cheksi pehali dispash matkar",
+        "cues": {
+          "order": false,
+          "negation_as_intended": false,
+          "action_word": false
+        }
+      }
+    },
+    {
+      "case": "before-hindi",
+      "voice": "ahana",
+      "text": "Battery backup check से पहले माल मत भेजिए।",
+      "duration_s": 2.8,
+      "full_sha256": "7ab9322fd10c97f120fa34b2e24a6dace900f2a0bb84f5050294c9eaaac124c1",
+      "phone_sha256": "5920563f7ca5f455059cdca86800b5bdb767533fa9e61c8874b1f82e6b7402e6",
+      "swift": {
+        "transcript": "Battery backup check se pahle maal mat bhejie.",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      },
+      "whisper-tiny": {
+        "transcript": "Batry backup checkship early mal mathe je.",
+        "cues": {
+          "order": false,
+          "negation_as_intended": false,
+          "action_word": false
+        }
+      }
+    },
+    {
+      "case": "before-hindi",
+      "voice": "vaidehi",
+      "text": "Battery backup check से पहले माल मत भेजिए।",
+      "duration_s": 2.725,
+      "full_sha256": "3767bac57bb6b08141d6b9f5e9ce20b16a76c25fd74486d538b910dee5f77732",
+      "phone_sha256": "7a740a508d7a803cf11c91e30b2e20142a54aff3da73077f72eaabe984c22f4b",
+      "swift": {
+        "transcript": "Battery backup check se pahle maal mat bhejen.",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      },
+      "whisper-tiny": {
+        "transcript": "Bahtri backup cheksi pehle maal madheji",
+        "cues": {
+          "order": false,
+          "negation_as_intended": false,
+          "action_word": false
+        }
+      }
+    },
+    {
+      "case": "before-hindi",
+      "voice": "anirban",
+      "text": "Battery backup check से पहले माल मत भेजिए।",
+      "duration_s": 2.6,
+      "full_sha256": "ccde87def48b804287c79cedf06776bf1feaf498f770b02509f0b67382b4efa0",
+      "phone_sha256": "4654b70ddd9fd1019e0904bdd20c3a160fbf2169dab0c7481452ffb5e0ad12bd",
+      "swift": {
+        "transcript": "Battery backup check se pahle maal mat bhejie.",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      },
+      "whisper-tiny": {
+        "transcript": "Vatry back up check say, first, don't get mad.",
+        "cues": {
+          "order": false,
+          "negation_as_intended": false,
+          "action_word": false
+        }
+      }
+    },
+    {
+      "case": "before-hindi",
+      "voice": "nakul",
+      "text": "Battery backup check से पहले माल मत भेजिए।",
+      "duration_s": 2.625,
+      "full_sha256": "c150b2653c297970008dc5605f70f0b5a6fba6c18a2e83d18be2710d32d58157",
+      "phone_sha256": "cac8ecff4a293a1843aa82e7d2923f5c7967f6756ff2f0d80e8b0a728ea11dc4",
+      "swift": {
+        "transcript": "Battery backup check se pahle maal mat bhejie.",
+        "cues": {
+          "order": true,
+          "negation_as_intended": true,
+          "action_word": true
+        }
+      },
+      "whisper-tiny": {
+        "transcript": "Baadri backup cheksi pehle maal mad bheji",
+        "cues": {
+          "order": false,
+          "negation_as_intended": false,
+          "action_word": true
+        }
+      }
+    }
+  ],
+  "scoring": "Literal action term (dispatch/despatch or common Devanagari spelling; bhej-word for Hindi paraphrase). Order cue is ke baad or se pehle/pahle. Negation cue is a separate mat/not-like Hindi token. No automatic human pass."
+}

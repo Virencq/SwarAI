@@ -1,0 +1,559 @@
+{
+  "scope": "Isolated synthetic warranty-status sentences; readback is not proof of speech naturalness, listening or release approval.",
+  "tested_branch_commit": "68732de3ffb3afa458fa7c59c94690bfdcad060c",
+  "source": "Actual local Flash preview HTTP route; synth defaults unchanged, no rewriting.",
+  "conversion": "Exact tools/pack_flash_listening.py phone_audio: 300–3400 Hz band, 8 kHz G.711 mu-law round trip, no pace change.",
+  "judge_runtime": {
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.9.3",
+    "forced_language": "en for Indian English, hi for Hinglish",
+    "task": "transcribe"
+  },
+  "review_method": "Human inspection of machine transcripts only (no listening). Mark clear only when the intended warranty status survives without an extra or conflicting qualification. A status word with other material drift is not a clean match.",
+  "observation": "Both decoders recovered English active and expired for all four voices. Swift recovered all seven wordings. Whisper Tiny lost or muddled status for the three Hindi-worded mixed-script variants. Explicit English active/expire recovered the status cue on all eight alternate clips, but two had extra/unclear words. Offer alternates for blind listening only when wording is factually correct. Do not substitute expired for generic not covered.",
+  "production_change": "none",
+  "human_listening": "not done",
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "seed": 101,
+  "threads": 2,
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "clips": [
+    {
+      "name": "en-active-f1",
+      "label": "en-active",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "expected": "active",
+      "script": "The warranty on this machine is still active.",
+      "source_sha256": "578de5059f631ba328efd8acaa0cfa071a433b1e014c82a653156f51c7894163",
+      "phone_sha256": "5aebb45be6bdb936562a83f9e7bc5a1028c5524ac3f4b576a3a2b21fd4a4ba38",
+      "source_seconds": 2.625,
+      "phone_seconds": 2.625,
+      "swift": "The warranty on this machine is still active.",
+      "whisper_tiny": "The warranty on this machine is still active.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "clear_status"
+      }
+    },
+    {
+      "name": "en-active-f2",
+      "label": "en-active",
+      "language": "english_in",
+      "voice": "f2_female_professional",
+      "expected": "active",
+      "script": "The warranty on this machine is still active.",
+      "source_sha256": "3ee43471e8ce9a336457772af9ba7bc271f712baddf799af490c5a72a7787abd",
+      "phone_sha256": "8bb6fac6ce480a66cfbf70f6a601ca190149a496739878725a9cb6c9db19353c",
+      "source_seconds": 2.5,
+      "phone_seconds": 2.5,
+      "swift": "The warranty on this machine is still active.",
+      "whisper_tiny": "The warranty on this machine is still active.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "clear_status"
+      }
+    },
+    {
+      "name": "en-active-m1",
+      "label": "en-active",
+      "language": "english_in",
+      "voice": "m1_male_natural",
+      "expected": "active",
+      "script": "The warranty on this machine is still active.",
+      "source_sha256": "e95de270f2b8972c1701135c6f94e3d1176a59b76b6cdda6e065fd136c8a47c8",
+      "phone_sha256": "775db044a7a81a3d662153634d8681fa570fc818ec7eefb4d14ed9d60aee1136",
+      "source_seconds": 2.375,
+      "phone_seconds": 2.375,
+      "swift": "The warranty on this machine is still active.",
+      "whisper_tiny": "The warranty on this machine is still active.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "clear_status"
+      }
+    },
+    {
+      "name": "en-active-m2",
+      "label": "en-active",
+      "language": "english_in",
+      "voice": "m2_male_professional",
+      "expected": "active",
+      "script": "The warranty on this machine is still active.",
+      "source_sha256": "607b33702524b189e4102dcee4a6983a2488cab9ea99f5328925a0251192ae7a",
+      "phone_sha256": "0636fb869c9f7ca4b589e547da2f11d4161109aa151dd923a15d46e4c48c4055",
+      "source_seconds": 2.35,
+      "phone_seconds": 2.35,
+      "swift": "The warranty on this machine is still active.",
+      "whisper_tiny": "The warranty on this machine is still active.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "clear_status"
+      }
+    },
+    {
+      "name": "en-expired-f1",
+      "label": "en-expired",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "expected": "expired",
+      "script": "The warranty on this machine has expired.",
+      "source_sha256": "486ed12d98088fb47bfa120225c57a980e7ab04ad8783ce618c3221c78c1f2aa",
+      "phone_sha256": "afef4c6a74fda2ca9e7a70755abff8d677dd6142132c05f45caf84c5a4806f92",
+      "source_seconds": 2.475,
+      "phone_seconds": 2.475,
+      "swift": "The warranty on this machine has expired.",
+      "whisper_tiny": "The warranty on this machine has expired.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "clear_status"
+      }
+    },
+    {
+      "name": "en-expired-f2",
+      "label": "en-expired",
+      "language": "english_in",
+      "voice": "f2_female_professional",
+      "expected": "expired",
+      "script": "The warranty on this machine has expired.",
+      "source_sha256": "d27c7dcda136f837f558c74e84c605930d9f25012c88d9afa042ede1948ee2e7",
+      "phone_sha256": "948429a3ec4c7ec4d69feb9114b6877c7f9d18e1c91395577833146dd310c3d4",
+      "source_seconds": 2.5,
+      "phone_seconds": 2.5,
+      "swift": "The warranty on this machine has expired.",
+      "whisper_tiny": "The warranty on this machine has expired.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "clear_status"
+      }
+    },
+    {
+      "name": "en-expired-m1",
+      "label": "en-expired",
+      "language": "english_in",
+      "voice": "m1_male_natural",
+      "expected": "expired",
+      "script": "The warranty on this machine has expired.",
+      "source_sha256": "f8d2e192241ef808c71b7f2ae608761fe5a2295963ba69fa6109a4f07c22d51e",
+      "phone_sha256": "d3e39d7bd53fa28c42461499457dff6e7ce13c2f19188821a6ec959808e26057",
+      "source_seconds": 2.325,
+      "phone_seconds": 2.325,
+      "swift": "The warranty on this machine has expired.",
+      "whisper_tiny": "The warranty on this machine has expired.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "clear_status"
+      }
+    },
+    {
+      "name": "en-expired-m2",
+      "label": "en-expired",
+      "language": "english_in",
+      "voice": "m2_male_professional",
+      "expected": "expired",
+      "script": "The warranty on this machine has expired.",
+      "source_sha256": "b48f1ad95b7d88fb18713c17dcf189f8aee486973774077359d658e3741ceafc",
+      "phone_sha256": "3e2f0a54ec0165e9fd490e07a724e8d2e69b7f19826045fa7ac26bebc670637a",
+      "source_seconds": 2.4,
+      "phone_seconds": 2.4,
+      "swift": "The warranty on this machine has expired.",
+      "whisper_tiny": "The warranty on this machine has expired.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "clear_status"
+      }
+    },
+    {
+      "name": "mixed-active-f1",
+      "label": "mixed-active",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected": "active",
+      "script": "इस मशीन की warranty अभी भी लागू है।",
+      "source_sha256": "4043ceb8cd1f9bdb670ed3d43758ef85dd9edbeb8184d237ae0e9ca927250aa7",
+      "phone_sha256": "20a799ed27b0acafe0ffe049ce0d90eb4b8e968d222bcb6a3278adfbc424060a",
+      "source_seconds": 2.55,
+      "phone_seconds": 2.55,
+      "swift": "Is machine ki warranty abhi bhi laagoo hai.",
+      "whisper_tiny": "This machine's warranty now is also lagu.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "unclear_status"
+      }
+    },
+    {
+      "name": "mixed-active-f2",
+      "label": "mixed-active",
+      "language": "hinglish_in",
+      "voice": "f2_female_professional",
+      "expected": "active",
+      "script": "इस मशीन की warranty अभी भी लागू है।",
+      "source_sha256": "22dec2764dd2539dfd275379c8435e1987694a89a2da91921ab6a8c4ae5a5172",
+      "phone_sha256": "dc97372c2f9cb6e08a4173e2e386b93f2d63ab6af8503b4a9cae90cd473c21c3",
+      "source_seconds": 2.575,
+      "phone_seconds": 2.575,
+      "swift": "Is machine ki warranty abhi bhi laagoo hai.",
+      "whisper_tiny": "This machine's warranty is now lagu.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "unclear_status"
+      }
+    },
+    {
+      "name": "mixed-active-m1",
+      "label": "mixed-active",
+      "language": "hinglish_in",
+      "voice": "m1_male_natural",
+      "expected": "active",
+      "script": "इस मशीन की warranty अभी भी लागू है।",
+      "source_sha256": "bb84649fea52d1f74e7c2e211c8bb6ceaef04f3a2b669836f94cea56f00bac94",
+      "phone_sha256": "66273e5475821c15e944212933b8ef463395ddd35ae0593d1a92fd51cc3c98f9",
+      "source_seconds": 2.525,
+      "phone_seconds": 2.525,
+      "swift": "Is machine ki warranty abhi bhi laagoo hai.",
+      "whisper_tiny": "This machine's warranty is now also lagu.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "unclear_status"
+      }
+    },
+    {
+      "name": "mixed-active-m2",
+      "label": "mixed-active",
+      "language": "hinglish_in",
+      "voice": "m2_male_professional",
+      "expected": "active",
+      "script": "इस मशीन की warranty अभी भी लागू है।",
+      "source_sha256": "5a8a4d848088f32a9ee119f51fb8a52e992b42e508aeb788fe671051fe7be7cd",
+      "phone_sha256": "fa27dc7e295acb177796b81257bd542c0c23686d56adcf843c8fea42681475e6",
+      "source_seconds": 2.45,
+      "phone_seconds": 2.45,
+      "swift": "Is machine ki warranty abhi bhi laagoo hai.",
+      "whisper_tiny": "This machine's warranty now is also lagu.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "unclear_status"
+      }
+    },
+    {
+      "name": "mixed-negation-f1",
+      "label": "mixed-negation",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected": "not_active",
+      "script": "इस मशीन की warranty अब लागू नहीं है।",
+      "source_sha256": "61a2b0d24572f15a644ce37d912287a9da4f1f6936e12c8bea2496c060b7386f",
+      "phone_sha256": "5a5576b55c3a68a6b1f1389537a28a1658971e55aac6ae081e4dd222d5fb6b4c",
+      "source_seconds": 2.5,
+      "phone_seconds": 2.5,
+      "swift": "Is machine ki warranty ab laagoo nahin hai.",
+      "whisper_tiny": "This machine is not bad or bad.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "unclear_status"
+      }
+    },
+    {
+      "name": "mixed-negation-f2",
+      "label": "mixed-negation",
+      "language": "hinglish_in",
+      "voice": "f2_female_professional",
+      "expected": "not_active",
+      "script": "इस मशीन की warranty अब लागू नहीं है।",
+      "source_sha256": "f314763539564bd96e5d0a3d9bb3940ac9af3ff94bc934923c84575f693bd885",
+      "phone_sha256": "56c81c611bdb103e891fe57c2fee20d009e78349753e808c037296f2b49e64f8",
+      "source_seconds": 2.45,
+      "phone_seconds": 2.45,
+      "swift": "Is machine ki warranty ab laagoo nahin hai.",
+      "whisper_tiny": "This machine is not bad or bad.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "unclear_status"
+      }
+    },
+    {
+      "name": "mixed-negation-m1",
+      "label": "mixed-negation",
+      "language": "hinglish_in",
+      "voice": "m1_male_natural",
+      "expected": "not_active",
+      "script": "इस मशीन की warranty अब लागू नहीं है।",
+      "source_sha256": "0ed9e8c4dfc456434878824887cf6b4712d4fb4f26da7e044e5898ca5ff538e4",
+      "phone_sha256": "f9195ee2ed18d26d90d9a2b0595b82e543791ed877f022219114da44f67ef1ea",
+      "source_seconds": 2.4,
+      "phone_seconds": 2.4,
+      "swift": "Is machine ki warranty ab laagoo nahin hai.",
+      "whisper_tiny": "this machine's warranty is not lagoon.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "unclear_status"
+      }
+    },
+    {
+      "name": "mixed-negation-m2",
+      "label": "mixed-negation",
+      "language": "hinglish_in",
+      "voice": "m2_male_professional",
+      "expected": "not_active",
+      "script": "इस मशीन की warranty अब लागू नहीं है।",
+      "source_sha256": "9bdb67a7fab0294e5eda0e10ca2760374329238f3889a1a8401ffda6aaed510d",
+      "phone_sha256": "fe45cf6e2d9bd04d7a69f389b9890cd796cac4ec8bb3be442e7376e17c8467fe",
+      "source_seconds": 2.375,
+      "phone_seconds": 2.375,
+      "swift": "Is machine ki warranty ab laagoo nahin hai.",
+      "whisper_tiny": "this machine is not bad.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "unclear_status"
+      }
+    },
+    {
+      "name": "mixed-expired-f1",
+      "label": "mixed-expired",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected": "expired",
+      "script": "इस मशीन की warranty की अवधि खत्म हो गई है।",
+      "source_sha256": "c7727a353e3a19cdaf3e6297dc58526de93b616bb5d1ab3374943c4e5307aef1",
+      "phone_sha256": "dd70e3c3966cab1f680725ad4449d3db180fdbfa6842904b6c533df77f606230",
+      "source_seconds": 2.875,
+      "phone_seconds": 2.875,
+      "swift": "Is machine ki warranty ki avadhi khatm ho gai hai.",
+      "whisper_tiny": "This machine's warranty is very difficult.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "unclear_status"
+      }
+    },
+    {
+      "name": "mixed-expired-f2",
+      "label": "mixed-expired",
+      "language": "hinglish_in",
+      "voice": "f2_female_professional",
+      "expected": "expired",
+      "script": "इस मशीन की warranty की अवधि खत्म हो गई है।",
+      "source_sha256": "24b057975e446e2e9b6cbc30bd7d6e89d45b108e9b0dfa73693c724b32beb0cd",
+      "phone_sha256": "917a7173d44604022d29886aad72ffba819ca6725b08f0200e68ad1449b6125c",
+      "source_seconds": 2.9,
+      "phone_seconds": 2.9,
+      "swift": "Is machine ki warranty ki avadhi khatm ho gai hai.",
+      "whisper_tiny": "This machine's warranty is done.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "unclear_status"
+      }
+    },
+    {
+      "name": "mixed-expired-m1",
+      "label": "mixed-expired",
+      "language": "hinglish_in",
+      "voice": "m1_male_natural",
+      "expected": "expired",
+      "script": "इस मशीन की warranty की अवधि खत्म हो गई है।",
+      "source_sha256": "dbb442614619cd15a6b55d9e90fa7f267e497612f3b3e8f40db9e0eca99a31df",
+      "phone_sha256": "b182dad09fecfe9031a8109503692b9bd242ae453f25b0760ca7eae91a60a72b",
+      "source_seconds": 2.7,
+      "phone_seconds": 2.7,
+      "swift": "Is machine ki warranty ki avadhi khatm ho gai hai.",
+      "whisper_tiny": "This machine's warranty is now very short.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "unclear_status"
+      }
+    },
+    {
+      "name": "mixed-expired-m2",
+      "label": "mixed-expired",
+      "language": "hinglish_in",
+      "voice": "m2_male_professional",
+      "expected": "expired",
+      "script": "इस मशीन की warranty की अवधि खत्म हो गई है।",
+      "source_sha256": "d318e799687226ffe529e38de4b98dd534089439878780b7b233273221a96b19",
+      "phone_sha256": "dbb0aa6e444461cbccdf1817a3d11a71917a9bd8e3fce177f02e96b18498e77c",
+      "source_seconds": 2.725,
+      "phone_seconds": 2.725,
+      "swift": "Is machine ki warranty ki avadhi khatm ho gai hai.",
+      "whisper_tiny": "this machine's warranty is done.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "unclear_status"
+      }
+    },
+    {
+      "name": "mixed-active-loan-f1",
+      "label": "mixed-active-loan",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected": "active",
+      "script": "इस मशीन की warranty अभी active है।",
+      "source_sha256": "01a86da3e3f5c33a072b09b36faefcb684b3a3d76859f91180b84a46a2f3c00d",
+      "phone_sha256": "308b945cbb81e659561afe29492137e4f7cadcb14c441b5e13798aed384170ac",
+      "source_seconds": 2.35,
+      "phone_seconds": 2.35,
+      "swift": "Is machine ki warranty abhi active hai.",
+      "whisper_tiny": "This machine's warranty is active.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "clear_status"
+      }
+    },
+    {
+      "name": "mixed-active-loan-f2",
+      "label": "mixed-active-loan",
+      "language": "hinglish_in",
+      "voice": "f2_female_professional",
+      "expected": "active",
+      "script": "इस मशीन की warranty अभी active है।",
+      "source_sha256": "49145676714af7f001856fac8c45565ebae81b8d27cc09e5b8d6da32c9a2457a",
+      "phone_sha256": "f5b0e9051f56f4547f5d2b26bd547a2cbab217badc417dd3b3ec14d62a44b56b",
+      "source_seconds": 2.45,
+      "phone_seconds": 2.45,
+      "swift": "Is machine ki warranty abhi active hai.",
+      "whisper_tiny": "if machine warranty of he active",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "status_cue_with_extra_or_unclear_words"
+      }
+    },
+    {
+      "name": "mixed-active-loan-m1",
+      "label": "mixed-active-loan",
+      "language": "hinglish_in",
+      "voice": "m1_male_natural",
+      "expected": "active",
+      "script": "इस मशीन की warranty अभी active है।",
+      "source_sha256": "4348876ba2cbd9be18c3f6c054ec55f37acb9dd967c09b145f77cf040657f21c",
+      "phone_sha256": "78eceaaf4b2ede67e6ace68b6a29e29e68b76f22f5a1ac7d7df4a1fe55b2115d",
+      "source_seconds": 2.25,
+      "phone_seconds": 2.25,
+      "swift": "Is machine ki warranty abhi active hai.",
+      "whisper_tiny": "This machine's warranty now is active.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "clear_status"
+      }
+    },
+    {
+      "name": "mixed-active-loan-m2",
+      "label": "mixed-active-loan",
+      "language": "hinglish_in",
+      "voice": "m2_male_professional",
+      "expected": "active",
+      "script": "इस मशीन की warranty अभी active है।",
+      "source_sha256": "ad1dfa40c536c2eeefee4402dddcf986a812eddae47c8f02ee75634c6a1bc89d",
+      "phone_sha256": "2851a203865b9f52df122b22764a11d21c1465997987cf70c83343bb8cb67aed",
+      "source_seconds": 2.3,
+      "phone_seconds": 2.3,
+      "swift": "Is machine ki warranty abhi active hai.",
+      "whisper_tiny": "This machine's warranty now is active.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "clear_status"
+      }
+    },
+    {
+      "name": "mixed-expired-loan-f1",
+      "label": "mixed-expired-loan",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected": "expired",
+      "script": "इस मशीन की warranty expire हो चुकी है।",
+      "source_sha256": "c42626bc9383f563f9347d2a381e3835c24a099274de4f4126df5663b67158e7",
+      "phone_sha256": "c09d6657e11666c6ed95f12a74422e1d9d8ed82764c3dd7bf649256cbdcc7d5d",
+      "source_seconds": 2.725,
+      "phone_seconds": 2.725,
+      "swift": "Is machine ki warranty expire ho chuki hai.",
+      "whisper_tiny": "This machine's warranty expire hoochu ki hai.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "clear_status"
+      }
+    },
+    {
+      "name": "mixed-expired-loan-f2",
+      "label": "mixed-expired-loan",
+      "language": "hinglish_in",
+      "voice": "f2_female_professional",
+      "expected": "expired",
+      "script": "इस मशीन की warranty expire हो चुकी है।",
+      "source_sha256": "4e87fb8a9f2ab7f66da4b2fad59bfae5e662a1bf35f6abf05d123a3dd9dd01d0",
+      "phone_sha256": "b62b281374c8e4fc8ca0f1a5fb70f90271bcb18133aa525cff41e65a8cfd21e0",
+      "source_seconds": 2.675,
+      "phone_seconds": 2.675,
+      "swift": "Is machine ki warranty expire ho chuki hai.",
+      "whisper_tiny": "This machine's warranty expire hoochu ki hai.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "clear_status"
+      }
+    },
+    {
+      "name": "mixed-expired-loan-m1",
+      "label": "mixed-expired-loan",
+      "language": "hinglish_in",
+      "voice": "m1_male_natural",
+      "expected": "expired",
+      "script": "इस मशीन की warranty expire हो चुकी है।",
+      "source_sha256": "87e05f759a839b93ff88b38ad6e334bdbbfa3a3d2316669b4ef537f6f8db6253",
+      "phone_sha256": "8cc351f42b7269d5ad340bcc0a8170feb0cac3c037e1e100d43826d3cd6c932b",
+      "source_seconds": 2.475,
+      "phone_seconds": 2.475,
+      "swift": "Is machine ki warranty expire ho chuki hai.",
+      "whisper_tiny": "this machine's warranty expire hojuki.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "clear_status"
+      }
+    },
+    {
+      "name": "mixed-expired-loan-m2",
+      "label": "mixed-expired-loan",
+      "language": "hinglish_in",
+      "voice": "m2_male_professional",
+      "expected": "expired",
+      "script": "इस मशीन की warranty expire हो चुकी है।",
+      "source_sha256": "978e54b84178ba272c57301495c66c1002bece7fe65f19368463f20db1444ae7",
+      "phone_sha256": "03fdc786bc850373264a97c445e8babd922fa486b9a6b24f3d379a58444dac25",
+      "source_seconds": 2.425,
+      "phone_seconds": 2.425,
+      "swift": "Is machine ki warranty expire ho chuki hai.",
+      "whisper_tiny": "This machine's warranty expired has been removed.",
+      "readback_review": {
+        "swift": "clear_status",
+        "whisper_tiny": "status_cue_with_extra_or_unclear_words"
+      }
+    }
+  ]
+}

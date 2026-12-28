@@ -1,0 +1,267 @@
+{
+  "source_commit": "a14dd5f73b8f1db6f8331457f8233090620feaf0",
+  "phone_filter": "highpass=f=300,lowpass=f=3400; mono 8000 Hz G.711 mu-law",
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "clips": [
+    {
+      "wording": "idiomatic",
+      "name": "one-half-f1_female_natural",
+      "case": "one-half",
+      "language": "hindi_in",
+      "voice": "f1_female_natural",
+      "script": "आपकी मशीन का दाम डेढ़ लाख रुपये है।",
+      "duration_s": 2.575,
+      "full_sha256": "b9cddd199cdedbb6213d65bf07c044b82fe3f7b7fddf5ca279148ccec4bf2c92",
+      "phone_sha256": "d254fed6f00ec3396705243c61929cfb1b03f7756a52558e55bac4dbfb333f26",
+      "swift": "Aapki machine ka daam dedh laakh rupe hai.",
+      "whisper_tiny": "your machine's name is Deer Lakrupe.",
+      "expected_rupees": 150000
+    },
+    {
+      "wording": "idiomatic",
+      "name": "one-half-f2_female_professional",
+      "case": "one-half",
+      "language": "hindi_in",
+      "voice": "f2_female_professional",
+      "script": "आपकी मशीन का दाम डेढ़ लाख रुपये है।",
+      "duration_s": 2.575,
+      "full_sha256": "ed4eb22c0b6a72f4dd1ec879d4c142d9de4b6b6f96365e1db8c5f20960415124",
+      "phone_sha256": "2e1da69987c79998bebccc0937cb8cc7928201cb4461979126260f8eee7a4f36",
+      "swift": "Aapki machine ka daam dedh laakh rupe hai.",
+      "whisper_tiny": "your machine ka dám dade lak rupe hai.",
+      "expected_rupees": 150000
+    },
+    {
+      "wording": "idiomatic",
+      "name": "one-half-m1_male_natural",
+      "case": "one-half",
+      "language": "hindi_in",
+      "voice": "m1_male_natural",
+      "script": "आपकी मशीन का दाम डेढ़ लाख रुपये है।",
+      "duration_s": 2.475,
+      "full_sha256": "ce533965608788be6ec5d33ff088d0b371ef549429c08487d162f4e526a58b40",
+      "phone_sha256": "8fb47dda7660c26d7e716aa3ef8d476c6cb9763a087137ad5df1b7744554dc8c",
+      "swift": "Aapki machine ka daam dedh laakh rupe hai.",
+      "whisper_tiny": "Your machine's name is Deer Lakrupeh.",
+      "expected_rupees": 150000
+    },
+    {
+      "wording": "idiomatic",
+      "name": "one-half-m2_male_professional",
+      "case": "one-half",
+      "language": "hindi_in",
+      "voice": "m2_male_professional",
+      "script": "आपकी मशीन का दाम डेढ़ लाख रुपये है।",
+      "duration_s": 2.45,
+      "full_sha256": "e0d04977b2feed9f214da4edd2f6b17cb523f512ff1fb666d108786c2ed6c1ee",
+      "phone_sha256": "8c41691a702a0769415ae9b7ac0a829c069da755e57df8eac472937896e92d89",
+      "swift": "Aapki machine ka daam dedh laakh rupe hai.",
+      "whisper_tiny": "your machine's name is Deer Lakrupeh.",
+      "expected_rupees": 150000
+    },
+    {
+      "wording": "idiomatic",
+      "name": "two-half-f1_female_natural",
+      "case": "two-half",
+      "language": "hindi_in",
+      "voice": "f1_female_natural",
+      "script": "आपकी मशीन का दाम ढाई लाख रुपये है।",
+      "duration_s": 2.6,
+      "full_sha256": "68ab4a7c59d71fd5ec5c995b8cf32c621ddcff5b04ff59ea18a07a94119bd0a8",
+      "phone_sha256": "cf541ff24a7b7aa500b0f3ca23e9f2218ae296d3eddb2489a74032d32687d427",
+      "swift": "Aapki machine ka daam dhai laakh rupe hai.",
+      "whisper_tiny": "your machine ka dám dhailak rupe hai.",
+      "expected_rupees": 250000
+    },
+    {
+      "wording": "idiomatic",
+      "name": "two-half-f2_female_professional",
+      "case": "two-half",
+      "language": "hindi_in",
+      "voice": "f2_female_professional",
+      "script": "आपकी मशीन का दाम ढाई लाख रुपये है।",
+      "duration_s": 2.525,
+      "full_sha256": "84ff84739a2bc2818e4a3f8375d8c6936843c0747277ffeb135e50b5c0874e3c",
+      "phone_sha256": "daedfcdc2b2797d67111479186121b340a03f077c069c106846c534b2bd2dfad",
+      "swift": "Aapki machine ka daam dhai laakh rupe hain.",
+      "whisper_tiny": "your machine ka dám dahi lak rupe hai.",
+      "expected_rupees": 250000
+    },
+    {
+      "wording": "idiomatic",
+      "name": "two-half-m1_male_natural",
+      "case": "two-half",
+      "language": "hindi_in",
+      "voice": "m1_male_natural",
+      "script": "आपकी मशीन का दाम ढाई लाख रुपये है।",
+      "duration_s": 2.425,
+      "full_sha256": "2c4dc963b893d9e629e93820303d5c0ef601d5084ce61283b24f0578f0b3b696",
+      "phone_sha256": "20b4ed12415e0ff2a575bb4e7f29e1983c47be83a7a550f92cbc81871425fd23",
+      "swift": "Aapki machine ka daam dhai laakh rupe hain.",
+      "whisper_tiny": "your machine's name is Dai Lakrupeh.",
+      "expected_rupees": 250000
+    },
+    {
+      "wording": "idiomatic",
+      "name": "two-half-m2_male_professional",
+      "case": "two-half",
+      "language": "hindi_in",
+      "voice": "m2_male_professional",
+      "script": "आपकी मशीन का दाम ढाई लाख रुपये है।",
+      "duration_s": 2.475,
+      "full_sha256": "d5dc4d914818e63f1e0f1b13d809ec26a7f004f15820b84e31a9f6406ef5b266",
+      "phone_sha256": "5912b852cbe70cedf37a44786e07b9f60559057488e55ed91f59849de2d74eb0",
+      "swift": "Aapki machine ka daam dhai laakh rupe hain.",
+      "whisper_tiny": "Your machine's name is Dhai Lakrupeh.",
+      "expected_rupees": 250000
+    },
+    {
+      "wording": "expanded",
+      "name": "one-half-f1_female_natural",
+      "case": "one-half",
+      "language": "hindi_in",
+      "voice": "f1_female_natural",
+      "script": "आपकी मशीन का दाम एक लाख पचास हज़ार रुपये है।",
+      "duration_s": 3.35,
+      "full_sha256": "a5b0d956d3868e06f67aaac430862f55fd9af02d3424a30891bec4497bff6ea7",
+      "phone_sha256": "3890660f0501280cbafdf6572e6011ae29d227abd3c5d1fd8183071247fafb98",
+      "swift": "Aapki machine ka daam ek laakh pachaas hazaar rupe hai.",
+      "whisper_tiny": "Your machine's name is 1.5-4-4 rupee.",
+      "expected_rupees": 150000
+    },
+    {
+      "wording": "expanded",
+      "name": "one-half-f2_female_professional",
+      "case": "one-half",
+      "language": "hindi_in",
+      "voice": "f2_female_professional",
+      "script": "आपकी मशीन का दाम एक लाख पचास हज़ार रुपये है।",
+      "duration_s": 3.275,
+      "full_sha256": "f2f7fcdbe7703e6db49a1f5140db473423982269cffee4ac2c311b873d094689",
+      "phone_sha256": "f447fb1884d396042d74117ca0a9a78923e649ddf49d553fb75568cb8ad611b8",
+      "swift": "Aapki machine ka daam ek laakh pachaas hazaar rupe hain.",
+      "whisper_tiny": "your machine ka daam 1 lakh 5-4 Hazaru peh hai.",
+      "expected_rupees": 150000
+    },
+    {
+      "wording": "expanded",
+      "name": "one-half-m1_male_natural",
+      "case": "one-half",
+      "language": "hindi_in",
+      "voice": "m1_male_natural",
+      "script": "आपकी मशीन का दाम एक लाख पचास हज़ार रुपये है।",
+      "duration_s": 3.125,
+      "full_sha256": "294bbb6cad6bd29cc6e0b10a2bda16c87f38c1748f39739cb3b216245d9b31ca",
+      "phone_sha256": "1cf2e6549c50dabff2d8277160c8a502dafb5db6ea2a65fad474d7f23c9855c9",
+      "swift": "Aapki machine ka daam ek laakh pachaas hazaar rupe hain.",
+      "whisper_tiny": "your your your your your your your your your your your your your",
+      "expected_rupees": 150000
+    },
+    {
+      "wording": "expanded",
+      "name": "one-half-m2_male_professional",
+      "case": "one-half",
+      "language": "hindi_in",
+      "voice": "m2_male_professional",
+      "script": "आपकी मशीन का दाम एक लाख पचास हज़ार रुपये है।",
+      "duration_s": 3.2,
+      "full_sha256": "b75f1de1491e781e9b12a281f9bee30a856b8c01c16f9cf50ce3059dbb08bb30",
+      "phone_sha256": "f65004fd97f80308eb92b430f3d78d6fbef15ad172edd362ce45ac3eb3e42b83",
+      "swift": "Aapki machine ka daam ek laakh pachaas hazaar rupe hain.",
+      "whisper_tiny": "your machine gadaam 1 lakh 560 rupees",
+      "expected_rupees": 150000
+    },
+    {
+      "wording": "expanded",
+      "name": "two-half-f1_female_natural",
+      "case": "two-half",
+      "language": "hindi_in",
+      "voice": "f1_female_natural",
+      "script": "आपकी मशीन का दाम दो लाख पचास हज़ार रुपये है।",
+      "duration_s": 3.35,
+      "full_sha256": "e1a30a2204753881ef9e0e7a97f0d6331ff4e06bc129b10d33748ade740ec80c",
+      "phone_sha256": "e30ceec4b5ad80bb6cd91cac80d1de50e231280bcd1e4f67bc7c820937ae1a03",
+      "swift": "Aapki machine ka daam do laakh pachaas hazaar rupe hai.",
+      "whisper_tiny": "Your machine's name, 2 lakh 5 lakh Hazar upe hai.",
+      "expected_rupees": 250000
+    },
+    {
+      "wording": "expanded",
+      "name": "two-half-f2_female_professional",
+      "case": "two-half",
+      "language": "hindi_in",
+      "voice": "f2_female_professional",
+      "script": "आपकी मशीन का दाम दो लाख पचास हज़ार रुपये है।",
+      "duration_s": 3.3,
+      "full_sha256": "c7ae1547b03d021d9c7247dc168000953d230cc6f00826f1e46713d1b61fc9a3",
+      "phone_sha256": "07a6724719e807296c17b5f6cdada957414e1e0e15fc976798bfd2d98f214f3b",
+      "swift": "Aapki machine ka daam do laakh pachaas hazaar rupe hain.",
+      "whisper_tiny": "Your machine's name, 2 lakh-500 rupee.",
+      "expected_rupees": 250000
+    },
+    {
+      "wording": "expanded",
+      "name": "two-half-m1_male_natural",
+      "case": "two-half",
+      "language": "hindi_in",
+      "voice": "m1_male_natural",
+      "script": "आपकी मशीन का दाम दो लाख पचास हज़ार रुपये है।",
+      "duration_s": 3.075,
+      "full_sha256": "1d5728156be505dad9e87be8833fab5dd0c59f851d4f6c9e3aac6eebab246ed4",
+      "phone_sha256": "7e37cb5d9cccf061e84b59bdbf757e3ca6dddf0ea1c6cd8e0c4340cea1607059",
+      "swift": "Aapki machine ka daam do laakh pachaas hazaar rupe hain.",
+      "whisper_tiny": "Your machine's name is 2500.",
+      "expected_rupees": 250000
+    },
+    {
+      "wording": "expanded",
+      "name": "two-half-m2_male_professional",
+      "case": "two-half",
+      "language": "hindi_in",
+      "voice": "m2_male_professional",
+      "script": "आपकी मशीन का दाम दो लाख पचास हज़ार रुपये है।",
+      "duration_s": 3.1,
+      "full_sha256": "e15544ae20e94a0ef8a40c35a9fdce7a75affc4b4464c8521d6c921e468e8096",
+      "phone_sha256": "f90bfdb80f78d3916411566c34a5392c8743e3c9fcdef44608b011ef3a3792a0",
+      "swift": "Aapki machine ka daam do laakh pachaas hazaar rupe hai.",
+      "whisper_tiny": "Your machine's name is 2500.",
+      "expected_rupees": 250000
+    }
+  ]
+}

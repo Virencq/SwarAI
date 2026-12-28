@@ -1,0 +1,221 @@
+{
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "source_commit": "19e7b225ff759496e416e90991bab51e9736987d",
+  "source": "isolated CPU execution of verified original Flash runner; no alias or preset in Studio added",
+  "phone_conversion": "300–3400 Hz, G.711 mu-law, decoded 8 kHz mono PCM",
+  "clips": [
+    {
+      "name": "anirban-hindi",
+      "language": "hindi_in",
+      "voice": "anirban",
+      "text": "नमस्ते। आपका ऑर्डर तैयार है। भेजने से पहले हम बैटरी की जाँच करेंगे।",
+      "phone_sha256": "6eecdf7faeeac080df1229fe97b1b626d43e51acf74c39d921670964f294ed1f",
+      "full_sha256": "99d6572fd15eea168c683f0604e146237518a1a5f8a6cf9d82e0e89a0840cffa",
+      "duration_s": 4.75,
+      "run_seconds": 3.893,
+      "swift": "Namaste, aapka order taiyaar hai. Bhejne se pahle ham battery ki jaanch karenge.",
+      "whisper_tiny": "Namaste, your order is ready. We will change the battery first.",
+      "pitch_proxy": {
+        "voiced_windows": 211,
+        "f0_p25_hz": 105.3,
+        "f0_median_hz": 135.6,
+        "f0_p75_hz": 177.8
+      }
+    },
+    {
+      "name": "anirban-indian-english",
+      "language": "english_in",
+      "voice": "anirban",
+      "text": "Hello. Your order is ready. We will check the battery before dispatch.",
+      "phone_sha256": "0c6ed3126203a02e2ec562cc11dd8cd4c775c914a9ae840633acdc3d6d5a409a",
+      "full_sha256": "416ac41c69a6eb3c969fa0a43a2e89f19e9977069a7575345a823d82924b4dc5",
+      "duration_s": 4.25,
+      "run_seconds": 2.385,
+      "swift": "Hello, your order is ready. We will check the battery before dispatch.",
+      "whisper_tiny": "Hello. Your order is ready. We will check the battery before dispatch.",
+      "pitch_proxy": {
+        "voiced_windows": 203,
+        "f0_p25_hz": 108.1,
+        "f0_median_hz": 131.1,
+        "f0_p75_hz": 165.0
+      }
+    },
+    {
+      "name": "anirban-hinglish",
+      "language": "hinglish_in",
+      "voice": "anirban",
+      "text": "नमस्ते। आपका order ready है। Dispatch से पहले हम battery check करेंगे।",
+      "phone_sha256": "3358168af602c4c6fae351257a56bb0b3425d89b4b3c6d78d40b6a3ab6aaafd4",
+      "full_sha256": "37d8f33f817d0e6c8955a6ac96a2288fdcf6ff12267e800e91c5f9f04bf8cb31",
+      "duration_s": 4.4,
+      "run_seconds": 2.897,
+      "swift": "Namaste, aapka order ready hai. This path se pahle ham battery check karenge.",
+      "whisper_tiny": "Namaste, your order ready is ready. Dispatch in the first batch, we will battery check.",
+      "pitch_proxy": {
+        "voiced_windows": 174,
+        "f0_p25_hz": 111.5,
+        "f0_median_hz": 129.0,
+        "f0_p75_hz": 173.9
+      }
+    },
+    {
+      "name": "nakul-hindi",
+      "language": "hindi_in",
+      "voice": "nakul",
+      "text": "नमस्ते। आपका ऑर्डर तैयार है। भेजने से पहले हम बैटरी की जाँच करेंगे।",
+      "phone_sha256": "6d2463ce2473b6d38060f82c95db2e1db0d8b55324841a4f1c913e3e8cd87067",
+      "full_sha256": "08291a57ce4be28f3aa7cf74cc2d48f21533512206b5b71d58e53570af416cd1",
+      "duration_s": 4.825,
+      "run_seconds": 2.92,
+      "swift": "Namaste, aapka order taiyaar hai. Bhejne se pahle ham battery ki jaanch karenge.",
+      "whisper_tiny": "Namaste, your order is ready, we will be going to battle with Vejna.",
+      "pitch_proxy": {
+        "voiced_windows": 254,
+        "f0_p25_hz": 108.5,
+        "f0_median_hz": 135.6,
+        "f0_p75_hz": 173.9
+      }
+    },
+    {
+      "name": "nakul-indian-english",
+      "language": "english_in",
+      "voice": "nakul",
+      "text": "Hello. Your order is ready. We will check the battery before dispatch.",
+      "phone_sha256": "e7f3f20a7b28e1183e1041594c8c6094e170ee5e577202e021c2aefd1036bae0",
+      "full_sha256": "4e7a0e4f6e9e9fb54d27281062a84af0d1fb5beaea1ef13bcf9cf1faa4218bf2",
+      "duration_s": 4.175,
+      "run_seconds": 1.847,
+      "swift": "Hello, your order is ready. We will check the battery before this batch.",
+      "whisper_tiny": "Hello, your order is ready, we will check the battery before dispatch.",
+      "pitch_proxy": {
+        "voiced_windows": 242,
+        "f0_p25_hz": 115.9,
+        "f0_median_hz": 142.9,
+        "f0_p75_hz": 177.8
+      }
+    },
+    {
+      "name": "nakul-hinglish",
+      "language": "hinglish_in",
+      "voice": "nakul",
+      "text": "नमस्ते। आपका order ready है। Dispatch से पहले हम battery check करेंगे।",
+      "phone_sha256": "b18963ab92d9cb827a107841c7c102a40f7f42161bf384b626b1dbf2ce8d50f8",
+      "full_sha256": "1ca25d6ba77795dcad712e0325cf2c4cfb73328a87b974729e77cbb6024f4cff",
+      "duration_s": 4.625,
+      "run_seconds": 2.351,
+      "swift": "Namaste, aapka order ready hai. Das path se pahle ham battery check karenge.",
+      "whisper_tiny": "Namaste, your order is ready, let us back to the next batch.",
+      "pitch_proxy": {
+        "voiced_windows": 242,
+        "f0_p25_hz": 119.9,
+        "f0_median_hz": 137.9,
+        "f0_p75_hz": 173.9
+      }
+    },
+    {
+      "name": "vasant-hindi",
+      "language": "hindi_in",
+      "voice": "vasant",
+      "text": "नमस्ते। आपका ऑर्डर तैयार है। भेजने से पहले हम बैटरी की जाँच करेंगे।",
+      "phone_sha256": "93dfd0624e39c02ed74bb7027c8988db4314f9693020b98fff73df453749a919",
+      "full_sha256": "f2e53964e4dcdf50621554a0d04db200cca15cbe93906afa5d5c2318c81faa0f",
+      "duration_s": 4.775,
+      "run_seconds": 2.731,
+      "swift": "Namaste, aapka order taiyaar hai. Bhejne se pahle ham battery ki jaanch karenge.",
+      "whisper_tiny": "Namaste, your order is ready. We will change the battery of Vejna.",
+      "pitch_proxy": {
+        "voiced_windows": 238,
+        "f0_p25_hz": 111.1,
+        "f0_median_hz": 131.1,
+        "f0_p75_hz": 173.9
+      }
+    },
+    {
+      "name": "vasant-indian-english",
+      "language": "english_in",
+      "voice": "vasant",
+      "text": "Hello. Your order is ready. We will check the battery before dispatch.",
+      "phone_sha256": "c96c48d927abf0f54a6cd3709da1c2b8e9e3bc98922f9e11babcf2d56333146f",
+      "full_sha256": "e9cc082d00695ea910e82a5b671a79212368cf228e6e5d049bd305f7bd2805bd",
+      "duration_s": 4.0,
+      "run_seconds": 2.545,
+      "swift": "Hello, your order is ready. We will check the battery before this batch.",
+      "whisper_tiny": "Hello. Your order is ready. We will check the battery before dispatch.",
+      "pitch_proxy": {
+        "voiced_windows": 214,
+        "f0_p25_hz": 108.1,
+        "f0_median_hz": 133.3,
+        "f0_p75_hz": 170.2
+      }
+    },
+    {
+      "name": "vasant-hinglish",
+      "language": "hinglish_in",
+      "voice": "vasant",
+      "text": "नमस्ते। आपका order ready है। Dispatch से पहले हम battery check करेंगे।",
+      "phone_sha256": "2abfb229f08adff9acf57b9be64bc9b3382598b455c8d583df924bc74fad7b6c",
+      "full_sha256": "1c5dd001b0810d0c6e2bdd1294a635366781beefd03ed065b523b7ed714627e6",
+      "duration_s": 4.55,
+      "run_seconds": 3.314,
+      "swift": "Namaste, aapka order ready hai, despite se pahle ham battery check karenge.",
+      "whisper_tiny": "Namaste, your order ready is ready. Dispatch us, we will be back.",
+      "pitch_proxy": {
+        "voiced_windows": 214,
+        "f0_p25_hz": 114.3,
+        "f0_median_hz": 133.3,
+        "f0_p75_hz": 177.8
+      }
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "threads": 2,
+  "seed": 101,
+  "assessment": {
+    "scope": "Three male presets in the same pinned Flash package, reading the same fictional script once per language. Vasant was evaluated only in a private direct-run comparison and is not a new public slot.",
+    "pitch_method": "Unmodified source WAVs resampled to 8 kHz. Normalized autocorrelation in 50 ms frames with 10 ms hop; RMS and periodicity gates; earliest near-maximum local lag peak in 22–115 sample range. It is an approximate pitch proxy, not a measure of speaker identity.",
+    "pitch_result": "Vasant medians 131–133 Hz overlap Anirban (129–136) and Nakul (136–143); interquartile ranges overlap in each mode. Timbre and actual listener distinction were not measured.",
+    "full_instruction_both_decoders": {
+      "anirban": [
+        "indian-english"
+      ],
+      "nakul": [],
+      "vasant": []
+    },
+    "speech_limit": "For Vasant, Swift retained the Hindi instruction but changed dispatch in Indian English and Hinglish. Tiny changed the Hindi battery action and failed to retain the full Hinglish instruction.",
+    "human_listeners_in_this_experiment": 0,
+    "decision": "Do not replace either slot with Vasant from this evidence. Keep four existing preview labels and production roster open; pitch shifting is not proof of a distinct speaker."
+  }
+}

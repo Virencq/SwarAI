@@ -1,0 +1,331 @@
+{
+  "clips": [
+    {
+      "name": "short-english-ahana",
+      "case": "short-english",
+      "voice": "Ahana",
+      "language": "english_in",
+      "text": "Please dial extension 0068.",
+      "expected_digits": "0068",
+      "wav_sha256": "50eff193c679cda0f63cca3075f55423d9f40515fab639012dd7b20267aa561f",
+      "phone_sha256": "631d1fdb905e53fd7763f01a4dbc95cfd8b8cfddc0b6e77215bad7bf88a73d30",
+      "audio_seconds": 4.1,
+      "swift": "Please dial extension 0068.",
+      "whisper_tiny": "Please dial extension 0, 0, 6, 8.",
+      "exact_readback": {
+        "swift": true,
+        "whisper_tiny": true
+      },
+      "score_note": "Both zeros and both final digits are explicit in each transcript."
+    },
+    {
+      "name": "short-english-nakul",
+      "case": "short-english",
+      "voice": "Nakul",
+      "language": "english_in",
+      "text": "Please dial extension 0068.",
+      "expected_digits": "0068",
+      "wav_sha256": "0e2a359de0b786d24580f4f12039fed556f0b4ad8cd37751f185aa0fcc4b15dc",
+      "phone_sha256": "bee088953934ab5ec8dd128833c82c3597e7070edd9cee870961dd9048a94640",
+      "audio_seconds": 3.725,
+      "swift": "Please dial extension 0068.",
+      "whisper_tiny": "Please dial extension 0, 0, 6, 8.",
+      "exact_readback": {
+        "swift": true,
+        "whisper_tiny": true
+      },
+      "score_note": "Both zeros and both final digits are explicit in each transcript."
+    },
+    {
+      "name": "words-english-ahana",
+      "case": "words-english",
+      "voice": "Ahana",
+      "language": "english_in",
+      "text": "Please dial extension zero zero six eight.",
+      "expected_digits": "0068",
+      "wav_sha256": "a37104c3cd67319cc6264804967fbeb7b24188efe89023462a572bd227552a8f",
+      "phone_sha256": "b2fe89ae759821da74b723d0a4e67067e8b4e78b08313c5456fe5cc53f2c734e",
+      "audio_seconds": 2.95,
+      "swift": "Please dial extension 0068.",
+      "whisper_tiny": "Please dial extension 0, 0, 6, 8.",
+      "exact_readback": {
+        "swift": true,
+        "whisper_tiny": true
+      },
+      "score_note": "Both zeros and both final digits are explicit in each transcript."
+    },
+    {
+      "name": "words-english-nakul",
+      "case": "words-english",
+      "voice": "Nakul",
+      "language": "english_in",
+      "text": "Please dial extension zero zero six eight.",
+      "expected_digits": "0068",
+      "wav_sha256": "b1342552059c47586835c8353bc9f4ac8b97d28469e42260be8e5faca52abb73",
+      "phone_sha256": "078493c3f89cd8dd7cd709415051814843514f7faf14d135e12a32f3f22199c3",
+      "audio_seconds": 2.95,
+      "swift": "Please dial extension 0068.",
+      "whisper_tiny": "Please dial extension 0 0 6 8.",
+      "exact_readback": {
+        "swift": true,
+        "whisper_tiny": true
+      },
+      "score_note": "Both zeros and both final digits are explicit in each transcript."
+    },
+    {
+      "name": "short-mixed-ahana",
+      "case": "short-mixed",
+      "voice": "Ahana",
+      "language": "hinglish_in",
+      "text": "कृपया extension 0068 डालें।",
+      "expected_digits": "0068",
+      "wav_sha256": "915dbfd19fa03d72197ef09463ad90b299dca323164b95338e797ea9b71f7b65",
+      "phone_sha256": "782c104234065600f67ae05b93481988ecf8439352b79ff9ca0da91d6bff3ed1",
+      "audio_seconds": 4.3,
+      "swift": "Krpaya extension shoony shoony chhah aath daalen.",
+      "whisper_tiny": "Kripya Extension, Shunya, Shunya, Chhe, Atdali.",
+      "exact_readback": {
+        "swift": true,
+        "whisper_tiny": false
+      },
+      "score_note": "Final eight is fused with the next word, not clear."
+    },
+    {
+      "name": "short-mixed-nakul",
+      "case": "short-mixed",
+      "voice": "Nakul",
+      "language": "hinglish_in",
+      "text": "कृपया extension 0068 डालें।",
+      "expected_digits": "0068",
+      "wav_sha256": "f2242456420252e5566cfd207fba46c1dc9b2dc4b35121419218c672df76bc80",
+      "phone_sha256": "2f27390625a8b2ecbb35b8e443bac9979889a9f5eb0096667842b44367e0e3df",
+      "audio_seconds": 4.3,
+      "swift": "Krpaya extension shoony shoony chhah aath daalen.",
+      "whisper_tiny": "Gripya extension, shunya, shunya, chae, art dalai.",
+      "exact_readback": {
+        "swift": true,
+        "whisper_tiny": false
+      },
+      "score_note": "Final digit appears as art."
+    },
+    {
+      "name": "words-mixed-ahana",
+      "case": "words-mixed",
+      "voice": "Ahana",
+      "language": "hinglish_in",
+      "text": "कृपया extension शून्य शून्य छह आठ डालें।",
+      "expected_digits": "0068",
+      "wav_sha256": "b430e002a480da1e5918d3e58cfaba0bca95deb6c831493963bb99e57b4f11d9",
+      "phone_sha256": "c3defe36de4f15e9e23c0e91dd47f60dd1bbb78f451bb47c290b3fef0606ec48",
+      "audio_seconds": 3.325,
+      "swift": "Krpaya extension shoony shoony chhah aath daalen.",
+      "whisper_tiny": "Kripya extension shunya shunya chhe at dali.",
+      "exact_readback": {
+        "swift": true,
+        "whisper_tiny": false
+      },
+      "score_note": "Final digit appears as at."
+    },
+    {
+      "name": "words-mixed-nakul",
+      "case": "words-mixed",
+      "voice": "Nakul",
+      "language": "hinglish_in",
+      "text": "कृपया extension शून्य शून्य छह आठ डालें।",
+      "expected_digits": "0068",
+      "wav_sha256": "701caa791cefbe62d0da33a1d4306a1ef421328ad84e71f05a7970c1232c1b07",
+      "phone_sha256": "1d1111a8b489b8d087226c3d72c3465affba730f51ba34bdc17e9f7e2b8d30f1",
+      "audio_seconds": 3.1,
+      "swift": "Krpaya extension shoony shoony chhah aath daale.",
+      "whisper_tiny": "Kripeya extension shunni shunni chhe at dali.",
+      "exact_readback": {
+        "swift": true,
+        "whisper_tiny": false
+      },
+      "score_note": "Zero words and final digit are unclear."
+    },
+    {
+      "name": "words-mixed-en-ahana",
+      "case": "words-mixed-en",
+      "voice": "Ahana",
+      "language": "hinglish_in",
+      "text": "कृपया extension zero zero six eight डालें।",
+      "expected_digits": "0068",
+      "wav_sha256": "68c2ce39e9991a5ab9fdb5cf6132939a9a8abeeb89581b9e4f1d6164bb288812",
+      "phone_sha256": "e65bf20fa6a3b9ba945fec15f7035987b0cb772647c94fb52c3c7e9130807a84",
+      "audio_seconds": 3.3,
+      "swift": "Krpaya extension 0068 daalen.",
+      "whisper_tiny": "Kripia extension VO068 Dalai",
+      "exact_readback": {
+        "swift": true,
+        "whisper_tiny": false
+      },
+      "score_note": "Result includes V and fails exact digits."
+    },
+    {
+      "name": "words-mixed-en-nakul",
+      "case": "words-mixed-en",
+      "voice": "Nakul",
+      "language": "hinglish_in",
+      "text": "कृपया extension zero zero six eight डालें।",
+      "expected_digits": "0068",
+      "wav_sha256": "d4c8fe0bf091bcac7af742db1f6a3b80a001001a4ec46cc039b6dacc43ffc1b5",
+      "phone_sha256": "39ead65a867c357946427d3ea114c6a2e1a8f89a3a747b231881f7e0c94d6093",
+      "audio_seconds": 2.95,
+      "swift": "Krpaya extension 0068 daale.",
+      "whisper_tiny": "Kripia extension 006A Dalai.",
+      "exact_readback": {
+        "swift": true,
+        "whisper_tiny": false
+      },
+      "score_note": "Final digit appears as A."
+    },
+    {
+      "name": "compact-reserved-ahana",
+      "case": "compact-reserved",
+      "voice": "Ahana",
+      "language": "english_in",
+      "text": "Call back at +1 202 555 0106.",
+      "expected_digits": "12025550106",
+      "wav_sha256": "b3e35fa8182c86962165809cac0ec6b67766e4111612cc32aa33b94e8b4a7674",
+      "phone_sha256": "8f024ffdb5fc326f2cbe8eff5e3ee403ae64a39331369e356816124fb7cfc187",
+      "audio_seconds": 7.95,
+      "swift": "Callback at plus 1 02255 05 0 1 0 6.",
+      "whisper_tiny": "call back at plus 1, 2, 0, 2, 5, 5, 5, 0, 1, 0, 6.",
+      "exact_readback": {
+        "swift": false,
+        "whisper_tiny": true
+      },
+      "score_note": "Swift retained plus but changed the sequence to 102255050106."
+    },
+    {
+      "name": "compact-reserved-nakul",
+      "case": "compact-reserved",
+      "voice": "Nakul",
+      "language": "english_in",
+      "text": "Call back at +1 202 555 0106.",
+      "expected_digits": "12025550106",
+      "wav_sha256": "8f996972e3a50c868763e0f29205df821f701488eebfd5d120d09ed7ea28cdc7",
+      "phone_sha256": "8333296563f56388f73cb614488242fc7b7a5b51ee00703fafded3495d906257",
+      "audio_seconds": 7.85,
+      "swift": "Callback at plus 1 02255 05 0 1 0 6.",
+      "whisper_tiny": "call back at plus 1, 2, 0, 2, 5, 5, 0, 1, 0, 6.",
+      "exact_readback": {
+        "swift": false,
+        "whisper_tiny": false
+      },
+      "score_note": "Swift changed the digit sequence; Tiny omitted one repeated five. The earlier Tiny score was corrected; the transcript and hashes are unchanged."
+    }
+  ],
+  "frontend": [
+    {
+      "case": "short-english",
+      "text": "Please dial extension 0068.",
+      "mode": "en",
+      "normalized": "Please dial extension zero, zero, six, eight.",
+      "phonemes": "plˈiz dˈIᵊl ɪkstˈɛnʃᵊn zˈɪɹO, zˈɪɹO, sˈɪks, ˈAt."
+    },
+    {
+      "case": "words-english",
+      "text": "Please dial extension zero zero six eight.",
+      "mode": "en",
+      "normalized": "Please dial extension zero zero six eight.",
+      "phonemes": "plˈiz dˈIᵊl ɪkstˈɛnʃᵊn zˈɪɹO zˈɪɹO sˈɪks ˈAt."
+    },
+    {
+      "case": "short-mixed",
+      "text": "कृपया extension 0068 डालें।",
+      "mode": "hi",
+      "normalized": "कृपया extension शून्य, शून्य, छह, आठ डालें।",
+      "phonemes": "kɾˈɪpjˌaː ɪkstˈɛnʃᵊn ʃˈuːnjə, ʃˈuːnjə, cʰˈʌh, ˈaːʈʰ ɖˈaːlẽː."
+    },
+    {
+      "case": "words-mixed",
+      "text": "कृपया extension शून्य शून्य छह आठ डालें।",
+      "mode": "hi",
+      "normalized": "कृपया extension शून्य शून्य छह आठ डालें।",
+      "phonemes": "kɾˈɪpjˌaː ɪkstˈɛnʃᵊn ʃˈuːnjə ʃˈuːnjə cʰˈʌh ˈaːʈʰ ɖˈaːlẽː."
+    },
+    {
+      "case": "words-mixed-en",
+      "text": "कृपया extension zero zero six eight डालें।",
+      "mode": "hi",
+      "normalized": "कृपया extension zero zero six eight डालें।",
+      "phonemes": "kɾˈɪpjˌaː ɪkstˈɛnʃᵊn zˈɪɹO zˈɪɹO sˈɪks ˈAt ɖˈaːlẽː."
+    },
+    {
+      "case": "short-hindi",
+      "text": "कृपया एक्सटेंशन ००६८ डालें।",
+      "mode": "hi",
+      "normalized": "कृपया एक्सटेंशन शून्य, शून्य, छह, आठ डालें।",
+      "phonemes": "kɾˈɪpjˌaː ˈeːksəʈˌẽːʃən ʃˈuːnjə, ʃˈuːnjə, cʰˈʌh, ˈaːʈʰ ɖˈaːlẽː."
+    },
+    {
+      "case": "control-english",
+      "text": "Please dial extension 68.",
+      "mode": "en",
+      "normalized": "Please dial extension sixty eight.",
+      "phonemes": "plˈiz dˈIᵊl ɪkstˈɛnʃᵊn sˈɪksti ˈAt."
+    },
+    {
+      "case": "control-mixed",
+      "text": "कृपया extension 68 डालें।",
+      "mode": "hi",
+      "normalized": "कृपया extension अडसठ डालें।",
+      "phonemes": "kɾˈɪpjˌaː ɪkstˈɛnʃᵊn ˈʌɖəsˌəʈʰ ɖˈaːlẽː."
+    },
+    {
+      "case": "compact-reserved",
+      "text": "Call back at +1 202 555 0106.",
+      "mode": "en",
+      "normalized": "Call back at plus one, two, zero, two, five, five, five, zero, one, zero, six.",
+      "phonemes": "kˈɔl bˈæk æt plˈʌs wˈʌn, tˈu, zˈɪɹO, tˈu, fˈIv, fˈIv, fˈIv, zˈɪɹO, wˈʌn, zˈɪɹO, sˈɪks."
+    },
+    {
+      "case": "word-reserved",
+      "text": "Call back at one two zero two five five five zero one zero six.",
+      "mode": "en",
+      "normalized": "Call back at one two zero two five five five zero one zero six.",
+      "phonemes": "kˈɔl bˈæk æt wˈʌn tˈu zˈɪɹO tˈu fˈIv fˈIv fˈIv zˈɪɹO wˈʌn zˈɪɹO sˈɪks."
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "exact_score_policy": "Manual strict exact digit order; no restoring omitted or corrupted digits. Accept decimal digit tokens or clearly recognizable digit words. Require the spoken plus and all eleven digits for the callback row.",
+  "evidence_scope": "Offline synthetic prompts and machine readback; no human, carrier call, production selection or rewrite."
+}

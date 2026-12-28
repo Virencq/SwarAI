@@ -1,0 +1,155 @@
+{
+  "source_commit": "b9fb694fffedaf8ece5cea74119a8d63e5c11258",
+  "phone_conversion": "300–3400 Hz, G.711 mu-law, decoded 8 kHz mono PCM",
+  "clips": [
+    {
+      "name": "ahana-ascii_minus",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "text": "Storage temperature -5 °C है।",
+      "variant": "ascii_minus",
+      "expected_negativity": true,
+      "phone_sha256": "df57283b61a10f1a2ef941b1adbc13a8d8683e781ec07fb7730d4b9a3a5b5041",
+      "full_sha256": "976506eec82a4bcb6b89f988d3f50ef73ee6e6ec6cedc07a4cf2858b30b328be",
+      "duration_s": 3.25,
+      "swift": "Storage temperature minus paanch degree Celsius hai.",
+      "whisper_tiny": "Storage temperature minus 5 degree Celsius."
+    },
+    {
+      "name": "ahana-unicode_minus",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "text": "Storage temperature −5 °C है।",
+      "variant": "unicode_minus",
+      "expected_negativity": true,
+      "phone_sha256": "df57283b61a10f1a2ef941b1adbc13a8d8683e781ec07fb7730d4b9a3a5b5041",
+      "full_sha256": "976506eec82a4bcb6b89f988d3f50ef73ee6e6ec6cedc07a4cf2858b30b328be",
+      "duration_s": 3.25,
+      "swift": "Storage temperature minus paanch degree Celsius hai.",
+      "whisper_tiny": "Storage temperature minus 5 degree Celsius."
+    },
+    {
+      "name": "ahana-spoken_minus",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "text": "Storage temperature minus five degrees Celsius है।",
+      "variant": "spoken_minus",
+      "expected_negativity": true,
+      "phone_sha256": "61cd41bb9e8f93478b83a4fc0e47d510f71a573a047877293271c8f85f01b759",
+      "full_sha256": "3ab985a824e8e84050abdab734d304e2bc3fb81384cef1eb0dc5301d00661903",
+      "duration_s": 3.2,
+      "swift": "Storage temperature minus 5 degree Celsius hai.",
+      "whisper_tiny": "Storage temperature minus 5 degrees Celsius."
+    },
+    {
+      "name": "ahana-positive",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "text": "Storage temperature 5 °C है।",
+      "variant": "positive",
+      "expected_negativity": false,
+      "phone_sha256": "cefdbe16095821ecc6525119499927acf97859633fe1c3452af85c98cf6f0db0",
+      "full_sha256": "1cad710ceddac9074242344446ff575498138960971bf6fe69b530c7a1cb0680",
+      "duration_s": 2.75,
+      "swift": "Storage temperature paanch degree celsius hai.",
+      "whisper_tiny": "Storage temperature 5 degree sales here."
+    },
+    {
+      "name": "nakul-ascii_minus",
+      "language": "hinglish_in",
+      "voice": "m2_male_professional",
+      "text": "Storage temperature -5 °C है।",
+      "variant": "ascii_minus",
+      "expected_negativity": true,
+      "phone_sha256": "387b575c69ad1eaacf1e93522819de683163b5addec90f6c227cadfe755a3640",
+      "full_sha256": "fcbdfddf5e5c78086979fc919cb3501514a7b9813d4a6b624ffb93529aff978b",
+      "duration_s": 3.1,
+      "swift": "Storage temperature minus paanch degree Celsius hai.",
+      "whisper_tiny": "Storage temperature minus 5 degree Celsius."
+    },
+    {
+      "name": "nakul-unicode_minus",
+      "language": "hinglish_in",
+      "voice": "m2_male_professional",
+      "text": "Storage temperature −5 °C है।",
+      "variant": "unicode_minus",
+      "expected_negativity": true,
+      "phone_sha256": "387b575c69ad1eaacf1e93522819de683163b5addec90f6c227cadfe755a3640",
+      "full_sha256": "fcbdfddf5e5c78086979fc919cb3501514a7b9813d4a6b624ffb93529aff978b",
+      "duration_s": 3.1,
+      "swift": "Storage temperature minus paanch degree Celsius hai.",
+      "whisper_tiny": "Storage temperature minus 5 degree Celsius."
+    },
+    {
+      "name": "nakul-spoken_minus",
+      "language": "hinglish_in",
+      "voice": "m2_male_professional",
+      "text": "Storage temperature minus five degrees Celsius है।",
+      "variant": "spoken_minus",
+      "expected_negativity": true,
+      "phone_sha256": "ffb59c785ec99688f8b2f5df72cbb08ba4baf4fa53ecb05b470110965c875a67",
+      "full_sha256": "453dc6cd4f41c60a57d190d9ff36b62cf1203552bc478a3162677234c82ad021",
+      "duration_s": 3.125,
+      "swift": "Storage temperature minus 5 degrees Celsius hai.",
+      "whisper_tiny": "Storage temperature minus 5 degrees Celsius."
+    },
+    {
+      "name": "nakul-positive",
+      "language": "hinglish_in",
+      "voice": "m2_male_professional",
+      "text": "Storage temperature 5 °C है।",
+      "variant": "positive",
+      "expected_negativity": false,
+      "phone_sha256": "bcbe838f94245ab611c6411e4cadd21ae56d2587e2e03c1742efef40d3f44f50",
+      "full_sha256": "786878088b43b678480b90d441063a86e0adacc92bec84eb37279f19ca841d13",
+      "duration_s": 2.6,
+      "swift": "Storage temperature paanch degree Celsius hai.",
+      "whisper_tiny": "Storage Temperature 5°C is here"
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "assessment": {
+    "scope": "Two candidate voices (Ahana and Nakul), one synthetic mixed-script temperature line. No equipment recommendation or sample from a real customer.",
+    "negative_polarity": "Both offline readers detected minus and the magnitude on all six negative clips and did not add a minus to either positive control.",
+    "unit_limit": "Whisper Tiny misread the unit on Ahana's compact positive control as 'sales here'. One reader's words do not prove the voice pronounced the unit incorrectly.",
+    "human_listeners": 0,
+    "decision": "No blanket guard or automatic rewrite for signed measurements. Only the existing millimeter guard is supported by its separate evidence. Native listen-back and factory test remain required.",
+    "minus_glyphs": "ASCII hyphen-minus and Unicode minus produced byte-identical original and phone-band WAVs within each of the two voices."
+  }
+}

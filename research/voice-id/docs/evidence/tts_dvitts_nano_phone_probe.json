@@ -1,0 +1,204 @@
+{
+  "model": "prakharkhatri/dvitts-nano",
+  "revision": "64d8dc359770a59ec46cbc1a1d2e19390119330f",
+  "mode": "CPU ONNX, x86 fp32 decoder and watermark, VAD on, forced hi, seed 0, low_mem=all",
+  "onnxruntime": "1.23.2",
+  "tokenizers": "0.22.2",
+  "numpy": "2.3.5",
+  "inference_asset_bytes": 343325719,
+  "assets": {
+    "LICENSE": {
+      "bytes": 11356,
+      "git_blob_sha1": "f49a4e16e68b128803cc2dcea614603632b04eac"
+    },
+    "THIRD_PARTY_LICENSES": {
+      "bytes": 4197,
+      "git_blob_sha1": "5db7ee84c3925a861edb2698eb6afd28676316e7"
+    },
+    "config.json": {
+      "bytes": 1269,
+      "git_blob_sha1": "c4b807eb73facd03e315c445e665c9a4c40ad1e0"
+    },
+    "consts.npz": {
+      "bytes": 1266,
+      "sha256": "c7ac685aa7cb9fba667fb565fc884571cf61a9b819700afa511e5ef0816c2965"
+    },
+    "dec_lite_fp32.onnx": {
+      "bytes": 86393003,
+      "sha256": "692966043f33737174e60e6b57a316fd520c4a27cddd48c8ee8d6064f0ec5040"
+    },
+    "dvitts_onnx.py": {
+      "bytes": 31930,
+      "git_blob_sha1": "71776f5cf344441e658a947bfe5d2e2a4de6a0c3"
+    },
+    "frontend.py": {
+      "bytes": 16109,
+      "git_blob_sha1": "40a56b1029c0c3d01facfaa640cdaa6a1c1f8d37"
+    },
+    "frontend_numwords.json": {
+      "bytes": 438355,
+      "git_blob_sha1": "ba6c39fd4c7cbfcc4f5f3d08665b2c9dd9177387"
+    },
+    "mf_q4_a4.onnx": {
+      "bytes": 74188070,
+      "sha256": "f1d56ec12a89c1b13229e1befe0ac5b873dac7bcd95a0a82f44884f94e10edf9"
+    },
+    "s1_q8e4.onnx": {
+      "bytes": 106655815,
+      "sha256": "a43cb00ec8461214f557d9b2372c43a373dba1137137d90da587674a2791d561"
+    },
+    "silero_vad.onnx": {
+      "bytes": 2327524,
+      "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3"
+    },
+    "text_map.json": {
+      "bytes": 3761939,
+      "git_blob_sha1": "e7cc71a2acdc72ba71d1805967523072b445f2f7"
+    },
+    "tokenizer.json": {
+      "bytes": 10573953,
+      "sha256": "caa0dadcb8c40c79a3244aaf290492e298a49c5c25e0db16cad12f2f8ff639c5"
+    },
+    "voices/ananya.npz": {
+      "bytes": 11572,
+      "sha256": "6a13ace69236c8ca98b94751e70e3d8c252c1891f2ba22f8f2d50cb5fec160dc"
+    },
+    "voices/index.json": {
+      "bytes": 7408,
+      "git_blob_sha1": "59d086a2bfdd488ab02c3b25b38bbdd2cc213826"
+    },
+    "wm_fp32.onnx": {
+      "bytes": 58901953,
+      "sha256": "995e90167e92bf94e9c70a0d9a9aa0dc9d5dd5f9eaf60e3c3e175f1f10ee4388"
+    }
+  },
+  "run": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "machine": "x86_64",
+    "threads": 2,
+    "load_s": 1.2830557430000056,
+    "rss_kib": 832668,
+    "voice": "ananya",
+    "rows": [
+      {
+        "id": "packing-negative-joined",
+        "text": "पहले packing list देख लीजिए, spare kit अभी मत भेजिए।",
+        "wall_s": 2.1784734910000054,
+        "audio_s": 3.34,
+        "n_ids": 86,
+        "eos": true,
+        "sha256": {
+          "packing-negative-joined.wav": "c084e1603a5e5f6b87485b3379cd7ce36888a06cce75fc86bede541eb88c4d8d",
+          "packing-negative-joined-g711.wav": "4ca88d9d2280c4373c7ba65990f0d487398f93967d5d3b1f806d9bcf5772fc03"
+        }
+      },
+      {
+        "id": "packing-positive-joined",
+        "text": "पहले packing list देख लीजिए, spare kit अभी भेजिए।",
+        "wall_s": 2.2582611709999867,
+        "audio_s": 2.82,
+        "n_ids": 78,
+        "eos": true,
+        "sha256": {
+          "packing-positive-joined.wav": "33e05847b94c6c177c14e3459c4d1beabf152c83ea5381ba270db5164ec703a7",
+          "packing-positive-joined-g711.wav": "d0fcf57894f1ef14469e8bd62f493abe95bb20c3a3e201f2b3876d7e4588a97e"
+        }
+      },
+      {
+        "id": "pickup-negative-joined",
+        "text": "पहले return label जाँच लीजिए, pickup अभी मत बुक कीजिए।",
+        "wall_s": 2.5329553390000115,
+        "audio_s": 3.36,
+        "n_ids": 94,
+        "eos": true,
+        "sha256": {
+          "pickup-negative-joined.wav": "3949dd0384a8beb3e5cf482628fe462b420f0a75e2c4d9902b8fafe61c8047e2",
+          "pickup-negative-joined-g711.wav": "5769dd05cb41417d3128bdb8c7ccfe9db7b3469bd1b733d029d094f1f8f5fdf6"
+        }
+      },
+      {
+        "id": "pickup-positive-joined",
+        "text": "पहले return label जाँच लीजिए, pickup अभी बुक कीजिए।",
+        "wall_s": 2.5067017689999886,
+        "audio_s": 3.58,
+        "n_ids": 92,
+        "eos": true,
+        "sha256": {
+          "pickup-positive-joined.wav": "592aaffd87f2f479769a5fbbbd9fd8991222bd0b06e9a12aa35c137e7004c102",
+          "pickup-positive-joined-g711.wav": "ce6e5b1d1d373d77dedb974de7eb675e6a6eb9546b3ef155f4e93f144f327d49"
+        }
+      }
+    ]
+  },
+  "repeat_hashes_match": 8,
+  "readback": {
+    "packing-negative-joined-g711.wav": {
+      "hi": {
+        "language": "hi",
+        "text": "पहली पहली देख लिएजे आभी मत फेजी"
+      },
+      "sha256": "4ca88d9d2280c4373c7ba65990f0d487398f93967d5d3b1f806d9bcf5772fc03"
+    },
+    "packing-negative-joined.wav": {
+      "hi": {
+        "language": "hi",
+        "text": "पहली पहली दिक लिएजे अभी मत भेजी"
+      },
+      "sha256": "c084e1603a5e5f6b87485b3379cd7ce36888a06cce75fc86bede541eb88c4d8d"
+    },
+    "packing-positive-joined-g711.wav": {
+      "hi": {
+        "language": "hi",
+        "text": "बहुली परी भीख लीजे अभी भीजे"
+      },
+      "sha256": "d0fcf57894f1ef14469e8bd62f493abe95bb20c3a3e201f2b3876d7e4588a97e"
+    },
+    "packing-positive-joined.wav": {
+      "hi": {
+        "language": "hi",
+        "text": "बहली परी देख लिजे, अभी भेजे"
+      },
+      "sha256": "33e05847b94c6c177c14e3459c4d1beabf152c83ea5381ba270db5164ec703a7"
+    },
+    "pickup-negative-joined-g711.wav": {
+      "hi": {
+        "language": "hi",
+        "text": "पहले जाच लेजी, पाहा भी मत बुक कीजे"
+      },
+      "sha256": "5769dd05cb41417d3128bdb8c7ccfe9db7b3469bd1b733d029d094f1f8f5fdf6"
+    },
+    "pickup-negative-joined.wav": {
+      "hi": {
+        "language": "hi",
+        "text": "पहले जाच लीजी पाहभे मत बुक कीजे"
+      },
+      "sha256": "3949dd0384a8beb3e5cf482628fe462b420f0a75e2c4d9902b8fafe61c8047e2"
+    },
+    "pickup-positive-joined-g711.wav": {
+      "hi": {
+        "language": "hi",
+        "text": "पहले जाज लिजे, बहाँ भी बुप कीजे"
+      },
+      "sha256": "ce6e5b1d1d373d77dedb974de7eb675e6a6eb9546b3ef155f4e93f144f327d49"
+    },
+    "pickup-positive-joined.wav": {
+      "hi": {
+        "language": "hi",
+        "text": "पहले जाज लीजे, बहाभी बुख कीजे"
+      },
+      "sha256": "592aaffd87f2f479769a5fbbbd9fd8991222bd0b06e9a12aa35c137e7004c102"
+    }
+  },
+  "readback_model": {
+    "id": "Systran/faster-whisper-small",
+    "revision": "536b0662742c02347bc0e980a01041f333bce120",
+    "language": "hi",
+    "beam_size": 5,
+    "compute_type": "int8",
+    "vad": false
+  },
+  "telephone": {
+    "sample_rate": 8000,
+    "codec": "pcm_mulaw"
+  }
+}

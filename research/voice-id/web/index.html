@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fbf9f5">
+<title>SwarAI Studio</title>
+<style>
+:root{color-scheme:light;--bg:#f8f6f0;--panel:#fffefa;--ink:#242920;--muted:#5a6256;--line:#e1e3d8;--green:#194739;--tint:#e5efe7;--gold:#b96234;--bad:#9b2828}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+main,.top{width:min(1176px,100% - 64px);margin-inline:auto}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:68px;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:-.02em;font-size:19px}
+.mark{background:var(--green);color:white;border-radius:10px;display:grid;place-items:center;width:37px;height:37px}
+.status,.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 11px;font-size:12px;color:var(--muted)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gold)}.dot.ok{background:#39714a}
+.intro{padding:42px 0 24px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.eyebrow{color:var(--green);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+h1{font:500 clamp(38px,5vw,62px)/1.02 Georgia,serif;margin:9px 0;letter-spacing:-.045em}
+h2,h3,p{margin:0}h2{font-size:17px;letter-spacing:-.02em}h3{font-size:14px}.sub,.hint{color:var(--muted)}.hint{font-size:12px}
+nav{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-bottom:20px}
+nav button{border:0;border-radius:0;border-bottom:2px solid transparent;background:none;color:var(--muted);padding:12px 2px;font-weight:700}
+nav button[aria-current]{color:var(--green);border-color:var(--green)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.script-panel{grid-column:1;grid-row:1}.settings-panel{grid-column:2;grid-row:1/span 2}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;min-width:0;padding:21px}
+.workhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px}
+label,legend{font-weight:650;font-size:13px}
+textarea,select,input[type=text],input[type=file]{width:100%;font:inherit;border:1px solid var(--line);border-radius:9px;background:#fcfbf7;color:var(--ink);padding:11px}
+textarea{font-size:17px;min-height:245px;resize:vertical;display:block}
+textarea[aria-invalid=true]{border-color:var(--bad)}
+.input-hint{color:var(--bad);margin-top:8px}.input-hint.advice{color:var(--muted)}
+.actions,.row,.samples{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.actions{justify-content:space-between;margin-top:14px}.samples{margin-top:10px}.row{margin-block:10px}
+button,.download{font:inherit;font-weight:700;cursor:pointer;border:1px solid transparent;border-radius:9px;padding:9px 13px}
+button:disabled{cursor:not-allowed;opacity:.56}
+button.primary{background:var(--green);color:white}.secondary,.download{background:var(--panel);border-color:var(--line);color:var(--green);text-decoration:none}.samples button{font-size:12px;padding:5px 10px}
+fieldset{padding:0;border:0;margin:0 0 15px}legend{padding:0;margin-bottom:7px}
+.voice{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px;margin:6px 0;min-height:50px;cursor:pointer}
+.voice:has(:checked){border-color:#73a28e;background:var(--tint)}.voice input{margin:0 0 0 auto;accent-color:var(--green)}
+.avatar{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#ece7da;color:var(--green);font-size:11px;font-weight:800}
+.voice small{color:var(--muted);font-weight:400;display:block;font-size:11px}
+aside select{margin-top:5px;margin-bottom:10px}
+.result{margin-block:9px;white-space:pre-wrap;overflow-wrap:anywhere}.result[data-error=true]{color:var(--bad)}
+.output{grid-column:1;grid-row:2;background:#f4f6ec}#ttsResult:empty{margin:0}.output[hidden]{display:none}.output audio,#sttPlayer{width:100%;margin-block:8px}
+.pace{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pace select{width:auto;padding:5px}.pace p{font-size:12px;color:var(--muted)}
+.record-panel{max-width:780px}.record-panel label{display:block;margin:14px 0 4px}
+details{margin-block:18px;color:var(--muted);font-size:13px}details summary{cursor:pointer}#details{margin-top:10px}
+footer{padding:0 0 30px;color:var(--muted);font-size:12px}
+:focus-visible{outline:2px solid #2f795e;outline-offset:3px}
+@media(max-width:740px){main,.top{width:calc(100% - 32px)}.intro{padding-top:28px}.intro .chip{display:none}.grid{grid-template-columns:minmax(0,1fr)}.grid>.panel{grid-column:auto;grid-row:auto}.panel{padding:15px}textarea{min-height:180px}.voice{min-height:46px}.actions{gap:8px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand"><span class="mark" aria-hidden="true"><svg width="21" height="20" viewBox="0 0 21 20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M2 10v0m4 4V6m4 11V3m4 11V6m4 4v0"/></svg></span>SwarAI Studio</div><div class="status"><i id="dot" class="dot" aria-hidden="true"></i><span id="health" role="status">Checking server…</span></div></div></header>
+<main>
+<div class="intro"><div><span class="eyebrow">SwarAI / Speech workspace</span><h1>Speech, in your language.</h1><p class="sub">A local studio for Hindi, Indian English and Hinglish.</p></div><span class="chip">Local inference · Browser only</span></div>
+<nav aria-label="Workspaces"><button type="button" id="openTts" aria-current="page" aria-controls="tts">Text to speech</button><button type="button" id="openStt" aria-controls="stt">Speech to text</button></nav>
+<section id="tts" aria-label="Text to speech">
+<div class="grid">
+<div class="panel script-panel">
+<div class="workhead"><h2><label for="ttsText">Your script</label></h2><span class="hint" id="count">0 / 4,000 characters</span></div>
+<textarea id="ttsText" placeholder="Write in Hindi, Indian English or Hinglish…" aria-describedby="count flashInputHint"></textarea>
+<p class="hint input-hint" id="flashInputHint" hidden></p>
+<div class="samples" aria-label="Sample scripts"><button type="button" class="secondary" data-example="hindi_in">Try Hindi</button><button type="button" class="secondary" data-example="english_in">Try Indian English</button><button type="button" class="secondary" data-example="hinglish_in">Try Hinglish</button></div>
+</div>
+<aside class="panel settings-panel" aria-label="Voice settings">
+<fieldset><legend>Voice</legend>
+<label class="voice"><span class="avatar" aria-hidden="true">F1</span><span>Female Natural<small>Warm · Conversational</small></span><input type="radio" name="ttsVoice" value="f1_female_natural" checked></label>
+<label class="voice"><span class="avatar" aria-hidden="true">F2</span><span>Female Professional<small>Clear · Confident</small></span><input type="radio" name="ttsVoice" value="f2_female_professional"></label>
+<label class="voice"><span class="avatar" aria-hidden="true">M1</span><span>Male Natural<small>Warm · Conversational</small></span><input type="radio" name="ttsVoice" value="m1_male_natural"></label>
+<label class="voice"><span class="avatar" aria-hidden="true">M2</span><span>Male Professional<small>Clear · Confident</small></span><input type="radio" name="ttsVoice" value="m2_male_professional"></label>
+</fieldset>
+<label for="ttsLang">Language</label><select id="ttsLang"><option value="auto">Automatic</option><option value="hindi_in">Hindi</option><option value="english_in">Indian English</option><option value="hinglish_in">Hinglish</option></select>
+<p id="ttsAvailability" class="hint" role="status">Checking voice availability…</p>
+<div class="actions"><button type="button" class="primary" id="speak" disabled>Generate speech</button><button type="button" class="secondary" id="stopSpeechWait" hidden>Stop waiting</button><button type="button" class="secondary" id="recheckSpeech" hidden>Recheck speech connection</button></div>
+<p class="result hint" id="ttsResult" role="status"></p>
+</aside>
+<div id="output" class="panel output" hidden>
+<div class="workhead"><h3>Generated audio</h3><a id="download" class="download" download="swarai-speech.wav">Download WAV</a></div>
+<p class="hint"><span id="previousTake" hidden>Previous take · </span><span id="audioMeta"></span></p><audio id="player" controls preload="metadata"></audio>
+<div class="pace"><label for="previewPace">Playback speed</label><select id="previewPace"><option value="0.9">0.90×</option><option value="1" selected>1.00×</option><option value="1.08">1.08×</option><option value="1.15">1.15×</option></select><p>Preview only. The WAV downloads at its original speed.</p></div>
+</div>
+</div></section>
+<section id="stt" class="panel record-panel" aria-label="Speech to text" hidden>
+<h2>Transcribe audio</h2><p id="sttAvailability" class="hint" role="status">Checking transcription availability…</p>
+<label for="audioFile">Choose PCM WAV audio</label><input id="audioFile" type="file" accept=".wav,audio/wav">
+<div class="row"><button id="recordStart" class="secondary" type="button">Record from microphone</button><button id="recordStop" class="secondary" type="button" disabled>Stop recording</button></div>
+<p id="recordStatus" class="hint" role="status">Microphone recording requires HTTPS or localhost permission.</p>
+<label for="sttLang">Recognition mode</label><select id="sttLang"><option value="auto">Automatic</option><option value="hindi_in">Hindi</option><option value="english_in">Indian English</option><option value="hinglish_in">Hinglish</option></select>
+<label for="prompt">Vocabulary hint (optional)</label><input id="prompt" type="text" maxlength="500" placeholder="Names, product terms…">
+<div class="actions"><button class="primary" id="transcribe" type="button">Transcribe audio</button></div><audio id="sttPlayer" controls hidden></audio><div id="sttResult" class="result" role="status"></div>
+<p class="hint">16-bit PCM WAV · Mono or stereo · 8–48 kHz · Up to 25 MiB or 10 minutes</p>
+</section>
+<details><summary>Engine information</summary><div id="details" class="result">Loading status…</div><button type="button" class="secondary" id="checkEngine">Check engine again</button></details>
+<footer>Text and audio are sent only to the SwarAI server serving this page.</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let playerObjectUrl, outputRequestKey, speechWait, stoppedWithFocus = false, apiOnline = false, ready = false, flashPreview = false, generating = false, checkingEngine = false;
+const flashNames = {f1_female_natural:'Ahana', f2_female_professional:'Vaidehi', m1_male_natural:'Anirban', m2_male_professional:'Nakul'};
+const voiceLabels = Array.from(document.querySelectorAll('input[name=ttsVoice]'), radio => {
+  const label = radio.labels[0].children[1];
+  const heading = label.firstChild, detail = label.querySelector('small');
+  return {radio, heading, detail, name: heading.textContent, description: detail.textContent};
+});
+const flashHinglish = 'Please dispatch से पहले battery backup check कर लीजिए।';
+const examples = {
+  hindi_in: 'नमस्ते। आपका ऑर्डर तैयार है। कृपया कल आने से पहले हमें फ़ोन करें।',
+  english_in: 'Your quotation is ready. Please confirm your delivery address.',
+  hinglish_in: 'Please dispatch se pehle battery backup check kar lijiye.'
+};
+// Mirror the preview adapter's script gate. The Rust API remains authoritative.
+function flashInputProblem(text, language, tooLong) {
+  if (tooLong) return 'Shorten the script to 300 characters or fewer.';
+  if (!text.trim()) return '';
+  if (Array.from(text).some(letter => /\p{Alphabetic}/u.test(letter) && !/[A-Za-z\u0900-\u097F]/.test(letter))) {
+    return 'The Flash preview supports A–Z and Devanagari letters only. Rewrite the unsupported words without changing their meaning.';
+  }
+  const romanProhibition = text.split(/[\r\n.,!?;:()\[\]{}।॥"'‘’“”]/u).some(span => {
+    const words = span.toLowerCase().split(/[ \t\u00A0\u2009\u202F]+/u).filter(Boolean);
+    return words.some((word, i) => (
+      (word === 'mat' && ['kijiye', 'keejiye', 'kariye', 'karo', 'karna', 'bhejna'].includes(words[i + 1])) ||
+      (['bhejna', 'karna'].includes(word) && words[i + 1] === 'mat') ||
+      (['nahi', 'nahin'].includes(word) && ['hai', 'hain', 'bhejna', 'karna'].includes(words[i + 1]))
+    ));
+  });
+  if (romanProhibition) {
+    return 'Flash can misread Roman Hindi instructions such as mat bhejna or nahi hai. Write the Hindi words in Devanagari (मत भेजना or नहीं है) or restate the instruction in English.';
+  }
+  if (/(?:^|[\p{White_Space}([{\x22'‘“:+\-−±₹$×=])\.[0-9\u0966-\u096F]/u.test(text)) {
+    return 'Write a zero before the decimal point, for example 0.5 instead of .5. Flash can read .5 as five.';
+  }
+  if (/(?:^|[\p{White_Space}([{\x22'‘“:=×])[-−][0-9\u0966-\u096F]+(?:\.[0-9\u0966-\u096F]+)?\p{White_Space}*mm(?=$|[\p{White_Space}.,!?;:)\]}।॥\x22'’”])/u.test(text)) {
+    return 'Spell out the negative measurement, for example minus five millimeters. Flash can misread -5 mm.';
+  }
+  if (/(?:^|[\p{White_Space}([{\x22'‘“:=])[0-9\u0966-\u096F]+(?:\.[0-9\u0966-\u096F]+)?\p{White_Space}*[×x*]\p{White_Space}*[0-9\u0966-\u096F]+(?:\.[0-9\u0966-\u096F]+)?\p{White_Space}*[mM][mM](?=$|[\p{White_Space}.,!?;:)\]}।॥\x22'’”])/u.test(text)) {
+    return 'Name each dimension and spell out the unit (millimeters or मिलीमीटर). Flash can lose the separator or the unit in compact pairs.';
+  }
+  const rupeeSuffix = /₹\p{White_Space}*[0-9\u0966-\u096F][0-9\u0966-\u096F.,]*\p{White_Space}*([lLkK])(?=$|[\p{White_Space}.,!?;:)\]}।॥\x22'’”])/gu;
+  if (Array.from(text.matchAll(rupeeSuffix)).some(match => /[lL]/.test(match[1]) || language === 'hindi_in' || language === 'hinglish_in')) {
+    return 'Write the full rupee amount, such as ₹1,50,000 or ₹75,000. Flash can misread the abbreviated amount.';
+  }
+  if (['english_in', 'hinglish_in'].includes(language) &&
+      text.split(/[\p{White_Space},!?;()\[\]{}।॥"'‘’“”]+/u)
+          .some(token => /^[1-9][0-9]{0,2}-[1-9][0-9]{0,2}$/.test(token.replace(/\.+$/, '')))) {
+    return 'Flash can drop the hyphen between numbers. Spell out the range (15 to 50 or 15 से 50), or say dash if this is a reference code.';
+  }
+  if (/₹\p{White_Space}*[+\-−]?\p{White_Space}*[0-9\u0966-\u096F](?:[0-9\u0966-\u096F,]*[0-9\u0966-\u096F])?[\u00A0\u2009\u202F][0-9\u0966-\u096F]{2,3}(?![0-9\u0966-\u096F])/u.test(text)) {
+    return 'Flash can split a rupee amount at a pasted space. Confirm the amount and write it with commas, for example ₹12,500.';
+  }
+  const groupedRupees = /₹\p{White_Space}*[+\-−]?\p{White_Space}*([0-9\u0966-\u096F][0-9\u0966-\u096F,]*)/gu;
+  if (Array.from(text.matchAll(groupedRupees)).some(([, whole]) => {
+    const groups = whole.replace(/,$/, '').split(',').map(group => group.length);
+    if (groups.length === 1) return false;
+    const first = groups[0], last = groups[groups.length - 1], middle = groups.slice(1, -1);
+    return last !== 3 || !((first >= 1 && first <= 3 && middle.every(size => size === 3)) ||
+                          (first >= 1 && first <= 2 && middle.every(size => size === 2)));
+  })) {
+    return 'Check the commas in the rupee amount. Use a format such as ₹1,250 or ₹1,50,000 after confirming the amount.';
+  }
+  if (/₹\p{White_Space}*[+\-−]?\p{White_Space}*[0-9\u0966-\u096F][0-9\u0966-\u096F,]*\.[0-9\u0966-\u096F]+\.[0-9\u0966-\u096F]/u.test(text)) {
+    return 'Confirm the rupee amount and use one decimal point, for example ₹250.05.';
+  }
+  if (/(?:^|[\p{White_Space}([{\x22'‘“])[2२][4४]:[0०][0०](?=$|\.(?![0-9\u0966-\u096F])|[\p{White_Space},!?;\)\]}।॥\x22'’”])/u.test(text)) {
+    return 'Spell out midnight and which day ends, for example midnight at the end of Friday. Flash reads 24:00 as separate digits.';
+  }
+  const invalidNumericDate = text.split(/[\p{White_Space},!?;()\[\]{}।॥"'‘’“”]+/u).some(token => {
+    const normalized = token.replace(/\.+$/, '').replace(/[०-९]/g, digit => String(digit.charCodeAt(0) - 0x0966));
+    const dayFirst = normalized.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})$/);
+    const yearFirst = normalized.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (!dayFirst && !yearFirst) return false;
+    const [day, month, typedYear] = dayFirst ? dayFirst.slice(1).map(Number) : yearFirst.slice(1).reverse().map(Number);
+    const year = dayFirst?.[3].length === 2 ? typedYear + (typedYear <= 50 ? 2000 : 1900) : typedYear;
+    const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+    const last = [0,31,leap ? 29 : 28,31,30,31,30,31,31,30,31,30,31][month] || 0;
+    return !year || !day || day > last;
+  });
+  if (invalidNumericDate) {
+    return 'This calendar date is invalid. Confirm the day, month and year before generating speech.';
+  }
+  const hasHindi = /[\u0904-\u0939\u0958-\u095F]/.test(text), hasLatin = /[A-Za-z]/.test(text);
+  if (language === 'hindi_in') return hasHindi ? '' : 'Use Devanagari for Hindi, or select a different language.';
+  if (language === 'english_in') return hasLatin && !hasHindi ? '' : 'Use Latin letters for Indian English, or select a different language.';
+  if (language === 'hinglish_in') return hasHindi && hasLatin ? '' : 'Use both scripts for Hinglish. Write Hindi words in Devanagari (se pehle → से पहले) and keep English terms in Latin. Select Try Hinglish for an example.';
+  return 'Choose Hindi, Indian English or Hinglish.';
+}
+function flashInputAdvice(text, language) {
+  if (language === 'hinglish_in' && /(?:^|[^\p{L}\p{N}_./-])[0-9]+\p{Zs}+V\p{Zs}+(?:AC|DC)(?![\p{L}\p{N}_])/u.test(text)) {
+    return 'For a voltage rating in Hinglish, try saying the number and unit as English words, for example “twenty-four volts DC”. Play the result and confirm the number and current type.';
+  }
+  if (['english_in', 'hinglish_in'].includes(language) && /(?:^|[^\p{L}\p{N}_./-])[0-9]+(?:\.[0-9]+)?\p{White_Space}*[x×*]\p{White_Space}*[0-9]+(?:\.[0-9]+)?\p{White_Space}+inch(?:es)?\b/iu.test(text)) {
+    return 'If these are dimensions, name the length and width in inches. For example: “two inches long and three inches wide”. Flash may drop the separator or read it as multiplication.';
+  }
+  if (language === 'hinglish_in' && /±\p{White_Space}*[0-9\u0966-\u096F]/u.test(text)) {
+    return 'Flash can make ± hard to understand in Hinglish. Write both directions in words, for example “दो millimeters कम या ज़्यादा”, and listen back.';
+  }
+  if (language !== 'english_in') return '';
+  const advice = [];
+  // A standalone clock after "at"; not a ratio, seconds, or fractional time.
+  const shortMinutesAt = /(?:^|[^\p{L}\p{N}_-])at[ \t\u00A0\u2009\u202F]+(?:[01]?[0-9]|2[0-3]):0[1-9](?=$|\.(?![0-9])|[\p{White_Space},!?;)\]}。।"'’”])/iu;
+  if (shortMinutesAt.test(text)) {
+    advice.push('Flash can blur minutes below ten. Try wording like “five minutes past four in the afternoon” for 16:05, and listen back.');
+  }
+  // A short O/zero-led token explicitly labelled as a stock code.
+  // Do not infer codes from ordinary numbers or longer/hyphenated strings.
+  const stockCode = /(?:^|[^\p{L}\p{N}_-])stock[ \t]+code(?:(?:[ \t]+is)?[ \t]*:[ \t]*|(?:[ \t]+is)?[ \t]+)([O0])[0-9]{2}(?=$|\.(?![\p{L}\p{N}])|[\p{White_Space},!?;)\]}"'’”])/giu;
+  const prefixes = new Set(Array.from(text.matchAll(stockCode), match => match[1].toUpperCase()));
+  if (prefixes.size) {
+    const first = prefixes.size > 1 ? '“letter O as in orange” or “digit zero”, as appropriate'
+      : prefixes.has('O') ? '“letter O as in orange”' : '“digit zero”';
+    advice.push('For the stock code, say ' + first + ', then say each remaining digit. Listen back.');
+  }
+  // Only an explicit capacity phrase followed by a whole number and uppercase L.
+  const litreCapacity = /(?:^|[^\p{L}\p{N}_-])(?:holds|capacity(?:[ \t]+(?:is|of))?|volume[ \t]+(?:is|of))[ \t]+[1-9][0-9]{0,3}[ \t\u00A0\u2009\u202F]+L(?=$|\.(?![\p{L}\p{N}])|[\p{White_Space},!?;)\]}"'’”])/u;
+  if (litreCapacity.test(text)) {
+    advice.push('Flash can pronounce “L” as a letter. Write “litre” or “litres” in full for capacity, and listen back.');
+  }
+  return advice.join(' ');
+}
+function count() {
+  const field = $('ttsText'), hint = $('flashInputHint'), text = field.value.trim();
+  const n = Array.from(text).length, limit = flashPreview ? 300 : 4000;
+  const problem = flashPreview ? flashInputProblem(text, $('ttsLang').value, n > limit) : '';
+  $('count').textContent = n.toLocaleString('en-IN') + ' / ' + limit.toLocaleString('en-IN') + ' characters';
+  const advice = flashPreview && !problem ? flashInputAdvice(text, $('ttsLang').value) : '';
+  hint.textContent = problem || advice; hint.hidden = !problem && !advice;
+  hint.classList.toggle('advice', !!advice);
+  if (problem) field.setAttribute('aria-invalid', 'true');
+  else field.removeAttribute('aria-invalid');
+  $('checkEngine').disabled = checkingEngine || generating;
+  $('recheckSpeech').disabled = checkingEngine || generating;
+  $('speak').disabled = !apiOnline || !(ready || flashPreview) || generating || checkingEngine || n > limit || !text.trim() || !!problem;
+}
+function currentSpeechRequest() {
+  return {text:$('ttsText').value.trim(), language:$('ttsLang').value, voice:document.querySelector('input[name=ttsVoice]:checked').value};
+}
+const speechFilenameLanguage = {auto:'auto', hindi_in:'hindi', english_in:'indian-english', hinglish_in:'hinglish'};
+function speechFilename(data) {
+  // Use selected labels only. Never put script text into a filename.
+  const voice = flashPreview ? 'preview-' + flashNames[data.voice].toLowerCase() : data.voice.replaceAll('_','-');
+  return 'swarai-' + voice + '-' + speechFilenameLanguage[data.language] + '.wav';
+}
+const staleSpeechMessage = 'Script, language or voice changed. Generate audio for the current settings.';
+function clearSpeechOutput() {
+  const player = $('player');
+  player.pause(); player.removeAttribute('src'); player.load();
+  if (playerObjectUrl) URL.revokeObjectURL(playerObjectUrl);
+  playerObjectUrl = undefined; outputRequestKey = undefined;
+  $('download').removeAttribute('href'); $('audioMeta').textContent = ''; $('previousTake').hidden = true;
+  $('output').hidden = true;
+}
+function speechInputsChanged() {
+  if (outputRequestKey && outputRequestKey !== JSON.stringify(currentSpeechRequest())) {
+    clearSpeechOutput();
+    $('ttsResult').dataset.error = 'false';
+    $('ttsResult').textContent = staleSpeechMessage;
+  }
+  count();
+}
+$('ttsText').addEventListener('input', speechInputsChanged);
+$('ttsLang').addEventListener('change', speechInputsChanged);
+for (const voice of document.querySelectorAll('input[name=ttsVoice]')) {
+  voice.addEventListener('change', speechInputsChanged);
+}
+for (const button of document.querySelectorAll('[data-example]')) {
+  button.addEventListener('click', () => {
+    if ($('ttsText').value.trim() && ![...Object.values(examples), flashHinglish].includes($('ttsText').value) &&
+        !window.confirm('Replace your current script with this example?')) return;
+    const lang = button.dataset.example;
+    $('ttsText').value = flashPreview && lang === 'hinglish_in' ? flashHinglish : examples[lang]; $('ttsLang').value = lang; speechInputsChanged(); $('ttsText').focus();
+  });
+}
+for (const [button, other, panel, hidden] of [['openTts','openStt','tts','stt'], ['openStt','openTts','stt','tts']]) {
+  $(button).addEventListener('click', () => {
+    if (hidden === 'tts') $('player').pause();
+    $(hidden).hidden = true; $(panel).hidden = false;
+    $(button).setAttribute('aria-current', 'page'); $(other).removeAttribute('aria-current');
+  });
+}
+$('previewPace').addEventListener('change', () => {
+  $('player').playbackRate = Number($('previewPace').value);
+});
+$('player').addEventListener('ratechange', event => {
+  if (!playerObjectUrl) return;
+  // The browser's built-in audio menu can also change playback speed.
+  const control = $('previewPace'), rate = event.currentTarget.playbackRate;
+  const previousBrowserRate = control.querySelector('[data-browser-rate]');
+  if (previousBrowserRate) previousBrowserRate.remove();
+  const value = String(rate);
+  if (![...control.options].some(option => option.value === value)) {
+    const option = new Option(rate.toFixed(2) + '× (browser)', value);
+    option.dataset.browserRate = 'true';
+    control.add(option);
+  }
+  control.value = value;
+});
+function showVoiceLabels() {
+  $('ttsLang').querySelector('[value=auto]').disabled = flashPreview;
+  if (flashPreview && $('ttsLang').value === 'auto') $('ttsLang').value = 'hindi_in';
+  for (const { radio, heading, detail, name, description } of voiceLabels) {
+    heading.textContent = flashPreview ? flashNames[radio.value] : name;
+    detail.textContent = flashPreview ? (radio.value.startsWith('f') ? 'Female · Candidate' : 'Male · Candidate') : description;
+  }
+}
+function clearChangedEngineOutput() {
+  if (!outputRequestKey) return;
+  clearSpeechOutput();
+  $('ttsResult').dataset.error = 'false';
+  $('ttsResult').textContent = 'The engine changed. Generate audio again for the current engine.';
+}
+async function refreshHealth() {
+  if (checkingEngine || generating) return;
+  checkingEngine = true;
+  count();
+  $('health').textContent = 'Checking server…';
+  const oldReady = ready, oldFlash = flashPreview;
+  const check = new AbortController();
+  const timeout = setTimeout(() => check.abort(), 5000);
+  try {
+    const res = await fetch('/health', {cache:'no-store', signal:check.signal});
+    if (!res.ok) throw Error('HTTP ' + res.status);
+    const h = await res.json();
+    if (h?.status !== 'ok' || h.service !== 'swarai-api' ||
+        typeof h.version !== 'string' || !h.version.trim() ||
+        !['tts_configured','tts_product_ready','tts_flash_preview_configured','stt_configured'].every(key => typeof h[key] === 'boolean') ||
+        (h.tts_product_ready && !h.tts_configured)) {
+      throw Error('The engine status response was incomplete or inconsistent.');
+    }
+    apiOnline = true;
+    ready = h.tts_product_ready === true;
+    flashPreview = !ready && h.tts_flash_preview_configured === true;
+    if (oldReady !== ready || oldFlash !== flashPreview) clearChangedEngineOutput();
+    showVoiceLabels();
+    $('dot').className = 'dot ok'; $('health').textContent = 'API online';
+    if (!$('recheckSpeech').hidden) {
+      $('recheckSpeech').hidden = true;
+      if (oldReady === ready && oldFlash === flashPreview) {
+        $('ttsResult').dataset.error = 'false';
+        $('ttsResult').textContent = ready || flashPreview ? 'Connection checked. Generate speech again when ready.' : 'No speech engine is configured.';
+      }
+    }
+    $('ttsAvailability').textContent = flashPreview
+      ? 'Local Flash preview · Not for production. Choose a language; use both Devanagari and Latin for Hinglish.'
+      : ready ? 'Four-voice engine configured.' : 'Four-voice engine not configured. These slots are a preview.';
+    $('sttAvailability').textContent = h.stt_configured ? 'Transcription engine configured.' : 'Transcription engine not configured.';
+    $('details').textContent = 'Version: ' + (h.version || 'Unknown') + '\nTTS configured: ' + (h.tts_configured ? 'Yes' : 'No') + '\nFour-voice engine configured: ' + (ready ? 'Yes' : 'No') + '\nFlash preview configured: ' + (flashPreview ? 'Yes' : 'No') + '\nSTT configured: ' + (h.stt_configured ? 'Yes' : 'No');
+  } catch (e) {
+    // A failed check says nothing about the engine that produced the current local WAV.
+    apiOnline = false;
+    $('dot').className = 'dot'; $('health').textContent = 'API unavailable';
+    $('ttsAvailability').textContent = flashPreview
+      ? 'Local Flash preview · Not for production. Server unavailable. Check the engine before generating again.'
+      : 'Cannot reach the local speech engine.';
+    $('sttAvailability').textContent = 'Cannot reach the local transcription engine.';
+    $('details').textContent = check.signal.aborted ? 'The status check timed out. Try again.' : 'Could not reach /health. ' + e.message;
+  } finally { clearTimeout(timeout); checkingEngine = false; count(); }
+}
+function speechConnectionLost() {
+  // The request may have reached the server. Do not send it again automatically.
+  apiOnline = false;
+  $('dot').className = 'dot'; $('health').textContent = 'Speech connection lost';
+  $('ttsAvailability').textContent = flashPreview
+    ? 'Local Flash preview · Not for production. Recheck the connection before generating again.'
+    : 'Recheck the connection before generating again.';
+  $('recheckSpeech').hidden = false;
+  return Error('Could not finish downloading speech. Recheck the connection before trying again.');
+}
+// Read only chunk headers, not another copy of the audio payload.
+async function checkSpeechWav(blob) {
+  if (blob.size <= 44) throw Error('Server returned an empty WAV file.');
+  const prefix = await blob.slice(0, 12).arrayBuffer();
+  const label = new TextDecoder();
+  if (label.decode(prefix.slice(0,4)) !== 'RIFF' || label.decode(prefix.slice(8,12)) !== 'WAVE') {
+    throw Error('Server returned an invalid WAV file.');
+  }
+  if (new DataView(prefix).getUint32(4, true) + 8 !== blob.size) throw Error('Server returned an incomplete WAV file.');
+  let offset = 12, format = null, audioBytes = null;
+  for (let chunks = 0; offset < blob.size; chunks++) {
+    if (chunks >= 64 || offset + 8 > blob.size) throw Error('Server returned an invalid WAV chunk layout.');
+    const header = await blob.slice(offset, offset + 8).arrayBuffer();
+    const id = label.decode(header.slice(0,4)), size = new DataView(header).getUint32(4, true);
+    const body = offset + 8, end = body + size + size % 2;
+    if (end > blob.size) throw Error('Server returned an incomplete WAV chunk.');
+    if (id === 'fmt ') {
+      if (format || size < 16) throw Error('Server returned an invalid WAV format.');
+      format = new DataView(await blob.slice(body, body + 16).arrayBuffer());
+    } else if (id === 'data') {
+      if (audioBytes !== null) throw Error('Server returned an invalid WAV chunk layout.');
+      audioBytes = size;
+    }
+    offset = end;
+  }
+  if (!format || !audioBytes) throw Error('Server returned a WAV without playable audio.');
+  const channels = format.getUint16(2, true), rate = format.getUint32(4, true), frame = channels * 2;
+  if (format.getUint16(0, true) !== 1 || ![1,2].includes(channels) || rate < 8000 || rate > 48000
+      || format.getUint16(14, true) !== 16 || format.getUint16(12, true) !== frame
+      || format.getUint32(8, true) !== rate * frame || audioBytes % frame !== 0) {
+    throw Error('Server returned unsupported WAV audio.');
+  }
+}
+$('recheckSpeech').addEventListener('click', refreshHealth);
+$('stopSpeechWait').addEventListener('click', () => {
+  if (!speechWait) return;
+  stoppedWithFocus = document.activeElement === $('stopSpeechWait');
+  $('stopSpeechWait').disabled = true;
+  speechWait.abort();
+});
+$('speak').addEventListener('click', async event => {
+  const generate = $('speak'), stop = $('stopSpeechWait');
+  if (generate.disabled) return;
+  const keyboardStarted = event.detail === 0 && document.activeElement === generate;
+  const out = $('ttsResult');
+  const wait = new AbortController();
+  speechWait = wait;
+  stoppedWithFocus = false;
+  generating = true; count(); generate.textContent = 'Generating…';
+  stop.disabled = false; stop.hidden = false;
+  if (keyboardStarted) stop.focus();
+  $('previousTake').hidden = !outputRequestKey;
+  out.dataset.error = 'false'; out.textContent = 'Generating audio on your server…';
+  const data = currentSpeechRequest(), requestKey = JSON.stringify(data);
+  const requestedAt = performance.now();
+  const inputsUnchanged = () => requestKey === JSON.stringify(currentSpeechRequest());
+  try {
+    const response = await fetch(flashPreview ? '/v1/audio/speech/flash-preview' : '/v1/audio/speech',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:wait.signal}).catch(error => {
+      if (wait.signal.aborted) throw error;
+      throw speechConnectionLost();
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw Error(error.message || 'Request failed (HTTP ' + response.status + ').');
+    }
+    const mime = (response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+    if (!['audio/wav','audio/x-wav'].includes(mime)) throw Error('Server did not return WAV audio.');
+    const blob = await response.blob().catch(error => {
+      if (wait.signal.aborted) throw error;
+      throw speechConnectionLost();
+    });
+    await checkSpeechWav(blob);
+    wait.signal.throwIfAborted();
+    if (!inputsUnchanged()) { out.textContent = staleSpeechMessage; return; }
+    const player = $('player'); player.pause();
+    if (playerObjectUrl) URL.revokeObjectURL(playerObjectUrl);
+    playerObjectUrl = URL.createObjectURL(blob);
+    outputRequestKey = requestKey;
+    player.src = playerObjectUrl; player.playbackRate = Number($('previewPace').value);
+    $('download').href = playerObjectUrl;
+    $('download').download = speechFilename(data);
+    const elapsedSeconds = ((performance.now() - requestedAt) / 1000).toFixed(2);
+    $('audioMeta').textContent = document.querySelector('input[name=ttsVoice][value="' + data.voice + '"]').labels[0].children[1].firstChild.textContent + ' · ' + Math.round(blob.size / 1024) + ' KB WAV · WAV ready in ' + elapsedSeconds + ' s';
+    $('previousTake').hidden = true; $('output').hidden = false;
+    out.textContent = 'Audio ready.';
+  } catch (e) {
+    const unchanged = inputsUnchanged();
+    out.dataset.error = unchanged && !wait.signal.aborted ? 'true' : 'false';
+    if (wait.signal.aborted) {
+      out.textContent = 'Stopped waiting in this browser. The server may still finish this request.'
+        + (outputRequestKey ? ' Showing the last successful take.' : '');
+    } else {
+      out.textContent = unchanged ? e.message + (outputRequestKey ? ' Showing the last successful take.' : '') : staleSpeechMessage;
+    }
+  } finally {
+    const active = document.activeElement;
+    const restoreFocus = active === stop || (stoppedWithFocus && active === document.body);
+    speechWait = undefined;
+    stoppedWithFocus = false;
+    stop.hidden = true;
+    generating = false; generate.textContent = 'Generate speech'; count();
+    if (restoreFocus && !$('tts').hidden) {
+      const recheck = $('recheckSpeech');
+      // Keep the keyboard on the next available action, not on the hidden button.
+      (generate.disabled ? (recheck.hidden || recheck.disabled ? $('ttsText') : recheck) : generate).focus();
+    }
+  }
+});
+let recordedWav=null,mediaRecorder=null,recordedChunks=[],recordLimitTimer=null,activeMicrophoneStream=null,sttAudioUrl=null,sttPlaybackEnd=null;
+$('audioFile').addEventListener('change',()=>{recordedWav=null;if($('audioFile').files[0])$('recordStatus').textContent='Using selected WAV file.'});
+$('recordStart').addEventListener('click',async()=>{const start=$('recordStart'),stop=$('recordStop'),status=$('recordStatus');try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error('Microphone recording is not supported by this browser.');recordedWav=null;$('audioFile').value='';const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});activeMicrophoneStream=stream;recordedChunks=[];mediaRecorder=new MediaRecorder(stream);mediaRecorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data)};mediaRecorder.onstop=async()=>{try{const sourceBlob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||'audio/webm'});const context=new AudioContext();try{const decoded=await context.decodeAudioData(await sourceBlob.arrayBuffer());const samples=decoded.getChannelData(0);const targetRate=16000,targetLength=Math.ceil(samples.length*targetRate/decoded.sampleRate),pcm=new Int16Array(targetLength);for(let i=0;i<targetLength;i++){const position=i*decoded.sampleRate/targetRate,left=Math.floor(position),fraction=position-left,a=samples[Math.min(left,samples.length-1)],b=samples[Math.min(left+1,samples.length-1)],value=a+(b-a)*fraction;pcm[i]=Math.max(-1,Math.min(1,value))*(value<0?32768:32767)}const wav=new ArrayBuffer(44+pcm.length*2),view=new DataView(wav);const write=(offset,value)=>{for(let i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i))};write(0,'RIFF');view.setUint32(4,36+pcm.length*2,true);write(8,'WAVE');write(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,targetRate,true);view.setUint32(28,targetRate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);write(36,'data');view.setUint32(40,pcm.length*2,true);for(let i=0;i<pcm.length;i++)view.setInt16(44+i*2,pcm[i],true);recordedWav=new Blob([wav],{type:'audio/wav'});$('audioFile').value='';status.textContent='Microphone recording ready · '+Math.round(recordedWav.size/1024)+' KB WAV';}finally{await context.close()}}catch(e){recordedWav=null;status.textContent='Recording conversion error: '+e.message}finally{$('transcribe').disabled=false;$('recordStart').disabled=false;$('recordStop').disabled=false;mediaRecorder=null;recordedChunks=[];activeMicrophoneStream=null}};mediaRecorder.start();start.disabled=true;stop.disabled=false;$('transcribe').disabled=true;status.textContent='Recording… maximum 10 minutes. Speak clearly, then select Stop recording.';recordLimitTimer=setTimeout(()=>{if(mediaRecorder&&mediaRecorder.state!=='inactive')$('recordStop').click()},10*60*1000);}catch(e){if(activeMicrophoneStream){activeMicrophoneStream.getTracks().forEach(track=>track.stop());activeMicrophoneStream=null}status.textContent='Microphone error: '+e.message}});
+$('recordStop').addEventListener('click',()=>{if(mediaRecorder&&mediaRecorder.state!=='inactive'){mediaRecorder.stop();clearTimeout(recordLimitTimer);mediaRecorder.stream.getTracks().forEach(track=>track.stop());$('recordStop').disabled=true;$('recordStatus').textContent='Preparing WAV audio…'}});
+$('transcribe').addEventListener('click',async()=>{const b=$('transcribe'),out=$('sttResult'),file=recordedWav||$('audioFile').files[0];if(!file){out.textContent='Choose a WAV file or record from the microphone first.';return}if(file.size>25*1024*1024){out.textContent='File exceeds the 25 MiB limit.';return}b.disabled=true;out.textContent='Transcribing…';try{if(sttAudioUrl){URL.revokeObjectURL(sttAudioUrl);sttAudioUrl=null}sttPlaybackEnd=null;const sttPlayer=$('sttPlayer');sttPlayer.pause();sttPlayer.removeAttribute('src');sttPlayer.hidden=true;sttAudioUrl=URL.createObjectURL(file);sttPlayer.src=sttAudioUrl;sttPlayer.hidden=false;sttPlayer.ontimeupdate=()=>{if(sttPlaybackEnd!==null&&sttPlayer.currentTime>=sttPlaybackEnd){sttPlayer.pause();sttPlaybackEnd=null}};const headers={'Content-Type':'audio/wav','X-SwarAI-Language':$('sttLang').value};const hint=$('prompt').value.trim();if(hint)headers['X-SwarAI-Prompt']=hint;const r=await fetch('/v1/audio/transcriptions',{method:'POST',headers,body:file});const responseType=(r.headers.get('content-type')||'').toLowerCase();if(!responseType.includes('application/json'))throw Error('Server returned a non-JSON transcription response (HTTP '+r.status+').');const data=await r.json().catch(()=>({message:'Invalid server response'}));if(!r.ok)throw Error(data.message||data.error||r.statusText);renderTranscription(data)}catch(e){out.textContent='STT error: '+e.message}finally{b.disabled=false}});
+function renderTranscription(data){const out=$('sttResult');out.textContent='';const summary=document.createElement('div');summary.textContent=data.text||'No speech recognized.';out.appendChild(summary);const metadata=[];if(data.language)metadata.push('Language: '+data.language);if(data.model)metadata.push('Model: '+data.model);if(Number.isFinite(data.duration_ms))metadata.push('Duration: '+(data.duration_ms/1000).toFixed(2)+' s');if(metadata.length){const meta=document.createElement('div');meta.className='hint';meta.textContent=metadata.join(' · ');out.appendChild(meta)}if(Array.isArray(data.segments)&&data.segments.length){const heading=document.createElement('div');heading.style.marginTop='12px';heading.style.fontWeight='700';heading.textContent='Recognized segments';out.appendChild(heading);for(const segment of data.segments){const row=document.createElement('div');row.style.borderTop='1px solid var(--line)';row.style.padding='8px 0';const time=document.createElement('span');time.className='hint';const start=Number(segment.start_ms),finish=Number(segment.end_ms);time.textContent=(Number.isFinite(start)?(start/1000).toFixed(2):'—')+'–'+(Number.isFinite(finish)?(finish/1000).toFixed(2):'—')+' s';const content=document.createElement('div');content.textContent=segment.text||'';row.append(time,content);if(sttAudioUrl&&Number.isFinite(start)&&Number.isFinite(finish)&&finish>start){const play=document.createElement('button');play.type='button';play.className='secondary';play.textContent='Play segment';play.addEventListener('click',async()=>{const player=$('sttPlayer');try{sttPlaybackEnd=finish/1000;player.currentTime=Math.max(0,start/1000);await player.play()}catch(e){sttPlaybackEnd=null;out.appendChild(document.createTextNode(' Audio playback error: '+e.message))}});row.appendChild(play)}const details=[];if(segment.language)details.push(segment.language);if(Number.isFinite(segment.confidence))details.push('Confidence '+Math.round(segment.confidence*100)+'%');if(details.length){const detail=document.createElement('div');detail.className='hint';detail.textContent=details.join(' · ');row.appendChild(detail)}out.appendChild(row)}}}
+
+$('checkEngine').addEventListener('click', refreshHealth);
+refreshHealth();
+</script>
+</body>
+</html>

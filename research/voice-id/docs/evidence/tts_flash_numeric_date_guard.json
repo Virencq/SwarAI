@@ -1,0 +1,225 @@
+{
+  "revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "cases": [
+    {
+      "mode": "en",
+      "text": "Delivery is on 31/02/2027.",
+      "normalized": "Delivery is on three one slash zero two slash two zero two seven.",
+      "phonemes": "dəlˈɪvəɹi ɪz ˌɔn θɹˈi wˈʌn slˈæʃ zˈɪɹO tˈu slˈæʃ tˈu zˈɪɹO tˈu sˈɛvən."
+    },
+    {
+      "mode": "hi",
+      "text": "Delivery 31/02/2027 को है।",
+      "normalized": "Delivery तीन एक स्लैश शून्य दो स्लैश दो शून्य दो सात को है।",
+      "phonemes": "dəlˈɪvəɹi tˈiːn ˈeːk slˈɛːʃ ʃˈuːnjə dˈoː slˈɛːʃ dˈoː ʃˈuːnjə dˈoː sˈaːt koː hɛː."
+    },
+    {
+      "mode": "en",
+      "text": "Delivery is on 29/02/2027.",
+      "normalized": "Delivery is on two nine slash zero two slash two zero two seven.",
+      "phonemes": "dəlˈɪvəɹi ɪz ˌɔn tˈu nˈIn slˈæʃ zˈɪɹO tˈu slˈæʃ tˈu zˈɪɹO tˈu sˈɛvən."
+    },
+    {
+      "mode": "hi",
+      "text": "Delivery 29/02/2027 को है।",
+      "normalized": "Delivery दो नौ स्लैश शून्य दो स्लैश दो शून्य दो सात को है।",
+      "phonemes": "dəlˈɪvəɹi dˈoː nˈɔː slˈɛːʃ ʃˈuːnjə dˈoː slˈɛːʃ dˈoː ʃˈuːnjə dˈoː sˈaːt koː hɛː."
+    },
+    {
+      "mode": "en",
+      "text": "Delivery is on 29/02/2028.",
+      "normalized": "Delivery is on twenty nine February two thousand twenty eight.",
+      "phonemes": "dəlˈɪvəɹi ɪz ˌɔn twˈɛnti nˈIn fˈɛbjəwˌɛɹi tˈu θˈWzᵊnd twˈɛnti ˈAt."
+    },
+    {
+      "mode": "hi",
+      "text": "Delivery 29/02/2028 को है।",
+      "normalized": "Delivery उनतीस फरवरी दो हजार अट्ठाईस को है।",
+      "phonemes": "dəlˈɪvəɹi ˌʊntˈiːs pʰˈʌɾəʋɾi dˈoː həɟˈaːɾ ˌʌʈʰʈʰaːˈiːs koː hɛː."
+    },
+    {
+      "mode": "en",
+      "text": "Delivery is on 31/04/2027.",
+      "normalized": "Delivery is on three one slash zero four slash two zero two seven.",
+      "phonemes": "dəlˈɪvəɹi ɪz ˌɔn θɹˈi wˈʌn slˈæʃ zˈɪɹO fˈɔɹ slˈæʃ tˈu zˈɪɹO tˈu sˈɛvən."
+    },
+    {
+      "mode": "hi",
+      "text": "Delivery 31/04/2027 को है।",
+      "normalized": "Delivery तीन एक स्लैश शून्य चार स्लैश दो शून्य दो सात को है।",
+      "phonemes": "dəlˈɪvəɹi tˈiːn ˈeːk slˈɛːʃ ʃˈuːnjə cˈaːɾ slˈɛːʃ dˈoː ʃˈuːnjə dˈoː sˈaːt koː hɛː."
+    },
+    {
+      "mode": "en",
+      "text": "Delivery is on 00/01/2027.",
+      "normalized": "Delivery is on zero zero slash zero one slash two zero two seven.",
+      "phonemes": "dəlˈɪvəɹi ɪz ˌɔn zˈɪɹO zˈɪɹO slˈæʃ zˈɪɹO wˈʌn slˈæʃ tˈu zˈɪɹO tˈu sˈɛvən."
+    },
+    {
+      "mode": "hi",
+      "text": "Delivery 00/01/2027 को है।",
+      "normalized": "Delivery शून्य शून्य स्लैश शून्य एक स्लैश दो शून्य दो सात को है।",
+      "phonemes": "dəlˈɪvəɹi ʃˈuːnjə ʃˈuːnjə slˈɛːʃ ʃˈuːnjə ˈeːk slˈɛːʃ dˈoː ʃˈuːnjə dˈoː sˈaːt koː hɛː."
+    },
+    {
+      "mode": "en",
+      "text": "Delivery is on 12/13/2027.",
+      "normalized": "Delivery is on one two slash one three slash two zero two seven.",
+      "phonemes": "dəlˈɪvəɹi ɪz ˌɔn wˈʌn tˈu slˈæʃ wˈʌn θɹˈi slˈæʃ tˈu zˈɪɹO tˈu sˈɛvən."
+    },
+    {
+      "mode": "hi",
+      "text": "Delivery 12/13/2027 को है।",
+      "normalized": "Delivery एक दो स्लैश एक तीन स्लैश दो शून्य दो सात को है।",
+      "phonemes": "dəlˈɪvəɹi ˈeːk dˈoː slˈɛːʃ ˈeːk tˈiːn slˈɛːʃ dˈoː ʃˈuːnjə dˈoː sˈaːt koː hɛː."
+    },
+    {
+      "mode": "en",
+      "text": "Delivery is on 2027-02-29.",
+      "normalized": "Delivery is on two zero two seven minus zero two minus two nine.",
+      "phonemes": "dəlˈɪvəɹi ɪz ˌɔn tˈu zˈɪɹO tˈu sˈɛvən mˈInəs zˈɪɹO tˈu mˈInəs tˈu nˈIn."
+    },
+    {
+      "mode": "hi",
+      "text": "Delivery 2027-02-29 को है।",
+      "normalized": "Delivery दो शून्य दो सात माइनस शून्य दो माइनस दो नौ को है।",
+      "phonemes": "dəlˈɪvəɹi dˈoː ʃˈuːnjə dˈoː sˈaːt mˈaːɪnˌəs ʃˈuːnjə dˈoː mˈaːɪnˌəs dˈoː nˈɔː koː hɛː."
+    },
+    {
+      "mode": "en",
+      "text": "Delivery is on 2028-02-29.",
+      "normalized": "Delivery is on twenty nine February two thousand twenty eight.",
+      "phonemes": "dəlˈɪvəɹi ɪz ˌɔn twˈɛnti nˈIn fˈɛbjəwˌɛɹi tˈu θˈWzᵊnd twˈɛnti ˈAt."
+    },
+    {
+      "mode": "hi",
+      "text": "Delivery 2028-02-29 को है।",
+      "normalized": "Delivery उनतीस फरवरी दो हजार अट्ठाईस को है।",
+      "phonemes": "dəlˈɪvəɹi ˌʊntˈiːs pʰˈʌɾəʋɾi dˈoː həɟˈaːɾ ˌʌʈʰʈʰaːˈiːs koː hɛː."
+    },
+    {
+      "mode": "en",
+      "text": "Delivery is on ३१/०२/२०२७.",
+      "normalized": "Delivery is on three one slash zero two slash two zero two seven.",
+      "phonemes": "dəlˈɪvəɹi ɪz ˌɔn θɹˈi wˈʌn slˈæʃ zˈɪɹO tˈu slˈæʃ tˈu zˈɪɹO tˈu sˈɛvən."
+    },
+    {
+      "mode": "hi",
+      "text": "Delivery ३१/०२/२०२७ को है।",
+      "normalized": "Delivery तीन एक स्लैश शून्य दो स्लैश दो शून्य दो सात को है।",
+      "phonemes": "dəlˈɪvəɹi tˈiːn ˈeːk slˈɛːʃ ʃˈuːnjə dˈoː slˈɛːʃ dˈoː ʃˈuːnjə dˈoː sˈaːt koː hɛː."
+    }
+  ],
+  "frontend_cases": [
+    {
+      "mode": "hi",
+      "text": "डिलीवरी 12/01/2027 को है।",
+      "normalized": "डिलीवरी बारह जनवरी दो हजार सत्ताईस को है।",
+      "phonemes": "ɖɪlˈiːʋɾˌi bˈaːɾəh ɟˈʌnəʋɾi dˈoː həɟˈaːɾ sˌətːaːˈiːs koː hɛː."
+    },
+    {
+      "mode": "hi",
+      "text": "डिलीवरी १२/०१/२०२७ को है।",
+      "normalized": "डिलीवरी बारह जनवरी दो हजार सत्ताईस को है।",
+      "phonemes": "ɖɪlˈiːʋɾˌi bˈaːɾəh ɟˈʌnəʋɾi dˈoː həɟˈaːɾ sˌətːaːˈiːs koː hɛː."
+    },
+    {
+      "mode": "hi",
+      "text": "डिलीवरी बारह जनवरी दो हज़ार सत्ताईस को है।",
+      "normalized": "डिलीवरी बारह जनवरी दो हजार सत्ताईस को है।",
+      "phonemes": "ɖɪlˈiːʋɾˌi bˈaːɾəh ɟˈʌnəʋɾi dˈoː həzˈaːɾ sˌətːaːˈiːs koː hɛː."
+    },
+    {
+      "mode": "hi",
+      "text": "Delivery 12/01/2027 को है।",
+      "normalized": "Delivery बारह जनवरी दो हजार सत्ताईस को है।",
+      "phonemes": "dəlˈɪvəɹi bˈaːɾəh ɟˈʌnəʋɾi dˈoː həɟˈaːɾ sˌətːaːˈiːs koː hɛː."
+    },
+    {
+      "mode": "hi",
+      "text": "Delivery बारह जनवरी दो हज़ार सत्ताईस को है।",
+      "normalized": "Delivery बारह जनवरी दो हजार सत्ताईस को है।",
+      "phonemes": "dəlˈɪvəɹi bˈaːɾəh ɟˈʌnəʋɾi dˈoː həzˈaːɾ sˌətːaːˈiːs koː hɛː."
+    },
+    {
+      "mode": "en",
+      "text": "Delivery is on 12/01/2027.",
+      "normalized": "Delivery is on twelve January two thousand twenty seven.",
+      "phonemes": "dəlˈɪvəɹi ɪz ˌɔn twˈɛlv ʤˈænjəwˌɛɹi tˈu θˈWzᵊnd twˈɛnti sˈɛvən."
+    },
+    {
+      "mode": "en",
+      "text": "Delivery is on 12 January 2027.",
+      "normalized": "Delivery is on twelve January two thousand twenty seven.",
+      "phonemes": "dəlˈɪvəɹi ɪz ˌɔn twˈɛlv ʤˈænjəwˌɛɹi tˈu θˈWzᵊnd twˈɛnti sˈɛvən."
+    },
+    {
+      "mode": "en",
+      "text": "Delivery is on 31/01/2027.",
+      "normalized": "Delivery is on thirty one January two thousand twenty seven.",
+      "phonemes": "dəlˈɪvəɹi ɪz ˌɔn θˈɜɹTi wˈʌn ʤˈænjəwˌɛɹi tˈu θˈWzᵊnd twˈɛnti sˈɛvən."
+    },
+    {
+      "mode": "en",
+      "text": "Delivery is on 31 January 2027.",
+      "normalized": "Delivery is on thirty one January two thousand twenty seven.",
+      "phonemes": "dəlˈɪvəɹi ɪz ˌɔn θˈɜɹTi wˈʌn ʤˈænjəwˌɛɹi tˈu θˈWzᵊnd twˈɛnti sˈɛvən."
+    },
+    {
+      "mode": "en",
+      "text": "The ratio is 12/01.",
+      "normalized": "The ratio is twelve over one.",
+      "phonemes": "ðə ɹˈAʃiO ɪz twˈɛlv ˈOvəɹ wˈʌn."
+    },
+    {
+      "mode": "en",
+      "text": "Delivery is on 2027-01-12.",
+      "normalized": "Delivery is on twelve January two thousand twenty seven.",
+      "phonemes": "dəlˈɪvəɹi ɪz ˌɔn twˈɛlv ʤˈænjəwˌɛɹi tˈu θˈWzᵊnd twˈɛnti sˈɛvən."
+    }
+  ],
+  "api_results": [
+    {
+      "text": "Delivery is on 31/02/2027.",
+      "language": "english_in",
+      "status": 400,
+      "code": "flash_preview_invalid_numeric_date"
+    },
+    {
+      "text": "Delivery २९/०२/२०२७ को है।",
+      "language": "hinglish_in",
+      "status": 400,
+      "code": "flash_preview_invalid_numeric_date"
+    },
+    {
+      "text": "Delivery is on 2100-02-29.",
+      "language": "english_in",
+      "status": 400,
+      "code": "flash_preview_invalid_numeric_date"
+    },
+    {
+      "text": "Delivery is on 2028-02-29.",
+      "language": "english_in",
+      "status": 200,
+      "seconds": 3.7,
+      "sha256": "017ba276ca0dccbd9c27ca0f1ca6e6415a21f6dde641cf5217871021466eedc0"
+    },
+    {
+      "text": "Delivery २९/०२/२०२८ को है।",
+      "language": "hinglish_in",
+      "status": 200,
+      "seconds": 3.225,
+      "sha256": "dc6be025313d0ea2bf9a8c3c6541e85a74f587f305af4e05d9337bd432db2487"
+    },
+    {
+      "text": "Delivery is on 12/01/2027.",
+      "language": "english_in",
+      "status": 200,
+      "seconds": 3.575,
+      "sha256": "5ddbb90e304630220304fc2813b8050a0defc2b7dd41b0f050ea59a16ac35289"
+    }
+  ],
+  "voice": "ahana",
+  "human_listening": false,
+  "production_selection": false
+}

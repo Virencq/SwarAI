@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "statistic": "Digital peak and whole-clip RMS, including pauses; not perceived loudness.",
+  "conversion": "SwarAI listening pack: 300–3400 Hz band limiting, one G.711 mu-law round trip.",
+  "corpora": {
+    "comparison": [
+      {
+        "file": "hindi_in-f1_female_natural.wav",
+        "speech_wav_sha256": "35a4d9cdf985e399f9c157cb34df84f4e2f6ce06a483c843e19e3cbab277ad1e",
+        "phone_copy_sha256": "a8d4c4713290a2e9b3e4250942296b15ceed8eba7f84896ea78c46b67b276d0a",
+        "speech_wav": {
+          "sample_rate": 24000,
+          "frames": 62400,
+          "peak_dbfs": -12.12,
+          "whole_clip_rms_dbfs": -25.89,
+          "full_scale_samples": 0
+        },
+        "phone_copy": {
+          "sample_rate": 8000,
+          "frames": 20800,
+          "peak_dbfs": -11.39,
+          "whole_clip_rms_dbfs": -28.23,
+          "full_scale_samples": 0
+        }
+      },
+      {
+        "file": "hindi_in-f2_female_professional.wav",
+        "speech_wav_sha256": "d0381f198db93a739b75b075f0db2586603287e535ad41fe9894a37f284f9d5c",
+        "phone_copy_sha256": "2d04b8e87d18979eb8aa6e01501361ab1ead2bf6a34f13cd475156f553808dc0",
+        "speech_wav": {
+          "sample_rate": 24000,
+          "frames": 62400,
+          "peak_dbfs": -10.99,
+          "whole_clip_rms_dbfs": -25.81,
+          "full_scale_samples": 0
+        },
+        "phone_copy": {
+          "sample_rate": 8000,
+          "frames": 20800,
+          "peak_dbfs": -11.91,
+          "whole_clip_rms_dbfs": -28.14,
+          "full_scale_samples": 0
+        }
+      },
+      {
+        "file": "hindi_in-m1_male_natural.wav",
+        "speech_wav_sha256": "30ff1db032b8d50b7fb6384ee08da0d61993f81d87b557b02be6ba3904b87f40",
+        "phone_copy_sha256": "4294783541f982e6791c3c0b41e24ca2ae262d528776469e4cb9984c672d2d16",
+        "speech_wav": {
+          "sample_rate": 24000,
+          "frames": 60000,
+          "peak_dbfs": -11.19,
+          "whole_clip_rms_dbfs": -27.07,
+          "full_scale_samples": 0
+        },
+        "phone_copy": {
+          "sample_rate": 8000,
+          "frames": 20000,
+          "peak_dbfs": -10.44,
+          "whole_clip_rms_dbfs": -29.44,
+          "full_scale_samples": 0
+        }
+      },
+      {
+        "file": "hindi_in-m2_male_professional.wav",
+        "speech_wav_sha256": "a63691e423d028f1efa626505f92ade20e95fa7eae28e867dc2291a4723f6741",
+        "phone_copy_sha256": "fab941964ad72ec07004318f559bf20daf1fdcc0f086b0b370525cb6fb407154",
+        "speech_wav": {
+          "sample_rate": 24000,
+          "frames": 61200,
+          "peak_dbfs": -13.1,
+          "whole_clip_rms_dbfs": -26.17,
+          "full_scale_samples": 0
+        },
+        "phone_copy": {
+          "sample_rate": 8000,
+          "frames": 20400,
+          "peak_dbfs": -14.55,
+          "whole_clip_rms_dbfs": -29.56,
+          "full_scale_samples": 0
+        }
+      },
+      {
+        "file": "english_in-f1_female_natural.wav",
+        "speech_wav_sha256": "aa94904b411285d4de4712b4d1c8c923190532ac4e16d001dd608050988755c6",
+        "phone_copy_sha256": "ebd9c296f1570eb3cec646c73bd6648ddc8806f0e365add95cf9c7d5b16028d3",
+        "speech_wav": {
+          "sample_rate": 24000,
+          "frames": 89400,
+          "peak_dbfs": -12.96,
+          "whole_clip_rms_dbfs": -27.36,
+          "full_scale_samples": 0
+        },
+        "phone_copy": {
+          "sample_rate": 8000,
+          "frames": 29800,
+          "peak_dbfs": -13.21,
+          "whole_clip_rms_dbfs": -30.0,
+          "full_scale_samples": 0
+        }
+      },
+      {
+        "file": "english_in-f2_female_professional.wav",
+        "speech_wav_sha256": "459dbf549982bb25dbe1e5b53181f5e0ca9160bd964bd2889275be133685b742",
+        "phone_copy_sha256": "a21fbb67b202cca105e7b6fe41a08ed3b3bdf95162298ad3a7bb82d72610272d",
+        "speech_wav": {
+          "sample_rate": 24000,
+          "frames": 87000,
+          "peak_dbfs": -11.14,
+          "whole_clip_rms_dbfs": -26.89,
+          "full_scale_samples": 0
+        },
+        "phone_copy": {
+          "sample_rate": 8000,
+          "frames": 29000,
+          "peak_dbfs": -12.32,
+          "whole_clip_rms_dbfs": -29.64,
+          "full_scale_samples": 0
+        }
+      },
+      {
+        "file": "english_in-m1_male_natural.wav",
+        "speech_wav_sha256": "d4b71482951cf9cbe618395daadff90ca1a09b3d8ae6191befd94a309b9397fe",
+        "phone_copy_sha256": "c2997dcc7cbb672491aa666016f88a6a524867d5796ef7c1fab34d40187feae0",
+        "speech_wav": {
+          "sample_rate": 24000,
+          "frames": 83400,
+          "peak_dbfs": -11.19,
+          "whole_clip_rms_dbfs": -27.62,
+          "full_scale_samples": 0
+        },
+        "phone_copy": {
+          "sample_rate": 8000,
+          "frames": 27800,
+          "peak_dbfs": -13.21,
+          "whole_clip_rms_dbfs": -30.51,
+          "full_scale_samples": 0
+        }
+      },
+      {
+        "file": "english_in-m2_male_professional.wav",
+        "speech_wav_sha256": "d6f8785a2d76b1ef31b0881e78b16f29a8e20e132818894e5193b061714dd707",
+        "phone_copy_sha256": "8be5967bea993a65dd7553859937b6006bd370d496f40988e275d160521b0b26",
+        "speech_wav": {
+          "sample_rate": 24000,
+          "frames": 84000,
+          "peak_dbfs": -12.95,
+          "whole_clip_rms_dbfs": -26.42,
+          "full_scale_samples": 0
+        },
+        "phone_copy": {
+          "sample_rate": 8000,
+          "frames": 28000,
+          "peak_dbfs": -15.71,
+          "whole_clip_rms_dbfs": -30.64,
+          "full_scale_samples": 0
+        }
+      },
+      {
+        "file": "hinglish_in-f1_female_natural.wav",
+        "speech_wav_sha256": "732ea544e9c2de326163b403105e7f31e488de488392ad84cc888e4a3baaac46",
+        "phone_copy_sha256": "830c80ef22610a8adf24aeddfc5d50e7f891cc6c3671d95717e1d110b6541422",
+        "speech_wav": {
+          "sample_rate": 24000,
+          "frames": 75600,
+          "peak_dbfs": -13.92,
+          "whole_clip_rms_dbfs": -26.76,
+          "full_scale_samples": 0
+        },
+        "phone_copy": {
+          "sample_rate": 8000,
+          "frames": 25200,
+          "peak_dbfs": -12.9,
+          "whole_clip_rms_dbfs": -29.33,
+          "full_scale_samples": 0
+        }
+      },
+      {
+        "file": "hinglish_in-f2_female_professional.wav",
+        "speech_wav_sha256": "d4fec77d856295f0a9dee3d689618c53ec00e3c8701c3d0a92421207ecb859ed",
+        "phone_copy_sha256": "86d0b38321bd771b3426ae5b32e911f52227253987fa260f7288939c5a6771ad",
+        "speech_wav": {
+          "sample_rate": 24000,
+          "frames": 73200,
+          "peak_dbfs": -13.59,
+          "whole_clip_rms_dbfs": -27.08,
+          "full_scale_samples": 0
+        },
+        "phone_copy": {
+          "sample_rate": 8000,
+          "frames": 24400,
+          "peak_dbfs": -12.61,
+          "whole_clip_rms_dbfs": -29.48,
+          "full_scale_samples": 0
+        }
+      },
+      {
+        "file": "hinglish_in-m1_male_natural.wav",
+        "speech_wav_sha256": "3c39a916853eb96d9c6ca4fadc7e6a12a901461bfcf6c9628f5d403638e7a5e7",
+        "phone_copy_sha256": "6407726f378584884de5ea098082e5d1f4df64883876453aa2e7dc1b332fdc94",
+        "speech_wav": {
+          "sample_rate": 24000,
+          "frames": 69600,
+          "peak_dbfs": -10.27,
+          "whole_clip_rms_dbfs": -27.06,
+          "full_scale_samples": 0
+        },
+        "phone_copy": {
+          "sample_rate": 8000,
+          "frames": 23200,
+          "peak_dbfs": -10.44,
+          "whole_clip_rms_dbfs": -29.73,
+          "full_scale_samples": 0
+        }
+      },
+      {
+        "file": "hinglish_in-m2_male_professional.wav",
+        "speech_wav_sha256": "d15201da27d4aceb324ba568da4c3d846f5c5647cb230f9c28cdc4088e575c8a",
+        "phone_copy_sha256": "8241733dc71fa63c6a42a6bde88f4bd2c71dd64715eaf22dfc1e885d750dc27d",
+        "speech_wav": {
+          "sample_rate": 24000,
+          "frames": 70800,
+          "peak_dbfs": -13.28,
+          "whole_clip_rms_dbfs": -26.38,
+          "full_scale_samples": 0
+        },
+        "phone_copy": {
+          "sample_rate": 8000,
+          "frames": 23600,
+          "peak_dbfs": -13.52,
+          "whole_clip_rms_dbfs": -30.06,
+          "full_scale_samples": 0
+        }
+      }
+    ],
+    "delivery-v2": [
+      {
+        "file": "hindi_in-f1_female_natural.wav",
+        "speech_wav_sha256": "a2fc22bb6c37db638cc8494cf2eb4f4edb5fe2f9641b8d4260478d7291a5257d",
+        "phone_copy_sha256": "7c8e38e5c9c2538349079d1d02f043c9a609712e8c24e7fda1e670162ede4b0c",
+        "speech_wav": {
+          "sample_rate": 24000,
+          "frames": 54600,
+          "peak_dbfs": -13.4,
+          "whole_clip_rms_dbfs": -25.99,
+          "full_scale_samples": 0
+        },
+        "phone_copy": {
+          "sample_rate": 8000,
+          "frames": 18200,
+          "peak_dbfs": -13.85,
+          "whole_clip_rms_dbfs": -28.57,
+          "full_scale_samples": 0
+        }
+      },
+      {
+        "file": "hindi_in-f2_female_professional.wav",
+        "speech_wav_sha256": "2dd1d812bb5d582d4660661af62d5bf978b6ba395284196f9f78a0f9c8c01d94",
+        "phone_copy_sha256": "5c9a70d32b56b5721296f98416859688166ac044fa9ee75dbdf5274786e93e1b",
+        "speech_wav": {
+          "sample_rate": 24000,
+          "frames": 75600,
+          "peak_dbfs": -11.21,
+          "whole_clip_rms_dbfs": -25.46,
+          "full_scale_samples": 0
+        },
+        "phone_copy": {
+          "sample_rate": 8000,
+          "frames": 25200,
+          "peak_dbfs": -12.9,
+          "whole_clip_rms_dbfs": -28.5,
+          "full_scale_samples": 0
+        }
+      },
+      {
+        "file": "hindi_in-m1_male_natural.wav",
+        "speech_wav_sha256": "7eae743d64537b1b6a85ed3361370bca97a71806ca8fe858686dbb0a2b190336",
+        "phone_copy_sha256": "f24d4d9dfc0bd58cb95814e510689c905091d43bb9570e7051b6132d625af54f",
+        "speech_wav": {
+          "sample_rate": 24000,
+          "frames": 63600,
+          "peak_dbfs": -11.51,
+          "whole_clip_rms_dbfs": -25.93,
+          "full_scale_samples": 0
+        },
+        "phone_copy": {
+          "sample_rate": 8000,
+          "frames": 21200,
+          "peak_dbfs": -10.9,
+          "whole_clip_rms_dbfs": -29.68,
+          "full_scale_samples": 0
+        }
+      },
+      {
+        "file": "hindi_in-m2_male_professional.wav",
+        "speech_wav_sha256": "46b1d38af1ea610f307062d2da2e6d2fb00606714cb400dd6df9a28b6c5a975b",
+        "phone_copy_sha256": "2a47753e4435584a0e3ddc444cdd5a2541e50518f92c8731c5b59f5857af3f3f",
+        "speech_wav": {
+          "sample_rate": 24000,
+          "frames": 67800,
+          "peak_dbfs": -10.39,
+          "whole_clip_rms_dbfs": -25.38,
+          "full_scale_samples": 0
+        },
+        "phone_copy": {
+          "sample_rate": 8000,
+          "frames": 22600,
+          "peak_dbfs": -12.32,
+          "whole_clip_rms_dbfs": -28.83,
+          "full_scale_samples": 0
+        }
+      },
+      {
+        "file": "english_in-f1_female_natural.wav",
+        "speech_wav_sha256": "5e18ef15f452101586f9696b9e69a99f76187415d371b64f97ed2e95d9e3de20",
+        "phone_copy_sha256": "f3bdd0f1a81306d553748eb45382354039a444b05e20d0b7d087d949af93a4e6",
+        "speech_wav": {
+          "sample_rate": 24000,
+          "frames": 78000,
+          "peak_dbfs": -12.83,
+          "whole_clip_rms_dbfs": -26.27,
+          "full_scale_samples": 0
+        },
+        "phone_copy": {
+          "sample_rate": 8000,
+          "frames": 26000,
+          "peak_dbfs": -12.9,
+          "whole_clip_rms_dbfs": -29.11,
+          "full_scale_samples": 0
+        }
+      },
+      {
+        "file": "english_in-f2_female_professional.wav",
+        "speech_wav_sha256": "c27f3216f6e4c6b8a3e2bc1055396a8374d8526bdd84fb87dfea04a5fac78bdd",
+        "phone_copy_sha256": "246745d7397b0d497a59cd2dc50b7e9b6c737457cf6b29b067224ba685dcf7e0",
+        "speech_wav": {
+          "sample_rate": 24000,
+          "frames": 76200,
+          "peak_dbfs": -11.95,
+          "whole_clip_rms_dbfs": -25.46,
+          "full_scale_samples": 0
+        },
+        "phone_copy": {
+          "sample_rate": 8000,
+          "frames": 25400,
+          "peak_dbfs": -13.85,
+          "whole_clip_rms_dbfs": -28.43,
+          "full_scale_samples": 0
+        }
+      },
+      {
+        "file": "english_in-m1_male_natural.wav",
+        "speech_wav_sha256": "07f6246bc7a9750e42a94b539f7aa1efb3a078d251d2777f8d28318abb51c70b",
+        "phone_copy_sha256": "03d879333b80c0be064696ec92cb68dc88eb54e93d0a1a6e7443ff000dc366a8",
+        "speech_wav": {
+          "sample_rate": 24000,
+          "frames": 91200,
+          "peak_dbfs": -9.38,
+          "whole_clip_rms_dbfs": -27.32,
+          "full_scale_samples": 0
+        },
+        "phone_copy": {
+          "sample_rate": 8000,
+          "frames": 30400,
+          "peak_dbfs": -12.32,
+          "whole_clip_rms_dbfs": -30.99,
+          "full_scale_samples": 0
+        }
+      },
+      {
+        "file": "english_in-m2_male_professional.wav",
+        "speech_wav_sha256": "857fba030d4cf1a180a47ed26feef287e19fbb28c5fd4920c01cf0b0b23de94a",
+        "phone_copy_sha256": "b785c087a57d08e1f7722c0ace6453095c392ec90bb796d531a89ceb5da15ff1",
+        "speech_wav": {
+          "sample_rate": 24000,
+          "frames": 96000,
+          "peak_dbfs": -14.35,
+          "whole_clip_rms_dbfs": -26.32,
+          "full_scale_samples": 0
+        },
+        "phone_copy": {
+          "sample_rate": 8000,
+          "frames": 32000,
+          "peak_dbfs": -15.71,
+          "whole_clip_rms_dbfs": -31.49,
+          "full_scale_samples": 0
+        }
+      },
+      {
+        "file": "hinglish_in-f1_female_natural.wav",
+        "speech_wav_sha256": "6848832e80b2b9d57f7ed4db09933b92f3f02262c565d5e57e8a64da9d657dd6",
+        "phone_copy_sha256": "1b01cd91864022a7ab1e2d5077bfd954c65fed195c021548c06a5f1a8d6f1f5b",
+        "speech_wav": {
+          "sample_rate": 24000,
+          "frames": 75000,
+          "peak_dbfs": -13.68,
+          "whole_clip_rms_dbfs": -27.3,
+          "full_scale_samples": 0
+        },
+        "phone_copy": {
+          "sample_rate": 8000,
+          "frames": 25000,
+          "peak_dbfs": -13.85,
+          "whole_clip_rms_dbfs": -30.16,
+          "full_scale_samples": 0
+        }
+      },
+      {
+        "file": "hinglish_in-f2_female_professional.wav",
+        "speech_wav_sha256": "694ca9d02b5fe1ac744cc3019a06143bc53a04adbd9005936fa0988fb22e6e51",
+        "phone_copy_sha256": "e5f66b44e2746e72fc0d12455858fcc856b6d0ef09104dfcb9d903a201df16e2",
+        "speech_wav": {
+          "sample_rate": 24000,
+          "frames": 84000,
+          "peak_dbfs": -12.54,
+          "whole_clip_rms_dbfs": -26.32,
+          "full_scale_samples": 0
+        },
+        "phone_copy": {
+          "sample_rate": 8000,
+          "frames": 28000,
+          "peak_dbfs": -12.32,
+          "whole_clip_rms_dbfs": -29.21,
+          "full_scale_samples": 0
+        }
+      },
+      {
+        "file": "hinglish_in-m1_male_natural.wav",
+        "speech_wav_sha256": "68ce477b67cf5fc72a6b6bcb78b352ade7e6bd41701012d577b925bcd88640ad",
+        "phone_copy_sha256": "fd8074e5a1b3770d2a20a1a3f318313b183dde3300b116a30856ffcb2af904c0",
+        "speech_wav": {
+          "sample_rate": 24000,
+          "frames": 73200,
+          "peak_dbfs": -10.23,
+          "whole_clip_rms_dbfs": -26.44,
+          "full_scale_samples": 0
+        },
+        "phone_copy": {
+          "sample_rate": 8000,
+          "frames": 24400,
+          "peak_dbfs": -10.44,
+          "whole_clip_rms_dbfs": -29.58,
+          "full_scale_samples": 0
+        }
+      },
+      {
+        "file": "hinglish_in-m2_male_professional.wav",
+        "speech_wav_sha256": "7044e56a262cb5227cb9c2e554b99c2eed9c7e6981b871268fd6214671e039a0",
+        "phone_copy_sha256": "5d0acb387c5813ec3a0d4a5db6e83526aefb49760734f914b6c1985bb690e135",
+        "speech_wav": {
+          "sample_rate": 24000,
+          "frames": 90600,
+          "peak_dbfs": -13.43,
+          "whole_clip_rms_dbfs": -25.61,
+          "full_scale_samples": 0
+        },
+        "phone_copy": {
+          "sample_rate": 8000,
+          "frames": 30200,
+          "peak_dbfs": -14.55,
+          "whole_clip_rms_dbfs": -29.36,
+          "full_scale_samples": 0
+        }
+      }
+    ]
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "api_source_revision": "33d1d486b7b542b43d24e1948d63f500fda2f7e2",
+  "ffmpeg": [
+    "ffmpeg",
+    "version",
+    "7.1.6-0+deb13u1"
+  ],
+  "threads": 2,
+  "human_listening_completed": false,
+  "summary": {
+    "comparison": {
+      "speech_wav": {
+        "rms_dbfs_range": [
+          -27.62,
+          -25.81
+        ],
+        "peak_dbfs_range": [
+          -13.92,
+          -10.27
+        ],
+        "full_scale_samples": 0
+      },
+      "phone_copy": {
+        "rms_dbfs_range": [
+          -30.64,
+          -28.14
+        ],
+        "peak_dbfs_range": [
+          -15.71,
+          -10.44
+        ],
+        "full_scale_samples": 0
+      }
+    },
+    "delivery-v2": {
+      "speech_wav": {
+        "rms_dbfs_range": [
+          -27.32,
+          -25.38
+        ],
+        "peak_dbfs_range": [
+          -14.35,
+          -9.38
+        ],
+        "full_scale_samples": 0
+      },
+      "phone_copy": {
+        "rms_dbfs_range": [
+          -31.49,
+          -28.43
+        ],
+        "peak_dbfs_range": [
+          -15.71,
+          -10.44
+        ],
+        "full_scale_samples": 0
+      }
+    }
+  }
+}

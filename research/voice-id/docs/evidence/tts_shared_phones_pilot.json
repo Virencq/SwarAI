@@ -1,0 +1,265 @@
+{
+  "flash_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "kokoro_revision": "1939ad2a8e416c0acfeecc08a694d14ef25f2231",
+  "settings": {
+    "torch": "2.8.0+cpu",
+    "onnxruntime": "1.23.2",
+    "device": "cpu",
+    "threads": 2,
+    "sample_rate": 24000,
+    "seed_flash": 101,
+    "flash_voice": "ahana",
+    "kokoro_voice": "hf_alpha",
+    "kokoro_speed": 1
+  },
+  "cases": [
+    {
+      "id": "negative",
+      "text": "Warranty card verify किए बिना spare kit मत भेजिए।",
+      "phones": "wˈɔɹənti kˈɑɹd vˈɛɹəfˌI kˈɪeː bˌɪnaː spˈɛɹ kˈɪt mˈʌt bʰˈeːɟɪˌeː.",
+      "input_ids": [
+        0,
+        65,
+        156,
+        76,
+        123,
+        83,
+        56,
+        62,
+        51,
+        16,
+        53,
+        156,
+        69,
+        123,
+        46,
+        16,
+        64,
+        156,
+        86,
+        123,
+        83,
+        48,
+        157,
+        25,
+        16,
+        53,
+        156,
+        102,
+        47,
+        158,
+        16,
+        44,
+        157,
+        102,
+        56,
+        43,
+        158,
+        16,
+        61,
+        58,
+        156,
+        86,
+        123,
+        16,
+        53,
+        156,
+        102,
+        62,
+        16,
+        55,
+        156,
+        138,
+        62,
+        16,
+        44,
+        162,
+        156,
+        47,
+        158,
+        90,
+        102,
+        157,
+        47,
+        158,
+        4,
+        0
+      ],
+      "rendered": {
+        "flash": {
+          "duration_s": 3.6,
+          "generation_s": 2.428,
+          "files": {
+            "negative-flash.wav": "aa5e268ad4df76d6f6e5a391af2e82738b204de6bad95071ff72eb5f3648d504",
+            "negative-flash-g711.wav": "19cc66556e037cb70fe5691fd562857516ef74622d4e91e1d19c2508035837ee"
+          }
+        },
+        "kokoro": {
+          "duration_s": 4.675,
+          "generation_s": 5.093,
+          "files": {
+            "negative-kokoro.wav": "f38e97b9771eb993d04578a1067f751acd043fd6ee4a4f4257312a9e614264f7",
+            "negative-kokoro-g711.wav": "58240bb891cd1fe0d85cd1458b6b74b3f9b81fc1ba7b21751cfeb8fbf11ad76f"
+          }
+        }
+      }
+    },
+    {
+      "id": "positive",
+      "text": "Warranty card verify किए बिना spare kit भेजिए।",
+      "phones": "wˈɔɹənti kˈɑɹd vˈɛɹəfˌI kˈɪeː bˌɪnaː spˈɛɹ kˈɪt bʰˈeːɟɪˌeː.",
+      "input_ids": [
+        0,
+        65,
+        156,
+        76,
+        123,
+        83,
+        56,
+        62,
+        51,
+        16,
+        53,
+        156,
+        69,
+        123,
+        46,
+        16,
+        64,
+        156,
+        86,
+        123,
+        83,
+        48,
+        157,
+        25,
+        16,
+        53,
+        156,
+        102,
+        47,
+        158,
+        16,
+        44,
+        157,
+        102,
+        56,
+        43,
+        158,
+        16,
+        61,
+        58,
+        156,
+        86,
+        123,
+        16,
+        53,
+        156,
+        102,
+        62,
+        16,
+        44,
+        162,
+        156,
+        47,
+        158,
+        90,
+        102,
+        157,
+        47,
+        158,
+        4,
+        0
+      ],
+      "rendered": {
+        "flash": {
+          "duration_s": 3.075,
+          "generation_s": 2.015,
+          "files": {
+            "positive-flash.wav": "6ab92c05905efd84d653fac264fe0fd8eba8c6dc9ff564965e7995b4366c43e3",
+            "positive-flash-g711.wav": "3e280f3258c7b084432380d89e02ccf43bdbb50376a3b5400842758959038b41"
+          }
+        },
+        "kokoro": {
+          "duration_s": 4.325,
+          "generation_s": 4.819,
+          "files": {
+            "positive-kokoro.wav": "29407f339557dbba337a772c0e05e6bce0a1860359ec2f23ad5740ebd4efe298",
+            "positive-kokoro-g711.wav": "c46918c7c19eeb2cc141e6c22f0ee27ead9827fe395d8858b81472096c9efcb2"
+          }
+        }
+      }
+    }
+  ],
+  "host": "AMD EPYC 9V74 cloud; not the factory host",
+  "files_repeated_byte_for_byte": 8,
+  "readback": {
+    "model": "Systran/faster-whisper-small",
+    "revision": "536b0662742c02347bc0e980a01041f333bce120",
+    "forced_language": "hi",
+    "device": "cpu",
+    "compute_type": "int8",
+    "threads": 2,
+    "temperature": 0,
+    "vad": false,
+    "beam_size": 5,
+    "results": {
+      "negative-flash-g711.wav": {
+        "hi": {
+          "language": "hi",
+          "text": "वारेंटी कार्ट वेरेफाइ किये बिना स्पेर कित मद भीजे"
+        },
+        "sha256": "19cc66556e037cb70fe5691fd562857516ef74622d4e91e1d19c2508035837ee"
+      },
+      "negative-flash.wav": {
+        "hi": {
+          "language": "hi",
+          "text": "वारेंटी कार्ट वेरेफाई किये बिना स्पेर किट मद भीजे"
+        },
+        "sha256": "aa5e268ad4df76d6f6e5a391af2e82738b204de6bad95071ff72eb5f3648d504"
+      },
+      "negative-kokoro-g711.wav": {
+        "hi": {
+          "language": "hi",
+          "text": "वार्ण्ती कार्द, वेर्फाई क्ये बिना स्पेर किप्मत भेजिए"
+        },
+        "sha256": "58240bb891cd1fe0d85cd1458b6b74b3f9b81fc1ba7b21751cfeb8fbf11ad76f"
+      },
+      "negative-kokoro.wav": {
+        "hi": {
+          "language": "hi",
+          "text": "वारुन्ती कार्द, वेर्फाई किये बिना स्पेर कित्मत भेजिये"
+        },
+        "sha256": "f38e97b9771eb993d04578a1067f751acd043fd6ee4a4f4257312a9e614264f7"
+      },
+      "positive-flash-g711.wav": {
+        "hi": {
+          "language": "hi",
+          "text": "वारेंटी कार्ट वेरेफाइ किये बिना स्पै किट भीजे"
+        },
+        "sha256": "3e280f3258c7b084432380d89e02ccf43bdbb50376a3b5400842758959038b41"
+      },
+      "positive-flash.wav": {
+        "hi": {
+          "language": "hi",
+          "text": "वारुन्टी कार्ट वेरेफाइ किये बिना स्पैक किट भीजे"
+        },
+        "sha256": "6ab92c05905efd84d653fac264fe0fd8eba8c6dc9ff564965e7995b4366c43e3"
+      },
+      "positive-kokoro-g711.wav": {
+        "hi": {
+          "language": "hi",
+          "text": "वारन्टी कार्द वेर्फाई किये बिना स्पेर्किप बेजिये"
+        },
+        "sha256": "c46918c7c19eeb2cc141e6c22f0ee27ead9827fe395d8858b81472096c9efcb2"
+      },
+      "positive-kokoro.wav": {
+        "hi": {
+          "language": "hi",
+          "text": "वारुन्ती कार्द वेर्फाई किये बिना स्पेर्कित भेजिये"
+        },
+        "sha256": "29407f339557dbba337a772c0e05e6bce0a1860359ec2f23ad5740ebd4efe298"
+      }
+    }
+  }
+}

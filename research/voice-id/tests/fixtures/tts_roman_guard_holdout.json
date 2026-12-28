@@ -1,0 +1,15 @@
+[
+  {"id":"check_sensor","text":"Please check ki sensor active hai ya nahin.","hindi":["ki","hai","ya","nahin"],"critical":["nahin"]},
+  {"id":"send_invoice_only","text":"Invoice bhejiye lekin payment link mat bhejna.","hindi":["bhejiye","lekin","mat","bhejna"],"critical":["bhejiye","mat"]},
+  {"id":"unsafe_lift","text":"Aaj service visit rok dijiye agar lift ka brake kaam nahi kar raha.","hindi":["aaj","rok","dijiye","agar","ka","kaam","nahi","kar","raha"],"critical":["rok","nahi"]},
+  {"id":"fit_after","text":"Spare battery inspection ke baad fit kariye, pehle nahin.","hindi":["ke","baad","kariye","pehle","nahin"],"critical":["baad","pehle","nahin"]},
+  {"id":"dealer_only","text":"Dealer ko quotation abhi mail kariye, customer ko mat bhejiye.","hindi":["ko","abhi","kariye","mat","bhejiye"],"critical":["mat","bhejiye"]},
+  {"id":"count_units","text":"Stock report me total teen units hain, do units mat likhiye.","hindi":["me","teen","hain","do","mat","likhiye"],"critical":["teen","do","mat"]},
+  {"id":"no_edits","text":"Report me line add mat kariye, delete bhi mat kariye.","hindi":["me","mat","kariye","bhi"],"critical":["mat"]},
+  {"id":"identifiers","text":"Tag PT-806 aur serial NG08 bas read back kijiye, badalna mat.","hindi":["aur","bas","kijiye","badalna","mat"],"critical":["badalna","mat"]},
+  {"id":"start_after_date","text":"March 21 tak advance ka wait kariye; uske baad hi production start kijiye.","hindi":["tak","ka","kariye","uske","baad","hi","kijiye"],"critical":["tak","baad"]},
+  {"id":"only_email","text":"Please send revised estimate to office@example.com; WhatsApp par abhi share mat kariye.","hindi":["par","abhi","mat","kariye"],"critical":["mat"]},
+  {"id":"english_mat","text":"Please adjust the floor mat before each service visit.","hindi":[],"critical":[]},
+  {"id":"english_main","text":"Please do not turn off the main power. Tell us if the bus is late.","hindi":[],"critical":[]},
+  {"id":"mixed_mat","text":"Technician ko floor mat replace karne ko boliye.","hindi":["ko","karne","boliye"],"critical":[]}
+]

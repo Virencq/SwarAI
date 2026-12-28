@@ -1,0 +1,192 @@
+{
+  "clips": [
+    {
+      "name": "context-15-f1_female_natural",
+      "case": "context-15",
+      "language": "hindi_in",
+      "voice": "f1_female_natural",
+      "script": "पैड की कुल संख्या पंद्रह है।",
+      "duration_s": 1.95,
+      "full_sha256": "560f7f851694d9d0a95aecb2fabca7dc76841f64ff11aa6061d37b97f172f742",
+      "phone_sha256": "c8fc0107eb25419ce2389f1b540bcff92fca6ad75ffb1f28b1b078361202dca3",
+      "swift": "Pad ki kul sankhya pandrah hai.",
+      "whisper_tiny": "paid ki kulsun kya pandra hai",
+      "strict_quantity_and_unit": {
+        "swift": true,
+        "whisper_tiny": false,
+        "both": false
+      }
+    },
+    {
+      "name": "context-15-m1_male_natural",
+      "case": "context-15",
+      "language": "hindi_in",
+      "voice": "m1_male_natural",
+      "script": "पैड की कुल संख्या पंद्रह है।",
+      "duration_s": 1.9,
+      "full_sha256": "19257af48ac3025f7e95e3d729bb8efcc6dde256b20cc7d27569a795d9769935",
+      "phone_sha256": "215aad2c8c266c0c1f31a3d9f4c123a32de90704d48d0acc7214cbd021fbbfc1",
+      "swift": "Pad ki kul sankhya pandrah hai.",
+      "whisper_tiny": "paid ki kulsankhya pandra hai",
+      "strict_quantity_and_unit": {
+        "swift": true,
+        "whisper_tiny": false,
+        "both": false
+      }
+    },
+    {
+      "name": "context-50-f1_female_natural",
+      "case": "context-50",
+      "language": "hindi_in",
+      "voice": "f1_female_natural",
+      "script": "पैड की कुल संख्या पचास है।",
+      "duration_s": 1.95,
+      "full_sha256": "c0a9a6178b758c41c1e2c0fba4621d14fffcc411046ff5906368336f7e70a376",
+      "phone_sha256": "dac27a082d843355503454a911f8497b858ed72512c9e3e1559d169a7454c7d6",
+      "swift": "Pad ki kul sankhya pachaas hai.",
+      "whisper_tiny": "Bad ki kulsam ka pojaas hai.",
+      "strict_quantity_and_unit": {
+        "swift": true,
+        "whisper_tiny": false,
+        "both": false
+      }
+    },
+    {
+      "name": "context-50-m1_male_natural",
+      "case": "context-50",
+      "language": "hindi_in",
+      "voice": "m1_male_natural",
+      "script": "पैड की कुल संख्या पचास है।",
+      "duration_s": 1.8,
+      "full_sha256": "3694ab369fa6251453797b6ca2ade3fb2687430fb54be6f8d5069f812d4afbfc",
+      "phone_sha256": "9e7843d0f5770453b5d9d98f87eaed7c6049e4d4f57f1fcaf2005942a6ea8959",
+      "swift": "Pad ki kul sankhya pachaas hain.",
+      "whisper_tiny": "paad ki kulsun kya pojaas hai",
+      "strict_quantity_and_unit": {
+        "swift": true,
+        "whisper_tiny": false,
+        "both": false
+      }
+    },
+    {
+      "name": "request-15-f1_female_natural",
+      "case": "request-15",
+      "language": "hindi_in",
+      "voice": "f1_female_natural",
+      "script": "कुल पंद्रह पैड भेजिए।",
+      "duration_s": 1.525,
+      "full_sha256": "c2aca96e58f0878fab5e78c4ea905f5f08771bddd7e139837f8fd7f2dd8d5de5",
+      "phone_sha256": "7ed206c28f7dc500fad38dad2223a2a206fc1b28ed406e1a582def96706a258f",
+      "swift": "Kul pandrah pad bhejen.",
+      "whisper_tiny": "Cool Pundra Pad Vijay.",
+      "strict_quantity_and_unit": {
+        "swift": true,
+        "whisper_tiny": false,
+        "both": false
+      }
+    },
+    {
+      "name": "request-15-m1_male_natural",
+      "case": "request-15",
+      "language": "hindi_in",
+      "voice": "m1_male_natural",
+      "script": "कुल पंद्रह पैड भेजिए।",
+      "duration_s": 1.45,
+      "full_sha256": "fcfa40583db7540202669e97278e33ac6e4b619c7e4e95ffac1769be55a9607a",
+      "phone_sha256": "324964c50dd721a0afe72ed229b999bb1c866b417fb42882fa647c5650512a10",
+      "swift": "Kul pandrah pad bheji.",
+      "whisper_tiny": "Cool pundra pad bheji.",
+      "strict_quantity_and_unit": {
+        "swift": true,
+        "whisper_tiny": false,
+        "both": false
+      }
+    },
+    {
+      "name": "request-50-f1_female_natural",
+      "case": "request-50",
+      "language": "hindi_in",
+      "voice": "f1_female_natural",
+      "script": "कुल पचास पैड भेजिए।",
+      "duration_s": 1.55,
+      "full_sha256": "7b82ec4a19821e85634426f1a7b2bb1e64f1924fef05e84c5f0f40eb4474958a",
+      "phone_sha256": "ddc3fd29aadc614883be5e2e47e12472d3cb2417ac61d733d0530b8adba60d1d",
+      "swift": "Kul pachaas pair bhejen.",
+      "whisper_tiny": "Cool 5 hour span Vijay.",
+      "strict_quantity_and_unit": {
+        "swift": false,
+        "whisper_tiny": false,
+        "both": false
+      }
+    },
+    {
+      "name": "request-50-m1_male_natural",
+      "case": "request-50",
+      "language": "hindi_in",
+      "voice": "m1_male_natural",
+      "script": "कुल पचास पैड भेजिए।",
+      "duration_s": 1.55,
+      "full_sha256": "8629003051bee412b32f68c34a8736a726665644788e8bd32a67c8a4bbf17e95",
+      "phone_sha256": "a05b416da06e2ff508448cea60d028cecee2349368fd22dbc47fe5eceb04843d",
+      "swift": "Kul pachaas pad bhejie.",
+      "whisper_tiny": "Kul Pachas Pad Bheji.",
+      "strict_quantity_and_unit": {
+        "swift": true,
+        "whisper_tiny": true,
+        "both": true
+      }
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "api_source": "dbca4467ac30c0aded52a7f2e19774648cbd43c7",
+  "evaluation": "Strict quantity and pad unit. Accept pandrah/pandra or pachaas/pachas, not ambiguous syllables or a changed item. Does not score the instruction to send.",
+  "audio": "Release Rust API 24 kHz mono PCM16 WAV converted to 8 kHz G.711 mu-law.",
+  "strict_counts": {
+    "context": {
+      "swift": 4,
+      "whisper_tiny": 0,
+      "both": 0
+    },
+    "request": {
+      "swift": 3,
+      "whisper_tiny": 1,
+      "both": 1
+    }
+  }
+}

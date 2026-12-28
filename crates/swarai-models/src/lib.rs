@@ -770,7 +770,7 @@ impl MithiTiny {
             sample_rate = mono.sample_rate_hz;
             let trimmed = swarai_core::audio::trim_silence(&mono.samples, sample_rate, 120, 20);
             if !trimmed.is_empty() {
-                pcm_parts.push(trimmed.to_vec());
+                pcm_parts.push(swarai_core::audio::normalize_rms_i16(trimmed, 3_800.0));
             }
         }
         let refs: Vec<&[i16]> = pcm_parts.iter().map(Vec::as_slice).collect();

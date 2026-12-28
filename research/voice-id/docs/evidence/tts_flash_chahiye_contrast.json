@@ -1,0 +1,123 @@
+{
+  "source": "pinned Flash local Rust API",
+  "clips": [
+    {
+      "name": "ahana-roman_negative",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "text": "हमारे order में extra cable nahi chahiye.",
+      "variant": "roman_negative",
+      "phone_sha256": "9c35fa174733761351087d7d360dc5f60f19bd1fea8b3c4fdd2b3c66c498ae9e",
+      "full_sha256": "7ccccf340bf001c9e17cfdb226495f6a4ef52f15cfaa729b4dc7417d3004b927",
+      "duration_s": 2.975,
+      "swift": "Hamaare order mein extra cable na hi chaahie aai.",
+      "whisper_tiny": "Our order should not be extra cable."
+    },
+    {
+      "name": "ahana-devanagari_negative",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "text": "हमारे order में extra cable नहीं चाहिए।",
+      "variant": "devanagari_negative",
+      "phone_sha256": "62a3934f9c4a42242e6a67d9c936336de1a363f309041b1f658c216a02d38177",
+      "full_sha256": "dda9c1a65ffb12ba22b8f1391da82e3e7991b5d0dd8049c3bcb4d10e6a6fd63b",
+      "duration_s": 2.7,
+      "swift": "Hamaare order mein extra cable nahin chaahie.",
+      "whisper_tiny": "Our order should not be extracable."
+    },
+    {
+      "name": "ahana-devanagari_positive",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "text": "हमारे order में extra cable चाहिए।",
+      "variant": "devanagari_positive",
+      "phone_sha256": "e6132513a89dde246a55b9eaa2035ef687fce07260b9933071f7262e654cd074",
+      "full_sha256": "83cc3e98585e8bc9cbfc73295b827a5026dd7e49a3ea231389817250f1580c5c",
+      "duration_s": 2.525,
+      "swift": "Hamaare order mein extra cable chaahie.",
+      "whisper_tiny": "Our order should be extra cable."
+    },
+    {
+      "name": "nakul-roman_negative",
+      "language": "hinglish_in",
+      "voice": "m2_male_professional",
+      "text": "हमारे order में extra cable nahi chahiye.",
+      "variant": "roman_negative",
+      "phone_sha256": "71113d472b3820c1c057bc4696da9a10afee8d99cdecc6e0526839ea3ab239c8",
+      "full_sha256": "4be9e82f22a9b43a088124e6d5f36b15163a7346b6957a8309a4bec4dadd046e",
+      "duration_s": 2.825,
+      "swift": "Hamaare order mein extra cable na hi chaahie.",
+      "whisper_tiny": "Our order should not be extra cable."
+    },
+    {
+      "name": "nakul-devanagari_negative",
+      "language": "hinglish_in",
+      "voice": "m2_male_professional",
+      "text": "हमारे order में extra cable नहीं चाहिए।",
+      "variant": "devanagari_negative",
+      "phone_sha256": "69e65968b2e48d83a8ca038fb1f1187e631af3724d7c45b295d5f7d1272509e3",
+      "full_sha256": "c9698f85a17561b01a0d9ff6beef104710274516fe4787fb4ca95bd21f272571",
+      "duration_s": 2.6,
+      "swift": "Hamaare order mein extra cable nahin chaahie.",
+      "whisper_tiny": "Our order must not be extracable."
+    },
+    {
+      "name": "nakul-devanagari_positive",
+      "language": "hinglish_in",
+      "voice": "m2_male_professional",
+      "text": "हमारे order में extra cable चाहिए।",
+      "variant": "devanagari_positive",
+      "phone_sha256": "6b7ee79a703ce797bec3fdc97104f46f4853f15f5be62121f5f2f3c19dc24f1a",
+      "full_sha256": "6da1e911a5909e255fadec238c4b5eb25119bc71c6824d45a8edcab9aee154bc",
+      "duration_s": 2.275,
+      "swift": "Hamaare order mein extra cable chaahie.",
+      "whisper_tiny": "Our order should be extra cable."
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "verified_source_sha": "ffed648b501485c20d0a0deb317efedbad3de83b",
+  "purpose": "Check whether a Roman negative request for an item reverses meaning compared with a Devanagari negative and affirmative control.",
+  "phone_conversion": "300–3400 Hz filters, 8 kHz mono, G.711 mu-law encode/decode, PCM playback",
+  "assessment": {
+    "negative_vs_affirmative_contrast": "Both offline readbacks retained the negative cue in all four negative clips and did not insert one in either affirmative control.",
+    "wording_limit": "Swift separated Roman 'na hi' in both voices and added 'aai' on Ahana; Tiny rendered an awkward English sentence in all six. Cue retention is not proof that the intended instruction, naturalness or intelligibility passed.",
+    "decision": "Do not add another Roman-phrase block or automatic rewrite based on these six clips; keep the existing preview guard and human listening requirement. Milestone 1 remains open.",
+    "human_listeners": 0
+  }
+}

@@ -1,0 +1,532 @@
+{
+  "load_s": 0.7677861559999997,
+  "peak_mib": 1380.3203125,
+  "torch": "2.8.0+cpu",
+  "revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "fixture_blob": "7c55ae39becb6f5f322706dcfe7f43f1aef23e54",
+  "seed": 101,
+  "cpu_threads": 2,
+  "interop_threads": 1,
+  "columns": [
+    "seconds",
+    "audio_s",
+    "full_sha256",
+    "phone_sha256",
+    "shruti",
+    "swift"
+  ],
+  "rows": {
+    "installation_window-mixed-a-ahana": [
+      4.7694,
+      4.825,
+      "89290f493d1b9395026b3d0b98c0552f3b25c5e6d61edc6672767646a3c24d6f",
+      "5a4218326057b00480b3c4b8f5fe4189eb8f71856165fabde622ef385107fa13",
+      "service list अभी इस्तेमाल कीजिए installation team ऊपर इजार कर रही है",
+      "Service lift abhi istemaal kijie installation team oopar intazaar kar rahi hai."
+    ],
+    "installation_window-mixed-a-vaidehi": [
+      3.7455,
+      4.9,
+      "a917dd4a5063da42eca77ee8be121c508ce3ae1750818a814a4fa564ba35f330",
+      "aec47761e4deccb5807d755720373d6ea206529549d9c89e965ef20c35ae47c3",
+      "service lift अभी इस्तेमाल कीजिए installation टीम ऊपर इजार कर रही है",
+      "Service lift abhi istemaal kijie. Installation team oopar intazaar kar rahi hai."
+    ],
+    "installation_window-mixed-a-anirban": [
+      3.1503,
+      4.675,
+      "2d0248233b7ba860df3de856cac8ac2577e77f94cb50543eb5607a3a4ed53a82",
+      "9adee5bb563cbf7665f216a296ad26e1f67e64717edda856b0992d5428fd2192",
+      "service लिफ्त अभी इस्तेमाल कीजिए installation टीम ऊपर इन्ज़रार कर रही है",
+      "Service lift abhi istemaal kijie. Installation team oopar intazaar kar rahi hai."
+    ],
+    "installation_window-mixed-a-nakul": [
+      3.4853,
+      4.775,
+      "4651d15c3f6cc00f3ec3b4ac267160a771e98f30e2599396470120ae60bb0d8b",
+      "87e1216d79690beb4f40040346e674ad6815a2f24d2c1071d604fd4e73554b5b",
+      "service lift अभी इस्तेमाल कीजिए installation टीम ऊपर इंतज़ार कर रही है",
+      "Service lift abhi istemaal kijie. Installation team oopar intazaar kar rahi hai."
+    ],
+    "installation_window-mixed-b-ahana": [
+      3.6826,
+      5.125,
+      "43491faf913ed9cb5444f5b997359d113c0caae9fde422292ce4da85e8c5085a",
+      "94254314ee1d3ae8e23b1c8cfd443f13244b0d2d9c541f88d6b8ed60cb257a0d",
+      "service लिफ्ट अभी इस्तेमाल मत कीजिए installation टीम ऊपर इंस्टार कर रही है",
+      "Service lift abhi istemaal mat kijie installation team oopar intazaar kar rahi hai."
+    ],
+    "installation_window-mixed-b-vaidehi": [
+      3.5521,
+      5.15,
+      "1d4f58ad579d7366b774e7a60089bd1df4017846e4542a5ea4615ca75f45ab11",
+      "4d9675490e8dfbbde9c5b75ae8fdfe93f29adbcfb8121d2eca88e80a0aec3bbd",
+      "service लिफ्ट अभी इस्तेमाल मत कीजिए installation टीम ऊपर इंस्टार कर रही है",
+      "Service lift abhi istemaal mat kijie. Installation team oopar intazaar kar rahi hai."
+    ],
+    "installation_window-mixed-b-anirban": [
+      3.3858,
+      4.85,
+      "49d2d8094ffa9a87d756e2fa21b9343532ea5d7e574baf44d306615d1ab62503",
+      "288ccbe54a3eed7503ff36de0121c305b7bfeaeb14589fc241d968e7cd5651bc",
+      "service lift अभी इस्तेमाल मत कीजिए installation team ऊपर इंतज़ार कर रही है",
+      "Service lift abhi istemaal mat kijie installation team oopar intazaar kar rahi hai."
+    ],
+    "installation_window-mixed-b-nakul": [
+      3.3237,
+      4.775,
+      "9e90054e4cde54155c2236fd08349833062f8ca7c05309f586ade29386f9621c",
+      "c64da5277c8b5718c1546956eabacf158d1a6e682999d5a8afa478669b968486",
+      "service lift अभी इस्तेमाल मत कीजिए installation टीम ऊपर इंदिज़ार कर रही है",
+      "Service lift abhi istemaal mat kijie installation team oopar intazaar kar rahi hai."
+    ],
+    "installation_window-roman-a-ahana": [
+      4.2492,
+      6.05,
+      "c27ce4f6861ef28733bd707cd4424a5df8acd782e6b436850a011f007452b97b",
+      "9a3f374a887ca8a562760d1113b6023280c50876ef4ab1f75f705810c593eee9",
+      "service लिफ्ट अभाई इस्टीमॉल के जीआई इंस्टलेशन टीम यू पर इंटेज़ार का रहा है",
+      "Service lift abhae istemaal kijie installation tin yu par intazaar ka rahe hain."
+    ],
+    "installation_window-roman-a-vaidehi": [
+      3.9646,
+      5.925,
+      "c44851e13f9e67a26702601b5dd16b2a28d9956c0ec82c8f5520e970310056a1",
+      "5b860f674c8d82a91b066ca1eca56cc8867f8f1dfeaea0a512b9d9e1d1c4aa7d",
+      "service लिफ्ट अभाई इस्टमॉल कीजिये installation टीम यूपा इंटेजा कार रहा है",
+      "Service lift abhai istemaal kijie installation tin yu par intazaar kaary hai."
+    ],
+    "installation_window-roman-a-anirban": [
+      3.7557,
+      5.625,
+      "7733c3ae081b9490f33ce4c18f1ca5cfb0cf8f25be188774c6541f67b882941f",
+      "77e0972b39bdaaecadd3cd98cf7e19b0c9c2d0e516180946b7a0b2eb7d65d632",
+      "service लिफ्ट अभाई इस्टमॉल की जाई इंस्टोलेशन टीम यूपार इंटेजार कार रहा है",
+      "Service lift abhai istemaal kijie installation team yuphar intazaar kaar rahe hain."
+    ],
+    "installation_window-roman-a-nakul": [
+      3.8916,
+      5.6,
+      "8bdff8e34215e70e715f2fd7708e234ab4cd3889e08ff7694506f562b21e81fd",
+      "326b2fce7b82d09e487dd46eb33123544895ac0115c2ce05997af3a2acf88304",
+      "इन स्टिलेशन टीम यू पर इंटेजार कार रहा है",
+      "Service lift abhai istemaal kijie installation team you par intazaar ka rahe aai."
+    ],
+    "installation_window-roman-b-ahana": [
+      4.4155,
+      6.25,
+      "2eb9cac7070485ede1a90c7f70bddd7b1066cb660661a52e8e372b882aacbfa8",
+      "cb66e26ae8ab66d3dd90a63abc0c2e401ce8429da26cf17957eab785edd01707",
+      "service लिफ्ट अभाई इस्टमॉल मैट के डीआई इंस्टोलेशन टीम यू पर इंटेजा कार रहा है",
+      "Service list abhai istemaal math kijie. Installation tin yu par intazaar kaary hai."
+    ],
+    "installation_window-roman-b-vaidehi": [
+      4.9875,
+      6.45,
+      "7f6951b97cc2291377dce3868367e70953e039797ced9ff9a0641d29f7a21eb6",
+      "df17f81c34802e8193c620db620c4ec7def876f5d548e507c69ae3cd67156820",
+      "इस सर्विस लिफ्ट अभाई इस्टीमॉल मैट कीजिएए इंस्टोलेशन टीम यू पर इंटेजा कार रहा है",
+      "Service lift abhai istemaal mat kijie. Installation tin yu par intazaar car rahe hain."
+    ],
+    "installation_window-roman-b-anirban": [
+      4.2673,
+      6.05,
+      "8ebf1239f3d61c0f9869ec311b93b8c62c2fd812d0e9269648d81a855b0e3934",
+      "e8f42b164452e3512559ea4973eeeaab15b9d95506da8629f5bfee2474b9b374",
+      "service लिफ्ट अभाई इस्टीमॉल मैट की जाई इंस्टलेशन टीम यू पर इंटेजा कार रहा है",
+      "Service lift abhai istemaal mat kijie installation team UPar intaza ka rahe hain."
+    ],
+    "installation_window-roman-b-nakul": [
+      4.408,
+      6.225,
+      "79bb7e0e228e8e1745de4ffffa08634bceb452307fc12bb53ff52aff1ca807f7",
+      "f43ed3f9c1ab1434db64f9135cc14c84ef00a3aba747ed69c621728e5c707b59",
+      "service लिफ अभाई इस्टमॉल मैट के जी आई इंस्टलेशन टीम यूपार इंटेजार कार रहा है",
+      "Service lift abhai istemaal mat kijie installation team yu par intazaar car rahe hain."
+    ],
+    "inspection_sequence-mixed-a-ahana": [
+      2.2709,
+      3.575,
+      "a345ca41741f8532dc26c439c4f780afcbe04fea00156507cf66149267f4a9c5",
+      "bcce76dc1dde61f1805454bf92104d1894db6e62f563f10c40113664bde4b87a",
+      "calibration report site inspection के पहले भेजें",
+      "Calibration report site inspection ke pahle bheje."
+    ],
+    "inspection_sequence-mixed-a-vaidehi": [
+      2.266,
+      3.55,
+      "92bef2b19ff97e0b5aeb8d806be151b63a0f9f46178e4e6cb1d2e73665747131",
+      "cffc46a47f1a4bdb040c0d5d2e9e973735ebcd591810f75515676ef4f3dbca72",
+      "calibration report site inspection के पहले भेजें",
+      "Calibration report site inspection ke pahle bheje."
+    ],
+    "inspection_sequence-mixed-a-anirban": [
+      2.1241,
+      3.375,
+      "3d6612f2beb1feb753277c98b07159761940f0537b4fe91152bfbd9e96c9eaf2",
+      "9aeb09455767a44ee46cef65ceecf2bb0ff754f758294629b39072b78b89c5f9",
+      "calibration report site inspection के पहले भेजें",
+      "Calibration report site inspection ke pahle bheje."
+    ],
+    "inspection_sequence-mixed-a-nakul": [
+      2.2148,
+      3.375,
+      "f83a8be008b0225c8b337eb30f9af0bd26b6a9994fa0f47085666c3f39fb794b",
+      "f5e545cbf904199cffcadaf0f8c6f3c5819f608404952fcee87b597017149e39",
+      "calibration report site inspection के पहले भेजिए",
+      "Calibration report site inspection ke pahle bhejie."
+    ],
+    "inspection_sequence-mixed-b-ahana": [
+      2.1952,
+      3.425,
+      "e87e55acb5cfe29f3f690ded6ff210235dd0ab28bf454297a47fce08843411c1",
+      "6cf6ac1bea4f2e55d82c4a370ffc5811c1acf692f682e06a6b6c86c993fd9dea",
+      "calibration report site inspection के बाद भेजें",
+      "Calibration report site inspection ke baad bhejen."
+    ],
+    "inspection_sequence-mixed-b-vaidehi": [
+      2.1943,
+      3.4,
+      "2b8efdc250063bcf9fd828d337df3a3334ffb3a46d1193f9f02dca1724f6d30e",
+      "a17758f62d79e46e4c8f4088d7bdcdb315f80740ef9571f4ab3d9fc7a0cf04ba",
+      "calibration report site inspection के बाद भेजें",
+      "Calibration report site inspection ke baad bhejen."
+    ],
+    "inspection_sequence-mixed-b-anirban": [
+      2.1869,
+      3.325,
+      "4d29ecb3b7fe1311969f204b1f9fba9662c8cadb45ed56d0688b4268f8127570",
+      "ec1cde9ab246dd23cd14d954b736f7bccac31f1545d32463d661066d2129d831",
+      "calibration report site inspection के बाद भेजें",
+      "Calibration report site inspection ke baad bhejie."
+    ],
+    "inspection_sequence-mixed-b-nakul": [
+      1.9866,
+      3.275,
+      "ccfc73c7b744f0905e5269bd08d0d98fba59c2cef89c97da8f648f25da4bb697",
+      "2a55773d97e1bf9e75c84277b60f72a5aeb773324f1feaad282ceae05ad5008f",
+      "calibration report side inspection के बाद भेजें",
+      "Calibration report side inspection ke baad bhejie."
+    ],
+    "inspection_sequence-roman-a-ahana": [
+      2.2907,
+      3.825,
+      "b905190934f53488f8434b327ee2231dc1572c029086cd59f675d11614adf6d4",
+      "0405a4dbbf0c08a25e9ee354634ffb888122bc537f4ad4cea3cbae8ab93955f0",
+      "calibration report site inspection की पेयल बेजी आई",
+      "Calibration report site inspection ki PLBGI."
+    ],
+    "inspection_sequence-roman-a-vaidehi": [
+      2.3864,
+      3.625,
+      "b98a45cd9cbad53a16f8944f86ae4584c1d5195625716dfa7ba09eb824b3f9fc",
+      "8c4d0825f7d05251d4025b31f64c7f3ae5d3878e702061691e591ddbc50f5c2f",
+      "calibration report site inspection की पेयल बैजीआई",
+      "Calibration report site inspection ki PLBGI."
+    ],
+    "inspection_sequence-roman-a-anirban": [
+      2.3429,
+      3.75,
+      "7506d1faf397efaa737183aff5f131a099341081687143a3be6f18e878d62f3a",
+      "3f4a481bcd2e10d082b42c72e20c1030088b1d2de137f6e69cdb60b3f234020b",
+      "calibration report site inspection की पेयल बैजीआई",
+      "Calibration report site inspection ki PLBGI."
+    ],
+    "inspection_sequence-roman-a-nakul": [
+      2.2292,
+      3.6,
+      "61506d7d93f4049220dcb657ddd76df6f705909ae2a88a07c7f1f14f82e25922",
+      "02f6897b2d9021249adc5ad4ccb8c455d46bd115e5190d9196b9ca6866048107",
+      "calibration रिपोर्ट साइट इंस्पेक्शन की पेयल बैजे",
+      "Calibration report site inspection ki Payal BJP."
+    ],
+    "inspection_sequence-roman-b-ahana": [
+      2.38,
+      3.8,
+      "0ca70df7c9e7bc9d31ee505036a4b67c4b2e07acad34a5238caef677013932ef",
+      "111b20114c24f8fe8503d3fbc6b8ace8abbdf65eda34d5f5936c8657ac2578a8",
+      "calibration report site inspection की bought भेजें",
+      "Calibration report site inspection ki board BJP."
+    ],
+    "inspection_sequence-roman-b-vaidehi": [
+      2.2576,
+      3.75,
+      "731c39319867552d9971f481de53322951da8ace2e9b6c3f08e0b06054b8a1cc",
+      "6503e336bdb2cd1ec3d2f66bc9eb3a715362d0ed5cc213b3328c32f28ecb38ef",
+      "calibration report site inspection की bought बेजी आई",
+      "Calibration report site inspection ki bodh BJP."
+    ],
+    "inspection_sequence-roman-b-anirban": [
+      2.0298,
+      3.425,
+      "0c462d55d13a6842a9ec790a7dfa9d8782a5c35eb67300e5ecbbc48ad341885e",
+      "821220eeb423fe1f13a89c156b2367df61b09d35969c9d1c5c2cd5b337bc78e9",
+      "calibration report site inspection की bought बेज़ा है",
+      "Calibration report site inspection ki board BJP."
+    ],
+    "inspection_sequence-roman-b-nakul": [
+      2.1437,
+      3.55,
+      "343c965cb1ec99c01b2445970efed82127dee42343bbdeca042cb9309270f561",
+      "a45b0ef53236a9363044bbf7dc66d679c788ab7f50ced7d794493782bd34d577",
+      "calibration report site inspection की बॉट बेजी आई",
+      "Calibration report site inspection ki board BJP."
+    ],
+    "service_fee-mixed-a-ahana": [
+      2.1814,
+      2.925,
+      "ab1b3f39a10e3311884aa8a52d291ecff393df863387c915dee2be4384a43434",
+      "3ebea3c764b4b4e87572c7436c8cb4bd0199c3c3931dad787db8494f0a4a4812",
+      "service visit की कुल fee पंद्रह हज़ार रुपये है",
+      "Service visit ki kul fee pandrah hazaar rupe hain."
+    ],
+    "service_fee-mixed-a-vaidehi": [
+      2.1748,
+      2.85,
+      "c2ed320a6efa93c1fb3bd0b87a3920dafde8282ea2be61c569df5a2d5a52371d",
+      "89f6e00c40eb543bd91cd64aba3f826d40e33eeda47e1aa8d8bf076227a64683",
+      "service visit की कुल fee पंद्रह हज़ार रुपये है",
+      "Service visit ki kulphi pandrah hazaar rupe hain."
+    ],
+    "service_fee-mixed-a-anirban": [
+      2.0873,
+      2.75,
+      "155cb468973ba4c4faf832749eab3b841847a7fec59e87899196f3e3ed2bb4cf",
+      "141676a77f0b3cb35f3383108409081e4ce583b6b42b3bfcae5d664c1446c8c5",
+      "service visit की कुल fee पंद्रह हज़ार रुपये है",
+      "Service visit ki kul phi pandrah hazaar rupe hain."
+    ],
+    "service_fee-mixed-a-nakul": [
+      1.9516,
+      2.775,
+      "3c067d968035f808aaa7771dcd0db196064d558ae47507f64e2621917b31a4c9",
+      "3682ea468b31bc3301dbd51f1e00c134e9191f93110335be4d331dbb5a32e1b7",
+      "service visit की कुल फी पंद्रह हजार रुपये है",
+      "Service visit ki kul fee pandrah hazaar rupe hain."
+    ],
+    "service_fee-mixed-b-ahana": [
+      1.9552,
+      2.975,
+      "e9a5b9d0a9cac5b46a07218f97b9efb8cd9b0abba92132cedaca47e872f68fa8",
+      "a46f7244a17d9ac97a2ebc0ee40ac5f18f4d59dd1c68a43e360b504b46ded13b",
+      "service visit की कुल fee पचास हज़ार रुपये है",
+      "Service visit ki kul phir pachaas hazaar rupe hain."
+    ],
+    "service_fee-mixed-b-vaidehi": [
+      1.9137,
+      2.925,
+      "d8469da202b3245f2a8c5f27b680b44f001390520df462f163af9abd269e9b4d",
+      "82577d7626fce3968c0c027967eaeb9f35be48ee8564c17274fa56fd0b36de23",
+      "service visit की कुल fee पचास हज़ार रुपये है",
+      "Service visit ki kul fee pachaas hazaar rupe hain."
+    ],
+    "service_fee-mixed-b-anirban": [
+      2.0177,
+      2.825,
+      "c8015676fa3aa77e45203b404195584d16fd5a477d8bad88e5d4af092f80641f",
+      "f7de740e83100ac0277bf38e984803bb79c25d5f637e627cea00a8a459710480",
+      "service visit की कुल fee पचास हज़ार रुपये है",
+      "Service visit ki kul fee pachaas hazaar rupe hain."
+    ],
+    "service_fee-mixed-b-nakul": [
+      1.8929,
+      2.775,
+      "f3c807bf2d0c1cb4fb88778af80e76656466adfae4cee6ae5e1375f074bbdff9",
+      "1c78f61f54739b188497d239073daafc49d455fd1bb93f2dc5c4bafb96f2ebdb",
+      "सर्ग एस विजेक्ट की कुल फी पचास हजार रुपये है",
+      "Service visit ki kul fee pachaas hazaar rupe hain."
+    ],
+    "service_fee-roman-a-ahana": [
+      2.0039,
+      3.15,
+      "82b4be1bbd367471c3b4f5a70c630b33c35e53df0363dde55637aee16fe8f6a3",
+      "84bd5ae2f55c5e39e8595f5184380329a1660a955f3f4cc12f44e493fe778b96",
+      "service visit का एक कल्सी पहनरा हिजार रुपये है",
+      "Service visit ka ek kal si pandrah hazaar rupe high."
+    ],
+    "service_fee-roman-a-vaidehi": [
+      2.016,
+      3.35,
+      "fe728b5328cbb55377a73ba1b4729ced5d480f008af6dbe6d1fc168802687ec0",
+      "527aa3fe0058f7887d2585f4bc933dc5101973a9c98e55a33c8e145059baf845",
+      "service visit का एक कल्फ़ी पैंड्रा हज़ार रुपये है",
+      "Service visit ka ek kal fee pandrah hazaar roope high."
+    ],
+    "service_fee-roman-a-anirban": [
+      1.9766,
+      3,
+      "95ffd51edff32d9978efc0c8e899484065167d27372d54e323b940828658d86b",
+      "423e8c2a9fbe88d0950edaed87595759031a7e5b0508601e11b00d50492d7b7e",
+      "service visit का एक कल्फी पैंड्रा हज़ार रुपये है",
+      "Service visit ka ek kal fee pandrah hazaar rupe aai."
+    ],
+    "service_fee-roman-a-nakul": [
+      1.9112,
+      3,
+      "cae3dda64fb6ee371770b52c7be4698e20d4152c16f05d06c35d2f25946034bf",
+      "7d58ed56b4206dada80a8abe6c13fc192b2d1a14fd5417b2a347f85a9a2a222a",
+      "सर्वेस्ट विजिट का एक कल्फी पैंड्रा हिजार रूपये है",
+      "Service visit ka ek kalphi pandrah hazaar roope aae."
+    ],
+    "service_fee-roman-b-ahana": [
+      1.9406,
+      3.325,
+      "a77e0e549b4a75f954fd40c7b66dcd208e7dd8a1ee19f122b4dd044319aa56a9",
+      "2136a27b3f2ba0e12cb7a61f403919964994917492241547ef6dadc79c84e795",
+      "service visit का एक गल्फी पचास हज़ार रुपये है",
+      "Service visit ka ek kal pachaas hazaar rupe high."
+    ],
+    "service_fee-roman-b-vaidehi": [
+      1.9376,
+      3.275,
+      "05ae901f49f6e0b926257696e749a1e58bf4cfa9a51ac4aca59639acbf0358cc",
+      "5d3650ae250e0ee06308637db42825b110bb06036f79cb49fdae1f337be46745",
+      "service visit का एक गल्फी पचौस हिजार रुपये है",
+      "Service visit ka ek kalphi patch of hisaar roope high."
+    ],
+    "service_fee-roman-b-anirban": [
+      1.9904,
+      3.275,
+      "1b23475684acb01fc82e3932d6998b918b011f479b04aafadcdaa9c155c9656b",
+      "a0b059d684f2ef973e47d23a7dd9bd7a4a875068d8ea1e6446084f5c97fd4c4c",
+      "service visit का कल फी पाचौस हिजार रुपये है",
+      "Service visit ka ek kal fee pachchon se hisaar roope aae."
+    ],
+    "service_fee-roman-b-nakul": [
+      1.9583,
+      3.25,
+      "39daf83899b5519a399926a926a4cf355c94a44b85faaddf2fd63448f799b07d",
+      "950dc99f6ac91ebb64beea41630fe3ac26be1c101b8707dfeb3ba3301c699a51",
+      "service visit का एकल fee पचौस हिजार रुपये है",
+      "Service visit ka ek kal fee paanch taur hazaar rupe aae."
+    ],
+    "job_reference-mixed-a-ahana": [
+      2.3912,
+      3.85,
+      "74cdb71d002dc4fe18d8e62960b2f30a97c978e10152a938888e9a7dcda06a3b",
+      "1fd055d33d49732e465314d6ecb18bd36436207a2bbb357e208721e93308955f",
+      "demo booking के लिए reference code h चार सात नौ है",
+      "Demo booking ke lie reference code h chaar saath nau hain."
+    ],
+    "job_reference-mixed-a-vaidehi": [
+      2.3435,
+      3.6,
+      "f4afe2ec5810c82fadf2c519d23b41464845c8ec1d306ce9dd8a5593337ce4b0",
+      "48f5b926c40a4a48e4d3b89bf0993f2e5fc104d94d0636bb5bdf5b5426336e97",
+      "demo booking के लिए reference code at चार सात नौ है",
+      "Demo booking ke lie reference code at chaar saat nau hain."
+    ],
+    "job_reference-mixed-a-anirban": [
+      2.4169,
+      3.525,
+      "2e97d171b1378e3183a0a159fbd713d5ffb13698f3e75ea867289555dfc7a268",
+      "81baad62e3c0a24a6d5b9df74b69d98f9653daf8e7e163a60b3c4e4aaa24f441",
+      "demo booking के लिए reference code h चार सात नौ है",
+      "Demo booking ke lie reference code h chaar saat nau hain."
+    ],
+    "job_reference-mixed-a-nakul": [
+      2.3957,
+      3.6,
+      "a8ae16767f6eb266a06043720516b68d63d9afd85f0c7458370e9807cc1b5101",
+      "9930961422137b55b27a746b0fbce85ed84f58067947ed89f995df9201fcaac2",
+      "demo booking के लिए reference code h चार सात नौ है",
+      "Demo booking ke lie reference code h chaar saat nau hai."
+    ],
+    "job_reference-mixed-b-ahana": [
+      2.4306,
+      3.7,
+      "e23d7cfca738861dc7c45e077fa9ace19a78e53688b0b65ebe6e79e0639e4615",
+      "c9443a9d6a40a0b492cceffd3945d4818ef6fbd0c0e0035551bc9478bf91478a",
+      "demo booking के लिए reference code एच सात चार नौ है",
+      "Demo booking ke lie reference code at saat chaarna hai."
+    ],
+    "job_reference-mixed-b-vaidehi": [
+      2.4331,
+      3.675,
+      "6fec6c644b2261a1b4dd693d7044fbc3634ad68dd95936bb6ccb490a3ebd807c",
+      "17cc14dd945bc3066b494e87fa4f2cf25e8ed2f6c76e4e41f6fa9f2dd21160cb",
+      "demo booking के लिए reference code h सात चार नौ है",
+      "Demo booking ke lie reference code at saat chaar nau hain."
+    ],
+    "job_reference-mixed-b-anirban": [
+      2.3331,
+      3.525,
+      "22d411dbbcdaef1b372dee5303364ee6768d2351c5d362c2cb72c18f5431dfc2",
+      "1bd9d79e2e14706ba871158aee0f74601707e6dfa6f44ac68547d8d93d21734b",
+      "demo booking के लिए reference code h सात चार नौ है",
+      "Demo booking ke lie reference code at saat chaar nau hain."
+    ],
+    "job_reference-mixed-b-nakul": [
+      2.2062,
+      3.6,
+      "02a06e94350f80fb4aa08b8aa7c84fe851d3dfd4360595074113a5f37a5c0c37",
+      "45f9a41d8a310f4a9d556bbd7a56988c76e1911a1a29c96b607a9c68ab4b7f40",
+      "demo booking के लिए reference code h सात चार नौ है",
+      "Demo booking ke lie reference code H saat chaar nau hain."
+    ],
+    "job_reference-roman-a-ahana": [
+      2.6156,
+      4,
+      "1d88990ab535d5f3d8b0c3792eabeda3804e0f63f93017e6e0b3e9d3631fa184",
+      "a7325ab77e33660055281d322ea4d799e51a6081a300983c9917b0f445901da6",
+      "demo booking की y reference code h चार सौट नौ हाई",
+      "Demo booking ki liyae reference code h chaar sort now high."
+    ],
+    "job_reference-roman-a-vaidehi": [
+      2.1859,
+      3.85,
+      "a0cb0126046e97fb1018b8d3b811d9e57cacd8ab4d173d1b8f90a74f293451a1",
+      "fa0e319b285db64147a7b9ad73e7032a8f19b59c5b19fe07fe93578ce083041e",
+      "demo booking की लिए reference code h chart sort now है",
+      "Demo booking ki liyae reference code h chaar sort now high."
+    ],
+    "job_reference-roman-a-anirban": [
+      2.3041,
+      3.725,
+      "8efaa5cd37bea00bbde4d9a6108d9e80c8be6dc87cdd239e9766ef2fc2f135e1",
+      "ff8b5152c508634f827876b1999d1dc91a00b9ddb77953d3738f5253e5ebceb1",
+      "demo booking की lay reference code h चार सौट नौ है",
+      "Demo booking ki leh reference code age chaar shot na hua hai."
+    ],
+    "job_reference-roman-a-nakul": [
+      2.4472,
+      3.825,
+      "c336a3409585ee9c5b488e5662202f215be4cdbfd46b7e3e9b9f21156ae96f4d",
+      "cb064fc6f97d5a0957a2e533deb7ca7b53abb43d9480f4bc8004e67eb0849999",
+      "demo booking की ले आई रिफ्रेंस code age चार सौट नौ आई",
+      "Demo booking ki liya hi reference code age chaar sort na ho aae."
+    ],
+    "job_reference-roman-b-ahana": [
+      2.5713,
+      3.875,
+      "7ebb4ad8207dcc9cf5f289dd4ba44140cd3c7b3a65c2f2be8fee22045b5e3951",
+      "96ceb176831408dfe0737a88efa914b09ab003ebdd6365c7a92460f0715ab641",
+      "demo booking की लिए i reference code h shot चार नौ है",
+      "Demo booking ki liyae reference code age sau chaar nauhai."
+    ],
+    "job_reference-roman-b-vaidehi": [
+      2.3857,
+      4,
+      "f3c0831f1dd67fa3a100294ea30da40c9adadb3a0acdfc47925801f3bd3c7eba",
+      "54d6178af44ddee5220d8a1b0e32f6a13cc4ff42c9bc74215df7beaf519d7709",
+      "demo booking की lei reference code h shot चार नौ है",
+      "Demo booking ki liya hi reference code age sau chaar nau high."
+    ],
+    "job_reference-roman-b-anirban": [
+      2.1897,
+      3.825,
+      "9c01c0edbe04c3a4f465bd4d1c4f8d1b77447164e5f508c9676967532a4d8e9c",
+      "c40d39fd7b748c19ba80b0fc21367fac7e7f1229756f38b14c40856c156b5458",
+      "demo booking की लिए reference code h shot चार नौ है",
+      "Demo booking ki liya yah reference code ek sau chaar naav hai."
+    ],
+    "job_reference-roman-b-nakul": [
+      2.26,
+      3.75,
+      "98a4d74f1aa48cdea5af95c2bda502754a0ff7f0f05d3992da8ed1d21b1627d9",
+      "526b664bf6b16e6372b2f57f66703170b4226dad61866d61d16b132f977f24db",
+      "demo booking की lay reference code h shot चार नौ है",
+      "Demo booking ki leh reference code age sau chaar nau high."
+    ]
+  }
+}

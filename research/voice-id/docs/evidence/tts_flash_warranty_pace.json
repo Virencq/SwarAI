@@ -1,0 +1,308 @@
+{
+  "scope": "Paired local Ahana phone-band playback tests. Script/data synthetic. No human listening and no speed, model or release change.",
+  "baseline_commit": "a34b7d2c6877ebed840109de41097999e0148075",
+  "tested_endpoint": "/v1/audio/speech/flash-preview",
+  "method": "Rerender 7 source WAVs from the prior warranty holdout; verified each 24 kHz source and normal 8 kHz G.711 clip hash against the prior evidence. For the comparison only, set faster=True in tools/pack_flash_listening.py phone_audio, using FFmpeg atempo=1.08 before the same 300–3400 Hz mu-law round trip. Pinned decoders judge transcripts, not human perception or browser rate behavior.",
+  "shorter_percent_by_case": {
+    "en-active-f1": 7.08,
+    "en-expired-f1": 7.13,
+    "mixed-active-f1": 7.04,
+    "mixed-negation-f1": 7.3,
+    "mixed-expired-f1": 7.22,
+    "mixed-active-loan-f1": 7.4,
+    "mixed-expired-loan-f1": 7.24
+  },
+  "finding": "Both decoders preserved the two Indian-English status statements at both speeds. Swift preserved all seven. Whisper Tiny already struggled with three Hindi-worded Hinglish variants at both speeds and dropped the word warranty from the otherwise clear mixed-script active alternate at 1.08×. Keep 1.08× optional for listening; do not change the default or claim the rate is equally intelligible.",
+  "limitation": "Duration refers to the generated phone-band playback file, not time to synthesize, live-call latency, or factory hardware.",
+  "clips": [
+    {
+      "name": "en-active-f1-100",
+      "case": "en-active-f1",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "expected": "active",
+      "script": "The warranty on this machine is still active.",
+      "speed": 1.0,
+      "seconds": 2.625,
+      "source_sha256": "578de5059f631ba328efd8acaa0cfa071a433b1e014c82a653156f51c7894163",
+      "phone_sha256": "5aebb45be6bdb936562a83f9e7bc5a1028c5524ac3f4b576a3a2b21fd4a4ba38",
+      "swift": "The warranty on this machine is still active.",
+      "whisper_tiny": "The warranty on this machine is still active.",
+      "transcript_review": {
+        "swift": "clear",
+        "whisper_tiny": "clear"
+      }
+    },
+    {
+      "name": "en-active-f1-108",
+      "case": "en-active-f1",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "expected": "active",
+      "script": "The warranty on this machine is still active.",
+      "speed": 1.08,
+      "seconds": 2.4392,
+      "source_sha256": "578de5059f631ba328efd8acaa0cfa071a433b1e014c82a653156f51c7894163",
+      "phone_sha256": "eddee55bb8a305c17865b0a900eab286fedfd30e09b6d5af6c7c5c1945256daa",
+      "swift": "The warranty on this machine is still active.",
+      "whisper_tiny": "The warranty on this machine is still active.",
+      "transcript_review": {
+        "swift": "clear",
+        "whisper_tiny": "clear"
+      }
+    },
+    {
+      "name": "en-expired-f1-100",
+      "case": "en-expired-f1",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "expected": "expired",
+      "script": "The warranty on this machine has expired.",
+      "speed": 1.0,
+      "seconds": 2.475,
+      "source_sha256": "486ed12d98088fb47bfa120225c57a980e7ab04ad8783ce618c3221c78c1f2aa",
+      "phone_sha256": "afef4c6a74fda2ca9e7a70755abff8d677dd6142132c05f45caf84c5a4806f92",
+      "swift": "The warranty on this machine has expired.",
+      "whisper_tiny": "The warranty on this machine has expired.",
+      "transcript_review": {
+        "swift": "clear",
+        "whisper_tiny": "clear"
+      }
+    },
+    {
+      "name": "en-expired-f1-108",
+      "case": "en-expired-f1",
+      "language": "english_in",
+      "voice": "f1_female_natural",
+      "expected": "expired",
+      "script": "The warranty on this machine has expired.",
+      "speed": 1.08,
+      "seconds": 2.2985,
+      "source_sha256": "486ed12d98088fb47bfa120225c57a980e7ab04ad8783ce618c3221c78c1f2aa",
+      "phone_sha256": "e871b7c3fff476b480d6d843984b09f39c77506959b749556f98cf89944e6cdf",
+      "swift": "The warranty on this machine has expired.",
+      "whisper_tiny": "The warranty on this machine has expired.",
+      "transcript_review": {
+        "swift": "clear",
+        "whisper_tiny": "clear"
+      }
+    },
+    {
+      "name": "mixed-active-f1-100",
+      "case": "mixed-active-f1",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected": "active",
+      "script": "इस मशीन की warranty अभी भी लागू है।",
+      "speed": 1.0,
+      "seconds": 2.55,
+      "source_sha256": "4043ceb8cd1f9bdb670ed3d43758ef85dd9edbeb8184d237ae0e9ca927250aa7",
+      "phone_sha256": "20a799ed27b0acafe0ffe049ce0d90eb4b8e968d222bcb6a3278adfbc424060a",
+      "swift": "Is machine ki warranty abhi bhi laagoo hai.",
+      "whisper_tiny": "This machine's warranty now is also lagu.",
+      "transcript_review": {
+        "swift": "clear",
+        "whisper_tiny": "unclear"
+      }
+    },
+    {
+      "name": "mixed-active-f1-108",
+      "case": "mixed-active-f1",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected": "active",
+      "script": "इस मशीन की warranty अभी भी लागू है।",
+      "speed": 1.08,
+      "seconds": 2.3705,
+      "source_sha256": "4043ceb8cd1f9bdb670ed3d43758ef85dd9edbeb8184d237ae0e9ca927250aa7",
+      "phone_sha256": "a2431adc054991dc626256c9320ec1a38b6d7b97947224850cbce936c025d5c3",
+      "swift": "Is machine ki warranty abhi bhi laagoo hai.",
+      "whisper_tiny": "This machine's warranty now is also lagu.",
+      "transcript_review": {
+        "swift": "clear",
+        "whisper_tiny": "unclear"
+      }
+    },
+    {
+      "name": "mixed-negation-f1-100",
+      "case": "mixed-negation-f1",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected": "not_active",
+      "script": "इस मशीन की warranty अब लागू नहीं है।",
+      "speed": 1.0,
+      "seconds": 2.5,
+      "source_sha256": "61a2b0d24572f15a644ce37d912287a9da4f1f6936e12c8bea2496c060b7386f",
+      "phone_sha256": "5a5576b55c3a68a6b1f1389537a28a1658971e55aac6ae081e4dd222d5fb6b4c",
+      "swift": "Is machine ki warranty ab laagoo nahin hai.",
+      "whisper_tiny": "This machine is not bad or bad.",
+      "transcript_review": {
+        "swift": "clear",
+        "whisper_tiny": "unclear"
+      }
+    },
+    {
+      "name": "mixed-negation-f1-108",
+      "case": "mixed-negation-f1",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected": "not_active",
+      "script": "इस मशीन की warranty अब लागू नहीं है।",
+      "speed": 1.08,
+      "seconds": 2.3174,
+      "source_sha256": "61a2b0d24572f15a644ce37d912287a9da4f1f6936e12c8bea2496c060b7386f",
+      "phone_sha256": "ce787dc452b9ce6e97e497b42b159d2a9fea5c369ae9ac0fe56bdcff02ff42c3",
+      "swift": "Is machine ki warranty ab laagoo nahin hai.",
+      "whisper_tiny": "This machine is not bad or bad.",
+      "transcript_review": {
+        "swift": "clear",
+        "whisper_tiny": "unclear"
+      }
+    },
+    {
+      "name": "mixed-expired-f1-100",
+      "case": "mixed-expired-f1",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected": "expired",
+      "script": "इस मशीन की warranty की अवधि खत्म हो गई है।",
+      "speed": 1.0,
+      "seconds": 2.875,
+      "source_sha256": "c7727a353e3a19cdaf3e6297dc58526de93b616bb5d1ab3374943c4e5307aef1",
+      "phone_sha256": "dd70e3c3966cab1f680725ad4449d3db180fdbfa6842904b6c533df77f606230",
+      "swift": "Is machine ki warranty ki avadhi khatm ho gai hai.",
+      "whisper_tiny": "This machine's warranty is very difficult.",
+      "transcript_review": {
+        "swift": "clear",
+        "whisper_tiny": "unclear"
+      }
+    },
+    {
+      "name": "mixed-expired-f1-108",
+      "case": "mixed-expired-f1",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected": "expired",
+      "script": "इस मशीन की warranty की अवधि खत्म हो गई है।",
+      "speed": 1.08,
+      "seconds": 2.6675,
+      "source_sha256": "c7727a353e3a19cdaf3e6297dc58526de93b616bb5d1ab3374943c4e5307aef1",
+      "phone_sha256": "0a37c18b3cef2ff7e3c72773f559c5b3c9db73e270c9f687ae65df8a842674b2",
+      "swift": "Is machine ki warranty ki avadhi khatm ho gai hai.",
+      "whisper_tiny": "اس machine of warranty of the card Mahoghi.",
+      "transcript_review": {
+        "swift": "clear",
+        "whisper_tiny": "unclear"
+      }
+    },
+    {
+      "name": "mixed-active-loan-f1-100",
+      "case": "mixed-active-loan-f1",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected": "active",
+      "script": "इस मशीन की warranty अभी active है।",
+      "speed": 1.0,
+      "seconds": 2.35,
+      "source_sha256": "01a86da3e3f5c33a072b09b36faefcb684b3a3d76859f91180b84a46a2f3c00d",
+      "phone_sha256": "308b945cbb81e659561afe29492137e4f7cadcb14c441b5e13798aed384170ac",
+      "swift": "Is machine ki warranty abhi active hai.",
+      "whisper_tiny": "This machine's warranty is active.",
+      "transcript_review": {
+        "swift": "clear",
+        "whisper_tiny": "clear"
+      }
+    },
+    {
+      "name": "mixed-active-loan-f1-108",
+      "case": "mixed-active-loan-f1",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected": "active",
+      "script": "इस मशीन की warranty अभी active है।",
+      "speed": 1.08,
+      "seconds": 2.1761,
+      "source_sha256": "01a86da3e3f5c33a072b09b36faefcb684b3a3d76859f91180b84a46a2f3c00d",
+      "phone_sha256": "8f018fe4bdf23e2d3c8560213d6c20034319267b542ee7c98a42b9bfa9025733",
+      "swift": "Is machine ki warranty abhi active hai.",
+      "whisper_tiny": "This machine is also active.",
+      "transcript_review": {
+        "swift": "clear",
+        "whisper_tiny": "lost_warranty_subject"
+      }
+    },
+    {
+      "name": "mixed-expired-loan-f1-100",
+      "case": "mixed-expired-loan-f1",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected": "expired",
+      "script": "इस मशीन की warranty expire हो चुकी है।",
+      "speed": 1.0,
+      "seconds": 2.725,
+      "source_sha256": "c42626bc9383f563f9347d2a381e3835c24a099274de4f4126df5663b67158e7",
+      "phone_sha256": "c09d6657e11666c6ed95f12a74422e1d9d8ed82764c3dd7bf649256cbdcc7d5d",
+      "swift": "Is machine ki warranty expire ho chuki hai.",
+      "whisper_tiny": "This machine's warranty expire hoochu ki hai.",
+      "transcript_review": {
+        "swift": "clear",
+        "whisper_tiny": "clear"
+      }
+    },
+    {
+      "name": "mixed-expired-loan-f1-108",
+      "case": "mixed-expired-loan-f1",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "expected": "expired",
+      "script": "इस मशीन की warranty expire हो चुकी है।",
+      "speed": 1.08,
+      "seconds": 2.5276,
+      "source_sha256": "c42626bc9383f563f9347d2a381e3835c24a099274de4f4126df5663b67158e7",
+      "phone_sha256": "5a5bf7d478e31620c67787c2b00686eab2c508a969e1534e258ec6c69a4563ae",
+      "swift": "Is machine ki warranty expire ho chuki hai.",
+      "whisper_tiny": "This machine's warranty expire hochuki hai.",
+      "transcript_review": {
+        "swift": "clear",
+        "whisper_tiny": "clear"
+      }
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101
+}

@@ -1,0 +1,239 @@
+{
+  "frontend": [
+    {
+      "case": "english-grouped",
+      "text": "The equipment quote is ₹2,45,000, excluding GST.",
+      "mode": "en",
+      "normalized": "The equipment quote is two lakh forty five thousand rupees, excluding GST.",
+      "phonemes": "ði əkwˈɪpmənt kwˈOt ɪz tˈu lˈɑk fˈɔɹTi fˈIv θˈWzᵊnd ɹupˈiz, ɪksklˈudɪŋ ʤˌiˌɛstˈi."
+    },
+    {
+      "case": "english-spelled",
+      "text": "The equipment quote is two lakh forty-five thousand rupees, excluding GST.",
+      "mode": "en",
+      "normalized": "The equipment quote is two lakh forty-five thousand rupees, excluding GST.",
+      "phonemes": "ði əkwˈɪpmənt kwˈOt ɪz tˈu lˈɑk fˈɔɹTi fˈIv θˈWzᵊnd ɹupˈiz, ɪksklˈudɪŋ ʤˌiˌɛstˈi."
+    },
+    {
+      "case": "english-plain",
+      "text": "The equipment quote is ₹245000, excluding GST.",
+      "mode": "en",
+      "normalized": "The equipment quote is two lakh forty five thousand rupees, excluding GST.",
+      "phonemes": "ði əkwˈɪpmənt kwˈOt ɪz tˈu lˈɑk fˈɔɹTi fˈIv θˈWzᵊnd ɹupˈiz, ɪksklˈudɪŋ ʤˌiˌɛstˈi."
+    },
+    {
+      "case": "mixed-grouped",
+      "text": "इस equipment quote में ₹2,45,000 हैं, GST शामिल नहीं है।",
+      "mode": "hi",
+      "normalized": "इस equipment quote में दो लाख पैंतालीस हजार रुपये हैं, GST शामिल नहीं है।",
+      "phonemes": "ˈɪs əkwˈɪpmənt kwˈOt mẽː dˈoː lˈaːkʰ pˌɛ̃taːlˈiːs həɟˈaːɾ ɾˈʊpjˌeː hɛ̃, ʤˌiˌɛstˈi ʃˈaːmɪl nˈʌhĩ hɛː."
+    },
+    {
+      "case": "mixed-spelled",
+      "text": "इस equipment quote में दो लाख पैंतालीस हज़ार रुपये हैं, GST शामिल नहीं है।",
+      "mode": "hi",
+      "normalized": "इस equipment quote में दो लाख पैंतालीस हजार रुपये हैं, GST शामिल नहीं है।",
+      "phonemes": "ˈɪs əkwˈɪpmənt kwˈOt mẽː dˈoː lˈaːkʰ pˌɛ̃taːlˈiːs həzˈaːɾ ɾˈʊpjˌeː hɛ̃, ʤˌiˌɛstˈi ʃˈaːmɪl nˈʌhĩ hɛː."
+    },
+    {
+      "case": "lakh-carrier",
+      "text": "Say lakh again.",
+      "mode": "en",
+      "normalized": "Say lakh again.",
+      "phonemes": "sˈA lˈɑk əɡˈɛn."
+    },
+    {
+      "case": "lock-carrier",
+      "text": "Say lock again.",
+      "mode": "en",
+      "normalized": "Say lock again.",
+      "phonemes": "sˈA lˈɑk əɡˈɛn."
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "runtime_source": "6fdeba946c493d7a9b077f6646c0e64d771c0776",
+  "route": "/v1/audio/speech/flash-preview",
+  "phone_conversion": "mono 8000 Hz, highpass 300 Hz, lowpass 3400 Hz, G.711 mu-law",
+  "clips": [
+    {
+      "name": "numeric-lakh-ahana",
+      "case": "numeric-lakh",
+      "text": "The equipment quote is ₹2,45,000, excluding GST.",
+      "voice": "ahana",
+      "language": "english_in",
+      "duration_s": 5.05,
+      "full_sha256": "aa55d695b4385de5fead52ad817d5de23477e428c08be11bc78fd9c5d627e84a",
+      "phone_sha256": "7fbe7928a0836bf8371977d8d41796bc58fcb0c67a5fe7b19e2fb33b5b1dba23",
+      "swift": "The equipment court is 2 lock 45000 rupees, excluding GST.",
+      "whisper_tiny": "The Equipment Code is 2Log 45,000 rupees, excluding GST."
+    },
+    {
+      "name": "numeric-lakh-vaidehi",
+      "case": "numeric-lakh",
+      "text": "The equipment quote is ₹2,45,000, excluding GST.",
+      "voice": "vaidehi",
+      "language": "english_in",
+      "duration_s": 5.075,
+      "full_sha256": "a47d20ef1caf05ea883773b0a5aee05673be5e226abe705b67f5b09f0035ee44",
+      "phone_sha256": "3f1d6e2c5c9aeb26b2fd3e4b0090486c5e742ce54df87d7d4b4661d4189ddf55",
+      "swift": "The equipment quote is 2 lock 45000 rupees, excluding GST.",
+      "whisper_tiny": "The Equipment Court is 2Lock 45,000 rupees, excluding GST."
+    },
+    {
+      "name": "numeric-lakh-anirban",
+      "case": "numeric-lakh",
+      "text": "The equipment quote is ₹2,45,000, excluding GST.",
+      "voice": "anirban",
+      "language": "english_in",
+      "duration_s": 4.9,
+      "full_sha256": "584997d3c9b54dea3e28adde07fdf4cb603ed10b493c6d122e6e178237da3acc",
+      "phone_sha256": "40e75bea25f10e6240979fbb285c2d6f2d2f7554f009c045a007a33014102dba",
+      "swift": "The equipment court is 2 lock 45000 rupees, excluding GST.",
+      "whisper_tiny": "The Equipment Coat is 2 lock 45,000 rupees, excluding GST."
+    },
+    {
+      "name": "numeric-lakh-nakul",
+      "case": "numeric-lakh",
+      "text": "The equipment quote is ₹2,45,000, excluding GST.",
+      "voice": "nakul",
+      "language": "english_in",
+      "duration_s": 4.825,
+      "full_sha256": "b2e8f9c91b82368674983ce4f421668a62734cf8d19f519b9b55ccd41dc13ac7",
+      "phone_sha256": "a096aee2cbdcf7c5e6fe78d994e0664928e848715e113cf3f6363cc703518d4d",
+      "swift": "The equipment quote is 2 lock 45000 rupees, excluding GST.",
+      "whisper_tiny": "The Equipment Code is 2.045,000 rupees, excluding GST."
+    },
+    {
+      "name": "spelled-lakh-ahana",
+      "case": "spelled-lakh",
+      "text": "The equipment quote is two lakh forty-five thousand rupees, excluding GST.",
+      "voice": "ahana",
+      "language": "english_in",
+      "duration_s": 5.05,
+      "full_sha256": "aa55d695b4385de5fead52ad817d5de23477e428c08be11bc78fd9c5d627e84a",
+      "phone_sha256": "7fbe7928a0836bf8371977d8d41796bc58fcb0c67a5fe7b19e2fb33b5b1dba23",
+      "swift": "The equipment court is 2 lock 45000 rupees, excluding GST.",
+      "whisper_tiny": "The Equipment Code is 2Log 45,000 rupees, excluding GST."
+    },
+    {
+      "name": "spelled-lakh-vaidehi",
+      "case": "spelled-lakh",
+      "text": "The equipment quote is two lakh forty-five thousand rupees, excluding GST.",
+      "voice": "vaidehi",
+      "language": "english_in",
+      "duration_s": 5.075,
+      "full_sha256": "a47d20ef1caf05ea883773b0a5aee05673be5e226abe705b67f5b09f0035ee44",
+      "phone_sha256": "3f1d6e2c5c9aeb26b2fd3e4b0090486c5e742ce54df87d7d4b4661d4189ddf55",
+      "swift": "The equipment quote is 2 lock 45000 rupees, excluding GST.",
+      "whisper_tiny": "The Equipment Court is 2Lock 45,000 rupees, excluding GST."
+    },
+    {
+      "name": "spelled-lakh-anirban",
+      "case": "spelled-lakh",
+      "text": "The equipment quote is two lakh forty-five thousand rupees, excluding GST.",
+      "voice": "anirban",
+      "language": "english_in",
+      "duration_s": 4.9,
+      "full_sha256": "584997d3c9b54dea3e28adde07fdf4cb603ed10b493c6d122e6e178237da3acc",
+      "phone_sha256": "40e75bea25f10e6240979fbb285c2d6f2d2f7554f009c045a007a33014102dba",
+      "swift": "The equipment court is 2 lock 45000 rupees, excluding GST.",
+      "whisper_tiny": "The Equipment Coat is 2 lock 45,000 rupees, excluding GST."
+    },
+    {
+      "name": "spelled-lakh-nakul",
+      "case": "spelled-lakh",
+      "text": "The equipment quote is two lakh forty-five thousand rupees, excluding GST.",
+      "voice": "nakul",
+      "language": "english_in",
+      "duration_s": 4.825,
+      "full_sha256": "b2e8f9c91b82368674983ce4f421668a62734cf8d19f519b9b55ccd41dc13ac7",
+      "phone_sha256": "a096aee2cbdcf7c5e6fe78d994e0664928e848715e113cf3f6363cc703518d4d",
+      "swift": "The equipment quote is 2 lock 45000 rupees, excluding GST.",
+      "whisper_tiny": "The Equipment Code is 2.045,000 rupees, excluding GST."
+    },
+    {
+      "name": "hundred-thousand-ahana",
+      "case": "hundred-thousand",
+      "text": "The equipment quote is two hundred and forty-five thousand rupees, excluding GST.",
+      "language": "english_in",
+      "voice": "ahana",
+      "duration_s": 5.6,
+      "full_sha256": "856d0a26ddd0c21ce6cd9ee2578bf288c6f6e732f744ae74205f704c9d977c51",
+      "phone_sha256": "e7bdac57a3bdf0cee5a3a8d1c8a9c17a1827aa04943860298a68503b6675c201",
+      "swift": "The equipment court is 245000 rupees, excluding GST.",
+      "whisper_tiny": "The Equipment Quote is 245,000 rupees, excluding GST."
+    },
+    {
+      "name": "hundred-thousand-vaidehi",
+      "case": "hundred-thousand",
+      "text": "The equipment quote is two hundred and forty-five thousand rupees, excluding GST.",
+      "language": "english_in",
+      "voice": "vaidehi",
+      "duration_s": 5.55,
+      "full_sha256": "4c73cf69a21452a3a45b67571a2b7cf4c970a2f9a8500aa87640671d2098f80b",
+      "phone_sha256": "721e94f9a8eac89234a3cd2546b2cff15043ca9c53a7caf5af234cb1e0cf75db",
+      "swift": "The equipment court is 245000 rupees, including GST.",
+      "whisper_tiny": "The Equipment Court is 245,000 rupees, excluding GST."
+    },
+    {
+      "name": "hundred-thousand-anirban",
+      "case": "hundred-thousand",
+      "text": "The equipment quote is two hundred and forty-five thousand rupees, excluding GST.",
+      "language": "english_in",
+      "voice": "anirban",
+      "duration_s": 5.075,
+      "full_sha256": "7817d0bf436bd37c15fc25f76abfb606b0acdd039a61f484457cea2e655307ba",
+      "phone_sha256": "eb95e743658be09333be986d7a3252a1a23f3f19e1fd03471d010ae50fb70fae",
+      "swift": "The equipment court is 245000 rupees, excluding GST.",
+      "whisper_tiny": "The equipment coat is 245,000 rupees, excluding GST."
+    },
+    {
+      "name": "hundred-thousand-nakul",
+      "case": "hundred-thousand",
+      "text": "The equipment quote is two hundred and forty-five thousand rupees, excluding GST.",
+      "language": "english_in",
+      "voice": "nakul",
+      "duration_s": 5.175,
+      "full_sha256": "c8400a616a08a052c0e5fa2e3b0ebeb25a3f111fa7ef6a0230551ade0bfdb97c",
+      "phone_sha256": "550f83ec8be0026780efc04269e84e72362c2687894e38d02e912d739f7cce5d",
+      "swift": "The equipment court is 245000 rupees excluding GST.",
+      "whisper_tiny": "The Equipment Coat is 245,000 rupees, excluding GST."
+    }
+  ]
+}

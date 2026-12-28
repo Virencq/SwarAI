@@ -1,0 +1,145 @@
+{
+  "clips": [
+    {
+      "name": "written-f1_female_natural",
+      "case": "written",
+      "input": "आपका installation 12 January को है। कुल रकम ₹18,500 है।",
+      "voice": "f1_female_natural",
+      "language": "hinglish_in",
+      "duration_s": 5.35,
+      "request_s": 12.559,
+      "wav_sha256": "0a205374ecfd8f58b92376c443a75f4f10c6fce0f75740ea26f313c4c53260a6",
+      "phone_sha256": "ede66853621a1dbe9fc5ddc22bbfb9c0fb62924497dbc3881bbbcb5e86ffc817",
+      "swift": "Aapka installation baarah janvari ko hai kul rakam attha hazaar paanch sau rupe hai.",
+      "whisper_tiny": "Your installation barajan varikohe kul rakum 8-82500 rupees"
+    },
+    {
+      "name": "spoken-f1_female_natural",
+      "case": "spoken",
+      "input": "आपका installation बारह जनवरी को है। कुल रकम अठारह हज़ार पाँच सौ रुपये है।",
+      "voice": "f1_female_natural",
+      "language": "hinglish_in",
+      "duration_s": 5.325,
+      "request_s": 5.122,
+      "wav_sha256": "6896125d0c9dd2f13e6ae8d5fb103ff85fa801a4e2f4800728536540e08106e9",
+      "phone_sha256": "8038754fda9e32ba5c992baf5ab0c5f66f3fda60e987db6b140676fcf7c72383",
+      "swift": "Aapka installation baarah janvari ko hai kul rakam athaarah hazaar paanch sau rupe hai.",
+      "whisper_tiny": "Your installation is Bharajan Vari kohe. Kul rakum 8-8-154 rupee."
+    },
+    {
+      "name": "written-f2_female_professional",
+      "case": "written",
+      "input": "आपका installation 12 January को है। कुल रकम ₹18,500 है।",
+      "voice": "f2_female_professional",
+      "language": "hinglish_in",
+      "duration_s": 5.325,
+      "request_s": 5.294,
+      "wav_sha256": "9af3c9e0d92ba5d3ee6d470272e2de23462cd7a379992d2486e07aee10e1d0e6",
+      "phone_sha256": "76c41993828e250a6bc1c2320a22350a58160658af5afff1cc5b0d7133d89dd2",
+      "swift": "Aapka installation baarah janvari ko hai. Kul rakam athaarah hazaar paanch sau rupe hai.",
+      "whisper_tiny": "Your installation barha janvari ko hai. Kul rakam 8-8 hazar 500 rupee hai."
+    },
+    {
+      "name": "spoken-f2_female_professional",
+      "case": "spoken",
+      "input": "आपका installation बारह जनवरी को है। कुल रकम अठारह हज़ार पाँच सौ रुपये है।",
+      "voice": "f2_female_professional",
+      "language": "hinglish_in",
+      "duration_s": 5.275,
+      "request_s": 4.909,
+      "wav_sha256": "2d419ae816fccb3707cbae9d4ca9aed4227da54d9d51aaadc7bc97bccb3bdaaf",
+      "phone_sha256": "9d99d3ddf8ed103ee28b7aa99a3510863e55d9b6ec3a5029280ef54857537f32",
+      "swift": "Aapka installation baarah janvari ko hai kul rakam attha hazaar paanch sau rupe hai.",
+      "whisper_tiny": "Your installation barha janvari ko hai. Cool rakam 8-8-8-5 sorupe hai."
+    },
+    {
+      "name": "written-m1_male_natural",
+      "case": "written",
+      "input": "आपका installation 12 January को है। कुल रकम ₹18,500 है।",
+      "voice": "m1_male_natural",
+      "language": "hinglish_in",
+      "duration_s": 5.075,
+      "request_s": 4.15,
+      "wav_sha256": "af1f10b433981df98abc4e8e019e72cc487d08ff6483b95002a53cf31c9fc736",
+      "phone_sha256": "8315839e67aa9b95e176df4e0a15a3d214c5603ba5c44834530d71a11f0bcad7",
+      "swift": "Aapka installation baarah janvari ko hai, kul rakam athaarah hazaar paanch sau rupe hai.",
+      "whisper_tiny": "Your installation, Bharajan Vari Khoi, Kulrakum 8-haara Hazar 500 rupee"
+    },
+    {
+      "name": "spoken-m1_male_natural",
+      "case": "spoken",
+      "input": "आपका installation बारह जनवरी को है। कुल रकम अठारह हज़ार पाँच सौ रुपये है।",
+      "voice": "m1_male_natural",
+      "language": "hinglish_in",
+      "duration_s": 5.175,
+      "request_s": 4.587,
+      "wav_sha256": "fe2bd7f4efb6cd60ba8d5e662675f0296b3b7cfebe35cc75d98657cdd789a3a3",
+      "phone_sha256": "7316a665168cfd507d64f995d5f1007f0a337111a32fe13a7c7d41527561c675",
+      "swift": "Aapka installation baarah janvari ko hai. Kul rakam athaarah hazaar paanch sau rupe hai.",
+      "whisper_tiny": "Your installation barha janvari ko hai, kul rakam 8-8-8-8500 Rs."
+    },
+    {
+      "name": "written-m2_male_professional",
+      "case": "written",
+      "input": "आपका installation 12 January को है। कुल रकम ₹18,500 है।",
+      "voice": "m2_male_professional",
+      "language": "hinglish_in",
+      "duration_s": 5.175,
+      "request_s": 4.379,
+      "wav_sha256": "7144e6ffdf8ea35404e772926af4596ea48c153c9f985d8c06ed06d8cf35e5f3",
+      "phone_sha256": "87845a1364781af6c248beba6317448f3573446b9a5e5ac9ec33311de2023eb6",
+      "swift": "Aapka installation baarah janvari ko hai, kul rakam athaarah hazaar paanch sau rupe hai.",
+      "whisper_tiny": "Your installation Bharajan Vari ko hai, Kul Rakum 8th Harahazar 5th Saurupaya hai."
+    },
+    {
+      "name": "spoken-m2_male_professional",
+      "case": "spoken",
+      "input": "आपका installation बारह जनवरी को है। कुल रकम अठारह हज़ार पाँच सौ रुपये है।",
+      "voice": "m2_male_professional",
+      "language": "hinglish_in",
+      "duration_s": 5.125,
+      "request_s": 4.378,
+      "wav_sha256": "21fa97fdefa9572e708555f0cf91458c4b73a481338eb9c54a8007727a658f12",
+      "phone_sha256": "d3a3ceebf8c94ca3240edf46fcf4d39630b8912e36278472b3805325d7b41fb7",
+      "swift": "Aapka installation baarah janvari ko hai, kul rakam athaarah hazaar paanch sau rupe hai.",
+      "whisper_tiny": "Your installation, Bharajan varikohe. Kul rakam 8-8-8-8-8500 Rs."
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101
+}

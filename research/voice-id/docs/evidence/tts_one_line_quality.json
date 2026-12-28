@@ -1,0 +1,187 @@
+{
+  "status": "single-line diagnostic only",
+  "recognizer": {
+    "repository": "Systran/faster-whisper-base",
+    "revision": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66",
+    "runtime": "faster-whisper 1.2.1 local CPU int8",
+    "beam_size": 5
+  },
+  "mithi_assets": {
+    "revision": "7daa03162a35644293950c8db367d9690e9552ee",
+    "files": [
+      [
+        "LICENSE",
+        11357,
+        "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      ],
+      [
+        "README.md",
+        5946,
+        "f6d23d86015987118503d47f27ab8b0265e36cc4b67302da0ffe9eab7e73acd8"
+      ],
+      [
+        "config.json",
+        3787,
+        "7454ea366ab9e58a5d671a64f063df28657206199c493fc8c90c5d662ab90dcf"
+      ],
+      [
+        "decoder.safetensors",
+        19736732,
+        "69b5f20939c3f55b1f239ca029bcd5c316befbf4b60b7b4bf6d1c1b0992f2470"
+      ],
+      [
+        "indic_encoder/config.json",
+        763,
+        "4b750e58ef4f52e4fe7c218243af6ba0e3ebf65bb0bb2f76c316fd113a69db3e"
+      ],
+      [
+        "indic_encoder/model.safetensors",
+        12011104,
+        "19665613cdaeac7611eb391b56f8183c3737ad640dbb477f08d396cc5b05e96d"
+      ],
+      [
+        "indic_encoder/old2new.npy",
+        1600128,
+        "5aafbba764e27ff63fad04dbb5a297cc00fb01cb63b29a0efcd4a532a8d3aa54"
+      ],
+      [
+        "indic_encoder/spiece.model",
+        5646064,
+        "3a1173c2b6e144a02c001e289a05b5dbefddf247c50d4dcf42633158b2968fcb"
+      ],
+      [
+        "run.py",
+        358174,
+        "5147c3e72e0340c65dff0e148a8019c21dc4b94c5dd475ea42b4518534ed606d"
+      ],
+      [
+        "voices.safetensors",
+        5840,
+        "f4412a2acff7e3791369220d1914f084647e44f2e56b6b5fe9682ee75d8311cb"
+      ],
+      [
+        "writer.safetensors",
+        7020676,
+        "5e477026bb35bca514d6f977eb6fc5c2f8b0561537d77d25f37dbcebfaa6755f"
+      ]
+    ]
+  },
+  "results": [
+    {
+      "engine": "supertonic",
+      "variant": "roman",
+      "language": "na",
+      "text": "OT table ka quotation WhatsApp par bhej diya hai.",
+      "seconds": 1.214,
+      "audio_seconds": 4.009,
+      "sha256": "752fcc8fa518bf77b94fb6f5badd644b9d2c5be67d028fb46d864491e77a23b3",
+      "offline_asr": {
+        "auto": {
+          "language": "en",
+          "text": "OT Tableca Quotation WhatsApp Parby DIA High."
+        },
+        "hi": {
+          "language": "hi",
+          "text": "OT TABLKA QUOTATION WHATS UP PARBIDIA HIGH"
+        }
+      }
+    },
+    {
+      "engine": "supertonic",
+      "variant": "mixed",
+      "language": "na",
+      "text": "OT table का quotation WhatsApp पर भेज दिया है।",
+      "seconds": 1.153,
+      "audio_seconds": 3.719,
+      "sha256": "96bec8fb895bb59ae203f854a4b2be8ce67d12ca19a88d01dab2308f1c990ed9",
+      "offline_asr": {
+        "auto": {
+          "language": "hi",
+          "text": "OT TABL COTATION WATTS UPR BHAZEDIA"
+        },
+        "hi": {
+          "language": "hi",
+          "text": "OT TABL COTATION WATTS UPR BHAZEDIA"
+        }
+      }
+    },
+    {
+      "engine": "supertonic",
+      "variant": "mixed",
+      "language": "hi",
+      "text": "OT table का quotation WhatsApp पर भेज दिया है।",
+      "seconds": 1.234,
+      "audio_seconds": 4.083,
+      "sha256": "a04c42bab760af91861706d59883ebc0de527ca09b0ed127c3cf36590950dd00",
+      "offline_asr": {
+        "auto": {
+          "language": "hi",
+          "text": "O.T. table's quotation whatsapp per bhajdhiyah hai"
+        },
+        "hi": {
+          "language": "hi",
+          "text": "O.T. table's quotation whatsapp per bhajdhiyah hai"
+        }
+      }
+    },
+    {
+      "engine": "supertonic",
+      "variant": "spoken",
+      "language": "hi",
+      "text": "ओटी टेबल का कोटेशन वॉट्सऐप पर भेज दिया है।",
+      "seconds": 1.111,
+      "audio_seconds": 3.6,
+      "sha256": "b3b063da3a10c6af8e2b96981aa97c32445f5bbe4798ee2f564c0887a1f5852c",
+      "offline_asr": {
+        "auto": {
+          "language": "hi",
+          "text": "O.T. table کا Quotation WhatsApp پر بھیج دیا ہے."
+        },
+        "hi": {
+          "language": "hi",
+          "text": "O.T. table کا Quotation WhatsApp پر بھیج دیا ہے."
+        }
+      }
+    },
+    {
+      "engine": "mithi-v1-edge",
+      "speaker": "ahana",
+      "variant": "mixed",
+      "language": "hi",
+      "text": "OT table का quotation WhatsApp पर भेज दिया है।",
+      "seconds": 2.5,
+      "audio_seconds": 3.025,
+      "sha256": "23bf3bea654268748dc715d1146c02de09ab1a1351d45dc7f71ea5d998112146",
+      "offline_asr": {
+        "auto": {
+          "language": "hi",
+          "text": "O.T. Table Quotation WhatsApp Parvage Diya hai."
+        },
+        "hi": {
+          "language": "hi",
+          "text": "O.T. Table Quotation WhatsApp Parvage Diya hai."
+        }
+      }
+    },
+    {
+      "engine": "mithi-v1-edge",
+      "speaker": "ahana",
+      "variant": "spoken",
+      "language": "hi",
+      "text": "ओटी टेबल का कोटेशन वॉट्सऐप पर भेज दिया है।",
+      "seconds": 2.41,
+      "audio_seconds": 2.875,
+      "sha256": "b271f37b0af63caf7ddd95d49c4c6de6b795ee3d67bdb3e47d24191e0e0052f2",
+      "offline_asr": {
+        "auto": {
+          "language": "hi",
+          "text": "O.T. Debal's Caution WhatsApp page has been sent."
+        },
+        "hi": {
+          "language": "hi",
+          "text": "O.T. Debal's Caution WhatsApp page has been sent."
+        }
+      }
+    }
+  ]
+}

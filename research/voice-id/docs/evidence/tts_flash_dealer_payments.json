@@ -1,0 +1,425 @@
+{
+  "clips": [
+    {
+      "name": "quote-includes-roman-ahana",
+      "text": "Quotation mein delivery charge shamil hai.",
+      "language": "hinglish",
+      "voice": "ahana",
+      "full_sha256": "a44b90fbc0b4573bdcce2f35172d9c9dcbddb81fc796bc6227fd5707bb1020d8",
+      "phone_sha256": "be4d7e3dfe1e75222cc89edbd833cf1bbd53474d3d63136c452aca8246df9f77",
+      "duration_s": 2.7,
+      "wall_s": 18.738,
+      "swift": "Quotation mean delivery charge shammel high.",
+      "whisper_tiny": "Coetition mean delivery charge shamil hai."
+    },
+    {
+      "name": "quote-includes-roman-vaidehi",
+      "text": "Quotation mein delivery charge shamil hai.",
+      "language": "hinglish",
+      "voice": "vaidehi",
+      "full_sha256": "e5620bf419b77cb6cfb8dc0735f5e3021b8ed52757a0df4130ba4b3610fe7c0d",
+      "phone_sha256": "274d6868a7d5a2c96a5c25529842e6a580de0023e7b163e02e89f515bfa68024",
+      "duration_s": 2.6,
+      "wall_s": 9.951,
+      "swift": "Quotation main delivery charge shaamil high.",
+      "whisper_tiny": "Coetition main delivery charge shamil hai."
+    },
+    {
+      "name": "quote-includes-roman-anirban",
+      "text": "Quotation mein delivery charge shamil hai.",
+      "language": "hinglish",
+      "voice": "anirban",
+      "full_sha256": "db8210885497b70884744bac20495838cec38bac6b4101f8daa5ae5f100287f1",
+      "phone_sha256": "0275df0e956e5d3c20d0300209234b142a78feb449e084680865549e15af1c81",
+      "duration_s": 2.475,
+      "wall_s": 9.256,
+      "swift": "Quotation main delivery charge shaamil high.",
+      "whisper_tiny": "Coetition main delivery charge shamil hai."
+    },
+    {
+      "name": "quote-includes-roman-nakul",
+      "text": "Quotation mein delivery charge shamil hai.",
+      "language": "hinglish",
+      "voice": "nakul",
+      "full_sha256": "223ce04b6f71c6fa4963a71361825968c0ec3ef2c6fb23a23a3eda2f052ca9dd",
+      "phone_sha256": "a96ee30577879bc29103acee10a1b60be28735140c5b9185e7f5f093800e9192",
+      "duration_s": 2.425,
+      "wall_s": 9.651,
+      "swift": "Quotation main delivery charge shaamil aai.",
+      "whisper_tiny": "Kotation main delivery charge shamil hai."
+    },
+    {
+      "name": "quote-excludes-roman-ahana",
+      "text": "Quotation mein delivery charge shamil nahin hai.",
+      "language": "hinglish",
+      "voice": "ahana",
+      "full_sha256": "10032874d8d11274ab3100d53c44ca3cd3884c3806b50dfe27417990346411ae",
+      "phone_sha256": "bc9e9a28a461b954131712f5ed9793bee58b443c3a3e5db55badbdb746230b89",
+      "duration_s": 2.975,
+      "wall_s": 11.278,
+      "swift": "Quotation mean delivery charge shamml nahin hai.",
+      "whisper_tiny": "Coetition main delivery charge shamil nahin hai."
+    },
+    {
+      "name": "quote-excludes-roman-vaidehi",
+      "text": "Quotation mein delivery charge shamil nahin hai.",
+      "language": "hinglish",
+      "voice": "vaidehi",
+      "full_sha256": "eb30e602d28da6f69dc5e6800c354e01653faed78ddf8d143372a6c788ba9252",
+      "phone_sha256": "226a17f0c34bd6ff4b21f78b1f421631ec5b01323372c11e5fc7673a33d2cc18",
+      "duration_s": 2.95,
+      "wall_s": 10.19,
+      "swift": "Quotation main delivery charge shammel 9 high.",
+      "whisper_tiny": "Kotation main delivery charge shamil nahin hai."
+    },
+    {
+      "name": "quote-excludes-roman-anirban",
+      "text": "Quotation mein delivery charge shamil nahin hai.",
+      "language": "hinglish",
+      "voice": "anirban",
+      "full_sha256": "d8ec6c03bc7e56bb003893b79b267f693f636aef6bdfcaedf5dd6a757f6b815d",
+      "phone_sha256": "2834bb83558d5f92068240714a723098508b1fd1285d81c9cb03d267f5ce40b6",
+      "duration_s": 2.75,
+      "wall_s": 9.167,
+      "swift": "Quotation main delivery charge shaamil nahin nai.",
+      "whisper_tiny": "quotation main delivery charge shamil naheen hai."
+    },
+    {
+      "name": "quote-excludes-roman-nakul",
+      "text": "Quotation mein delivery charge shamil nahin hai.",
+      "language": "hinglish",
+      "voice": "nakul",
+      "full_sha256": "4ca577c5b3073b42e6e4ff84e25467f0840e616fe3f7adba099ef36e37236ee4",
+      "phone_sha256": "f92eaa071e416d17c3e9c561a7c0aad8051d7d2f0b4175726868858d8c1df2bb",
+      "duration_s": 2.7,
+      "wall_s": 15.901,
+      "swift": "Quotation main delivery charge shaamil na hi nahin.",
+      "whisper_tiny": "Kotation main delivery charge shamil nahin hai."
+    },
+    {
+      "name": "quote-includes-mixed-ahana",
+      "text": "Quotation में delivery charge शामिल है।",
+      "language": "hinglish",
+      "voice": "ahana",
+      "full_sha256": "248e41b702f6eff1d34ef30dcf5562fa375f4e5c29750c6836e6f52c244b04b1",
+      "phone_sha256": "740d3ada8469cf8053a699601dc55601f5fafc6687773dcad998dcd4c96547c5",
+      "duration_s": 2.4,
+      "wall_s": 19.55,
+      "swift": "Quotation mein delivery charge shaamil hai.",
+      "whisper_tiny": "Koti shn ne delivri charge shamil."
+    },
+    {
+      "name": "quote-includes-mixed-vaidehi",
+      "text": "Quotation में delivery charge शामिल है।",
+      "language": "hinglish",
+      "voice": "vaidehi",
+      "full_sha256": "46df700008f56ca3c9d753e1a05d1b286514f9856f86f1aaa0cbdad4b4994a3d",
+      "phone_sha256": "1287b236696c389fa31e7f86dfa717864e24f6a1a999eb064a615ca344274064",
+      "duration_s": 2.35,
+      "wall_s": 13.41,
+      "swift": "Quotation mein delivery charge shaamil hai.",
+      "whisper_tiny": "Kotation may delivery charge shamil."
+    },
+    {
+      "name": "quote-includes-mixed-anirban",
+      "text": "Quotation में delivery charge शामिल है।",
+      "language": "hinglish",
+      "voice": "anirban",
+      "full_sha256": "62280479f22f0f15469fda5824ee653a10e4a59f62db8b94eb26897d42979afe",
+      "phone_sha256": "4baeeb54e9db707ef660e65edcb69df9b57eb8522d55d71a1d4c13dbc460b48a",
+      "duration_s": 2.375,
+      "wall_s": 23.236,
+      "swift": "Quotation mein delivery charge shaamil hai.",
+      "whisper_tiny": "koetation mein delivery charge shamil hai"
+    },
+    {
+      "name": "quote-includes-mixed-nakul",
+      "text": "Quotation में delivery charge शामिल है।",
+      "language": "hinglish",
+      "voice": "nakul",
+      "full_sha256": "1d84ad7a8fd9c35e768bcae84ed2a446255857a022c88cb897825d6820867e4d",
+      "phone_sha256": "0fe1352595ed340aa4b0e5231fd83c4a3f469547c576f1c47072b17d67bea1e7",
+      "duration_s": 2.225,
+      "wall_s": 18.58,
+      "swift": "Quotation mein delivery charge shaamil hai.",
+      "whisper_tiny": "Coetition is available in delivery charge."
+    },
+    {
+      "name": "quote-excludes-mixed-ahana",
+      "text": "Quotation में delivery charge शामिल नहीं है।",
+      "language": "hinglish",
+      "voice": "ahana",
+      "full_sha256": "13056dcef1057a237a065f499f2ccdec04ff132727b754f84bffdd3391bd1f79",
+      "phone_sha256": "0076e5ac94af75c7dbeaff3670f945a446b6ef416868c8f81962fde2f7748f06",
+      "duration_s": 2.725,
+      "wall_s": 20.652,
+      "swift": "Quotation mein delivery charge shaamil nahin hai.",
+      "whisper_tiny": "Codeation may delivery charge shamil nehi hai."
+    },
+    {
+      "name": "quote-excludes-mixed-vaidehi",
+      "text": "Quotation में delivery charge शामिल नहीं है।",
+      "language": "hinglish",
+      "voice": "vaidehi",
+      "full_sha256": "67234d31f628dee4e307c49941b4a9d2a64ce640c0c1735117f16393df91a0eb",
+      "phone_sha256": "f5b2feea6944063106288bba61ef0f174d53bfd630608d0a54141d9d87dd5368",
+      "duration_s": 2.675,
+      "wall_s": 23.967,
+      "swift": "Quotation mein delivery charge shaamil nahin hai.",
+      "whisper_tiny": "Coetition has nothing to do with delivery charge."
+    },
+    {
+      "name": "quote-excludes-mixed-anirban",
+      "text": "Quotation में delivery charge शामिल नहीं है।",
+      "language": "hinglish",
+      "voice": "anirban",
+      "full_sha256": "3c69c4dfea5407323e9604d7ff574be5e8b658ab68b7e7ab36952415b91db41a",
+      "phone_sha256": "89010a22c32f17217b5825266bbe62fff6f3ec1f86f7801cb863381a142a4678",
+      "duration_s": 2.65,
+      "wall_s": 29.28,
+      "swift": "Quotation mein delivery charge shaamil nahin hai.",
+      "whisper_tiny": "quotation is not available in delivery 4-4 shamil."
+    },
+    {
+      "name": "quote-excludes-mixed-nakul",
+      "text": "Quotation में delivery charge शामिल नहीं है।",
+      "language": "hinglish",
+      "voice": "nakul",
+      "full_sha256": "b62df212dd17704731378b1dc4b1c1bcd79e7be41fdfcab85cf9d7c62b5db44f",
+      "phone_sha256": "475280afebe47237ece49ab7a45247f5f4a3ba241fffe2c1565079b6de716572",
+      "duration_s": 2.525,
+      "wall_s": 22.018,
+      "swift": "Quotation mein delivery charge shaamil nahin hai.",
+      "whisper_tiny": "kotesin med delivery charge shamil Yes."
+    },
+    {
+      "name": "deposit-before-roman-ahana",
+      "text": "Packing se pehle advance jama kijiye.",
+      "language": "hinglish",
+      "voice": "ahana",
+      "full_sha256": "fe0a520ac91e02ec8675fd4b05589b59896f3364648628ac8bc752f921be6bda",
+      "phone_sha256": "21dfbb2dc227e85ad8633c453462a366abf7c5cc7395f8beb4158207c1b61204",
+      "duration_s": 2.775,
+      "wall_s": 9.826,
+      "swift": "Packing se pay advance jama kijie.",
+      "whisper_tiny": "Packing C pale advanced jama ki jai"
+    },
+    {
+      "name": "deposit-before-roman-vaidehi",
+      "text": "Packing se pehle advance jama kijiye.",
+      "language": "hinglish",
+      "voice": "vaidehi",
+      "full_sha256": "958b033363e4145fda980437eb4b2444f5765273422d1e2069c69b25d9746db4",
+      "phone_sha256": "a9c1939d7dcfa990db3a9ce306d181c44cc7e15e1a06813b9cf59a49b7f38989",
+      "duration_s": 2.8,
+      "wall_s": 8.993,
+      "swift": "Packing se pay advance jama kijie.",
+      "whisper_tiny": "Packing CPail Advanced Jama KGI."
+    },
+    {
+      "name": "deposit-before-roman-anirban",
+      "text": "Packing se pehle advance jama kijiye.",
+      "language": "hinglish",
+      "voice": "anirban",
+      "full_sha256": "e20e451fb4053886ae997c607df7ab092e155ce22098ddbe9e2901dcc194c3bb",
+      "phone_sha256": "16d3954e5f97e984631f08540eb74f5fcea04d527f819cfd5cbb32f9f1614709",
+      "duration_s": 2.575,
+      "wall_s": 10.111,
+      "swift": "Packing se pay advance jama kijie.",
+      "whisper_tiny": "Packing CPL Advanced Jama Kijai"
+    },
+    {
+      "name": "deposit-before-roman-nakul",
+      "text": "Packing se pehle advance jama kijiye.",
+      "language": "hinglish",
+      "voice": "nakul",
+      "full_sha256": "7a53c0562d6d29acb14d7edb6940d71295e265dc2a016457fafc3c7fd51d0fb2",
+      "phone_sha256": "4afa5a6db372311663127c7aae7f301501d23028d3416df6c3f1d08f4b115a61",
+      "duration_s": 2.5,
+      "wall_s": 14.246,
+      "swift": "Packing seat pay advance jama kijie.",
+      "whisper_tiny": "Packing C pale advanced jama ki jai"
+    },
+    {
+      "name": "deposit-after-roman-ahana",
+      "text": "Packing ke baad advance jama kijiye.",
+      "language": "hinglish",
+      "voice": "ahana",
+      "full_sha256": "05a8ea3bcb487fa6107960032ad4f0f138e53d880dce2917095c3dcf196e22f6",
+      "phone_sha256": "7bd1e7f0a1cb53c906b548db416d7c34bab5d441f40f78794f6fd1d00d6c943f",
+      "duration_s": 2.775,
+      "wall_s": 15.15,
+      "swift": "Packing ki board advance jama kijie.",
+      "whisper_tiny": "Packing's board advance jama ki jai."
+    },
+    {
+      "name": "deposit-after-roman-vaidehi",
+      "text": "Packing ke baad advance jama kijiye.",
+      "language": "hinglish",
+      "voice": "vaidehi",
+      "full_sha256": "775bd749d0f17335f005f29e09c0c76c2a916a98908750977f3e22cee658b81c",
+      "phone_sha256": "6d5ec1af5790ca9cc97b8bfe1354eb8099f9151ef694b809109c28baadbd3caa",
+      "duration_s": 2.7,
+      "wall_s": 16.847,
+      "swift": "Packing ki board advance jama kijie.",
+      "whisper_tiny": "Packing Keyboard Advanced Jama KGI."
+    },
+    {
+      "name": "deposit-after-roman-anirban",
+      "text": "Packing ke baad advance jama kijiye.",
+      "language": "hinglish",
+      "voice": "anirban",
+      "full_sha256": "de93f01a07a0ade6052b8711a120cb2e488ba58882c7f2ced27f9601ecb12ddd",
+      "phone_sha256": "f2c1a1e266f25c8d64b65c0b46a21213809a6a3a2fc01d5e0bafb102c502e44a",
+      "duration_s": 2.5,
+      "wall_s": 13.747,
+      "swift": "Packing ki board advance jama kijie.",
+      "whisper_tiny": "Pakinki Baud Advanced Jama Kijai"
+    },
+    {
+      "name": "deposit-after-roman-nakul",
+      "text": "Packing ke baad advance jama kijiye.",
+      "language": "hinglish",
+      "voice": "nakul",
+      "full_sha256": "afd60d1531abf49b1c1ddce54bedca2a7055182b97c0aa8f4c7b0991a7182160",
+      "phone_sha256": "404929c6f5d2ec4717b5a4cd3b70852231403bcd7268670ed136eaf9d4848e1e",
+      "duration_s": 2.625,
+      "wall_s": 8.549,
+      "swift": "Packing ki board advance jama kijie.",
+      "whisper_tiny": "painkin ki bored advance jama ki jai"
+    },
+    {
+      "name": "deposit-before-mixed-ahana",
+      "text": "Packing से पहले advance जमा कीजिए।",
+      "language": "hinglish",
+      "voice": "ahana",
+      "full_sha256": "055176ddf2c0be04add890bd63db8517c2d88ef16d9d38cc1be20e2e6e32551e",
+      "phone_sha256": "b13da8eaa43dfbcbe81db53752b2243552e7a81d29b7dc00541c5631903d1adb",
+      "duration_s": 2.325,
+      "wall_s": 11.04,
+      "swift": "Packing se pahle advance jama kijie.",
+      "whisper_tiny": "paakink se pehle advance jama ki jhe."
+    },
+    {
+      "name": "deposit-before-mixed-vaidehi",
+      "text": "Packing से पहले advance जमा कीजिए।",
+      "language": "hinglish",
+      "voice": "vaidehi",
+      "full_sha256": "361be575319c6ea4fe381b5720b449c4dd8ee46d6b809f92f9204e669658cde3",
+      "phone_sha256": "36b278fd71cf23abb427be66dcf320303e0dbece8a15a1fb32fb251a7602116e",
+      "duration_s": 2.225,
+      "wall_s": 21.096,
+      "swift": "Packing se pahle advance jama kijie.",
+      "whisper_tiny": "PAKING SE PEOPLE ADVANCE JAMAKI J."
+    },
+    {
+      "name": "deposit-before-mixed-anirban",
+      "text": "Packing से पहले advance जमा कीजिए।",
+      "language": "hinglish",
+      "voice": "anirban",
+      "full_sha256": "5721737ce563a5e5c076ffc798dfbb3765fed47f2b4bfe3a11994c8405b478bc",
+      "phone_sha256": "a82cf34bcd00a16a000c0d8bacbec3e33de8aa338e771c0450c9096dd72f2bf2",
+      "duration_s": 2.25,
+      "wall_s": 16.255,
+      "swift": "Packing se pahle advance jama kijie.",
+      "whisper_tiny": "painkin se pehle advance jama ki jhe."
+    },
+    {
+      "name": "deposit-before-mixed-nakul",
+      "text": "Packing से पहले advance जमा कीजिए।",
+      "language": "hinglish",
+      "voice": "nakul",
+      "full_sha256": "90a8dcfe481d6930514271f360c5d745b4a0bc90b018340a439f69b6d7f6e91f",
+      "phone_sha256": "14a913aedb74430899e13e4ef8f7ad1ffd0f40d24b71cdb7c2e7aad5024db3a6",
+      "duration_s": 2.25,
+      "wall_s": 19.765,
+      "swift": "Packing se pahle advance jama kijie.",
+      "whisper_tiny": "paaking se pehle advance jama ki je."
+    },
+    {
+      "name": "deposit-after-mixed-ahana",
+      "text": "Packing के बाद advance जमा कीजिए।",
+      "language": "hinglish",
+      "voice": "ahana",
+      "full_sha256": "686e0b3d18b863ee589243af67c0fb26bf73394364bcbbe645c0a4292cf21564",
+      "phone_sha256": "85ed53a960a21ae436634c39518e9cf1e8671a76b06bdac0343f14ace71fae07",
+      "duration_s": 2.125,
+      "wall_s": 15.497,
+      "swift": "Packing ke baad advance jama kijie.",
+      "whisper_tiny": "Packing kebar advance jama ki jhe."
+    },
+    {
+      "name": "deposit-after-mixed-vaidehi",
+      "text": "Packing के बाद advance जमा कीजिए।",
+      "language": "hinglish",
+      "voice": "vaidehi",
+      "full_sha256": "a2ef7d9361634cc81558dd474ad2f420107f251ee9908a5bff16aa00b39a9cee",
+      "phone_sha256": "687ebc030b70b628250b577cc714b3e8568d5f7ab3fd61f844cd8191880f8576",
+      "duration_s": 2.2,
+      "wall_s": 24.173,
+      "swift": "Packing ke baad advance jama kijie.",
+      "whisper_tiny": "Talking about advanced Jama Kij."
+    },
+    {
+      "name": "deposit-after-mixed-anirban",
+      "text": "Packing के बाद advance जमा कीजिए।",
+      "language": "hinglish",
+      "voice": "anirban",
+      "full_sha256": "772a13ad19546917095b6290e8839c52d925fbb8cc9f5d29ef41cb6901436f59",
+      "phone_sha256": "94f4cdcbe63d410da9bee6a613a9eef3bbbbde37167ab513740bb68dbae58305",
+      "duration_s": 2.1,
+      "wall_s": 21.302,
+      "swift": "Packing ke baad advance jama kijie.",
+      "whisper_tiny": "painkin kebad advanced jama ki jai."
+    },
+    {
+      "name": "deposit-after-mixed-nakul",
+      "text": "Packing के बाद advance जमा कीजिए।",
+      "language": "hinglish",
+      "voice": "nakul",
+      "full_sha256": "3ed197151b268879617a225e9efe5e7572e662f8c18485b4bb46538b3d9b163e",
+      "phone_sha256": "08f7e5d59ec4a13556109d397f42fd144bb23ecb1f552a141c14405bd4702c6d",
+      "duration_s": 2.025,
+      "wall_s": 15.256,
+      "swift": "Packing ke baad advance jama kijie.",
+      "whisper_tiny": "Packing ke bada advans jama ki je."
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101
+}

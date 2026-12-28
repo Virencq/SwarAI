@@ -1,0 +1,161 @@
+{
+  "source_commit": "eec81f8aec5bc6230ed3b19d5684c709fc9209ad",
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "runtime": "Linux x86-64, Torch 2.8.0+cpu, Transformers 5.10.1",
+  "pairs": [
+    {
+      "name": "call",
+      "language": "hindi_in",
+      "voice": "f1_female_natural",
+      "canonical": true,
+      "identical": true,
+      "clips": [
+        {
+          "text": "कृपया कल फ़ोन करें।",
+          "sha256": "fe31617465951b184d8ba61f1614c8d4cbe1d2aef557dd07114f70270d01f8d9",
+          "seconds": 1.425
+        },
+        {
+          "text": "कृपया कल फ़ोन करें।",
+          "sha256": "fe31617465951b184d8ba61f1614c8d4cbe1d2aef557dd07114f70270d01f8d9",
+          "seconds": 1.425
+        }
+      ]
+    },
+    {
+      "name": "price",
+      "language": "hinglish_in",
+      "voice": "m1_male_natural",
+      "canonical": true,
+      "identical": true,
+      "clips": [
+        {
+          "text": "Invoice की क़ीमत बताइए।",
+          "sha256": "a8ccaeaf026159ca153f68f789e139b9bf00e49a5061bc9f4064cbf1cefcde30",
+          "seconds": 1.5
+        },
+        {
+          "text": "Invoice की क़ीमत बताइए।",
+          "sha256": "a8ccaeaf026159ca153f68f789e139b9bf00e49a5061bc9f4064cbf1cefcde30",
+          "seconds": 1.5
+        }
+      ]
+    },
+    {
+      "name": "name",
+      "language": "hindi_in",
+      "voice": "f2_female_professional",
+      "canonical": true,
+      "identical": true,
+      "clips": [
+        {
+          "text": "ख़ान से बात करें।",
+          "sha256": "b78907ddb7e8545fa6bae8532e36c1358b0e87a170004ecb8d98b8fd776e227b",
+          "seconds": 1.175
+        },
+        {
+          "text": "ख़ान से बात करें।",
+          "sha256": "b78907ddb7e8545fa6bae8532e36c1358b0e87a170004ecb8d98b8fd776e227b",
+          "seconds": 1.175
+        }
+      ]
+    },
+    {
+      "name": "order",
+      "language": "hinglish_in",
+      "voice": "m2_male_professional",
+      "canonical": false,
+      "identical": false,
+      "clips": [
+        {
+          "text": "Delivery के लिए यह ऑर्डर तैयार है।",
+          "sha256": "91d3d0950a2eadbaec4e838ee7dee21b9d5101b773eb635309d236b353bd4f2e",
+          "seconds": 2.1
+        },
+        {
+          "text": "Delivery के लिए यह ऑर्‍डर तैयार है।",
+          "sha256": "92adbe63ea67d4b21c09ada57604951767def7308d4bf883facf4af897965778",
+          "seconds": 2.5
+        }
+      ]
+    }
+  ],
+  "joiner_frontend_trace": [
+    {
+      "text": "Delivery के लिए यह ऑर्डर तैयार है।",
+      "sha256": "91d3d0950a2eadbaec4e838ee7dee21b9d5101b773eb635309d236b353bd4f2e",
+      "seconds": 2.1,
+      "normalized": "Delivery के लिए यह ऑर्डर तैयार है।",
+      "phonemes": "dəlˈɪvəɹi keː lˈɪeː jˌəh ˈɔɾɖəɾ tɛːjˈaːɾ hɛː."
+    },
+    {
+      "text": "Delivery के लिए यह ऑर्‍डर तैयार है।",
+      "sha256": "92adbe63ea67d4b21c09ada57604951767def7308d4bf883facf4af897965778",
+      "seconds": 2.5,
+      "normalized": "Delivery के लिए यह ऑर्‍डर तैयार है।",
+      "phonemes": "dəlˈɪvəɹi keː lˈɪeː jˌəh ˈɔɾ ɖˈʌɾ tɛːjˈaːɾ hɛː."
+    }
+  ],
+  "joiner_phone_readback": {
+    "clips": [
+      {
+        "text": "Delivery के लिए यह ऑर्डर तैयार है।",
+        "sha256": "91d3d0950a2eadbaec4e838ee7dee21b9d5101b773eb635309d236b353bd4f2e",
+        "seconds": 2.1,
+        "name": "order-0",
+        "language": "hinglish_in",
+        "phone_sha256": "6a5befcd8995bb972dc08eb8ff011cd1f583879bccc4fceec1864bf1e09f2e2c",
+        "swift": "Delivery ke lie yah order taiyaar hai.",
+        "whisper_tiny": "Delivery for this order is ready."
+      },
+      {
+        "text": "Delivery के लिए यह ऑर्‍डर तैयार है।",
+        "sha256": "92adbe63ea67d4b21c09ada57604951767def7308d4bf883facf4af897965778",
+        "seconds": 2.5,
+        "name": "order-1",
+        "language": "hinglish_in",
+        "phone_sha256": "0e459401ea8572541838bcf4b8b242f1efcccd7b2703f073e2200b082b2cfa75",
+        "swift": "Delivery ke lie yah order taiyaar hai.",
+        "whisper_tiny": "Delivery for this order is ready."
+      }
+    ],
+    "judges": {
+      "swift": {
+        "repo": "TM420/sanketra-oriserve-swift-ct2",
+        "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+        "files": [
+          {
+            "file": "model.bin",
+            "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+          }
+        ]
+      },
+      "whisper_tiny": {
+        "repo": "Systran/faster-whisper-tiny",
+        "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+        "files": [
+          {
+            "file": "config.json",
+            "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+          },
+          {
+            "file": "model.bin",
+            "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+          },
+          {
+            "file": "tokenizer.json",
+            "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+          },
+          {
+            "file": "vocabulary.txt",
+            "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+          }
+        ]
+      }
+    },
+    "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+    "threads": 2,
+    "seed": 101
+  },
+  "limits": "Fixed local examples. Offline readbacks are diagnostic, not native listening. No automatic Unicode rewriting was added."
+}

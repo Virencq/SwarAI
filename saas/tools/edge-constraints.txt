@@ -1,0 +1,2 @@
+# spaCy curated-transformers requires torch.jit.script; keep the CPU runtime fixed.
+torch==2.9.1+cpu

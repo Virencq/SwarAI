@@ -1,0 +1,87 @@
+{
+  "clips": [
+    {
+      "name": "f1_female_natural-negative",
+      "condition": "negative",
+      "language": "hinglish_in",
+      "prompt": "अगर seal टूटी है तो shipment स्वीकार मत कीजिए।",
+      "duration_s": 3.3,
+      "complete_wav_s": 9.285,
+      "phone_sha256": "962b316478c0d9a44c9236964cbfa598958ea1cd9b43e2afdb8796009ee56da7",
+      "swift": "Agar CL tooti hai to shipman svikaar mat kijie.",
+      "whisper_tiny": "agar seal duty is to shipments vikarmad ki je."
+    },
+    {
+      "name": "f1_female_natural-positive",
+      "condition": "positive",
+      "language": "hinglish_in",
+      "prompt": "अगर seal सही है तो shipment स्वीकार कीजिए।",
+      "duration_s": 3.025,
+      "complete_wav_s": 2.159,
+      "phone_sha256": "548e31a38df2f30726c7173f21a8d83662f3e55f604ac5fcfc724097e82d354d",
+      "swift": "Agar seal sahi hai to shipments vikaar kijie.",
+      "whisper_tiny": "Agar CL sahi hai, tu shepman svigar ki jhe."
+    },
+    {
+      "name": "m2_male_professional-negative",
+      "condition": "negative",
+      "language": "hinglish_in",
+      "prompt": "अगर seal टूटी है तो shipment स्वीकार मत कीजिए।",
+      "duration_s": 3.125,
+      "complete_wav_s": 2.485,
+      "phone_sha256": "2113ca3c9d1f7e66c8654d0376c703e6878081a4e61728b6dbd54a2f0660090c",
+      "swift": "Agar CL tooti hai to shipments vikaar mat kijie.",
+      "whisper_tiny": "If the seal is too deep, then the shipments will not be able to swim."
+    },
+    {
+      "name": "m2_male_professional-positive",
+      "condition": "positive",
+      "language": "hinglish_in",
+      "prompt": "अगर seal सही है तो shipment स्वीकार कीजिए।",
+      "duration_s": 3.025,
+      "complete_wav_s": 2.231,
+      "phone_sha256": "a5bbceb0db1ce8e4a972e404bbe260037e530884d93e433a9b1795ac98c027df",
+      "swift": "Agar CL sahi hai to shipment svikaar kijie.",
+      "whisper_tiny": "agar sealsahi hai tu shippman svi ka ki jhe"
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "source_commit": "4546acf3cf7e976e75a08dc147803ae4c5df17cf",
+  "scope": "Four development CPU Flash WAVs, G.711 pass, two offline diagnostic recognizers; not human validation."
+}

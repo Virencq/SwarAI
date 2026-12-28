@@ -1,0 +1,52 @@
+{
+  "baseline": "a46792d483b16673d35835d62c42a4deb7e1e1be",
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "environment": "Linux development CPU, local Chromium at 390 CSS px, Flash two threads",
+  "method": "Isolated worker wrapper terminated only its own process after reading the second JSON request; all other synthesis was real.",
+  "results": [
+    {
+      "action": "Generate",
+      "http": 200
+    },
+    {
+      "action": "Generate again with the same script",
+      "http": 502,
+      "last_successful_take_retained": true,
+      "automatic_replay": false
+    },
+    {
+      "action": "Generate again explicitly",
+      "http": 200,
+      "identical_to_first_wav": true
+    }
+  ],
+  "wav_sha256": "a88dff80b9a4dd0c06dc6f3e99420dc9c308507e90b462c1508b37a168bf9a91",
+  "worker_events": [
+    {
+      "worker": 1,
+      "event": "start"
+    },
+    {
+      "worker": 1,
+      "event": "received"
+    },
+    {
+      "worker": 1,
+      "event": "received"
+    },
+    {
+      "worker": 1,
+      "event": "exit"
+    },
+    {
+      "worker": 2,
+      "event": "start"
+    },
+    {
+      "worker": 2,
+      "event": "received"
+    }
+  ],
+  "external_requests": 0,
+  "server_restarted": false
+}

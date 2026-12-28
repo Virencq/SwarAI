@@ -1,0 +1,216 @@
+{
+  "source_commit": "f569f21fb6d85780954d290ce123dddef533a16b",
+  "phone_conversion": "300–3400 Hz, G.711 mu-law, decoded 8 kHz mono PCM",
+  "clips": [
+    {
+      "name": "ahana-latin",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "text": "नमस्ते। आपका order ready है। Dispatch से पहले हम battery check करेंगे।",
+      "variant": "latin",
+      "source": "original local demo take",
+      "phone_sha256": "590eb5dcf9e4ef74337129aa47d4aa4103ced6bcc157388d6370206189961937",
+      "full_sha256": "6e9b48dcbaa0cf49c52c232f9217f950397f983088cca3a558e510bf1338ed50",
+      "duration_s": 4.75,
+      "swift": "Namaste, aapka order ready hai. Das batch se pahle ham battery check karenge.",
+      "whisper_tiny": "Namaste, your order is ready, let us back to the next batch."
+    },
+    {
+      "name": "ahana-devanagari",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "text": "नमस्ते। आपका order ready है। डिस्पैच से पहले हम battery check करेंगे।",
+      "variant": "devanagari",
+      "source": "fresh local take",
+      "phone_sha256": "bd215188c14bf06da6b484a1a03d06eea07417441d10b5c801f25d3654495dbb",
+      "full_sha256": "351a8f1a501a737dc1ac4f00557fca736256880bed08fdad6ec65f6932fa48a4",
+      "duration_s": 4.825,
+      "swift": "Namaste, aapka order ready hai. Is path se pahle ham battery check karenge.",
+      "whisper_tiny": "Namaste, your order is ready. Dispatch in the first batch, we will be able to check."
+    },
+    {
+      "name": "ahana-hindi_verb",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "text": "नमस्ते। आपका order ready है। भेजने से पहले हम battery check करेंगे।",
+      "variant": "hindi_verb",
+      "source": "fresh local take",
+      "phone_sha256": "7c26a100946753d46dcc4845eae25dea3a322f2a9c5a0f32f3246fc48e2f8920",
+      "full_sha256": "cee84a105fd5990356bdfc24e5e5ce5522b1c579cf29a5c187b09eca836fcf15",
+      "duration_s": 4.7,
+      "swift": "Namaste, aapka order ready hai. Bhejne se pahle ham battery check karenge.",
+      "whisper_tiny": "Namaste, your order ready is ready. We will talk about the next batch."
+    },
+    {
+      "name": "vaidehi-latin",
+      "language": "hinglish_in",
+      "voice": "f2_female_professional",
+      "text": "नमस्ते। आपका order ready है। Dispatch से पहले हम battery check करेंगे।",
+      "variant": "latin",
+      "source": "fresh local take",
+      "phone_sha256": "e0538924c9b714a830735d6ddafe4359e02a380aaa26f692e2720184e1059901",
+      "full_sha256": "aefcb639781cd6447183eff66313e0d0e7033135da8316460d7641f6aa1269e1",
+      "duration_s": 4.825,
+      "swift": "Namaste, aapka order ready hai. This batch se pahle ham battery check karenge.",
+      "whisper_tiny": "Namaste, your order is ready. In this patch, we will check the battery."
+    },
+    {
+      "name": "vaidehi-devanagari",
+      "language": "hinglish_in",
+      "voice": "f2_female_professional",
+      "text": "नमस्ते। आपका order ready है। डिस्पैच से पहले हम battery check करेंगे।",
+      "variant": "devanagari",
+      "source": "fresh local take",
+      "phone_sha256": "45c7a7b573e8d05d501a0a14ffc2c2ea53121cf0fcc41bd8168ce305452118f8",
+      "full_sha256": "6a47c19f02f35fc9665a923fe8c1434431171b48b55a8bbef9266c47c30dd627",
+      "duration_s": 4.85,
+      "swift": "Namaste, aapka order ready hai. Dispad se pahle ham battery check karenge.",
+      "whisper_tiny": "Namaste, your order is ready. Dispatch in the first batch, we will check the battery."
+    },
+    {
+      "name": "vaidehi-hindi_verb",
+      "language": "hinglish_in",
+      "voice": "f2_female_professional",
+      "text": "नमस्ते। आपका order ready है। भेजने से पहले हम battery check करेंगे।",
+      "variant": "hindi_verb",
+      "source": "fresh local take",
+      "phone_sha256": "0a25098b0dac8bed3f73722ef8513a592d60669749ac6be86391d6565b06e524",
+      "full_sha256": "d5474df871a8e2247daf195ba3219e007f79584055f0a652450f563658a4831a",
+      "duration_s": 4.825,
+      "swift": "Namaste, aapka order ready hai. Bhejne se pahle ham battery check karenge.",
+      "whisper_tiny": "Namaste, your order is ready, we will check the next batch."
+    },
+    {
+      "name": "anirban-latin",
+      "language": "hinglish_in",
+      "voice": "m1_male_natural",
+      "text": "नमस्ते। आपका order ready है। Dispatch से पहले हम battery check करेंगे।",
+      "variant": "latin",
+      "source": "original local demo take",
+      "phone_sha256": "3358168af602c4c6fae351257a56bb0b3425d89b4b3c6d78d40b6a3ab6aaafd4",
+      "full_sha256": "37d8f33f817d0e6c8955a6ac96a2288fdcf6ff12267e800e91c5f9f04bf8cb31",
+      "duration_s": 4.4,
+      "swift": "Namaste, aapka order ready hai. This path se pahle ham battery check karenge.",
+      "whisper_tiny": "Namaste, your order ready is ready. Dispatch in the first batch, we will battery check."
+    },
+    {
+      "name": "anirban-devanagari",
+      "language": "hinglish_in",
+      "voice": "m1_male_natural",
+      "text": "नमस्ते। आपका order ready है। डिस्पैच से पहले हम battery check करेंगे।",
+      "variant": "devanagari",
+      "source": "fresh local take",
+      "phone_sha256": "801399f50a2eba88161c9d4647e5f2b32527d4b58a4d429612239df590c2e097",
+      "full_sha256": "25913f3e94421d1f4bc318c7aa9ab6284d62e9f9fa77919aa4a36c2d3d47edf6",
+      "duration_s": 4.7,
+      "swift": "Namaste, aapka order ready hai. Dispath se pahle ham battery check karenge.",
+      "whisper_tiny": "Namaste, your order is ready. Dispatch in the first batch, we will battery check."
+    },
+    {
+      "name": "anirban-hindi_verb",
+      "language": "hinglish_in",
+      "voice": "m1_male_natural",
+      "text": "नमस्ते। आपका order ready है। भेजने से पहले हम battery check करेंगे।",
+      "variant": "hindi_verb",
+      "source": "fresh local take",
+      "phone_sha256": "73927805040336ff4d9ebabe2b456451ba9891d62b90f6180e48d2658616fc2d",
+      "full_sha256": "f487f219a2dc238184f255975ba4eafc95bd00917df784aec0f0530ba73f0d51",
+      "duration_s": 4.5,
+      "swift": "Namaste, aapka order ready hai. Bhejne se pahle ham battery check karenge.",
+      "whisper_tiny": "Namaste, your order is ready, we will talk about Bhijna."
+    },
+    {
+      "name": "nakul-latin",
+      "language": "hinglish_in",
+      "voice": "m2_male_professional",
+      "text": "नमस्ते। आपका order ready है। Dispatch से पहले हम battery check करेंगे।",
+      "variant": "latin",
+      "source": "original local demo take",
+      "phone_sha256": "b18963ab92d9cb827a107841c7c102a40f7f42161bf384b626b1dbf2ce8d50f8",
+      "full_sha256": "1ca25d6ba77795dcad712e0325cf2c4cfb73328a87b974729e77cbb6024f4cff",
+      "duration_s": 4.625,
+      "swift": "Namaste, aapka order ready hai. Das path se pahle ham battery check karenge.",
+      "whisper_tiny": "Namaste, your order is ready, let us back to the next batch."
+    },
+    {
+      "name": "nakul-devanagari",
+      "language": "hinglish_in",
+      "voice": "m2_male_professional",
+      "text": "नमस्ते। आपका order ready है। डिस्पैच से पहले हम battery check करेंगे।",
+      "variant": "devanagari",
+      "source": "fresh local take",
+      "phone_sha256": "7fa8f1b97cf7268fb5ec2f658ca22929075589f7ec867c396fb123d6b8ac0b28",
+      "full_sha256": "79e0b4460906b2216193def9d40793489ec5cb6c474c7cbf32072d1bf67c3a08",
+      "duration_s": 4.6,
+      "swift": "Namaste, aapka order ready hai. Dispatch se pahle ham battery check karenge.",
+      "whisper_tiny": "Namaste, your order is ready. Dispatch, we will check the battery first."
+    },
+    {
+      "name": "nakul-hindi_verb",
+      "language": "hinglish_in",
+      "voice": "m2_male_professional",
+      "text": "नमस्ते। आपका order ready है। भेजने से पहले हम battery check करेंगे।",
+      "variant": "hindi_verb",
+      "source": "fresh local take",
+      "phone_sha256": "78ead3dd011f2aba6adc8dbd5bb1711462487778627a01d61b1d4259885570bc",
+      "full_sha256": "274b8b63dee43364c26707003b03b86597d45cc7a6481614e300c4d6a01c532e",
+      "duration_s": 4.65,
+      "swift": "Namaste, aapka order ready hai. Bhejne se pahle ham battery check karenge.",
+      "whisper_tiny": "Namaste, your order is ready, we will check the next batch."
+    }
+  ],
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "threads": 2,
+  "seed": 101,
+  "assessment": {
+    "scope": "One fictional mixed-script order line through four Flash preview voices. Three unchanged Latin-spelled source WAVs were reused from the locally generated demo samples.",
+    "minimum_success": "The readback must preserve the dispatch or sending action and explicitly place the battery check before it. Recognizing a word or saying 'first' without a clear reference does not count.",
+    "swift_exact_instruction_by_variant": {
+      "latin": 0,
+      "devanagari": 1,
+      "hindi_verb": 4
+    },
+    "whisper_tiny_exact_instruction_by_variant": {
+      "latin": 0,
+      "devanagari": 0,
+      "hindi_verb": 0
+    },
+    "limits": "Tiny often rendered 'first batch' or 'next batch'. On Nakul's Devanagari spelling it said the battery would be checked first without a clear dependency. Both transcribers are diagnostics rather than human listeners; no exact dual-decoder result.",
+    "decision": "Prefer the 'भेजने से पहले' manual wording as the next blind listening candidate. No runtime rewrite, no model selection, no qualitative release pass.",
+    "human_listeners": 0
+  }
+}

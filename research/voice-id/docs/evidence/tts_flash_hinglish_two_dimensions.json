@@ -1,0 +1,223 @@
+{
+  "model_revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+  "judges": {
+    "swift": {
+      "repo": "TM420/sanketra-oriserve-swift-ct2",
+      "revision": "8f50a88487a1d5ceb9e7b977cf86fa5049038c96",
+      "files": [
+        {
+          "file": "model.bin",
+          "sha256": "223a6e80ea056a01a7bf748a44e7a1c11ab79601ce5f84720365aac38565b87f"
+        }
+      ]
+    },
+    "whisper_tiny": {
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        {
+          "file": "model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        {
+          "file": "tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        {
+          "file": "vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      ]
+    }
+  },
+  "threads": 2,
+  "seed": 101,
+  "source_commit": "f17fdc7d9746b3e48ba0b4c6202f920492737597",
+  "phone_filter": "highpass=f=300,lowpass=f=3400; mono 8000 Hz G.711 mu-law",
+  "intended": {
+    "length_mm": 1.5,
+    "width_mm": 2.5
+  },
+  "frontend": {
+    "revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+    "front_end_mode": "hi",
+    "rows": [
+      {
+        "case": "compact",
+        "script": "Gasket का size 1.5 × 2.5 mm है।",
+        "normalized": "Gasket का size एक दशमलव पाँच गुणा दो दशमलव पाँच mm है।",
+        "phonemes": "ɡˈæskət kaː sˈIz ˈeːk dˈʌʃəmˌələʋ pˈãnc ɡˈʊɳaː dˈoː dˈʌʃəmˌələʋ pˈãnc m hɛː."
+      },
+      {
+        "case": "sign_full_unit",
+        "script": "Gasket का size 1.5 × 2.5 मिलीमीटर है।",
+        "normalized": "Gasket का size एक दशमलव पाँच गुणा दो दशमलव पाँच मिलीमीटर है।",
+        "phonemes": "ɡˈæskət kaː sˈIz ˈeːk dˈʌʃəmˌələʋ pˈãnc ɡˈʊɳaː dˈoː dˈʌʃəmˌələʋ pˈãnc mˌɪlimˈiːʈəɾ hɛː."
+      },
+      {
+        "case": "explicit",
+        "script": "Gasket की लंबाई एक दशमलव पाँच मिलीमीटर और चौड़ाई दो दशमलव पाँच मिलीमीटर है।",
+        "normalized": "Gasket की लंबाई एक दशमलव पाँच मिलीमीटर और चौडाई दो दशमलव पाँच मिलीमीटर है।",
+        "phonemes": "ɡˈæskət ki ləmbˈaːi ˈeːk dˈʌʃəmˌələʋ pˈãnc mˌɪlimˈiːʈəɾ ɔːɾ cɔːɽˈaːi dˈoː dˈʌʃəmˌələʋ pˈãnc mˌɪlimˈiːʈəɾ hɛː."
+      }
+    ]
+  },
+  "roman_only_api": {
+    "script": "Gasket ka size 1.5 x 2.5 mm hai.",
+    "status": 400,
+    "error": {
+      "error": "invalid_synthesis_request",
+      "message": "Choose Hindi with Devanagari, Indian English with Latin text, or Hinglish with both scripts. Automatic and Roman-only Hinglish are not supported."
+    }
+  },
+  "clips": [
+    {
+      "name": "compact-f1_female_natural",
+      "case": "compact",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "script": "Gasket का size 1.5 × 2.5 mm है।",
+      "duration_s": 4.35,
+      "full_sha256": "7e5b581fc6958ef78228730930ace323e51a5eeb5cf1a66cfa9ddb3217a7b68d",
+      "phone_sha256": "1e49f19b51699ab883ff3194bb3d23a23e96f7e472edaae8ddbd1f9d3c24a888",
+      "swift": "Gaaski ka size ek dashamlav paanch guna do dashamlav paanch mein.",
+      "whisper_tiny": "gaskit ka size 1-105 guna 2-105 g."
+    },
+    {
+      "name": "compact-f2_female_professional",
+      "case": "compact",
+      "language": "hinglish_in",
+      "voice": "f2_female_professional",
+      "script": "Gasket का size 1.5 × 2.5 mm है।",
+      "duration_s": 4.55,
+      "full_sha256": "4592eb03873e58c50834eb2e46a208c0adda71e4351557abb4aa567f6346a7dd",
+      "phone_sha256": "46ebcb5fbd22e4cbdf084d6be5f1c1e3d6094f0d15d764f3a3ae8a344561b830",
+      "swift": "Gasket ka size ek dashamlav paanch guna do dashamlav paanch mein hai.",
+      "whisper_tiny": "gas kit ka size 1-5-2-5-5."
+    },
+    {
+      "name": "compact-m1_male_natural",
+      "case": "compact",
+      "language": "hinglish_in",
+      "voice": "m1_male_natural",
+      "script": "Gasket का size 1.5 × 2.5 mm है।",
+      "duration_s": 4.4,
+      "full_sha256": "dc506fa4c085529a9771ae20954273e3f91305044de9d6ad51e7acd8101c6fb4",
+      "phone_sha256": "60e8eb1e3af86b19ed826f3b8a7637e2d4bccbeebc07ff35b540f3a083b4e251",
+      "swift": "Gaas kit ka size ek dashamlav paanch guna do dashamlav paanch mein hai.",
+      "whisper_tiny": "Gasket ka size 1-105 guna 2-105 guna."
+    },
+    {
+      "name": "compact-m2_male_professional",
+      "case": "compact",
+      "language": "hinglish_in",
+      "voice": "m2_male_professional",
+      "script": "Gasket का size 1.5 × 2.5 mm है।",
+      "duration_s": 4.225,
+      "full_sha256": "7dc9c4381977d68b9c46fdf160a3194e59de92c276f87ae5e3c5a8874bc5c652",
+      "phone_sha256": "25d23c3009e7a5e3998f14b98fd2591fa0030a24865ad8590136c24638908463",
+      "swift": "Gaasket ka size ek dashamlav paanch guna do dashamlav paanch mein hai.",
+      "whisper_tiny": "Gasket ka size 1-105-2-105-5"
+    },
+    {
+      "name": "explicit-f1_female_natural",
+      "case": "explicit",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "script": "Gasket की लंबाई एक दशमलव पाँच मिलीमीटर और चौड़ाई दो दशमलव पाँच मिलीमीटर है।",
+      "duration_s": 6.225,
+      "full_sha256": "5fb259450d7ffee2d30701aeb3ba79a9a8fda865a4badc5c26a7ea92fbb19cbc",
+      "phone_sha256": "79a5558f4b6c006ffd1371f1edfefda554d20df6721266c21b6323791819eab8",
+      "swift": "Gasket ki lambai ek dashamlav paanch millimeter aur chaudai do dashamlav paanch millimeter hai.",
+      "whisper_tiny": "Gasket's Lamai 1-105 mm 4-2-105 mm"
+    },
+    {
+      "name": "explicit-f2_female_professional",
+      "case": "explicit",
+      "language": "hinglish_in",
+      "voice": "f2_female_professional",
+      "script": "Gasket की लंबाई एक दशमलव पाँच मिलीमीटर और चौड़ाई दो दशमलव पाँच मिलीमीटर है।",
+      "duration_s": 6.375,
+      "full_sha256": "80ff27b4e806547315c7c7366d81d5bed445e26f9fbb4d71a7ab7d342b743925",
+      "phone_sha256": "5bdb331ac81590ce8b812443cd44a478db57d1fa69de10cad54adf21566c990f",
+      "swift": "Gasket ki lambai ek dashamlav paanch millimeter aur chaudai do dashamlav paanch millimeter hai.",
+      "whisper_tiny": "gasket ke lumbai 1-105 mm or chodai 2-105 mm"
+    },
+    {
+      "name": "explicit-m1_male_natural",
+      "case": "explicit",
+      "language": "hinglish_in",
+      "voice": "m1_male_natural",
+      "script": "Gasket की लंबाई एक दशमलव पाँच मिलीमीटर और चौड़ाई दो दशमलव पाँच मिलीमीटर है।",
+      "duration_s": 5.95,
+      "full_sha256": "cf076f620df8a141963101108d0d47015dec412dc127d3c2f2328796c5cd7a4f",
+      "phone_sha256": "3061508e0d55e36e7fbec8c1aab9d725a4a98384d7af8eb2f763f1321afd8ecb",
+      "swift": "Gaskit ki lambai ek dashamlav paanch millimeter aur chaudai do dashamlav paanch millimeter hai.",
+      "whisper_tiny": "gasket ki lambhai 1-105 mm or chodhai 2-105 mm"
+    },
+    {
+      "name": "explicit-m2_male_professional",
+      "case": "explicit",
+      "language": "hinglish_in",
+      "voice": "m2_male_professional",
+      "script": "Gasket की लंबाई एक दशमलव पाँच मिलीमीटर और चौड़ाई दो दशमलव पाँच मिलीमीटर है।",
+      "duration_s": 6.075,
+      "full_sha256": "8684202510d7ff4d0261cf4915f5fb66645e295608f1c26ac6bfb62b67762660",
+      "phone_sha256": "3903d0fff52b119163fbbbbc8644dbd066eba3dd745050ad4aa0daa4554f1b08",
+      "swift": "Gaskit ki lambai ek dashamlav paanch millimeter aur chaudai do dashamlav paanch millimeter hai.",
+      "whisper_tiny": "gasket ki lambhai 1-105 mm 4-2-105 mm"
+    },
+    {
+      "name": "sign_full_unit-f1_female_natural",
+      "case": "sign_full_unit",
+      "language": "hinglish_in",
+      "voice": "f1_female_natural",
+      "script": "Gasket का size 1.5 × 2.5 मिलीमीटर है।",
+      "duration_s": 4.85,
+      "full_sha256": "00bc472c0b038f796c7074cc5663e490f02a2c49a07fde10149599bb312431cb",
+      "phone_sha256": "e33f7b80395a0439e98e62388048431500df973fb7ebd38ee3dc6480fb23e295",
+      "swift": "Gaaski ka size ek dashamlav paanch guna do dashamlav paanch millimeter hai.",
+      "whisper_tiny": "Gaskit's size 1-105 Guna 2-105 mm."
+    },
+    {
+      "name": "sign_full_unit-f2_female_professional",
+      "case": "sign_full_unit",
+      "language": "hinglish_in",
+      "voice": "f2_female_professional",
+      "script": "Gasket का size 1.5 × 2.5 मिलीमीटर है।",
+      "duration_s": 4.9,
+      "full_sha256": "024072308691ebb4802ae453e60b7202f20a96a9dc09c99b5091abe676d18e4a",
+      "phone_sha256": "697f8a29b46dafae014e3d83f164254dd12a361f2ef046c20997077c4f11971a",
+      "swift": "Gasket ka size ek dashamlav paanch guna do dashamlav paanch millimeter hai.",
+      "whisper_tiny": "Gaskit's size 1-105 gb 2-105 mm"
+    },
+    {
+      "name": "sign_full_unit-m1_male_natural",
+      "case": "sign_full_unit",
+      "language": "hinglish_in",
+      "voice": "m1_male_natural",
+      "script": "Gasket का size 1.5 × 2.5 मिलीमीटर है।",
+      "duration_s": 4.675,
+      "full_sha256": "735e66decfddd4a0ffc18439a1decc585cf88b07d6e919b74bf229cf18a918d3",
+      "phone_sha256": "10d07012fcbaaf3ad087bbb3597aa24d23d55a8fb5afa7f5a60722581f0b1d00",
+      "swift": "Gasket ka size ek dashamlav paanch guna do dashamlav paanch millimeter hai.",
+      "whisper_tiny": "Gasket's size 1-105-2-105 mm"
+    },
+    {
+      "name": "sign_full_unit-m2_male_professional",
+      "case": "sign_full_unit",
+      "language": "hinglish_in",
+      "voice": "m2_male_professional",
+      "script": "Gasket का size 1.5 × 2.5 मिलीमीटर है।",
+      "duration_s": 4.825,
+      "full_sha256": "447ab38cceef0277a44a23d95d9e42f873249c78b5690119c8bed6d447b8c2b8",
+      "phone_sha256": "d0d166c5a3beffcae4cd14ae5cb91211cb0a01726471b0603cea9c46a59a35e3",
+      "swift": "Gaas kit ka size ek dashamlav paanch guna do dashamlav paanch millimeter hai.",
+      "whisper_tiny": "gas kit ka size 1-105 gb 2-105 mm."
+    }
+  ]
+}

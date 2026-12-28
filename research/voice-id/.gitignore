@@ -1,0 +1,18 @@
+/target/
+**/*.rs.bk
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local model assets and test environments
+/.venv-flash/
+/.flash-assets/
+/flash-local-review/
+/flash-code-review/
+/flash-native-review/
+__pycache__/
