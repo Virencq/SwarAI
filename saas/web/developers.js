@@ -49,9 +49,9 @@ async function refreshHealth(){
  try{
   const h=await api("/health");
   if(epoch!==generation||!session)return;
-  $("ttsStatus").textContent=h.tts_configured?"Configured":"Not configured";
-  $("sttStatus").textContent=h.stt_configured?"Configured":"Not configured";
-  $("engineStatus").textContent="API online · "+(h.identity_configured?"Identity configured":"Identity unavailable")+". Configuration status does not verify audio quality or inference success.";
+  $("ttsStatus").textContent=h.tts_configured?(h.tts_engine||"Configured"):"Not configured";
+  $("sttStatus").textContent=h.stt_configured?(h.stt_engine||"Configured"):"Not configured";
+  $("engineStatus").textContent="API online · "+(h.identity_configured?"Identity configured":"Identity unavailable")+". Audio cache: "+(Number.isFinite(h.tts_cache_entries)?h.tts_cache_entries+" entries":"unavailable")+". Configuration status does not verify audio quality or inference success.";
  }catch(e){
   if(epoch!==generation||!session)return;
   $("ttsStatus").textContent="Unknown";$("sttStatus").textContent="Unknown";

@@ -9,21 +9,27 @@
 main{max-width:1050px;margin:0 auto;padding:36px 22px 70px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:30px}.brand{font-size:25px;font-weight:750;letter-spacing:-.7px}.brand span{color:var(--accent)}.sub,.hint{color:var(--muted)}.status{border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e6b45e;margin-right:7px}.dot.ok{background:var(--good)}h1{font-size:clamp(28px,5vw,42px);letter-spacing:-1.5px;margin:0 0 8px}.intro{margin-bottom:26px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:linear-gradient(160deg,#18233b,#11192b);border:1px solid var(--line);border-radius:17px;padding:22px;min-width:0}.panel h2{margin:0 0 5px;font-size:19px}.panel p{margin:0 0 18px;color:var(--muted);font-size:13px}label{display:block;font-size:13px;color:#c8d3e8;margin:13px 0 7px}textarea,select,input[type=file]{width:100%;border:1px solid var(--line);background:#0c1426;color:var(--ink);border-radius:10px;padding:11px;font:inherit}textarea{min-height:130px;resize:vertical}select{height:43px}button{border:0;border-radius:10px;background:var(--accent);color:#0b1020;font-weight:700;padding:11px 16px;cursor:pointer;margin-top:15px}button:disabled{opacity:.5;cursor:wait}.secondary{background:#263552;color:var(--ink)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.result{margin-top:15px;padding:12px;border-radius:10px;background:#0c1426;border:1px solid var(--line);min-height:46px;white-space:pre-wrap;overflow-wrap:anywhere}.result:empty:before{content:"Results will appear here.";color:#74839d}audio{width:100%;margin-top:14px}.hint{font-size:12px;margin-top:9px}.wide{grid-column:1/-1}.footer{margin-top:22px;color:var(--muted);font-size:12px}
 @media(max-width:720px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.top{align-items:flex-start;flex-direction:column}}
 [hidden]{display:none!important}
+/* Studio workspace layout */
+main{max-width:1440px;padding:24px 32px 48px}.top{margin-bottom:20px}.toplinks{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.toplinks a{color:var(--ink);text-decoration:none;padding:8px 14px;border:1px solid var(--line);border-radius:9px;font-size:13px}.toplinks a:hover{border-color:var(--accent)}.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}.intro h1{font-size:28px;letter-spacing:-1px}.intro .sub{font-size:13px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}.metric{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:15px}.metric span{display:block;font-size:12px;color:var(--muted)}.metric strong{display:block;margin:5px 0 2px;font-size:18px;overflow-wrap:anywhere}.metric small{color:var(--muted);font-size:11px}.metric strong[data-state="ok"]{color:var(--good)}.metric strong[data-state="off"]{color:#e6b45e}.workspace{display:grid;grid-template-columns:210px minmax(0,1fr);gap:18px;align-items:start}.workspace-nav{display:flex;flex-direction:column;gap:6px;position:sticky;top:16px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:13px}.workspace-nav button{margin:0;text-align:left;background:transparent;border:1px solid transparent;color:var(--muted);padding:12px}.workspace-nav button[aria-current="page"]{background:#263552;color:var(--ink);border-color:#405170}.workspace-nav button:hover{background:#1d2940;color:var(--ink)}.workspace-nav .nav-title{font-size:11px;color:var(--muted);padding:6px 12px;text-transform:uppercase;letter-spacing:1px}.grid{display:block}.grid>.panel{margin:0 0 12px}.panel{background:var(--panel);border-radius:13px;padding:24px}.panel h2{font-size:21px}.panel textarea{min-height:160px}.panel .row>*{min-width:0}.control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.section-action{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.section-action button{margin-top:10px}.status-line{font-size:12px;color:var(--muted);margin-top:6px}.small-btn{margin:0;font-size:12px}.rt-log{max-height:240px;overflow:auto;background:#0c1426;padding:12px;border:1px solid var(--line);border-radius:10px}.runtime-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}.runtime-list .metric{background:#11192b}input[type=text],input[type=password]{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#0c1426;color:inherit;font:inherit}.footer{margin-top:20px}.profile{font-size:11px;color:var(--muted);letter-spacing:.4px}
+@media(max-width:900px){main{padding:20px 16px 40px}.workspace{grid-template-columns:1fr}.workspace-nav{position:static;display:flex;flex-direction:row;flex-wrap:wrap}.workspace-nav .nav-title{display:none}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:18px}}
+@media(max-width:480px){.metrics,.control-grid,.runtime-list{grid-template-columns:1fr}.toplinks{width:100%}.intro{align-items:flex-start;flex-direction:column}.workspace-nav button{padding:9px}.metric strong{font-size:16px}}
 </style>
 </head>
 <body><main>
-<header class="top"><div><div class="brand">Swar<span>AI</span> Studio</div><div class="sub">India-first speech workspace</div></div><a href="/developers" style="color:var(--accent);font-weight:650">Customer dashboard · Sign in</a><div class="status"><i id="dot" class="dot"></i><span id="health">Checking local engine…</span></div></header>
-<section class="intro"><h1>Speech, in your language.</h1><div class="sub">Try text-to-speech and speech-to-text using the models configured on this SwarAI server.</div></section>
-<section class="panel" style="margin-bottom:18px"><h2>API access</h2><p>Signed-in customers can use Studio directly. Alternatively, apply a scoped API key to test external integration credentials. Applied keys are remembered on this browser. Use Clear key on shared devices.</p><label for="studioKey">API key</label><input id="studioKey" type="password" autocomplete="off" spellcheck="false" maxlength="256" style="width:100%;padding:11px;border-radius:10px;background:#0c1426;color:inherit;border:1px solid var(--line)"><button id="applyKey" class="secondary" type="button">Apply key</button> <button id="clearKey" class="secondary" type="button">Clear key</button><div id="keyStatus" class="hint" role="status">Checking customer session…</div></section>
-<div class="grid">
-<section class="panel"><h2>Text to speech</h2><p>Generate a WAV voice sample from text.</p>
+<header class="top"><div><div class="brand">Swar<span>AI</span> Studio</div><div class="profile">SaaS workspace · Unified audio tools</div></div><div class="toplinks"><a href="/developers">Customer dashboard</a><a href="/admin">Administration</a><div class="status"><i id="dot" class="dot"></i><span id="health">Checking local engine…</span></div></div></header>
+<section class="intro"><div><h1>Voice workspace</h1><div class="sub">Generate speech, transcribe recordings and test real-time audio.</div></div><button type="button" id="refreshRuntime" class="secondary small-btn">Refresh runtime</button></section>
+<section class="metrics" aria-label="Runtime status"><article class="metric"><span>Text to speech</span><strong id="metricTts">Checking…</strong><small id="metricTtsDetail">Model status</small></article><article class="metric"><span>Speech to text</span><strong id="metricStt">Checking…</strong><small>Recognition engine</small></article><article class="metric"><span>Audio cache</span><strong id="metricCache">—</strong><small id="metricCacheDetail">Opt-in reuse</small></article><article class="metric"><span>Account system</span><strong id="metricIdentity">Checking…</strong><small>Customer authentication</small></article></section>
+<div class="workspace"><nav class="workspace-nav" aria-label="Studio tools"><span class="nav-title">Speech tools</span><button type="button" data-page="tts" aria-current="page">Text to speech</button><button type="button" data-page="stt">Speech to text</button><button type="button" data-page="realtime">Realtime voice</button><button type="button" data-page="runtime">Models & runtime</button><button type="button" data-page="access">API access</button></nav><div class="grid">
+<section class="panel" data-studio-page="access" hidden><h2>API access</h2><p>Signed-in customers can use Studio directly. Alternatively, apply a scoped API key to test external integration credentials. Applied keys are remembered on this browser. Use Clear key on shared devices.</p><label for="studioKey">API key</label><input id="studioKey" type="password" autocomplete="off" spellcheck="false" maxlength="256" style="width:100%;padding:11px;border-radius:10px;background:#0c1426;color:inherit;border:1px solid var(--line)"><button id="applyKey" class="secondary" type="button">Apply key</button> <button id="clearKey" class="secondary" type="button">Clear key</button><div id="keyStatus" class="hint" role="status">Checking customer session…</div></section>
+<section class="panel" data-studio-page="tts"><h2>Text to speech</h2><p>Choose a voice and delivery style, then generate audio for playback or integration.</p>
 <label for="ttsText">Text</label><textarea id="ttsText" maxlength="4000" placeholder="नमस्ते! आज आप कैसे हैं?"></textarea>
 <div class="row"><div><label for="ttsLang">Language</label><select id="ttsLang"><option value="auto">Automatic</option></select></div><div><label for="ttsVoice">Voice</label><select id="ttsVoice"><option value="">Loading voices…</option></select></div></div><label for="ttsStyle">Delivery preset</label><select id="ttsStyle"><option value="">Default</option><option value="neutral">Neutral</option><option value="warm">Warm</option><option value="calm">Calm</option><option value="clear">Clear</option><option value="concise">Concise</option><option value="empathetic">Empathetic</option></select><p class="hint">Presets adjust pace on supported voices.</p>
 <div class="row"><div><label for="ttsSpeed">Speed override</label><select id="ttsSpeed"><option value="">Automatic</option><option value="0.85">0.85×</option><option value="0.9">0.90×</option><option value="1">1.00×</option><option value="1.1">1.10×</option><option value="1.15">1.15×</option></select></div></div>
+<div class="control-grid"><div><label for="ttsFormat">Output format</label><select id="ttsFormat"><option value="wav">WAV · native quality</option><option value="pcm_24000">PCM 24 kHz · streaming clients</option><option value="pcm_16000">PCM 16 kHz · speech applications</option><option value="pcm_8000">PCM 8 kHz · telephony</option><option value="ulaw_8000">G.711 μ-law · SIP telephony</option></select></div><div><label for="ttsSample">Example text</label><select id="ttsSample"><option value="">Choose example</option><option value="en">Indian English</option><option value="hi">Hindi</option><option value="mixed">Hinglish</option></select></div></div>
 <label><input type="checkbox" id="ttsCache"> Reuse identical audio temporarily (authenticated, in-memory; leave off for sensitive text)</label>
-<button id="speak">Generate speech</button><div id="ttsResult" class="result" role="status"></div><audio id="player" controls preload="auto" hidden></audio><div id="ttsActions" class="row" hidden><button id="playSpeech" type="button" class="secondary">Play / replay</button><button id="downloadSpeech" type="button" class="secondary">Download WAV</button></div><div id="playbackStatus" class="hint" role="status" aria-live="polite"></div>
+<button id="speak">Generate speech</button><div id="ttsResult" class="result" role="status"></div><audio id="player" controls preload="auto" hidden></audio><div id="ttsActions" class="row" hidden><button id="playSpeech" type="button" class="secondary">Play / replay</button><button id="downloadSpeech" type="button" class="secondary">Download audio</button></div><div id="playbackStatus" class="hint" role="status" aria-live="polite"></div>
 </section>
-<section class="panel"><h2>Speech to text</h2><p>Transcribe an uncompressed PCM WAV recording.</p>
+<section class="panel" data-studio-page="stt" hidden><h2>Speech to text</h2><p>Transcribe an uncompressed PCM WAV recording.</p>
 <label for="audioFile">Choose WAV audio</label><input id="audioFile" type="file" accept=".wav,audio/wav">
 <div class="row"><button id="recordStart" class="secondary" type="button">Record from microphone</button><button id="recordStop" class="secondary" type="button" disabled>Stop recording</button></div>
 <div id="recordStatus" class="hint" role="status">Microphone recording requires HTTPS or localhost permission.</div>
@@ -32,11 +38,16 @@ main{max-width:1050px;margin:0 auto;padding:36px 22px 70px}.top{display:flex;ali
 <button id="transcribe">Transcribe audio</button><audio id="sttPlayer" controls hidden></audio><div id="sttResult" class="result" role="status"></div>
 <div class="hint">Accepted: 16-bit PCM WAV, mono/stereo, 8–48 kHz, up to 25 MiB and 10 minutes.</div>
 </section>
-<section class="panel wide"><h2>Engine status</h2><p>Configuration status reported by the Rust API. This does not measure recognition quality or model performance.</p><div id="details" class="result">Loading status…</div></section>
-</div><div class="footer">SwarAI · Local inference · Audio is sent only to the SwarAI server configured for this page.</div>
+<section class="panel wide" data-studio-page="runtime" hidden><h2>Models & runtime</h2><p>Live configuration from the server. Configured does not mean voice quality or inference has been verified.</p><div id="details" class="result">Loading status…</div><h3>API endpoints</h3><div class="runtime-list"><div class="metric"><span>Speech generation</span><strong>/v1/audio/speech</strong><small>WAV, PCM and G.711</small></div><div class="metric"><span>Transcription</span><strong>/v1/audio/transcriptions</strong><small>PCM WAV</small></div><div class="metric"><span>Model discovery</span><strong>/v1/models</strong><small>Authenticated API</small></div><div class="metric"><span>Realtime</span><strong>/v1/realtime</strong><small>WebSocket · configured server</small></div></div></section>
+<section class="panel" data-studio-page="realtime" hidden><h2>Realtime voice preview</h2><p>Voice follows the text-to-speech voice selector above.</p><label for="rtLanguage">Reply language</label><select id="rtLanguage" style="max-width:250px"><option value="auto">Automatic</option></select><label><input type="checkbox" id="rtPartial"> Live transcript preview (additional CPU usage)</label><div id="rtTranscript" class="result" role="status" aria-live="polite">Waiting for speech</div><button id="rtStart">Start microphone</button> <button id="rtStop">Stop</button> <button id="rtInterrupt">Interrupt</button><p id="rtStatus" role="status">Disconnected</p><pre id="rtEvents" class="rt-log" style="white-space:pre-wrap"></pre></section></div></div><div class="footer">SwarAI · Local inference · Audio is sent only to the SwarAI server configured for this page.</div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
+const pageNames=new Set(['tts','stt','realtime','runtime','access']);
+function showPage(name){if(!pageNames.has(name))name='tts';for(const panel of document.querySelectorAll('[data-studio-page]'))panel.hidden=panel.dataset.studioPage!==name;for(const button of document.querySelectorAll('[data-page]')){if(button.dataset.page===name)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');}}
+for(const button of document.querySelectorAll('[data-page]'))button.addEventListener('click',()=>{showPage(button.dataset.page);location.hash=button.dataset.page;});
+window.addEventListener('hashchange',()=>showPage(location.hash.slice(1)));
+showPage(location.hash.slice(1));
 const studioKeyStorage='swarai.studio.apiKey';
 function readStudioKey(){try{return localStorage.getItem(studioKeyStorage)||'';}catch{return '';}}
 function saveStudioKey(value){try{if(value)localStorage.setItem(studioKeyStorage,value);else localStorage.removeItem(studioKeyStorage);return true;}catch{return false;}}
@@ -61,11 +72,49 @@ updateAuthStatus();
 $('applyKey').onclick=()=>{const value=$('studioKey').value.trim();if(!value)return;studioKey=value;studioKeyPersisted=false;saveStudioKey('');$('studioKey').value='';updateAuthStatus();void loadVoiceCatalog();};
 $('clearKey').onclick=()=>{studioKey='';studioKeyPersisted=false;saveStudioKey('');$('studioKey').value='';updateAuthStatus();$('rtStop').click();void loadVoiceCatalog();};
 window.addEventListener('storage',event=>{if(event.key!==studioKeyStorage&&event.key!==null)return;studioKey=readStudioKey();studioKeyPersisted=Boolean(studioKey);$('rtStop').click();updateAuthStatus();void loadVoiceCatalog();});
-async function refreshHealth(){try{const r=await fetch('/health',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const h=await r.json();$('dot').className='dot ok';$('health').textContent='API online';$('details').textContent='API: '+h.status+'\nVersion: '+h.version+'\nTTS configured: '+(h.tts_configured?'Yes ('+(h.tts_engine||'legacy')+')':'No')+'\nSTT configured: '+(h.stt_configured?'Yes ('+(h.stt_engine||'legacy')+')':'No');}catch(e){$('dot').className='dot';$('health').textContent='API unavailable';$('details').textContent='Could not reach /health. '+e.message;}}
+function metric(id,text,state){const node=$(id);node.textContent=text;node.dataset.state=state||'';}
+function mib(value){return Number.isFinite(value)?(value/1048576).toFixed(1)+' MiB':'—';}
+async function refreshHealth(){
+ try{
+  const r=await fetch('/health',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);
+  const h=await r.json();$('dot').className='dot ok';$('health').textContent='API online';
+  metric('metricTts',h.tts_configured?(h.tts_engine||'Configured'):'Not configured',h.tts_configured?'ok':'off');
+  $('metricTtsDetail').textContent=h.tts_loaded===true?'Model loaded':h.tts_loaded===false?'Model not loaded':'Configuration status only';
+  metric('metricStt',h.stt_configured?(h.stt_engine||'Configured'):'Not configured',h.stt_configured?'ok':'off');
+  metric('metricCache',Number.isFinite(h.tts_cache_entries)?h.tts_cache_entries+' entries':'Unavailable');
+  $('metricCacheDetail').textContent=mib(h.tts_cache_bytes)+' / '+mib(h.tts_cache_budget_bytes);
+  metric('metricIdentity',h.identity_configured?'Configured':'Not configured',h.identity_configured?'ok':'off');
+  $('details').textContent=['API: '+h.status,'Version: '+h.version,'TTS engine: '+(h.tts_engine||'unknown'),'TTS languages: '+(h.tts_languages?.join(', ')||'None reported'),'STT engine: '+(h.stt_engine||'unknown'),'LLM: '+(h.llm_configured?'Configured':'Not configured'),'Audio cache: '+mib(h.tts_cache_bytes)+' / '+mib(h.tts_cache_budget_bytes),'Identity: '+(h.identity_configured?'Configured':'Not configured')].join('\n');
+ }catch(e){
+  $('dot').className='dot';$('health').textContent='API unavailable';$('details').textContent='Could not reach /health. '+e.message;
+  for(const id of ['metricTts','metricStt','metricCache','metricIdentity'])metric(id,'Unavailable','off');
+  $('metricTtsDetail').textContent='Unknown';$('metricCacheDetail').textContent='Unknown';
+ }
+}
+$('refreshRuntime').addEventListener('click',refreshHealth);
+
 const player=$('player'),playbackStatus=$('playbackStatus');
+let downloadObjectUrl=null,downloadFilename='swarai-speech.wav';
+function previewWav(buffer,format,rate){
+ if(format==='wav')return buffer;
+ if(![8000,16000,24000].includes(rate))throw Error('Unsupported preview sample rate.');
+ const raw=new Uint8Array(buffer),mulaw=format==='ulaw';
+ if(!raw.length||(!mulaw&&raw.length%2))throw Error('Invalid raw audio size.');
+ const dataSize=mulaw?raw.length*2:raw.length;
+ if(dataSize>25*1024*1024)throw Error('Audio exceeds preview limit.');
+ const wav=new ArrayBuffer(44+dataSize),v=new DataView(wav);
+ const tag=(offset,value)=>{for(let i=0;i<value.length;i++)v.setUint8(offset+i,value.charCodeAt(i));};
+ tag(0,'RIFF');v.setUint32(4,36+dataSize,true);tag(8,'WAVE');tag(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);tag(36,'data');v.setUint32(40,dataSize,true);
+ if(mulaw){for(let i=0;i<raw.length;i++){const x=(~raw[i])&255;const mag=(((x&15)<<3)+132)<<((x>>4)&7);v.setInt16(44+i*2,(x&128)?132-mag:mag-132,true);}}
+ else new Uint8Array(wav,44).set(raw);
+ return wav;
+}
+$('ttsSample').addEventListener('change',()=>{const value=$('ttsSample').value;const samples={en:'Hello, thank you for contacting us. How may I help you today?',hi:'नमस्ते, आपका स्वागत है। मैं आपकी क्या मदद कर सकता हूँ?',mixed:'नमस्ते! Your order is ready. कृपया delivery date confirm करें।'};if(samples[value]){$('ttsText').value=samples[value];$('ttsLang').value='auto';}});
+
 function clearSpeechAudio(){
  player.pause();player.removeAttribute('src');player.load();player.hidden=true;$('ttsActions').hidden=true;
  if(playerObjectUrl){URL.revokeObjectURL(playerObjectUrl);playerObjectUrl=null;}
+ if(downloadObjectUrl){URL.revokeObjectURL(downloadObjectUrl);downloadObjectUrl=null;}
  playbackStatus.textContent='';
 }
 function wavSignal(buffer){
@@ -100,25 +149,31 @@ async function playSpeech(){
 player.addEventListener('error',()=>{if(playerObjectUrl)playbackStatus.textContent='Browser could not decode or play the WAV (media error '+(player.error?.code||'unknown')+'). Download the file to test it.';});
 player.addEventListener('ended',()=>{if(playerObjectUrl)playbackStatus.textContent='Playback finished. Select Play / replay to listen again.';});
 $('playSpeech').onclick=()=>{if(playerObjectUrl){player.currentTime=0;void playSpeech();}};
-$('downloadSpeech').onclick=()=>{if(!playerObjectUrl)return;const link=document.createElement('a');link.href=playerObjectUrl;link.download='swarai-speech.wav';document.body.append(link);link.click();link.remove();};
+$('downloadSpeech').onclick=()=>{if(!downloadObjectUrl)return;const link=document.createElement('a');link.href=downloadObjectUrl;link.download=downloadFilename;document.body.append(link);link.click();link.remove();};
 $('speak').addEventListener('click',async()=>{
  const b=$('speak'),out=$('ttsResult'),text=$('ttsText').value.trim();
  clearSpeechAudio();
  if(!text){out.textContent='Enter text first.';return;}
  b.disabled=true;out.textContent='Generating audio…';
  try{
-  const r=await fetch('/v1/audio/speech',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({text,language:$('ttsLang').value,voice:$('ttsVoice').value,delivery_style:$('ttsStyle').value||undefined,speed:$('ttsSpeed').value?Number($('ttsSpeed').value):undefined,cache:$('ttsCache').checked,response_format:'wav'}),cache:'no-store'});
+  const selected=$('ttsFormat').value,format=selected==='wav'?'wav':selected==='ulaw_8000'?'ulaw':'pcm';
+  const rate=format==='wav'?undefined:Number(selected.split('_')[1]);
+  const started=performance.now();
+  const r=await fetch('/v1/audio/speech' ,{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({text,language:$('ttsLang').value,voice:$('ttsVoice').value,delivery_style:$('ttsStyle').value||undefined,speed:$('ttsSpeed').value?Number($('ttsSpeed').value):undefined,cache:$('ttsCache').checked,response_format:format,sample_rate:rate}),cache:'no-store'});
   if(!r.ok){const e=await r.json().catch(()=>({message:'Request failed'}));throw Error(e.message||r.statusText);}
   const contentType=(r.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
-  if(contentType!=='audio/wav'&&contentType!=='audio/x-wav')throw Error('Server returned '+(contentType||'an unknown content type')+' instead of WAV audio.');
-  const buffer=await r.arrayBuffer(),signal=wavSignal(buffer);
-  const blob=new Blob([buffer],{type:'audio/wav'});
+  const accepted=format==='wav'?['audio/wav','audio/x-wav']:format==='ulaw'?['audio/basic']:['application/octet-stream','audio/pcm'];
+  if(!accepted.includes(contentType))throw Error('Unexpected audio format: '+(contentType||'unknown'));
+  const raw=await r.arrayBuffer(),buffer=previewWav(raw,format,rate),signal=wavSignal(buffer);
+  const blob=new Blob([buffer],{type:'audio/wav'}),original=new Blob([raw],{type:contentType});
+  downloadObjectUrl=URL.createObjectURL(original);downloadFilename='swarai-speech.'+(format==='wav'?'wav':format==='ulaw'?'ulaw':'pcm');
   playerObjectUrl=URL.createObjectURL(blob);player.src=playerObjectUrl;player.hidden=false;$('ttsActions').hidden=false;player.load();
-  const summary=signal.duration.toFixed(2)+' s · '+Math.round(blob.size/1024)+' KB';
+  const summary=signal.duration.toFixed(2)+' s · '+Math.round(original.size/1024)+' KB · '+Math.round(performance.now()-started)+' ms request · '+selected;
   if(signal.peak===0){out.textContent='Model returned silent audio · '+summary;playbackStatus.textContent='The WAV contains only zero-valued samples. Test the model runtime independently.';return;}
   out.textContent=(r.headers.get('x-swarai-cache')==='HIT'?'Cached audio · ':'Audio generated · ')+summary+' · peak '+(20*Math.log10(signal.peak/32768)).toFixed(1)+' dBFS';
   if(signal.peak<32){playbackStatus.textContent='The generated audio level is extremely low. Download the WAV to inspect the model output.';return;}
   void playSpeech();
+  void refreshHealth();
  }catch(e){out.textContent='TTS error: '+e.message;}finally{b.disabled=false;}
 });
 window.addEventListener('pagehide',clearSpeechAudio);
@@ -171,7 +226,7 @@ async function loadVoiceCatalog(){
  }
 }
 loadVoiceCatalog();
-</script><section style="padding:20px"><h2>Realtime voice preview</h2><p>Voice follows the text-to-speech voice selector above.</p><label for="rtLanguage">Reply language</label><select id="rtLanguage" style="max-width:250px"><option value="auto">Automatic</option></select><label><input type="checkbox" id="rtPartial"> Live transcript preview (additional CPU usage)</label><div id="rtTranscript" class="result" role="status" aria-live="polite">Waiting for speech</div><button id="rtStart">Start microphone</button> <button id="rtStop">Stop</button> <button id="rtInterrupt">Interrupt</button><p id="rtStatus" role="status">Disconnected</p><pre id="rtEvents" style="white-space:pre-wrap;max-height:240px;overflow:auto"></pre></section>
+</script>
 <script>
 (() => {
   let active = null;
