@@ -2,6 +2,7 @@ mod identity;
 mod advanced;
 mod adaptive;
 mod tts_runtime;
+mod cache;
 use axum::{
     body::Bytes,
     extract::{DefaultBodyLimit, FromRequest, Multipart, Path, Query, Request, State},
@@ -39,6 +40,7 @@ struct AppState {
     llm: Option<Arc<dyn swarai_core::pipeline::ReplyProvider>>,
     metrics: Arc<RuntimeMetrics>,
     tts_metrics: Arc<tts_runtime::TtsMetrics>,
+    audio_cache: cache::AudioCache,
     identity: Option<Arc<std::sync::Mutex<rusqlite::Connection>>>,
 }
 
@@ -55,6 +57,9 @@ struct HealthResponse {
     stt_engine: &'static str,
     llm_configured: bool,
     identity_configured: bool,
+    tts_cache_entries: usize,
+    tts_cache_bytes: usize,
+    tts_cache_budget_bytes: usize,
 }
 
 #[derive(Debug, Deserialize)]
@@ -65,12 +70,16 @@ struct SpeechRequest {
     language: Option<String>,
     #[serde(default = "default_voice")]
     voice: String,
+    #[serde(alias = "model_id")]
     model: Option<String>,
     response_format: Option<String>,
     speed: Option<f32>,
     sample_rate: Option<u32>,
     #[serde(default)]
     stream: bool,
+    /// Explicit opt-in; authenticated namespace only, never default for personal content.
+    #[serde(default)]
+    cache: bool,
     // Optional caller-provided previous customer transcript, never persisted.
     delivery_context: Option<String>,
     // Optional explicit delivery preset; native support varies by voice.
@@ -81,54 +90,20 @@ const TTS_MODEL: &str = "swarai-tts";
 const STT_MODEL: &str = "swarai-stt";
 
 fn wav_to_pcm24(wav: &[u8], rate: u32) -> Result<Vec<u8>, SwarError> {
-    let meta = validate_pcm_wav(wav, MAX_AUDIO_BYTES, MAX_AUDIO_DURATION_MS)?;
-    let mut offset = 12usize;
-    let end = u32::from_le_bytes(wav[4..8].try_into().unwrap()) as usize + 8;
-    let mut data = None;
-    while offset + 8 <= end {
-        let len = u32::from_le_bytes(wav[offset+4..offset+8].try_into().unwrap()) as usize;
-        if &wav[offset..offset+4] == b"data" { data = Some(&wav[offset+8..offset+8+len]); break; }
-        offset += 8 + len + len % 2;
+    use swarai_core::audio::{extract_pcm_i16, resample_linear, encode_pcm_i16_into};
+    if !(8000..=48000).contains(&rate) {
+        return Err(SwarError::InvalidRequest("invalid PCM sample rate".into()));
     }
-    let data = data.ok_or_else(|| SwarError::InvalidRequest("missing PCM data".into()))?;
-    let stride = usize::from(meta.channels) * 2;
-    let frames = data.len() / stride;
-    let output_frames = (frames as u64 * u64::from(rate) / u64::from(meta.sample_rate_hz)) as usize;
-    if output_frames == 0 || output_frames > MAX_AUDIO_BYTES / 2 {
+    let mono = extract_pcm_i16(wav)?;
+    // Preserve the existing floor-duration contract and output size limit.
+    let frames = (mono.samples.len() as u64 * u64::from(rate) / u64::from(mono.sample_rate_hz)) as usize;
+    if frames == 0 || frames > MAX_AUDIO_BYTES / 2 {
         return Err(SwarError::InvalidRequest("PCM output exceeds limit".into()));
     }
-    let sample = |i: usize| -> i64 {
-        let p = i * stride;
-        let left = i64::from(i16::from_le_bytes([data[p], data[p+1]]));
-        if stride == 4 {
-            (left + i64::from(i16::from_le_bytes([data[p+2],data[p+3]]))) / 2
-        } else { left }
-    };
-    let mut pcm = Vec::with_capacity(output_frames * 2);
-    for i in 0..output_frames {
-        let position = i as u64 * u64::from(meta.sample_rate_hz);
-        let first = (position / u64::from(rate)) as usize;
-        let fraction = (position % u64::from(rate)) as i64;
-        let a = sample(first.min(frames - 1));
-        let b = sample((first + 1).min(frames - 1));
-        let value = if rate < meta.sample_rate_hz {
-            // Weighted box-filter downsampling avoids the worst aliasing of
-            // simply dropping 2 of every 3 samples at telephone rates.
-            let end = position + u64::from(meta.sample_rate_hz);
-            let mut cursor = position;
-            let mut total = 0i64;
-            while cursor < end {
-                let frame = cursor / u64::from(rate);
-                let next = ((frame+1)*u64::from(rate)).min(end);
-                total += sample((frame as usize).min(frames-1)) * (next-cursor) as i64;
-                cursor = next;
-            }
-            total / i64::from(meta.sample_rate_hz)
-        } else {
-            (a * (i64::from(rate) - fraction) + b * fraction) / i64::from(rate)
-        };
-        pcm.extend_from_slice(&(value as i16).to_le_bytes());
-    }
+    let mut samples = resample_linear(&mono.samples, mono.sample_rate_hz, rate);
+    samples.truncate(frames);
+    let mut pcm = Vec::with_capacity(samples.len() * 2);
+    encode_pcm_i16_into(&samples, &mut pcm);
     Ok(pcm)
 }
 
@@ -184,6 +159,10 @@ fn openai_speech_accepts_input_and_pcm() {
     assert_eq!(request.response_format.as_deref(),Some("pcm"));
     assert!(request.language.is_none());
     assert!(!request.stream);
+    assert!(!request.cache);
+    let options: SpeechRequest = serde_json::from_value(serde_json::json!({"text":"Hello","response_format":"ulaw","cache":true})).unwrap();
+    assert!(options.cache);
+    assert_eq!(options.response_format.as_deref(), Some("ulaw"));
     let streaming: SpeechRequest = serde_json::from_value(serde_json::json!({"input":"வணக்கம்","language":"ta","response_format":"pcm","sample_rate":8000,"stream":true})).unwrap();
     assert!(streaming.stream);
     let wav = utterance_wav(&vec![1000;16000]);
@@ -271,6 +250,9 @@ async fn health(State(state): State<AppState>) -> Json<HealthResponse> {
         stt_engine: state.stt_engine,
         llm_configured: state.llm.is_some(),
         identity_configured: state.identity.is_some(),
+        tts_cache_entries: state.audio_cache.entry_count(),
+        tts_cache_bytes: state.audio_cache.used_bytes(),
+        tts_cache_budget_bytes: state.audio_cache.max_bytes(),
     })
 }
 
@@ -331,7 +313,12 @@ mod release_guard_tests {
     }
 }
 
-async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest>) -> Response {
+async fn speech(
+    State(state): State<AppState>,
+    principal: Option<axum::Extension<TenantPrincipal>>,
+    headers: HeaderMap,
+    Json(request): Json<SpeechRequest>,
+) -> Response {
     let started = std::time::Instant::now();
     if request.text.trim().is_empty() || request.text.chars().count() > 4000 {
         return error_response(
@@ -344,8 +331,8 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
         return error_response(StatusCode::BAD_REQUEST,"invalid_model","Use swarai-tts.");
     }
     let format = request.response_format.as_deref().unwrap_or("wav");
-    if !matches!(format, "wav" | "pcm") {
-        return error_response(StatusCode::BAD_REQUEST,"unsupported_format","Use wav or pcm.");
+    if !matches!(format, "wav" | "pcm" | "ulaw") {
+        return error_response(StatusCode::BAD_REQUEST,"unsupported_format","Use wav, pcm or ulaw (8 kHz G.711).");
     }
     if request.speed.is_some_and(|s| !(0.85..=1.15).contains(&s)) || request.delivery_context.as_ref().is_some_and(|v| v.len() > 16000) {
         return error_response(StatusCode::BAD_REQUEST,"invalid_delivery","Speed must be 0.85–1.15 and delivery context at most 16000 bytes.");
@@ -357,9 +344,12 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
         },
         None => None,
     };
-    let rate = request.sample_rate.unwrap_or(24000);
+    let rate = request.sample_rate.unwrap_or(if format == "ulaw" { 8000 } else { 24000 });
     if !(8000..=48000).contains(&rate) || (format == "wav" && request.sample_rate.is_some()) {
         return error_response(StatusCode::BAD_REQUEST,"unsupported_sample_rate","PCM rate must be 8–48 kHz; WAV retains native rate.");
+    }
+    if format == "ulaw" && rate != 8000 {
+        return error_response(StatusCode::BAD_REQUEST,"unsupported_sample_rate","G.711 mu-law requires 8000 Hz.");
     }
     if request.stream && format != "pcm" {
         return error_response(StatusCode::BAD_REQUEST,"unsupported_streaming_format","Streaming requires response_format=pcm.");
@@ -407,6 +397,31 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
     if speed != 1.0 && !engine.supports_speed(&request.voice) {
         return error_response(StatusCode::BAD_REQUEST,"unsupported_speed","This voice only supports speed 1.0.");
     }
+    // Cache is explicit, memory-only, and separated by authenticated organization.
+    // Never use it for anonymous, streaming, or ticket-only requests.
+    let cache_scope = principal.map(|p| format!("tenant:{}", p.0.organization_id))
+        .or_else(|| operator_authorized(&headers).then(|| "operator".to_owned()));
+    let cache_key = if request.cache && !request.stream && state.audio_cache.max_bytes() > 0 {
+        cache_scope.as_ref().map(|scope| {
+            let route = serde_json::json!([scope, engine.voice_engine(&request.voice), &plan.segments]);
+            cache::AudioCache::key_for(&route.to_string(), plan.language, &request.voice,
+                &format!("{format}:{rate}"), speed.to_bits(), 0, "")
+        })
+    } else { None };
+    let flight = if let Some(key) = cache_key {
+        match state.audio_cache.acquire_or_wait(key).await {
+            Ok(cache::FlightPermit::Cached { audio, status, .. }) => {
+                let elapsed = started.elapsed().as_millis() as u64;
+                return tts_runtime::response_builder(plan.language, engine.voice_engine(&request.voice), speed, rate,
+                    format != "wav", format == "ulaw", elapsed, false)
+                    .header("x-swarai-cache", status.as_header())
+                    .body(axum::body::Body::from(audio))
+                    .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response());
+            }
+            Ok(cache::FlightPermit::Leader(leader)) => Some(leader),
+            Err(_) => return error_response(StatusCode::SERVICE_UNAVAILABLE,"tts_busy","Synthesis unavailable. Retry shortly."),
+        }
+    } else { None };
     let permit = match state.tts_slots.clone().try_acquire_owned() {
         Ok(permit) => permit,
         Err(_) => {
@@ -419,8 +434,63 @@ async fn speech(State(state): State<AppState>, Json(request): Json<SpeechRequest
     };
 
     tts_runtime::SynthesisJob { engine, plan, voice: request.voice, speed,
-        pcm: format == "pcm", rate, streaming: request.stream, permit,
+        pcm: format != "wav", ulaw: format == "ulaw", rate, streaming: request.stream, permit, flight,
         stats: state.tts_metrics, metrics: state.metrics, started }.respond().await
+}
+
+/// Small compatibility adapter; reuses the same authorization, voice policy,
+/// model, output validation, cache and inference slots as native speech.
+#[derive(Deserialize, Default)]
+struct CompatOutputQuery { output_format: Option<String> }
+
+fn compat_output_format(value: Option<&str>, stream: bool) -> Option<(&'static str, Option<u32>)> {
+    match value.unwrap_or(if stream { "pcm_24000" } else { "wav" }) {
+        "wav" if !stream => Some(("wav", None)),
+        "pcm_8000" => Some(("pcm", Some(8000))),
+        "pcm_16000" => Some(("pcm", Some(16000))),
+        "pcm_24000" => Some(("pcm", Some(24000))),
+        "ulaw_8000" if !stream => Some(("ulaw", Some(8000))),
+        _ => None,
+    }
+}
+
+async fn compat_speech(
+    State(state): State<AppState>, Path(voice): Path<String>,
+    Query(query): Query<CompatOutputQuery>, principal: Option<axum::Extension<TenantPrincipal>>,
+    headers: HeaderMap, Json(mut request): Json<SpeechRequest>,
+) -> Response {
+    let Some((format, rate)) = compat_output_format(query.output_format.as_deref(), false) else {
+        return error_response(StatusCode::BAD_REQUEST, "unsupported_format", "Use wav, pcm_8000, pcm_16000, pcm_24000 or ulaw_8000.");
+    };
+    request.voice = voice;
+    request.response_format = Some(format.into());
+    request.sample_rate = rate;
+    request.stream = false;
+    speech(State(state), principal, headers, Json(request)).await
+}
+
+async fn compat_speech_stream(
+    State(state): State<AppState>, Path(voice): Path<String>,
+    Query(query): Query<CompatOutputQuery>, principal: Option<axum::Extension<TenantPrincipal>>,
+    headers: HeaderMap, Json(mut request): Json<SpeechRequest>,
+) -> Response {
+    let Some((format, rate)) = compat_output_format(query.output_format.as_deref(), true) else {
+        return error_response(StatusCode::BAD_REQUEST, "unsupported_format", "Streaming supports pcm_8000, pcm_16000 or pcm_24000.");
+    };
+    request.voice = voice;
+    request.response_format = Some(format.into());
+    request.sample_rate = rate;
+    request.stream = true;
+    speech(State(state), principal, headers, Json(request)).await
+}
+
+#[test]
+fn compatibility_formats_are_explicit() {
+    assert_eq!(compat_output_format(None, false), Some(("wav", None)));
+    assert_eq!(compat_output_format(None, true), Some(("pcm", Some(24000))));
+    assert_eq!(compat_output_format(Some("ulaw_8000"), false), Some(("ulaw", Some(8000))));
+    assert!(compat_output_format(Some("ulaw_8000"), true).is_none());
+    assert!(compat_output_format(Some("mp3_44100_128"), false).is_none());
 }
 
 /// Accepts raw PCM WAV and OpenAI-style multipart WAV without added codecs.
@@ -770,6 +840,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         browser_tickets: Arc::new(std::sync::Mutex::new(BrowserTickets::default())),
         metrics: Arc::new(RuntimeMetrics::new()),
         tts_metrics: Arc::new(tts_runtime::TtsMetrics::default()),
+        audio_cache: cache::AudioCache::new(
+            (bounded_seconds_from_env("SWARAI_TTS_CACHE_MIB", 16, 0, 256)? as usize) * 1024 * 1024,
+            Duration::from_secs(bounded_seconds_from_env("SWARAI_TTS_CACHE_TTL_SECS", 120, 1, 3600)?),
+        ),
         mithi: MithiTiny::selected_from_env()?,
         stt_engine: if recognizer.is_some() { stt_engine } else { "disabled" },
         recognizer,
@@ -780,6 +854,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         session_max_age: Duration::from_secs(bounded_seconds_from_env("SWARAI_SESSION_MAX_SECS", 1800, 60, 7200)?),
         session_idle_timeout: Duration::from_secs(bounded_seconds_from_env("SWARAI_SESSION_IDLE_SECS", 60, 10, 300)?),
     };
+
+    if state.audio_cache.max_bytes() > 0 {
+        let cache = state.audio_cache.clone();
+        tokio::spawn(async move {
+            let mut interval = tokio::time::interval(Duration::from_secs(5));
+            loop {
+                interval.tick().await;
+                cache.purge_expired();
+            }
+        });
+    }
 
     // Warm the selected primary voice before accepting calls.
     let prewarm = match env::var("SWARAI_TTS_PREWARM").as_deref() {
@@ -870,6 +955,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/v1/admin/voices", get(admin_voices).post(admin_update_voice))
         .route("/v1/realtime/ticket", post(issue_browser_ticket))
         .route("/v1/audio/speech", post(speech))
+        .route("/v1/text-to-speech/{voice_id}", post(compat_speech))
+        .route("/v1/text-to-speech/{voice_id}/stream", post(compat_speech_stream))
+        .route("/v1/speech-to-text", post(transcriptions))
         .route("/v1/audio/transcriptions", post(transcriptions))
         .route("/v1/audio/diarization", post(advanced::diarization))
         .route("/v1/audio/capabilities", get(advanced::capabilities))
@@ -1940,6 +2028,11 @@ async fn admin_update_voice(State(state): State<AppState>, headers: HeaderMap, J
 fn required_scope(method: &axum::http::Method, path: &str) -> Option<&'static str> {
     match (method.as_str(), path) {
         ("POST", "/v1/audio/speech") => Some("speech:write"),
+        ("POST", path) if path.strip_prefix("/v1/text-to-speech/").is_some_and(|tail| {
+            let voice = tail.strip_suffix("/stream").unwrap_or(tail);
+            !voice.is_empty() && !voice.contains('/')
+        }) => Some("speech:write"),
+        ("POST", "/v1/speech-to-text") => Some("transcription:write"),
         ("POST", "/v1/audio/transcriptions") | ("POST", "/v1/audio/diarization") => Some("transcription:write"),
         ("GET", "/v1/realtime/stt") | ("POST", "/v1/realtime/webrtc") => Some("realtime:connect"),
         ("GET", "/v1/realtime") | ("POST", "/v1/realtime/ticket") => Some("realtime:connect"),
@@ -2037,6 +2130,10 @@ async fn tenant_auth(
 fn tenant_scope_mapping_is_explicit() {
     use axum::http::Method;
     assert_eq!(required_scope(&Method::POST,"/v1/audio/speech"),Some("speech:write"));
+    assert_eq!(required_scope(&Method::POST,"/v1/text-to-speech/charvi"),Some("speech:write"));
+    assert_eq!(required_scope(&Method::POST,"/v1/text-to-speech/charvi/stream"),Some("speech:write"));
+    assert_eq!(required_scope(&Method::POST,"/v1/speech-to-text"),Some("transcription:write"));
+    assert_eq!(required_scope(&Method::POST,"/v1/text-to-speech/charvi/other"),None);
     assert_eq!(required_scope(&Method::GET,"/v1/realtime"),Some("realtime:connect"));
     assert_eq!(required_scope(&Method::GET,"/v1/audio/models"),Some("speech:write"));
     assert_eq!(required_scope(&Method::GET,"/v1/models/swarai-stt"),Some("speech:write"));

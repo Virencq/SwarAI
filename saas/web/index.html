@@ -19,6 +19,8 @@ main{max-width:1050px;margin:0 auto;padding:36px 22px 70px}.top{display:flex;ali
 <section class="panel"><h2>Text to speech</h2><p>Generate a WAV voice sample from text.</p>
 <label for="ttsText">Text</label><textarea id="ttsText" maxlength="4000" placeholder="नमस्ते! आज आप कैसे हैं?"></textarea>
 <div class="row"><div><label for="ttsLang">Language</label><select id="ttsLang"><option value="auto">Automatic</option></select></div><div><label for="ttsVoice">Voice</label><select id="ttsVoice"><option value="">Loading voices…</option></select></div></div><label for="ttsStyle">Delivery preset</label><select id="ttsStyle"><option value="">Default</option><option value="neutral">Neutral</option><option value="warm">Warm</option><option value="calm">Calm</option><option value="clear">Clear</option><option value="concise">Concise</option><option value="empathetic">Empathetic</option></select><p class="hint">Presets adjust pace on supported voices.</p>
+<div class="row"><div><label for="ttsSpeed">Speed override</label><select id="ttsSpeed"><option value="">Automatic</option><option value="0.85">0.85×</option><option value="0.9">0.90×</option><option value="1">1.00×</option><option value="1.1">1.10×</option><option value="1.15">1.15×</option></select></div></div>
+<label><input type="checkbox" id="ttsCache"> Reuse identical audio temporarily (authenticated, in-memory; leave off for sensitive text)</label>
 <button id="speak">Generate speech</button><div id="ttsResult" class="result" role="status"></div><audio id="player" controls preload="auto" hidden></audio><div id="ttsActions" class="row" hidden><button id="playSpeech" type="button" class="secondary">Play / replay</button><button id="downloadSpeech" type="button" class="secondary">Download WAV</button></div><div id="playbackStatus" class="hint" role="status" aria-live="polite"></div>
 </section>
 <section class="panel"><h2>Speech to text</h2><p>Transcribe an uncompressed PCM WAV recording.</p>
@@ -105,7 +107,7 @@ $('speak').addEventListener('click',async()=>{
  if(!text){out.textContent='Enter text first.';return;}
  b.disabled=true;out.textContent='Generating audio…';
  try{
-  const r=await fetch('/v1/audio/speech',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({text,language:$('ttsLang').value,voice:$('ttsVoice').value,delivery_style:$('ttsStyle').value||undefined,response_format:'wav'}),cache:'no-store'});
+  const r=await fetch('/v1/audio/speech',{method:'POST',headers:authHeaders({'Content-Type':'application/json'}),body:JSON.stringify({text,language:$('ttsLang').value,voice:$('ttsVoice').value,delivery_style:$('ttsStyle').value||undefined,speed:$('ttsSpeed').value?Number($('ttsSpeed').value):undefined,cache:$('ttsCache').checked,response_format:'wav'}),cache:'no-store'});
   if(!r.ok){const e=await r.json().catch(()=>({message:'Request failed'}));throw Error(e.message||r.statusText);}
   const contentType=(r.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
   if(contentType!=='audio/wav'&&contentType!=='audio/x-wav')throw Error('Server returned '+(contentType||'an unknown content type')+' instead of WAV audio.');
@@ -114,7 +116,7 @@ $('speak').addEventListener('click',async()=>{
   playerObjectUrl=URL.createObjectURL(blob);player.src=playerObjectUrl;player.hidden=false;$('ttsActions').hidden=false;player.load();
   const summary=signal.duration.toFixed(2)+' s · '+Math.round(blob.size/1024)+' KB';
   if(signal.peak===0){out.textContent='Model returned silent audio · '+summary;playbackStatus.textContent='The WAV contains only zero-valued samples. Test the model runtime independently.';return;}
-  out.textContent='Audio generated · '+summary+' · peak '+(20*Math.log10(signal.peak/32768)).toFixed(1)+' dBFS';
+  out.textContent=(r.headers.get('x-swarai-cache')==='HIT'?'Cached audio · ':'Audio generated · ')+summary+' · peak '+(20*Math.log10(signal.peak/32768)).toFixed(1)+' dBFS';
   if(signal.peak<32){playbackStatus.textContent='The generated audio level is extremely low. Download the WAV to inspect the model output.';return;}
   void playSpeech();
  }catch(e){out.textContent='TTS error: '+e.message;}finally{b.disabled=false;}

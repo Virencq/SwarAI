@@ -175,7 +175,8 @@ pub(crate) fn render_complete(engine: &MithiTiny, plan: &Plan, voice: &str, spee
 
 pub(crate) struct SynthesisJob {
     pub engine: MithiTiny, pub plan: Plan, pub voice: String, pub speed: f32,
-    pub pcm: bool, pub rate: u32, pub streaming: bool,
+    pub pcm: bool, pub ulaw: bool, pub rate: u32, pub streaming: bool,
+    pub flight: Option<cache::FlightLeader>,
     pub permit: tokio::sync::OwnedSemaphorePermit, pub stats: Arc<TtsMetrics>,
     pub metrics: Arc<RuntimeMetrics>, pub started: Instant,
 }
@@ -186,13 +187,25 @@ impl SynthesisJob {
         let speed = self.speed;
         let rate = self.rate;
         let pcm = self.pcm;
+        let ulaw = self.ulaw;
         let started = self.started;
         let guard = CancelOnDrop::new();
         let cancel = guard.0.clone();
         if !self.streaming {
+            let cache_enabled = self.flight.is_some();
             let result = tokio::task::spawn_blocking(move || {
                 let _permit = self.permit;
-                let result = render_complete(&self.engine, &self.plan, &self.voice, speed, pcm, rate, &cancel);
+                let result = render_complete(&self.engine, &self.plan, &self.voice, speed, pcm, rate, &cancel)
+                    .map(|audio| if ulaw {
+                        audio.chunks_exact(2).map(|b| swarai_core::audio::linear_to_mulaw(i16::from_le_bytes([b[0], b[1]]))).collect()
+                    } else { audio });
+                let result = result.map(Bytes::from);
+                if let Some(leader) = self.flight {
+                    match &result {
+                        Ok(audio) => leader.complete_ok(audio.clone(), language.to_owned()),
+                        Err(_) => leader.complete_err("synthesis failed".into()),
+                    }
+                }
                 let elapsed = ms(started);
                 let status = match &result { Ok(_) => "ok", Err(ModelError::Cancelled) => "cancelled", _ => "failed" };
                 self.stats.observe(language, elapsed, result.as_ref().ok().map(|_|elapsed), status);
@@ -202,8 +215,11 @@ impl SynthesisJob {
                 result
             }).await;
             return match result {
-                Ok(Ok(audio)) => response_builder(language, engine_name, speed, rate, pcm, ms(started), false)
-                    .body(axum::body::Body::from(audio)).unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response()),
+                Ok(Ok(audio)) => {
+                    let mut builder = response_builder(language, engine_name, speed, rate, pcm, ulaw, ms(started), false);
+                    if cache_enabled { builder = builder.header("x-swarai-cache", "MISS"); }
+                    builder.body(axum::body::Body::from(audio)).unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
+                },
                 _ => error_response(StatusCode::BAD_GATEWAY, "tts_failed", "Local speech synthesis failed. Check the model runtime logs."),
             };
         }
@@ -239,7 +255,7 @@ impl SynthesisJob {
         });
         // Wait for actual first audio so a pre-audio engine failure remains HTTP 502.
         match rx.recv().await {
-            Some(Ok(first)) => response_builder(language, engine_name, speed, rate, true, ms(started), true)
+            Some(Ok(first)) => response_builder(language, engine_name, speed, rate, true, false, ms(started), true)
                 .body(axum::body::Body::from_stream(PcmStream { first: Some(Ok(first)), rx, _cancel: guard }))
                 .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response()),
             _ => error_response(StatusCode::BAD_GATEWAY, "tts_failed", "Local speech synthesis failed before first audio."),
@@ -247,9 +263,9 @@ impl SynthesisJob {
     }
 }
 
-fn response_builder(language: &str, engine: &str, speed: f32, rate: u32, pcm: bool, first_ms: u64, streaming: bool) -> axum::http::response::Builder {
+pub(crate) fn response_builder(language: &str, engine: &str, speed: f32, rate: u32, pcm: bool, ulaw: bool, first_ms: u64, streaming: bool) -> axum::http::response::Builder {
     let mut response = Response::builder().status(StatusCode::OK)
-        .header(header::CONTENT_TYPE, if pcm {"application/octet-stream"} else {"audio/wav"})
+        .header(header::CONTENT_TYPE, if ulaw {"audio/basic"} else if pcm {"application/octet-stream"} else {"audio/wav"})
         .header(header::CACHE_CONTROL, "no-store")
         .header("server-timing", if streaming {format!("tts_first_audio;dur={first_ms}")} else {format!("tts;dur={first_ms}")})
         .header("x-swarai-language", language)

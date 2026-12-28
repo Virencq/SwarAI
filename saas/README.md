@@ -174,3 +174,41 @@ speech languages, mixed-script routing, bounded PCM streaming, cancellation,
 model discovery and per-language metrics are implemented. Actual voice
 quality, target-host latency and CPU/RAM require tests with model weights.
 See [install, API, benchmark and rollback](docs/MULTILINGUAL_TTS.md).
+
+## Integrated audio and API improvements
+
+The original SaaS Studio now supports an explicit speed override on supported
+voices (0.85–1.15) and optional in-memory audio reuse. No customer database or
+credentials are changed.
+
+- `POST /v1/audio/speech`: existing WAV and PCM contracts; additionally
+  `response_format: "ulaw"` produces 8 kHz G.711 mu-law (`audio/basic`).
+  PCM downsampling uses a fourth-order Butterworth anti-aliasing prefilter.
+- Set `cache: true` to opt into repeat-request reuse for completed,
+  authenticated non-streaming synthesis. Cache keys include organization,
+  voice, engine, routed text, speed and format. Anonymous requests and default
+  requests are not cached. The byte budget defaults to 16 MiB and lifetime
+  to 120 seconds; configure `SWARAI_TTS_CACHE_MIB` (0 disables) and
+  `SWARAI_TTS_CACHE_TTL_SECS`. Audio is not persisted. Expired entries are
+  periodically removed. A response may show `x-swarai-cache: MISS`, `HIT`, or
+  `COALESCED`. Leave caching off for sensitive text.
+- Compatibility subset (SwarAI's existing Bearer authentication and scopes):
+  `POST /v1/text-to-speech/{voice_id}` with optional `output_format` query
+  (`wav`, `pcm_8000`, `pcm_16000`, `pcm_24000`, `ulaw_8000`),
+  `POST /v1/text-to-speech/{voice_id}/stream` with PCM formats only,
+  and `POST /v1/speech-to-text` for the existing WAV transcription contract.
+  Model IDs remain SwarAI IDs; this is not full ElevenLabs SDK parity
+  (no MP3, custom voice IDs, or alternate authentication header).
+- Health reports cache entry count, used bytes and configured budget.
+
+These paths use the same selected TTS/STT engine and tenant authorization as
+the native API. Rust compilation and live model regression must be performed
+on the deployment host; this update was checked with the available Python and
+browser JavaScript regressions and static source checks. Voice cloning and
+per-tenant pronunciation dictionary storage remain in the separate modular
+implementation pending integration.
+
+For deployment verification, set `SWARAI_SMOKE_API_KEY` to an existing
+speech-scoped key in the local shell (do not commit it), then run
+`python saas/scripts/smoke_goodies.py --live` from the repository root.
+Omit `--live` to check the API configuration without synthesis.

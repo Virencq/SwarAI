@@ -1,6 +1,7 @@
 //! Shared domain types and stable engine interfaces for SwarAI.
 
 pub mod language;
+pub mod audio;
 use serde::{Deserialize, Serialize};
 
 /// Supported language routing modes. Auto mode may switch between segments.
