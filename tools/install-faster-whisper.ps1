@@ -9,7 +9,8 @@ if (-not (Test-Path -LiteralPath $python -PathType Leaf)) {
     & py -3.12 -m venv $venv
     if ($LASTEXITCODE -ne 0) { throw 'Install Python 3.12 or restore the STT venv.' }
 }
-& $python -m pip install 'faster-whisper==1.2.1'
+# Faster-Whisper 1.2.1 still passes metadata_errors to av.open; PyAV 19 removed it.
+& $python -m pip install 'faster-whisper==1.2.1' 'av>=11,<19'
 if ($LASTEXITCODE -ne 0) { throw 'Faster-Whisper dependency installation failed.' }
 $model = Join-Path $root 'models\faster-whisper-small'
 $worker = Join-Path $root 'runtime\faster_whisper_worker.py'
