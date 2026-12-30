@@ -39,3 +39,11 @@ Sources:
 - https://github.com/ggml-org/whisper.cpp/blob/master/models/README.md (model sizes and multilingual checkpoint distinction)
 - https://github.com/openai/whisper (multilingual recognition, language identification and MIT code/weights)
 - https://github.com/openai/whisper/blob/main/model-card.md (model limitations and need for domain-specific evaluation)
+
+## Current STT selection — Faster-Whisper Small
+
+The Windows profile uses Faster-Whisper 1.2.1 with the multilingual Systran/faster-whisper-small CTranslate2 model, CPU INT8 inference. Both upstream projects declare MIT terms; this is not a blanket clearance of transitive packages or a complete redistribution audit. Hindi and English recognition, code switching and latency still require real-audio acceptance tests. Preserve attribution and audit the exact downloaded snapshot and wheels before redistribution.
+
+- https://pypi.org/project/faster-whisper/1.2.1/
+- https://github.com/SYSTRAN/faster-whisper
+- https://huggingface.co/Systran/faster-whisper-small

@@ -17,6 +17,22 @@ It is an independent product—not a wrapper around a single speech API and not 
 - **API-first:** REST and WebSocket interfaces for applications and voice agents.
 - **Consent-first:** voice cloning requires explicit speaker permission, provenance and auditable usage controls.
 
+## Supported Windows speech profile
+
+Install once from the repository root using PowerShell and Python 3.12:
+
+```powershell
+.\tools\install-kitten.ps1
+.\tools\install-faster-whisper.ps1
+.\Start-SwarAI.ps1 -RequireSTT
+```
+
+The production launcher starts a persistent Kitten Pico INT4 worker and one Faster-Whisper Small INT8 worker under the Rust API. Speech recognition uses automatic language detection on each submitted utterance, or explicit Hindi / English, with vocabulary hints and timestamped segments. CPU threads default to two, beam size to one, and VAD filters silence. It is not native incremental decoding; realtime uses the existing utterance endpointing pipeline. Model quality and latency must be validated on representative calls.
+
+Faster-Whisper 1.2.1 and the multilingual Systran/faster-whisper-small model are MIT-licensed upstream. The installer downloads the model once; startup loads it offline. The stored model weights are not necessarily INT8 on disk; inference uses INT8. No HTTP STT port or separate server is created. The existing AgentsOS port 8178 is untouched.
+
+Previous saved engine choices are no longer read by the production Windows launcher. Legacy model code and installed assets remain for compatibility / recovery, but legacy engines, native Zipformer streaming and separate diarization are not loaded. Optional WebRTC bridging remains available when configured. Existing identity database and encrypted credentials are reused. To reclaim disk space from retired default-location packs, run `tools/clean-legacy-speech.ps1` for a preview, then use `-Apply` only if you no longer need direct legacy adapters or the modular model packs. Stop all processes using those packs first. The cleanup excludes generic Python environments, Kitten/Faster-Whisper, source code and customer credentials. The older implementation details below describe historical/direct adapter usage, not the supported Windows production profile.
+
 ## Current implementation
 
 - Rust workspace with shared core types and Axum API.
@@ -81,7 +97,7 @@ Use this first command once to retain your effective configuration. On subsequen
 .\Start-SwarAI.ps1
 ```
 
-Keep the startup console open. Use Ctrl+C to stop the foreground server before updating or changing configuration; the launcher does not kill unrelated processes or automatically pull code. The Rust API hosts both dashboards and Studio, starts the configured Whisper server and lazily loads the TTS worker. No separate frontend, database server or Node.js process is needed.
+Keep the startup console open. Use Ctrl+C to stop the foreground server before updating or changing configuration; the launcher does not kill unrelated processes or automatically pull code. The Rust API hosts both dashboards and Studio and prewarms the two managed speech workers. No separate frontend, database server or Node.js process is needed.
 
 Use another terminal to inspect service configuration and the readiness endpoint:
 

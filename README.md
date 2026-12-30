@@ -13,11 +13,13 @@ All ongoing development belongs on `main`. The two previously divergent APIs are
 
 | Profile | Start | Purpose |
 |---|---|---|
-| SaaS / AgentOS | `./Start-SwarAI.ps1 -RequireSTT` (Windows PowerShell) | Multilingual STT/TTS, persistent customer keys, registration, admin, native streaming and WebRTC where configured |
+| SaaS / AgentOS | `./Start-SwarAI.ps1 -RequireSTT` (Windows PowerShell) | Kitten Pico TTS and Faster-Whisper Small INT8 STT, persistent customer keys, registration, admin, utterance-based realtime and optional WebRTC |
 | Modular API | `cargo run -p swarai-api` | Existing modular API, caching, voice cloning and compatible streaming endpoints |
 | Voice ID research | See [research/voice-id/README.md](research/voice-id/README.md) | Experimental speech and pronunciation evaluation, not a production service |
 
 The Windows SaaS launcher defaults to Kitten Pico (English/Hindi INT4 ONNX). Install and verify it once with `./tools/install-kitten.ps1`; see [Kitten Pico setup](docs/KITTEN_PICO.md).
+
+**Windows production install:** run `tools/install-kitten.ps1` and `tools/install-faster-whisper.ps1` once, then `Start-SwarAI.ps1 -RequireSTT`. The production launcher no longer selects the legacy Mithi, Kokoro, Indic, whisper.cpp, Zipformer or Omnilingual engines. Existing accounts, secrets, locally installed model packs, and the independent modular workspace are retained. The existing AgentsOS STT service is not managed by this launcher.
 
 Only run one service on port 8787 at a time. The root Windows startup script builds `saas/Cargo.toml` while retaining the original project-local models, worker paths and LOCALAPPDATA state. For SaaS API details use [saas/README.md](saas/README.md); for its live smoke checks use `python saas/scripts/smoke_api.py --help`. The root documentation below describes the modular API.
 

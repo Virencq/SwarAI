@@ -17,7 +17,7 @@ use swarai_core::{
     validate_pcm_wav, LanguageMode, RecognitionOptions, SpeechRecognizer, SwarError,
     Transcription,
 };
-use swarai_models::{MithiTiny, SherpaRecognizer, WhisperRecognizer, WhisperServerConfig};
+use swarai_models::{FasterWhisperRecognizer, MithiTiny, SherpaRecognizer, WhisperRecognizer, WhisperServerConfig};
 use tokio::sync::Semaphore;
 
 const MAX_AUDIO_BYTES: usize = 25 * 1024 * 1024;
@@ -147,7 +147,7 @@ async fn audio_models(State(state): State<AppState>) -> Json<serde_json::Value> 
             } else { vec!["en","hi"] },
             "language_detection":if state.stt_engine == "omnilingual" {"transcript_script_heuristic"} else {"provider"},
             "formats":["json","text","verbose_json"],"native_http_streaming":false,
-            "vocabulary_hint_supported":state.stt_engine=="whisper"}));
+            "vocabulary_hint_supported":matches!(state.stt_engine,"whisper" | "faster-whisper")}));
     }
     Json(serde_json::json!({"object":"list","data":data}))
 }
@@ -792,13 +792,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if edge_selected && env::var_os("SWARAI_NATIVE_STT_DIR").is_some() {
         return Err("Single-model profile cannot also load native Zipformer; remove SWARAI_NATIVE_STT_DIR".into());
     }
-    let stt_choice = env::var("SWARAI_STT_ENGINE").unwrap_or_else(|_| if edge_selected {"omnilingual".into()} else {"whisper".into()});
+    let stt_choice = env::var("SWARAI_STT_ENGINE").unwrap_or_else(|_| if edge_selected {"omnilingual".into()} else if env::var_os("SWARAI_FASTER_WHISPER_DIR").is_some() {"faster-whisper".into()} else {"whisper".into()});
     let stt_engine = match stt_choice.as_str() {
-        "whisper" => "whisper", "zipformer" => "zipformer", "omnilingual" => "omnilingual",
-        _ => return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, "SWARAI_STT_ENGINE must be whisper, zipformer or omnilingual").into()),
+        "faster-whisper" => "faster-whisper", "whisper" => "whisper", "zipformer" => "zipformer", "omnilingual" => "omnilingual",
+        _ => return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, "SWARAI_STT_ENGINE must be faster-whisper, whisper, zipformer or omnilingual").into()),
     };
     let recognizer: Option<Arc<dyn SpeechRecognizer>> =
-        if stt_engine != "whisper" {
+        if stt_engine == "faster-whisper" {
+            let adapter = tokio::task::spawn_blocking(FasterWhisperRecognizer::from_env).await??;
+            Some(Arc::new(adapter))
+        } else if stt_engine != "whisper" {
             let adapter = tokio::task::spawn_blocking(move || SherpaRecognizer::from_env(stt_engine)).await??;
             Some(Arc::new(adapter))
         } else if let Some(config) = WhisperServerConfig::from_env_checked()? {

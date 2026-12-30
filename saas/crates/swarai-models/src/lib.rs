@@ -1647,3 +1647,93 @@ pub fn diarize_pcm_wav(wav: &[u8]) -> Result<serde_json::Value, ModelError> {
     let _ = std::fs::remove_dir_all(dir);
     result
 }
+
+/** Resident CPU-only Faster-Whisper worker, using the same supervised transport as TTS. */
+pub struct FasterWhisperRecognizer {
+    model_dir: PathBuf,
+    python: PathBuf,
+    script: PathBuf,
+    threads: usize,
+    timeout: u64,
+    worker: Mutex<Option<Worker>>,
+}
+
+impl FasterWhisperRecognizer {
+    pub fn from_env() -> Result<Self, ModelError> {
+        let model_dir = std::env::var_os("SWARAI_FASTER_WHISPER_DIR").map(PathBuf::from)
+            .ok_or_else(|| ModelError::InvalidConfiguration("Install Faster-Whisper (SWARAI_FASTER_WHISPER_DIR)".into()))?;
+        if !model_dir.join("ready-int8").is_file() {
+            return Err(ModelError::InvalidConfiguration("Faster-Whisper Small INT8 is not installed".into()));
+        }
+        let python = std::env::var_os("SWARAI_FASTER_WHISPER_PYTHON").map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from(if cfg!(windows) { ".venv-faster-whisper/Scripts/python.exe" } else { ".venv-faster-whisper/bin/python" }));
+        let script = std::env::var_os("SWARAI_FASTER_WHISPER_WORKER").map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from("runtime/faster_whisper_worker.py"));
+        if !python.is_file() || !script.is_file() {
+            return Err(ModelError::InvalidConfiguration("Missing Faster-Whisper worker or Python runtime".into()));
+        }
+        let recognizer = Self {
+            model_dir, python, script,
+            threads: parse_bounded_env("SWARAI_FASTER_WHISPER_THREADS", 2, 1, 4)? as usize,
+            timeout: parse_bounded_env("SWARAI_FASTER_WHISPER_TIMEOUT_SECS", 120, 5, 600)?,
+            worker: Mutex::new(None),
+        };
+        recognizer.recognize(&whisper_readiness_audio(), &swarai_core::RecognitionOptions::default())
+            .map_err(|err| ModelError::ProcessFailed(format!("Faster-Whisper inference readiness failed: {err}")))?;
+        Ok(recognizer)
+    }
+
+    fn start(&self) -> Result<Worker, ModelError> {
+        Worker::start(&self.python, &self.script, &self.model_dir, self.threads, self.timeout, Some("faster-whisper"))
+    }
+}
+
+impl SpeechRecognizer for FasterWhisperRecognizer {
+    fn recognize(&self, audio: &[u8], options: &swarai_core::RecognitionOptions) -> Result<swarai_core::Transcription, swarai_core::SwarError> {
+        use swarai_core::SwarError;
+        let meta = swarai_core::validate_pcm_wav(audio, 25 * 1024 * 1024, 600_000)?;
+        if options.prompt.as_ref().is_some_and(|p| p.chars().count() > 500) {
+            return Err(SwarError::InvalidRequest("recognition prompt exceeds 500 characters".into()));
+        }
+        let err = |e: ModelError| SwarError::Inference(e.to_string());
+        let (dir, path) = create_output_location().map_err(err)?;
+        let result = (|| {
+            std::fs::write(&path, audio).map_err(|_| SwarError::Inference("Could not stage recognition audio".into()))?;
+            let req = serde_json::json!({"input_path":path, "language":whisper_language_parameter(options.language), "prompt":options.prompt.as_deref()});
+            let mut worker = self.worker.lock().map_err(|_| SwarError::Inference("STT worker lock poisoned".into()))?;
+            if worker.is_none() { *worker = Some(self.start().map_err(err)?); }
+            let response = match worker.as_mut().expect("worker initialized").request(&req) {
+                Ok(response) => response,
+                Err(e) => { *worker = None; return Err(err(e)); }
+            };
+            match parse_faster_whisper_result(&response.data, meta.duration_ms) {
+                Ok(transcript) => Ok(transcript),
+                Err(e) => { *worker = None; Err(err(e)) }
+            }
+        })();
+        let _ = std::fs::remove_dir_all(dir);
+        result
+    }
+}
+
+fn parse_faster_whisper_result(data: &serde_json::Value, duration_ms: u64) -> Result<swarai_core::Transcription, ModelError> {
+    let mut transcript = parse_whisper_response(&data.to_string(), true)?;
+    transcript.model = Some("faster-whisper-small-int8".into());
+    transcript.duration_ms = Some(duration_ms);
+    transcript.segments.retain(|s| s.start_ms < duration_ms);
+    for segment in &mut transcript.segments { segment.end_ms = segment.end_ms.min(duration_ms); }
+    Ok(transcript)
+}
+
+#[test]
+fn faster_whisper_result_keeps_language_and_bounds_timestamps() {
+    let result = parse_faster_whisper_result(&serde_json::json!({
+        "text":"Namaste","language":"hi","duration":1.1,
+        "segments":[{"start":0.0,"end":1.1,"text":"Namaste"}]
+    }), 1000).unwrap();
+    assert_eq!(result.model.as_deref(), Some("faster-whisper-small-int8"));
+    assert_eq!(result.language.as_deref(), Some("hi"));
+    assert_eq!(result.duration_ms, Some(1000));
+    assert_eq!(result.segments[0].end_ms, 1000);
+    assert!(parse_faster_whisper_result(&serde_json::json!({"unexpected":true}), 1000).is_err());
+}
