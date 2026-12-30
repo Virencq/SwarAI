@@ -13,22 +13,25 @@ main{max-width:1050px;margin:0 auto;padding:36px 22px 70px}.top{display:flex;ali
 main{max-width:1440px;padding:24px 32px 48px}.top{margin-bottom:20px}.toplinks{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.toplinks a{color:var(--ink);text-decoration:none;padding:8px 14px;border:1px solid var(--line);border-radius:9px;font-size:13px}.toplinks a:hover{border-color:var(--accent)}.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}.intro h1{font-size:28px;letter-spacing:-1px}.intro .sub{font-size:13px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}.metric{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:15px}.metric span{display:block;font-size:12px;color:var(--muted)}.metric strong{display:block;margin:5px 0 2px;font-size:18px;overflow-wrap:anywhere}.metric small{color:var(--muted);font-size:11px}.metric strong[data-state="ok"]{color:var(--good)}.metric strong[data-state="off"]{color:#e6b45e}.workspace{display:grid;grid-template-columns:210px minmax(0,1fr);gap:18px;align-items:start}.workspace-nav{display:flex;flex-direction:column;gap:6px;position:sticky;top:16px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:13px}.workspace-nav button{margin:0;text-align:left;background:transparent;border:1px solid transparent;color:var(--muted);padding:12px}.workspace-nav button[aria-current="page"]{background:#263552;color:var(--ink);border-color:#405170}.workspace-nav button:hover{background:#1d2940;color:var(--ink)}.workspace-nav .nav-title{font-size:11px;color:var(--muted);padding:6px 12px;text-transform:uppercase;letter-spacing:1px}.grid{display:block}.grid>.panel{margin:0 0 12px}.panel{background:var(--panel);border-radius:13px;padding:24px}.panel h2{font-size:21px}.panel textarea{min-height:160px}.panel .row>*{min-width:0}.control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.section-action{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.section-action button{margin-top:10px}.status-line{font-size:12px;color:var(--muted);margin-top:6px}.small-btn{margin:0;font-size:12px}.rt-log{max-height:240px;overflow:auto;background:#0c1426;padding:12px;border:1px solid var(--line);border-radius:10px}.runtime-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}.runtime-list .metric{background:#11192b}input[type=text],input[type=password]{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#0c1426;color:inherit;font:inherit}.footer{margin-top:20px}.profile{font-size:11px;color:var(--muted);letter-spacing:.4px}
 @media(max-width:900px){main{padding:20px 16px 40px}.workspace{grid-template-columns:1fr}.workspace-nav{position:static;display:flex;flex-direction:row;flex-wrap:wrap}.workspace-nav .nav-title{display:none}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:18px}}
 @media(max-width:480px){.metrics,.control-grid,.runtime-list{grid-template-columns:1fr}.toplinks{width:100%}.intro{align-items:flex-start;flex-direction:column}.workspace-nav button{padding:9px}.metric strong{font-size:16px}}
+/* Voice Studio */
+:root{--bg:#0b101b;--panel:#111a29;--line:#29384d;--muted:#a1afc3;--ink:#edf3ff;--accent:#83e6ce;--good:#83e6ce}
+body{background:var(--bg)}.brand{display:flex;align-items:center;gap:0}.brand:before{content:"";width:34px;height:34px;margin-right:10px;border-radius:10px;background:repeating-linear-gradient(90deg,transparent 0 3px,#83e6ce 3px 5px,transparent 5px 7px),#173d38;background-size:23px 18px;background-position:center;background-repeat:no-repeat}.profile{margin-left:44px}.workspace{grid-template-columns:220px minmax(0,1fr);gap:24px}.workspace-nav{background:#0e1725;padding:10px}.workspace-nav button[aria-current="page"]{background:#123d38;color:var(--accent);border-color:#24544d}.panel{border-radius:16px}.intro h1{font-size:34px}.metrics{gap:14px}.metric{min-height:100px}.metric strong{font-size:20px}.studio-split{display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(220px,1fr);gap:22px;align-items:start}.studio-split>header{grid-column:1/-1}.editor,.output{min-width:0}.editor textarea{min-height:200px;line-height:1.7;font-size:16px;background:#0b1321}.editor input[type=checkbox]{accent-color:var(--accent)}.output{padding:18px;background:#0b1422;border:1px solid var(--line);border-radius:14px}.output h3{margin:0 0 12px}.countline{display:flex;justify-content:flex-end;color:var(--muted);font-size:12px}.waveform{display:flex;align-items:center;justify-content:center;gap:3px;min-height:100px;background:#111e2b;border:1px solid var(--line);border-radius:10px;margin:12px 0;overflow:hidden;padding:10px}.waveform i{width:4px;flex:1;max-width:5px;border-radius:4px;background:var(--accent);height:var(--amp,2px)}.waveform:empty:before{content:"No generated audio";color:var(--muted);font-size:12px}.audio-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.audio-stats div{padding:10px;background:var(--panel);border-radius:9px}.audio-stats small{display:block;color:var(--muted);font-size:11px}.audio-stats strong{font-size:18px;display:block;font-variant-numeric:tabular-nums}.voice-toolbar{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:14px}.voice-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.voice-card{border:1px solid var(--line);border-radius:14px;background:#0c1422;padding:16px;display:flex;flex-direction:column;align-items:start;gap:9px}.voice-card strong{font-size:17px}.voice-card small{color:var(--muted);overflow-wrap:anywhere}.voice-avatar{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--accent);background:#123d38;font-weight:800;font-size:19px}.voice-card button{margin-top:auto;width:100%;text-align:center}.voice-card[data-selected="true"]{border-color:var(--accent)}.runtime-list strong{font-size:14px;font-family:ui-monospace,monospace}textarea:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.studio-split[hidden]{display:none!important}button#speak{width:100%;font-size:15px;padding:14px}.output .result{white-space:normal;overflow-wrap:anywhere}.output audio{max-width:100%}@media(max-width:1000px){.workspace{grid-template-columns:1fr;gap:12px}}@media(max-width:750px){.studio-split{grid-template-columns:1fr}.voice-toolbar{grid-template-columns:1fr}.output{padding:14px}.intro h1{font-size:28px}}
 </style>
 </head>
 <body><main>
 <header class="top"><div><div class="brand">Swar<span>AI</span> Studio</div><div class="profile">SaaS workspace · Unified audio tools</div></div><div class="toplinks"><a href="/developers">Customer dashboard</a><a href="/admin">Administration</a><div class="status"><i id="dot" class="dot"></i><span id="health">Checking local engine…</span></div></div></header>
 <section class="intro"><div><h1>Voice workspace</h1><div class="sub">Generate speech, transcribe recordings and test real-time audio.</div></div><button type="button" id="refreshRuntime" class="secondary small-btn">Refresh runtime</button></section>
 <section class="metrics" aria-label="Runtime status"><article class="metric"><span>Text to speech</span><strong id="metricTts">Checking…</strong><small id="metricTtsDetail">Model status</small></article><article class="metric"><span>Speech to text</span><strong id="metricStt">Checking…</strong><small>Recognition engine</small></article><article class="metric"><span>Audio cache</span><strong id="metricCache">—</strong><small id="metricCacheDetail">Opt-in reuse</small></article><article class="metric"><span>Account system</span><strong id="metricIdentity">Checking…</strong><small>Customer authentication</small></article></section>
-<div class="workspace"><nav class="workspace-nav" aria-label="Studio tools"><span class="nav-title">Speech tools</span><button type="button" data-page="tts" aria-current="page">Text to speech</button><button type="button" data-page="stt">Speech to text</button><button type="button" data-page="realtime">Realtime voice</button><button type="button" data-page="runtime">Models & runtime</button><button type="button" data-page="access">API access</button></nav><div class="grid">
+<div class="workspace"><nav class="workspace-nav" aria-label="Studio tools"><span class="nav-title">Speech tools</span><button type="button" data-page="tts" aria-current="page">Text to speech</button><button type="button" data-page="voices">Voice library</button><button type="button" data-page="stt">Speech to text</button><button type="button" data-page="realtime">Realtime voice</button><button type="button" data-page="runtime">Models & runtime</button><button type="button" data-page="access">API access</button></nav><div class="grid">
 <section class="panel" data-studio-page="access" hidden><h2>API access</h2><p>Signed-in customers can use Studio directly. Alternatively, apply a scoped API key to test external integration credentials. Applied keys are remembered on this browser. Use Clear key on shared devices.</p><label for="studioKey">API key</label><input id="studioKey" type="password" autocomplete="off" spellcheck="false" maxlength="256" style="width:100%;padding:11px;border-radius:10px;background:#0c1426;color:inherit;border:1px solid var(--line)"><button id="applyKey" class="secondary" type="button">Apply key</button> <button id="clearKey" class="secondary" type="button">Clear key</button><div id="keyStatus" class="hint" role="status">Checking customer session…</div></section>
-<section class="panel" data-studio-page="tts"><h2>Text to speech</h2><p>Choose a voice and delivery style, then generate audio for playback or integration.</p>
-<label for="ttsText">Text</label><textarea id="ttsText" maxlength="4000" placeholder="नमस्ते! आज आप कैसे हैं?"></textarea>
+<section class="panel studio-split" data-studio-page="tts"><header><h2>Text to speech</h2><p>Compose, tune and listen to speech from your configured models.</p></header><div class="editor">
+<label for="ttsText">Text</label><textarea id="ttsText" maxlength="4000" placeholder="नमस्ते! आज आप कैसे हैं?"></textarea><div class="countline"><span id="textCount">0 / 4000 characters</span></div>
 <div class="row"><div><label for="ttsLang">Language</label><select id="ttsLang"><option value="auto">Automatic</option></select></div><div><label for="ttsVoice">Voice</label><select id="ttsVoice"><option value="">Loading voices…</option></select></div></div><label for="ttsStyle">Delivery preset</label><select id="ttsStyle"><option value="">Default</option><option value="neutral">Neutral</option><option value="warm">Warm</option><option value="calm">Calm</option><option value="clear">Clear</option><option value="concise">Concise</option><option value="empathetic">Empathetic</option></select><p class="hint">Presets adjust pace on supported voices.</p>
 <div class="row"><div><label for="ttsSpeed">Speed override</label><select id="ttsSpeed"><option value="">Automatic</option><option value="0.85">0.85×</option><option value="0.9">0.90×</option><option value="1">1.00×</option><option value="1.1">1.10×</option><option value="1.15">1.15×</option></select></div></div>
 <div class="control-grid"><div><label for="ttsFormat">Output format</label><select id="ttsFormat"><option value="wav">WAV · native quality</option><option value="pcm_24000">PCM 24 kHz · streaming clients</option><option value="pcm_16000">PCM 16 kHz · speech applications</option><option value="pcm_8000">PCM 8 kHz · telephony</option><option value="ulaw_8000">G.711 μ-law · SIP telephony</option></select></div><div><label for="ttsSample">Example text</label><select id="ttsSample"><option value="">Choose example</option><option value="en">Indian English</option><option value="hi">Hindi</option><option value="mixed">Hinglish</option></select></div></div>
 <label><input type="checkbox" id="ttsCache"> Reuse identical audio temporarily (authenticated, in-memory; leave off for sensitive text)</label>
-<button id="speak">Generate speech</button><div id="ttsResult" class="result" role="status"></div><audio id="player" controls preload="auto" hidden></audio><div id="ttsActions" class="row" hidden><button id="playSpeech" type="button" class="secondary">Play / replay</button><button id="downloadSpeech" type="button" class="secondary">Download audio</button></div><div id="playbackStatus" class="hint" role="status" aria-live="polite"></div>
-</section>
+<button id="speak">Generate speech</button></div><aside class="output"><h3>Audio preview</h3><div id="waveform" class="waveform" role="img" aria-label="Generated audio amplitude"></div><div class="audio-stats"><div><small>Request latency</small><strong id="outputLatency">—</strong></div><div><small>Audio duration</small><strong id="outputDuration">—</strong></div><div><small>Output size</small><strong id="outputSize">—</strong></div><div><small>Audio / request speed</small><strong id="outputSpeed">—</strong></div></div><div id="ttsResult" class="result" role="status"></div><audio id="player" controls preload="auto" hidden></audio><div id="ttsActions" class="row" hidden><button id="playSpeech" type="button" class="secondary">Play / replay</button><button id="downloadSpeech" type="button" class="secondary">Download audio</button></div><div id="playbackStatus" class="hint" role="status" aria-live="polite"></div></aside>
+</section><section class="panel" data-studio-page="voices" hidden><h2>Voice library</h2><p>Browse the enabled server voices and choose one to audition in the speech editor. Languages and quality labels come from the voice catalog.</p><div class="voice-toolbar"><div><label for="voiceSearch">Search voices</label><input type="text" id="voiceSearch" placeholder="Name, model ID or language"></div><div><label for="voiceGender">Voice type</label><select id="voiceGender"><option value="">All voices</option><option value="female">Female</option><option value="male">Male</option></select></div></div><p id="voiceLibraryStatus" role="status">Loading voice catalog…</p><div id="voiceCards" class="voice-cards"></div></section>
 <section class="panel" data-studio-page="stt" hidden><h2>Speech to text</h2><p>Transcribe an uncompressed PCM WAV recording.</p>
 <label for="audioFile">Choose WAV audio</label><input id="audioFile" type="file" accept=".wav,audio/wav">
 <div class="row"><button id="recordStart" class="secondary" type="button">Record from microphone</button><button id="recordStop" class="secondary" type="button" disabled>Stop recording</button></div>
@@ -43,7 +46,7 @@ main{max-width:1440px;padding:24px 32px 48px}.top{margin-bottom:20px}.toplinks{d
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const pageNames=new Set(['tts','stt','realtime','runtime','access']);
+const pageNames=new Set(['tts','voices','stt','realtime','runtime','access']);
 function showPage(name){if(!pageNames.has(name))name='tts';for(const panel of document.querySelectorAll('[data-studio-page]'))panel.hidden=panel.dataset.studioPage!==name;for(const button of document.querySelectorAll('[data-page]')){if(button.dataset.page===name)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');}}
 for(const button of document.querySelectorAll('[data-page]'))button.addEventListener('click',()=>{showPage(button.dataset.page);location.hash=button.dataset.page;});
 window.addEventListener('hashchange',()=>showPage(location.hash.slice(1)));
@@ -111,7 +114,10 @@ function previewWav(buffer,format,rate){
 }
 $('ttsSample').addEventListener('change',()=>{const value=$('ttsSample').value;const samples={en:'Hello, thank you for contacting us. How may I help you today?',hi:'नमस्ते, आपका स्वागत है। मैं आपकी क्या मदद कर सकता हूँ?',mixed:'नमस्ते! Your order is ready. कृपया delivery date confirm करें।'};if(samples[value]){$('ttsText').value=samples[value];$('ttsLang').value='auto';}});
 
+function updateTextCount(){$('textCount').textContent=$('ttsText').value.length+' / 4000 characters';}
+$('ttsText').addEventListener('input',updateTextCount);$('ttsSample').addEventListener('change',updateTextCount);updateTextCount();
 function clearSpeechAudio(){
+ $('waveform').replaceChildren();for(const id of ['outputLatency','outputDuration','outputSize','outputSpeed'])$(id).textContent='—';
  player.pause();player.removeAttribute('src');player.load();player.hidden=true;$('ttsActions').hidden=true;
  if(playerObjectUrl){URL.revokeObjectURL(playerObjectUrl);playerObjectUrl=null;}
  if(downloadObjectUrl){URL.revokeObjectURL(downloadObjectUrl);downloadObjectUrl=null;}
@@ -130,9 +136,9 @@ function wavSignal(buffer){
   offset=end+(length%2);
  }
  if(!format||!data||format.encoding!==1||format.bits!==16||!format.channels||!format.rate||data.length<2||data.length%(format.channels*2)!==0)throw Error('No valid 16-bit PCM audio samples.');
- let peak=0;
- for(let i=data.start;i+1<data.end;i+=2)peak=Math.max(peak,Math.abs(view.getInt16(i,true)));
- return {peak,duration:data.length/(format.channels*2*format.rate)};
+ let peak=0;const peaks=Array(48).fill(0);
+ for(let i=data.start;i+1<data.end;i+=2){const p=Math.abs(view.getInt16(i,true)),bucket=Math.min(peaks.length-1,Math.floor((i-data.start)*peaks.length/data.length));peak=Math.max(peak,p);peaks[bucket]=Math.max(peaks[bucket],p);}
+ return {peak,peaks,duration:data.length/(format.channels*2*format.rate)};
 }
 async function playSpeech(){
  const url=playerObjectUrl;
@@ -168,6 +174,7 @@ $('speak').addEventListener('click',async()=>{
   const blob=new Blob([buffer],{type:'audio/wav'}),original=new Blob([raw],{type:contentType});
   downloadObjectUrl=URL.createObjectURL(original);downloadFilename='swarai-speech.'+(format==='wav'?'wav':format==='ulaw'?'ulaw':'pcm');
   playerObjectUrl=URL.createObjectURL(blob);player.src=playerObjectUrl;player.hidden=false;$('ttsActions').hidden=false;player.load();
+  const elapsed=Math.max(1,performance.now()-started);$('outputLatency').textContent=Math.round(elapsed)+' ms';$('outputDuration').textContent=signal.duration.toFixed(2)+' s';$('outputSize').textContent=(original.size/1024).toFixed(1)+' KB';$('outputSpeed').textContent=(signal.duration*1000/elapsed).toFixed(2)+'×';for(const p of signal.peaks){const bar=document.createElement('i');bar.style.setProperty('--amp',Math.max(2,p/32768*76)+'px');$('waveform').append(bar);}
   const summary=signal.duration.toFixed(2)+' s · '+Math.round(original.size/1024)+' KB · '+Math.round(performance.now()-started)+' ms request · '+selected;
   if(signal.peak===0){out.textContent='Model returned silent audio · '+summary;playbackStatus.textContent='The WAV contains only zero-valued samples. Test the model runtime independently.';return;}
   out.textContent=(r.headers.get('x-swarai-cache')==='HIT'?'Cached audio · ':'Audio generated · ')+summary+' · peak '+(20*Math.log10(signal.peak/32768)).toFixed(1)+' dBFS';
@@ -198,9 +205,26 @@ function refreshSpeechLanguages(){
  }
 }
 $('ttsVoice').addEventListener('change',refreshSpeechLanguages);
+let catalogVoices=[],catalogStatus='Loading voice catalog…';
+function renderVoiceLibrary(){
+ const query=$('voiceSearch').value.trim().toLowerCase(),gender=$('voiceGender').value,root=$('voiceCards');root.replaceChildren();
+ const matches=catalogVoices.filter(v=>(!gender||String(v.gender).toLowerCase()===gender)&&[v.name,v.id,v.gender,...(v.languages||[])].join(' ').toLowerCase().includes(query));
+ $('voiceLibraryStatus').textContent=catalogVoices.length?matches.length+' of '+catalogVoices.length+' enabled voices':catalogStatus;
+ for(const voice of matches){
+  const card=document.createElement('article');card.className='voice-card';card.dataset.selected=String($('ttsVoice').value===voice.id);
+  const avatar=document.createElement('span');avatar.className='voice-avatar';avatar.textContent=String(voice.name||voice.id).slice(0,1).toUpperCase();avatar.setAttribute('aria-hidden','true');
+  const name=document.createElement('strong');name.textContent=voice.name;
+  const info=document.createElement('small');info.textContent=[voice.gender,voice.quality_status].filter(Boolean).join(' · ');
+  const lang=document.createElement('small');lang.textContent=(voice.languages||[]).join(', ')||'Languages not reported';
+  const id=document.createElement('small');id.textContent=voice.id;
+  const use=document.createElement('button');use.type='button';use.className='secondary';use.textContent='Use in speech editor';use.onclick=()=>{const select=$('ttsVoice');if(!Array.from(select.options).some(option=>option.value===voice.id))return;select.value=voice.id;select.dispatchEvent(new Event('change'));location.hash='tts';showPage('tts');$('ttsText').focus();};
+  card.append(avatar,name,info,lang,id,use);root.append(card);
+ }
+}
+$('voiceSearch').addEventListener('input',renderVoiceLibrary);$('voiceGender').addEventListener('change',renderVoiceLibrary);$('ttsVoice').addEventListener('change',renderVoiceLibrary);
 async function loadVoiceCatalog(){
  const select=$('ttsVoice'),button=$('speak'),current=++voiceCatalogGeneration;
- button.disabled=true;sessionActive=false;updateAuthStatus();
+ button.disabled=true;sessionActive=false;updateAuthStatus();catalogVoices=[];catalogStatus='Loading voice catalog…';renderVoiceLibrary();
  select.replaceChildren(new Option('Loading voices…',''));
  try{
   const response=await fetch('/v1/voices',{headers:authHeaders(),cache:'no-store'});
@@ -215,12 +239,12 @@ async function loadVoiceCatalog(){
   if(!studioKey&&studioSession){sessionActive=true;updateAuthStatus();}
   select.replaceChildren();voiceLanguages=new Map();
   for(const voice of data.voices){select.append(new Option(voice.name+' · '+voice.gender+' · '+voice.quality_status,voice.id));voiceLanguages.set(voice.id,voice.languages||[]);}
-  refreshSpeechLanguages();
+  catalogVoices=data.voices;catalogStatus='No enabled voices.';renderVoiceLibrary();refreshSpeechLanguages();
   if(!select.options.length)throw Error('No enabled voices. Check the voice library in the admin dashboard.');
   $('ttsResult').textContent='';button.disabled=false;
  }catch(error){
   if(current!==voiceCatalogGeneration)return;
-  select.replaceChildren(new Option('No available voices',''));
+  select.replaceChildren(new Option('No available voices',''));catalogVoices=[];catalogStatus=error.message;renderVoiceLibrary();
   $('ttsResult').textContent=error.message;
   if(!studioKey&&!sessionActive)$('keyStatus').textContent='Customer session unavailable. Sign in again or apply a valid API key.';
  }

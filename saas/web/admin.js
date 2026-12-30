@@ -7,7 +7,7 @@ function stored(key){try{return sessionStorage.getItem(key)||"";}catch{return ""
 function remember(key,value){try{if(value)sessionStorage.setItem(key,value);else sessionStorage.removeItem(key);}catch{}}
 function validSession(token){return typeof token==="string"&&/^[a-f0-9]{64}$/i.test(token);}
 function clearCode(){$("code").value="";$("activationCode").hidden=true;}
-function lock(){epoch++;credential="";authMode="";remember(adminSessionKey,"");remember(adminViewKey,"");$("credential").value="";$("adminPassword").value="";clearCode();selected=null;orgOffset=actOffset=keyOffset=customerOffset=0;more={};for(const id of ["metrics","services","runtime","activations","organizations","keys","customers","voiceList"])$(id).replaceChildren();$("keyPanel").hidden=true;$("workspace").hidden=true;$("login").hidden=false;$("lock").hidden=true;$("signedInAs").textContent="Administrator";status("Signed out.");}
+function lock(){epoch++;credential="";authMode="";remember(adminSessionKey,"");remember(adminViewKey,"");$("credential").value="";$("adminPassword").value="";clearCode();selected=null;orgOffset=actOffset=keyOffset=customerOffset=0;more={};for(const id of ["metrics","services","runtime","resourceCards","latencyTable","activations","organizations","keys","customers","voiceList"])$(id).replaceChildren();$("keyPanel").hidden=true;$("workspace").hidden=true;$("login").hidden=false;$("lock").hidden=true;$("signedInAs").textContent="Administrator";status("Signed out.");}
 async function signOut(){
  const token=credential, mode=authMode;
  lock();
@@ -51,7 +51,21 @@ async function overview(){
 async function runtime(){
  const current=epoch;
  const results=await Promise.allSettled([request("/v1/metrics/latency"),request("/v1/metrics/resources")]);
- if(credential&&current===epoch)$("runtime").textContent=JSON.stringify({latency:results[0].status==="fulfilled"?results[0].value:"Unavailable",resources:results[1].status==="fulfilled"?results[1].value:"Unavailable"},null,2);
+ if(!credential||current!==epoch)return;
+ const latency=results[0].status==="fulfilled"?results[0].value:null, resources=results[1].status==="fulfilled"?results[1].value:null;
+ $("runtime").textContent=JSON.stringify({latency:latency||"Unavailable",resources:resources||"Unavailable"},null,2);
+ const root=$("resourceCards");root.replaceChildren();
+ const number=v=>Number.isFinite(v)?String(v):"—",memory=v=>Number.isFinite(v)?(v/1048576).toFixed(1)+" MiB":"—";
+ for(const [label,value] of [["API memory",memory(resources?.process?.resident_bytes)],["Peak API memory",memory(resources?.process?.peak_resident_bytes)],["API threads",number(resources?.process?.threads)],["Free TTS slots",number(resources?.available_tts_slots)],["Free STT slots",number(resources?.available_stt_slots)],["Free realtime slots",number(resources?.available_session_slots)]]){
+  const card=document.createElement("article");card.className="card";const title=document.createElement("p");title.textContent=label;const val=document.createElement("div");val.className="telemetry-value";val.textContent=value;card.append(title,val);root.append(card);
+ }
+ const dest=$("latencyTable");dest.replaceChildren();
+ if(!latency?.metrics){dest.textContent="Latency telemetry unavailable.";return;}
+ const table=document.createElement("table");table.className="telemetry-table";const head=table.createTHead().insertRow(),body=table.createTBody();
+ const columns=[...new Set(Object.values(latency.metrics).flatMap(v=>v&&typeof v==="object"?Object.keys(v):[]))];
+ for(const label of ["Measurement",...columns]){const c=document.createElement("th");c.textContent=label.replaceAll("_"," ");head.append(c);}
+ for(const [name,values] of Object.entries(latency.metrics)){const row=body.insertRow();row.insertCell().textContent=name.replaceAll("_"," ");if(!columns.length){row.insertCell().textContent="No samples";}else for(const column of columns)row.insertCell().textContent=number(values?.[column]);}
+ if(!columns.length){const c=document.createElement("th");c.textContent="Status";head.append(c);}dest.append(table);
 }
 async function customers(){
  const data=await request("/v1/admin/customers?offset="+customerOffset);more.customer=data.has_more;empty("customers",data.users);

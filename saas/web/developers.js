@@ -49,12 +49,13 @@ async function refreshHealth(){
  try{
   const h=await api("/health");
   if(epoch!==generation||!session)return;
+  $("languageCount").textContent=Array.isArray(h.tts_languages)?String(h.tts_languages.length):"—";
   $("ttsStatus").textContent=h.tts_configured?(h.tts_engine||"Configured"):"Not configured";
   $("sttStatus").textContent=h.stt_configured?(h.stt_engine||"Configured"):"Not configured";
   $("engineStatus").textContent="API online · "+(h.identity_configured?"Identity configured":"Identity unavailable")+". Audio cache: "+(Number.isFinite(h.tts_cache_entries)?h.tts_cache_entries+" entries":"unavailable")+". Configuration status does not verify audio quality or inference success.";
  }catch(e){
   if(epoch!==generation||!session)return;
-  $("ttsStatus").textContent="Unknown";$("sttStatus").textContent="Unknown";
+  $("languageCount").textContent="—";$("ttsStatus").textContent="Unknown";$("sttStatus").textContent="Unknown";
   $("engineStatus").textContent="Unable to retrieve engine status.";
  }
 }
@@ -71,7 +72,7 @@ bindForm("vocabularyForm",async()=>{
 });
 $("refreshHealth").onclick=()=>void run(refreshHealth);
 function clearSecret(){$("secret").value="";if($("newKey").open)$("newKey").close();}
-function reset(){generation++;session="";clearVocabulary();for(const key of [sessionKey,viewKey,orgKey])remember(key,"");clearSecret();$("workspace").hidden=true;$("studioLink").hidden=true;$("logout").hidden=true;$("access").hidden=false;$("keys").replaceChildren();$("org").replaceChildren();$("keyCount").textContent="—";$("orgName").textContent="Workspace";$("ttsStatus").textContent="Checking…";$("sttStatus").textContent="Checking…";$("engineStatus").textContent="Checking local API configuration.";authView("login");}
+function reset(){generation++;session="";clearVocabulary();for(const key of [sessionKey,viewKey,orgKey])remember(key,"");clearSecret();$("workspace").hidden=true;$("studioLink").hidden=true;$("logout").hidden=true;$("access").hidden=false;$("keys").replaceChildren();$("org").replaceChildren();$("keyCount").textContent="—";$("languageCount").textContent="—";$("orgName").textContent="Workspace";$("ttsStatus").textContent="Checking…";$("sttStatus").textContent="Checking…";$("engineStatus").textContent="Checking local API configuration.";authView("login");}
 function setBusy(value){busy=value;for(const el of document.querySelectorAll("button,select,input"))el.disabled=value||el.dataset.unavailable==="true";}
 async function run(action){if(busy)return;setBusy(true);try{await action();}catch(e){status(e.message);}finally{setBusy(false);}}
 function bindForm(id,action){$(id).addEventListener("submit",e=>{e.preventDefault();void run(action);});}
