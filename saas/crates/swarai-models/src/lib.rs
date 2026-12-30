@@ -521,6 +521,22 @@ impl MithiTiny {
     /// Select a configured TTS backend without removing the legacy Mithi pack.
     pub fn selected_from_env() -> Result<Option<Self>, ModelError> {
         let mut selected = match std::env::var("SWARAI_TTS_ENGINE").as_deref() {
+            Ok("kitten-pico") => {
+                let model_dir = std::env::var_os("SWARAI_KITTEN_DIR").map(PathBuf::from)
+                    .filter(|p| p.join("ready-int4").is_file())
+                    .ok_or_else(|| ModelError::InvalidConfiguration("Install Kitten Pico first (SWARAI_KITTEN_DIR)".into()))?;
+                let python = std::env::var_os("SWARAI_KITTEN_PYTHON").map(PathBuf::from)
+                    .unwrap_or_else(|| PathBuf::from(if cfg!(windows) { ".venv-kitten/Scripts/python.exe" } else { ".venv-kitten/bin/python" }));
+                let worker_script = std::env::var_os("SWARAI_KITTEN_WORKER").map(PathBuf::from)
+                    .unwrap_or_else(|| PathBuf::from("runtime/kitten_worker.py"));
+                if !python.is_file() || !worker_script.is_file() {
+                    return Err(ModelError::InvalidConfiguration("Missing Kitten Pico runtime".into()));
+                }
+                Ok(Some(Self { model_dir, python, worker_script,
+                    threads: parse_bounded_env("SWARAI_TTS_THREADS", 2, 1, 4)? as usize,
+                    timeout_secs: parse_bounded_env("SWARAI_TTS_TIMEOUT_SECS", 120, 5, 600)?,
+                    mode: Some("kitten-pico"), worker: Arc::new(Mutex::new(None)), kokoro_beta: None }))
+            }
             Ok("kokoro") => {
                 let cfg = SherpaConfig::kokoro_from_env()?;
                 Ok(Some(Self { model_dir: cfg.model_dir, python: cfg.python, worker_script: cfg.script,
@@ -540,13 +556,13 @@ impl MithiTiny {
             }
             Ok("mithi-edge") => Self::edge_from_env().map(Some),
             Ok("mithi") | Err(std::env::VarError::NotPresent) => Self::from_env_checked(),
-            _ => Err(ModelError::InvalidConfiguration("SWARAI_TTS_ENGINE must be mithi-edge, mithi, kokoro or indic".into())),
+            _ => Err(ModelError::InvalidConfiguration("SWARAI_TTS_ENGINE must be kitten-pico, mithi-edge, mithi, kokoro or indic".into())),
         }?;
         match std::env::var("SWARAI_KOKORO_BETA_ENABLED").as_deref() {
             Ok("true") => {
                 let engine = selected.as_mut().ok_or(ModelError::NotConfigured)?;
-                if engine.mode == Some("mithi-edge") {
-                    return Err(ModelError::InvalidConfiguration("mithi-edge uses one resident TTS model; set SWARAI_KOKORO_BETA_ENABLED=false".into()));
+                if matches!(engine.mode, Some("mithi-edge" | "kitten-pico")) {
+                    return Err(ModelError::InvalidConfiguration("Selected profile disallows alternate Kokoro; set SWARAI_KOKORO_BETA_ENABLED=false".into()));
                 }
                 if engine.mode != Some("kokoro") {
                     engine.kokoro_beta = Some(SherpaConfig::kokoro_from_env()?);
@@ -625,7 +641,7 @@ impl MithiTiny {
     }
 
     pub fn supports_voice(&self, voice: &str) -> bool {
-        matches!(voice, "charvi" | "satvik") || (self.mode == Some("kokoro") && matches!(voice, "kokoro_beta" | "kokoro_psi"))
+        matches!(voice, "charvi" | "satvik") || (matches!(self.mode, Some("kokoro" | "kitten-pico")) && matches!(voice, "kokoro_beta" | "kokoro_psi"))
             || (voice == "kokoro_beta" && self.kokoro_beta.is_some())
     }
 
@@ -634,7 +650,7 @@ impl MithiTiny {
     }
 
     pub fn supports_speed(&self, voice: &str) -> bool {
-        matches!(self.voice_engine(voice), "indic" | "kokoro")
+        matches!(self.voice_engine(voice), "indic" | "kokoro" | "kitten-pico")
     }
 
     /// Synthesize one utterance and return a 24 kHz mono WAV byte stream.

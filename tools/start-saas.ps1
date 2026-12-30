@@ -11,7 +11,7 @@ New-Item -ItemType Directory -Path $state -Force | Out-Null
 # Shell settings override saved settings. Never source executable config files.
 $configFile = Join-Path $state 'startup.json'
 $settings = @(
-    'SWARAI_EDGE_DIR','SWARAI_EDGE_PYTHON','SWARAI_EDGE_WORKER','SWARAI_EDGE_MANIFEST',
+    'SWARAI_KITTEN_DIR','SWARAI_KITTEN_PYTHON','SWARAI_KITTEN_WORKER','SWARAI_EDGE_DIR','SWARAI_EDGE_PYTHON','SWARAI_EDGE_WORKER','SWARAI_EDGE_MANIFEST',
     'SWARAI_TTS_PREWARM','SWARAI_TTS_WARM_VOICE','SWARAI_TTS_WARM_LANGUAGE',
     'SWARAI_TTS_CACHE_MIB','SWARAI_TTS_CACHE_TTL_SECS',
     'SWARAI_TTS_ENGINE','SWARAI_STT_ENGINE','SWARAI_KOKORO_BETA_ENABLED','SWARAI_KOKORO_DIR','SWARAI_INDIC_DIR','SWARAI_SHERPA_STT_DIR',
@@ -26,6 +26,7 @@ $settings = @(
     'SWARAI_ADAPTIVE_DELIVERY','SWARAI_VAD_ADAPTIVE','SWARAI_VAD_RMS','SWARAI_VAD_ONSET_FRAMES','SWARAI_VAD_END_FRAMES',
     'SWARAI_LLM_ENDPOINT','SWARAI_LLM_MODEL'
 )
+$explicitTtsEngine = $env:SWARAI_TTS_ENGINE
 if (Test-Path -LiteralPath $configFile -PathType Leaf) {
     $saved = Get-Content -LiteralPath $configFile -Raw | ConvertFrom-Json
     foreach ($name in $settings) {
@@ -92,7 +93,19 @@ if (Get-NetTCPConnection -LocalPort 8787 -State Listen -ErrorAction SilentlyCont
     throw 'Port 8787 is already in use. Stop the previous SwarAI server first.'
 }
 if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) { throw 'Cargo not found. Install or restore the existing Rust toolchain.' }
-if (-not $env:SWARAI_TTS_ENGINE) { $env:SWARAI_TTS_ENGINE = 'mithi' }
+# Migrate old saved selections without deleting installed engines. Explicit shell overrides are honored.
+if (-not $explicitTtsEngine) { $env:SWARAI_TTS_ENGINE = 'kitten-pico' }
+if ($env:SWARAI_TTS_ENGINE -eq 'kitten-pico') {
+    $env:SWARAI_KOKORO_BETA_ENABLED = 'false'
+    if (-not $env:SWARAI_KITTEN_DIR) { $env:SWARAI_KITTEN_DIR = Join-Path $root 'models\kitten-pico' }
+    if (-not $env:SWARAI_KITTEN_PYTHON) { $env:SWARAI_KITTEN_PYTHON = Join-Path $root '.venv-kitten\Scripts\python.exe' }
+    if (-not $env:SWARAI_KITTEN_WORKER) { $env:SWARAI_KITTEN_WORKER = Join-Path $root 'runtime\kitten_worker.py' }
+    foreach ($path in @($env:SWARAI_KITTEN_PYTHON,$env:SWARAI_KITTEN_WORKER,(Join-Path $env:SWARAI_KITTEN_DIR 'ready-int4'))) {
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Kitten Pico not installed: $path. Run tools\install-kitten.ps1 once." }
+    }
+    $env:SWARAI_TTS_PREWARM = 'true'
+    $env:SWARAI_TTS_IDLE_SECS = '0'
+}
 if (-not $env:SWARAI_STT_ENGINE) {
     $env:SWARAI_STT_ENGINE = if ($env:SWARAI_TTS_ENGINE -eq 'mithi-edge') { 'omnilingual' } else { 'whisper' }
 }
@@ -106,7 +119,7 @@ if ($env:SWARAI_TTS_ENGINE -eq 'mithi-edge') {
     }
     $env:SWARAI_TTS_IDLE_SECS = '0'
 }
-if ($env:SWARAI_TTS_ENGINE -notin @('mithi-edge','mithi','kokoro','indic') -or $env:SWARAI_STT_ENGINE -notin @('whisper','zipformer','omnilingual')) {
+if ($env:SWARAI_TTS_ENGINE -notin @('kitten-pico','mithi-edge','mithi','kokoro','indic') -or $env:SWARAI_STT_ENGINE -notin @('whisper','zipformer','omnilingual')) {
     throw 'Invalid speech engine selection.'
 }
 if ($env:SWARAI_KOKORO_BETA_ENABLED -eq 'true' -or $env:SWARAI_TTS_ENGINE -in @('kokoro','indic') -or $env:SWARAI_STT_ENGINE -ne 'whisper' -or $env:SWARAI_NATIVE_STT_DIR -or $env:SWARAI_DIARIZATION_DIR) {
@@ -138,6 +151,8 @@ if ($env:SWARAI_TTS_ENGINE -eq 'mithi-edge') {
     & $env:SWARAI_EDGE_PYTHON -c 'import torch, transformers, sentencepiece, soundfile'
     if ($LASTEXITCODE -ne 0) { throw 'Mithi Edge dependencies missing. Run tools\install-edge.ps1.' }
     Write-Host 'TTS: one resident Mithi Edge multilingual CPU model (Charvi/Satvik).'
+} elseif ($env:SWARAI_TTS_ENGINE -eq 'kitten-pico') {
+    Write-Host 'TTS: Kitten Pico INT4 ONNX, Hindi and English (local CPU).'
 } elseif ($env:SWARAI_TTS_ENGINE -eq 'mithi') {
 $python = $env:SWARAI_PYTHON
 if (-not $python) {

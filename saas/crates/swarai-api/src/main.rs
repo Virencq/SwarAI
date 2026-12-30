@@ -268,7 +268,7 @@ async fn readiness(State(state): State<AppState>) -> Response {
         ),
         None => false,
     };
-    let model_ready = state.mithi.as_ref().is_some_and(|e| e.engine_name() != "mithi-edge" || e.worker_loaded() != Some(false));
+    let model_ready = state.mithi.as_ref().is_some_and(|e| !matches!(e.engine_name(), "mithi-edge" | "kitten-pico") || e.worker_loaded() != Some(false));
     let ready = readiness_gate(model_ready, state.recognizer.is_some(), database_ready);
     let status = if ready { StatusCode::OK } else { StatusCode::SERVICE_UNAVAILABLE };
     (status, Json(serde_json::json!({"status": if ready {"ready"} else {"not_ready"}}))).into_response()
@@ -379,7 +379,7 @@ async fn speech(
         return error_response(
             StatusCode::SERVICE_UNAVAILABLE,
             "tts_not_configured",
-            "Configure a local TTS model (Mithi Edge, Mithi, Kokoro or Indic).",
+            "Configure a local TTS model (Kitten Pico, Mithi Edge, Mithi, Kokoro or Indic).",
         );
     };
 
@@ -883,8 +883,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let started = std::time::Instant::now();
         tokio::task::spawn_blocking(move || {
             engine.synthesize_wav(phrase, &language, &voice)?;
-            if engine.engine_name() == "mithi-edge" {
-                // Both voices and both core languages warm the same checkpoint.
+            if matches!(engine.engine_name(), "mithi-edge" | "kitten-pico") {
+                // Warm both core languages and voices before accepting calls.
                 for (lang, phrase) in [("en","Hello."),("hi","नमस्ते।")] {
                     for selected in ["charvi","satvik"] {
                         if lang != language || selected != voice {
@@ -1956,7 +1956,7 @@ async fn voices(State(state): State<AppState>) -> Response {
                 },
                 None => voice.name,
             };
-            let name = match (engine.voice_engine(voice.id), voice.id) { ("kokoro", "charvi") => format!("{name} (Kokoro Alpha)"), ("kokoro", "satvik") => format!("{name} (Kokoro Omega)"), ("kokoro", "kokoro_beta") => format!("{name} (hf_beta)"), ("indic", "charvi") => format!("{name} (Indic female)"), ("indic", "satvik") => format!("{name} (Indic male)"), _ => name.to_owned() };
+            let name = match (engine.voice_engine(voice.id), voice.id) { ("kitten-pico", "charvi") => format!("{name} (Eleanor / Priya)"), ("kitten-pico", "satvik") => format!("{name} (Otis / Arjun)"), ("kitten-pico", "kokoro_beta") => "Edith / Priya (Kitten Pico)".to_owned(), ("kitten-pico", "kokoro_psi") => "Frank / Arjun (Kitten Pico)".to_owned(), ("kokoro", "charvi") => format!("{name} (Kokoro Alpha)"), ("kokoro", "satvik") => format!("{name} (Kokoro Omega)"), ("kokoro", "kokoro_beta") => format!("{name} (hf_beta)"), ("indic", "charvi") => format!("{name} (Indic female)"), ("indic", "satvik") => format!("{name} (Indic male)"), _ => name.to_owned() };
             available.push(serde_json::json!({"id":voice.id,"name":name,"gender":voice.gender,"languages":engine.supported_languages(voice.id),"quality_status":voice.quality_status,"engine":engine.voice_engine(voice.id),"speed_supported":engine.supports_speed(voice.id)}));
         }
     }

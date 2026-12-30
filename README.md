@@ -17,6 +17,8 @@ All ongoing development belongs on `main`. The two previously divergent APIs are
 | Modular API | `cargo run -p swarai-api` | Existing modular API, caching, voice cloning and compatible streaming endpoints |
 | Voice ID research | See [research/voice-id/README.md](research/voice-id/README.md) | Experimental speech and pronunciation evaluation, not a production service |
 
+The Windows SaaS launcher defaults to Kitten Pico (English/Hindi INT4 ONNX). Install and verify it once with `./tools/install-kitten.ps1`; see [Kitten Pico setup](docs/KITTEN_PICO.md).
+
 Only run one service on port 8787 at a time. The root Windows startup script builds `saas/Cargo.toml` while retaining the original project-local models, worker paths and LOCALAPPDATA state. For SaaS API details use [saas/README.md](saas/README.md); for its live smoke checks use `python saas/scripts/smoke_api.py --help`. The root documentation below describes the modular API.
 
 See [docs/BRANCH_CONSOLIDATION.md](docs/BRANCH_CONSOLIDATION.md) for the branch map, limitations and local verification commands.
